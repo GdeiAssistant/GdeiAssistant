@@ -25,9 +25,6 @@ jobs:
           distribution: 'temurin'
       - name: Build backend jar
         run: ./gradlew bootJar -x test --no-daemon
-        env:
-          JWT_SECRET: codeql-dummy-secret-not-for-production
-          ENCRYPT_ENABLE: 'false'
       - name: Generate SBOM
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.4
         with:

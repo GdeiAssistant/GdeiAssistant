@@ -80,7 +80,7 @@ controller → service → mapper / integration
 | 用户、资料、隐私、社交关系、二手、跑腿、失物、话题 | MySQL `app` | 业务事实源 |
 | 登录日志、操作日志、审计记录 | MySQL `log` | 只追加，不参与业务事务 |
 | 公告、电费、黄页等查询结果 | MySQL `data` | 由 `DataDataSourceConfig` 扫描的查询数据 |
-| 课表、成绩、新闻、馆藏等文档 | MongoDB | `GradeDaoImpl` / `ScheduleDaoImpl` 等直接使用 `MongoTemplate`；可重建，丢失后由上游回填 |
+| 课表、成绩、新闻、馆藏等文档 | MongoDB | `GradeDaoImpl` / `ScheduleDaoImpl` 等直接使用 `MongoTemplate`；上游派生数据可重建，但 `customSchedule` 等用户自建课表是持久业务数据，不能用上游回填 |
 | JWT 会话撤销、验证码、限流计数 | Redis | 允许丢失，丢失等价于重新登录或重新获取验证码 |
 | 头像、图片、附件 | 对象存储 | 数据库只保存 key 与元数据 |
 

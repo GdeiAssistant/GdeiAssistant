@@ -79,8 +79,8 @@ controller → service → mapper / integration
 | --- | --- | --- |
 | 用户、资料、隐私、社交关系、二手、跑腿、失物、话题 | MySQL `app` | 业务事实源 |
 | 登录日志、操作日志、审计记录 | MySQL `log` | 只追加，不参与业务事务 |
-| 数据中心、成绩/课表查询结果 | MySQL `data` | 查询与聚合数据 |
-| 课表、成绩、新闻、馆藏等文档 | MongoDB | 可重建缓存，丢失后由上游回填 |
+| 公告、电费、黄页等查询结果 | MySQL `data` | 由 `DataDataSourceConfig` 扫描的查询数据 |
+| 课表、成绩、新闻、馆藏等文档 | MongoDB | `GradeDaoImpl` / `ScheduleDaoImpl` 等直接使用 `MongoTemplate`；可重建，丢失后由上游回填 |
 | JWT 会话撤销、验证码、限流计数 | Redis | 允许丢失，丢失等价于重新登录或重新获取验证码 |
 | 头像、图片、附件 | 对象存储 | 数据库只保存 key 与元数据 |
 
@@ -92,13 +92,13 @@ controller → service → mapper / integration
 
 1. 客户端提交校园账号凭据，服务端通过 CAS / 教务系统完成模拟登录。
 2. 校园会话凭据加密后落库，敏感字段由 `ENCRYPT_PRIVATE_KEY` 保护。
-3. 服务端签发 JWT，客户端后续请求携带 `Authorization: Bearer <jwt>`；旧客户端兼容 `token` 头。
+3. 服务端签发 JWT，客户端后续请求携带 `Authorization: Bearer <jwt>`；`JwtSessionIdFilter` 只读取这个标准头。
 4. `JwtSessionIdFilter` 校验签名和 Redis 中的会话撤销状态；注销会使对应会话立即失效。
 5. `/cron/*` 使用 `X-Cron-Secret`，不进入用户 JWT 体系。
 
 ### 6.2 校园数据查询
 
-读取优先走缓存；缓存未命中时通过 `integration/*Client` 访问上游，写入 MongoDB 或 MySQL 查询库。上游超时、验证码、风控和登录失效分别映射为稳定的 `errorCode`，客户端按错误码分支，不解析文案。
+读取优先走缓存；缓存未命中时通过 `integration/*Client` 访问上游，写入 MongoDB 或 MySQL 查询库。新的社交类接口使用稳定 `errorCode`；历史教务/查询接口的超时和识别失败仍可能返回 HTTP 200、`success=false` 和数字 `code`，并不带 `errorCode`。客户端必须同时检查 HTTP 状态、`success` 和 `errorCode` 是否存在，不能假设所有上游失败都有稳定错误码。
 
 ### 6.3 社交实时通道
 
@@ -110,7 +110,7 @@ controller → service → mapper / integration
 
 ### 6.5 账号注销
 
-`core/deletion` 负责注销申请、清理任务和跨存储删除。清理任务按阶段执行并可重试；删除范围覆盖 MySQL、MongoDB、Redis 和对象存储。注销完成后保留最小审计记录。
+`core/deletion` 负责注销申请、清理任务和跨存储处置。清理任务按阶段执行并可重试，但不同数据的处置不同：账号、会话、关注/拉黑关系和 WebSocket 连接被删除；照片和评论保留内容但作者匿名化；既有私信会话按 [`social-messaging.md`](social-messaging.md) 保留只读历史。注销不是对所有内容的物理删除，界面和文档不能用“彻底删除全部数据”表述。
 
 ## 7. 契约与多端一致
 

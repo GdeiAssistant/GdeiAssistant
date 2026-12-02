@@ -32,6 +32,8 @@ import {
   sanctionUser,
   unsanctionUser
 } from '../api/admin'
+import ReportsSplitPanel from '../components/ReportsSplitPanel.vue'
+import FeedbackSplitPanel from '../components/FeedbackSplitPanel.vue'
 
 const router = useRouter()
 const activeTab = ref('dashboard')
@@ -81,6 +83,15 @@ const tabs = [
 ]
 
 const activeTabMeta = computed(() => tabs.find((t) => t.id === activeTab.value) || tabs[0])
+const currentListLength = computed(() => {
+  if (activeTab.value === 'reports') return reports.value.length
+  if (activeTab.value === 'feedback') return feedbacks.value.length
+  if (activeTab.value === 'announcements') return announcements.value.length
+  if (activeTab.value === 'users') return sanctions.value.length
+  return auditLogs.value.length
+})
+
+let refreshSeq = 0
 
 function applyThemeAttrs() {
   document.documentElement.setAttribute('data-theme', theme.value)
@@ -129,31 +140,40 @@ function feedbackStatusLabel(status) {
 }
 
 async function refreshCurrentTab() {
+  const seq = ++refreshSeq
+  const tab = activeTab.value
   loading.value = true
   try {
-    if (activeTab.value === 'dashboard') {
+    if (tab === 'dashboard') {
       const dash = await fetchDashboard()
+      if (seq !== refreshSeq) return
       summary.value = dash.data || { pendingReports: 0, pendingFeedback: 0 }
-    } else if (activeTab.value === 'announcements') {
+    } else if (tab === 'announcements') {
       const res = await fetchAnnouncements(pageStart.value, PAGE_SIZE)
+      if (seq !== refreshSeq) return
       announcements.value = res.data || []
-    } else if (activeTab.value === 'feedback') {
+    } else if (tab === 'feedback') {
       const res = await fetchFeedbackList(feedbackFilter.value, pageStart.value, PAGE_SIZE)
+      if (seq !== refreshSeq) return
       feedbacks.value = res.data || []
-    } else if (activeTab.value === 'reports') {
+    } else if (tab === 'reports') {
       const res = await fetchReportList(reportFilter.value, pageStart.value, PAGE_SIZE)
+      if (seq !== refreshSeq) return
       reports.value = res.data || []
-    } else if (activeTab.value === 'users') {
+    } else if (tab === 'users') {
       const res = await fetchSanctions('', false, pageStart.value, PAGE_SIZE)
+      if (seq !== refreshSeq) return
       sanctions.value = res.data || []
-    } else if (activeTab.value === 'audit') {
+    } else if (tab === 'audit') {
       const res = await fetchAuditLogs(pageStart.value, PAGE_SIZE)
+      if (seq !== refreshSeq) return
       auditLogs.value = res.data || []
     }
   } catch (err) {
+    if (seq !== refreshSeq) return
     showToast(err?.message || '数据加载失败，请重试', 'error')
   } finally {
-    loading.value = false
+    if (seq === refreshSeq) loading.value = false
   }
 }
 
@@ -418,11 +438,11 @@ onMounted(loadInitial)
           </div>
         </section>
 
-        <!-- 内容举报队列 -->
+        <!-- 内容举报队列（左右分栏） -->
         <section v-if="activeTab === 'reports'" class="section">
           <div class="toolbar">
             <span class="toolbar__count">共 <strong class="tabular-num">{{ reports.length }}</strong> 条记录</span>
-            <select v-model="reportFilter" class="select" @change="refreshCurrentTab">
+            <select v-model="reportFilter" class="select" aria-label="举报状态筛选" @change="refreshCurrentTab">
               <option :value="0">仅看待处理</option>
               <option :value="1">已处置</option>
               <option :value="2">已驳回</option>
@@ -430,99 +450,39 @@ onMounted(loadInitial)
             </select>
           </div>
 
-          <div v-if="!loading && !reports.length" class="empty-state">
-            当前筛选条件下暂无举报记录
-          </div>
-
-          <div class="ledger">
-            <article v-for="item in reports" :key="item.id" class="ledger-row">
-              <div class="ledger-row__head">
-                <div class="ledger-row__meta">
-                  <span class="badge" :class="reportStatusLabel(item.status).cls">
-                    {{ reportStatusLabel(item.status).text }}
-                  </span>
-                  <span class="tabular-num">#{{ item.id }}</span>
-                  <span>模块：{{ item.module }}</span>
-                  <span class="tabular-num">目标 ID：{{ item.targetId }}</span>
-                </div>
-                <span class="ledger-row__time tabular-num">{{ formatDate(item.createdAt) }}</span>
-              </div>
-
-              <p class="ledger-row__body">
-                <strong>举报原因：</strong>{{ item.reason }}
-                <span v-if="item.detail" class="ledger-row__detail">—— {{ item.detail }}</span>
-              </p>
-              <p class="ledger-row__sub">举报人：{{ item.reporterUsername }}</p>
-
-              <div v-if="item.status === 0" class="ledger-row__actions">
-                <input
-                  v-model="reportActions[item.id]"
-                  type="text"
-                  class="input"
-                  placeholder="填写处置说明（留空将使用默认说明）"
-                />
-                <button type="button" class="btn-primary" :disabled="submitting" @click="processReport(item.id, 1)">
-                  核实处置
-                </button>
-                <button type="button" class="btn-ghost" :disabled="submitting" @click="processReport(item.id, 2)">
-                  驳回
-                </button>
-              </div>
-              <p v-else class="ledger-row__result">
-                处置结果：{{ item.actionTaken }}（处理人：{{ item.handlerUsername || '—' }}）
-              </p>
-            </article>
-          </div>
+          <ReportsSplitPanel
+            :items="reports"
+            :loading="loading"
+            :submitting="submitting"
+            :action-drafts="reportActions"
+            :format-date="formatDate"
+            :status-label="reportStatusLabel"
+            @update-draft="(id, val) => (reportActions[id] = val)"
+            @process="processReport"
+          />
         </section>
 
-        <!-- 反馈工单 -->
+        <!-- 反馈工单（左右分栏） -->
         <section v-if="activeTab === 'feedback'" class="section">
           <div class="toolbar">
             <span class="toolbar__count">共 <strong class="tabular-num">{{ feedbacks.length }}</strong> 条工单</span>
-            <select v-model="feedbackFilter" class="select" @change="refreshCurrentTab">
+            <select v-model="feedbackFilter" class="select" aria-label="反馈状态筛选" @change="refreshCurrentTab">
               <option value="">全部状态</option>
               <option value="PENDING">待处理</option>
               <option value="RESOLVED">已解决</option>
             </select>
           </div>
 
-          <div v-if="!loading && !feedbacks.length" class="empty-state">
-            当前筛选条件下暂无用户反馈
-          </div>
-
-          <div class="ledger">
-            <article v-for="item in feedbacks" :key="item.id" class="ledger-row">
-              <div class="ledger-row__head">
-                <div class="ledger-row__meta">
-                  <span class="badge" :class="feedbackStatusLabel(item.status).cls">
-                    {{ feedbackStatusLabel(item.status).text }}
-                  </span>
-                  <span class="tabular-num">#{{ item.id }}</span>
-                  <span>{{ item.type || '常规反馈' }}</span>
-                  <span>提交人：{{ item.username }}</span>
-                </div>
-                <span class="ledger-row__time tabular-num">{{ formatDate(item.createTime) }}</span>
-              </div>
-
-              <p class="ledger-row__body">{{ item.content }}</p>
-              <p v-if="item.contact" class="ledger-row__sub">联系方式：{{ item.contact }}</p>
-
-              <p v-if="item.replyContent" class="ledger-row__result">
-                官方回复：{{ item.replyContent }}（{{ item.handlerUsername || '管理员' }}）
-              </p>
-              <div v-else class="ledger-row__actions">
-                <input
-                  v-model="replyDrafts[item.id]"
-                  type="text"
-                  class="input"
-                  placeholder="输入回复内容，提交后将自动发送站内通知给用户"
-                />
-                <button type="button" class="btn-primary" :disabled="submitting" @click="submitFeedbackReply(item.id)">
-                  回复并标记解决
-                </button>
-              </div>
-            </article>
-          </div>
+          <FeedbackSplitPanel
+            :items="feedbacks"
+            :loading="loading"
+            :submitting="submitting"
+            :reply-drafts="replyDrafts"
+            :format-date="formatDate"
+            :status-label="feedbackStatusLabel"
+            @update-draft="(id, val) => (replyDrafts[id] = val)"
+            @reply="submitFeedbackReply"
+          />
         </section>
 
         <!-- 全站公告 -->
@@ -534,12 +494,14 @@ onMounted(loadInitial)
               type="text"
               class="input"
               maxlength="100"
+              aria-label="公告标题"
               placeholder="公告标题（例如：系统维护通知）"
             />
             <textarea
               v-model="announcementForm.content"
               rows="4"
               class="textarea"
+              aria-label="公告正文"
               placeholder="输入公告正文内容…"
             />
             <div class="composer__foot">
@@ -571,9 +533,10 @@ onMounted(loadInitial)
                 type="text"
                 class="input"
                 maxlength="24"
+                aria-label="目标校园账号"
                 placeholder="目标校园账号（username）"
               />
-              <select v-model="sanctionForm.sanctionType" class="select">
+              <select v-model="sanctionForm.sanctionType" class="select" aria-label="处罚类型">
                 <option value="BAN">封禁（禁止登录）</option>
                 <option value="MUTE">禁言（限制互动）</option>
               </select>
@@ -583,10 +546,11 @@ onMounted(loadInitial)
               type="text"
               class="input"
               maxlength="255"
+              aria-label="处罚原因"
               placeholder="填写违规处罚原因…"
             />
             <div class="composer__foot">
-              <span>封禁后目标账号将立即在接口鉴权层失效</span>
+              <span>提交后立即生效</span>
               <button type="submit" class="btn-primary" :disabled="submitting">
                 {{ submitting ? '提交中…' : '执行处罚' }}
               </button>
@@ -659,8 +623,8 @@ onMounted(loadInitial)
           <button
             type="button"
             class="btn-ghost"
-            :disabled="loading || (activeTab === 'reports' ? reports.length : activeTab === 'feedback' ? feedbacks.length : activeTab === 'announcements' ? announcements.length : activeTab === 'users' ? sanctions.length : auditLogs.length) < PAGE_SIZE"
-            @click="nextPage(activeTab === 'reports' ? reports.length : activeTab === 'feedback' ? feedbacks.length : activeTab === 'announcements' ? announcements.length : activeTab === 'users' ? sanctions.length : auditLogs.length)"
+            :disabled="loading || currentListLength < PAGE_SIZE"
+            @click="nextPage(currentListLength)"
           >
             下一页
           </button>
@@ -896,7 +860,7 @@ onMounted(loadInitial)
 }
 
 .main {
-  max-width: 1020px;
+  max-width: 1280px;
   width: 100%;
   margin: 0 auto;
   padding: 28px;

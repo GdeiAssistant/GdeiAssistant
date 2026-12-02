@@ -765,6 +765,27 @@
         },
         "type": "object"
       },
+      "common_pojo_result_DataJsonResult_core_admin_pojo_entity_UserSanctionEntity": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/core_admin_pojo_entity_UserSanctionEntity"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "common_pojo_result_DataJsonResult_core_campuscredential_pojo_vo_CampusCredentialStatusVO": {
         "properties": {
           "code": {
@@ -1598,6 +1619,54 @@
         },
         "type": "object"
       },
+      "common_pojo_result_DataJsonResult_java_util_List_core_admin_pojo_entity_ContentReportEntity_": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/core_admin_pojo_entity_ContentReportEntity"
+            },
+            "type": "array"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "common_pojo_result_DataJsonResult_java_util_List_core_admin_pojo_entity_UserSanctionEntity_": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/core_admin_pojo_entity_UserSanctionEntity"
+            },
+            "type": "array"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "common_pojo_result_DataJsonResult_java_util_List_core_charge_pojo_vo_ChargeOrderVO_": {
         "properties": {
           "code": {
@@ -2054,6 +2123,30 @@
         },
         "type": "object"
       },
+      "common_pojo_result_DataJsonResult_java_util_List_java_lang_String_": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "common_pojo_result_DataJsonResult_java_util_Map_java_lang_String__java_lang_Integer_": {
         "properties": {
           "code": {
@@ -2183,6 +2276,55 @@
         ],
         "type": "object"
       },
+      "core_admin_controller_AdminController_ReportHandleRequest": {
+        "properties": {
+          "actionTaken": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actionTaken"
+        ],
+        "type": "object"
+      },
+      "core_admin_controller_AdminController_RoleGrantRequest": {
+        "properties": {
+          "roleCode": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "roleCode"
+        ],
+        "type": "object"
+      },
+      "core_admin_controller_AdminController_SanctionRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
+          },
+          "sanctionType": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "sanctionType"
+        ],
+        "type": "object"
+      },
       "core_admin_controller_ModerationReportController_ReportRequest": {
         "properties": {
           "detail": {
@@ -2250,6 +2392,42 @@
             "type": "integer"
           },
           "targetId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "core_admin_pojo_entity_UserSanctionEntity": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "description": "Configured date/time text in Asia/Shanghai",
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "Configured date/time text in Asia/Shanghai",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "liftedAt": {
+            "description": "Configured date/time text in Asia/Shanghai",
+            "type": "string"
+          },
+          "operatorUsername": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sanctionType": {
+            "type": "string"
+          },
+          "username": {
             "type": "string"
           }
         },
@@ -5167,6 +5345,776 @@
           }
         ],
         "summary": "getAdminProfile",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/reports": {
+      "get": {
+        "operationId": "AdminController_listReports_get__api_admin_reports",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_util_List_core_admin_pojo_entity_ContentReportEntity_"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "listReports",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/reports/{id}/handle": {
+      "post": {
+        "operationId": "AdminController_handleReport_post__api_admin_reports__id__handle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/core_admin_controller_AdminController_ReportHandleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "handleReport",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/users/sanctions": {
+      "get": {
+        "operationId": "AdminController_listSanctions_get__api_admin_users_sanctions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "username",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "activeOnly",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_util_List_core_admin_pojo_entity_UserSanctionEntity_"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "listSanctions",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/users/{username}/roles": {
+      "get": {
+        "operationId": "AdminController_getUserRoles_get__api_admin_users__username__roles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_util_List_java_lang_String_"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "getUserRoles",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_grantRole_post__api_admin_users__username__roles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/core_admin_controller_AdminController_RoleGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "grantRole",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/users/{username}/roles/{roleCode}": {
+      "delete": {
+        "operationId": "AdminController_revokeRole_delete__api_admin_users__username__roles__roleCode_",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "roleCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "revokeRole",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/users/{username}/sanction": {
+      "post": {
+        "operationId": "AdminController_sanctionUser_post__api_admin_users__username__sanction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/core_admin_controller_AdminController_SanctionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_core_admin_pojo_entity_UserSanctionEntity"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "sanctionUser",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/users/{username}/unsanction": {
+      "post": {
+        "operationId": "AdminController_unsanctionUser_post__api_admin_users__username__unsanction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "unsanctionUser",
         "tags": [
           "Admin"
         ]

@@ -121,18 +121,26 @@ class AdminGovernanceUnitTest {
     void adminAndModerationControllersDelegateAndRecordAuditLogs() {
         AdminRoleService roleService = mock(AdminRoleService.class);
         AdminReportService reportService = mock(AdminReportService.class);
+        AdminSanctionService sanctionService = mock(AdminSanctionService.class);
         FeedbackService feedbackService = mock(FeedbackService.class);
         AnnouncementService announcementService = mock(AnnouncementService.class);
         LogDataMapper logDataMapper = mock(LogDataMapper.class);
         AdminAuditLogService auditLogService = new AdminAuditLogService(logDataMapper);
 
         when(roleService.getUserRoles("admin1")).thenReturn(List.of("SUPER_ADMIN"));
+        when(roleService.getUserRoles("peer_mod")).thenReturn(List.of("MODERATOR"));
+        when(roleService.getUserRoles("u2")).thenReturn(List.of());
+        when(roleService.hasAnyRole("admin1", "SUPER_ADMIN")).thenReturn(true);
+        when(roleService.hasAnyRole("mod1", "SUPER_ADMIN")).thenReturn(false);
         when(reportService.countPendingReports()).thenReturn(2);
         when(feedbackService.countPendingFeedback()).thenReturn(5);
         when(logDataMapper.selectAdminAuditLogPage(0, 20)).thenReturn(List.of(new AdminAuditLogEntity()));
+        UserSanctionEntity sanction = new UserSanctionEntity();
+        sanction.setSanctionType("BAN");
+        when(sanctionService.sanctionUser("u2", "BAN", "spam", "admin1")).thenReturn(sanction);
 
         AdminController controller = new AdminController(
-                roleService, reportService, feedbackService, announcementService, auditLogService);
+                roleService, reportService, sanctionService, feedbackService, announcementService, auditLogService);
 
         MockHttpServletRequest req = new MockHttpServletRequest();
         req.setAttribute("user", new User("admin1"));
@@ -145,9 +153,33 @@ class AdminGovernanceUnitTest {
         assertTrue(controller.createAnnouncement(req, new AdminController.AnnouncementCreateRequest("Notice", "Body")).isSuccess());
         assertTrue(controller.listFeedback("PENDING", 0, 20).isSuccess());
         assertTrue(controller.replyFeedback(req, 1, new AdminController.FeedbackReplyRequest("RESOLVED", "done")).isSuccess());
+        assertTrue(controller.listReports(0, 0, 20).isSuccess());
+        assertTrue(controller.handleReport(req, 2L, new AdminController.ReportHandleRequest(1, "removed")).isSuccess());
+        assertTrue(controller.getUserRoles("admin1").isSuccess());
+        assertTrue(controller.grantRole(req, "u2", new AdminController.RoleGrantRequest("MODERATOR")).isSuccess());
+        assertTrue(controller.revokeRole(req, "u2", "MODERATOR").isSuccess());
+        assertTrue(controller.listSanctions(null, true, 0, 20).isSuccess());
+        assertTrue(controller.sanctionUser(req, "u2", new AdminController.SanctionRequest("BAN", "spam")).isSuccess());
+        assertTrue(controller.unsanctionUser(req, "u2").isSuccess());
         assertEquals(1, controller.listAuditLogs(0, 20).getData().size());
 
-        verify(logDataMapper, atLeast(2)).insertAdminAuditLog(any(AdminAuditLogEntity.class));
+        // 禁止自罚/自解封及 MODERATOR 越权处罚 SUPER_ADMIN 或同级管理员（含首尾空格绕过）
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(req, "admin1", new AdminController.SanctionRequest("BAN", "self")));
+        MockHttpServletRequest modReq = new MockHttpServletRequest();
+        modReq.setAttribute("user", new User("mod1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(modReq, "admin1", new AdminController.SanctionRequest("BAN", "escalate")));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(modReq, " admin1", new AdminController.SanctionRequest("BAN", "trimmed-bypass")));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(modReq, "peer_mod", new AdminController.SanctionRequest("BAN", "peer")));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.unsanctionUser(modReq, "mod1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.unsanctionUser(modReq, "peer_mod"));
+
+        verify(logDataMapper, atLeast(6)).insertAdminAuditLog(any(AdminAuditLogEntity.class));
 
         ModerationReportController reportController = new ModerationReportController(reportService);
         when(reportService.submitReport("admin1", "topic", "9", "spam", "desc")).thenReturn(new ContentReportEntity());

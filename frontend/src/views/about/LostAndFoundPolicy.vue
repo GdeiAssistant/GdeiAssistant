@@ -59,7 +59,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <p><strong>4.1</strong> 因权属争议、冒领、描述不实、隐私泄露或线下交接纠纷引起的问题，原则上由相关用户自行协商处理。</p>
           <p><strong>4.2</strong> 平台可根据投诉、举报、风险控制和安全需要，对相关内容采取隐藏、下架、删除、限制账号、保留必要记录或协助处理等措施。</p>
           <p><strong>4.3</strong> 如涉嫌冒领、诈骗、侵权或其他违法行为，平台可依法配合有权机关处理。</p>
-          <p><strong>4.4</strong> 本规则未尽事宜及争议处理，适用 <a href="/agreement">《用户协议》</a> 第十二条、第十三条；涉及个人信息保护的，适用 <a href="/policy/privacy">《隐私政策》</a>。</p>
+          <p><strong>4.4</strong> 本规则未尽事宜及争议处理，适用 <router-link to="/agreement">《用户协议》</router-link> 第十二条、第十三条；涉及个人信息保护的，适用 <router-link to="/policy/privacy">《隐私政策》</router-link>。</p>
         </div>
       </div>
     </div>

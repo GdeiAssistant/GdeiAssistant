@@ -24,7 +24,7 @@ async function loginAsMockUser(page) {
   await expect(page.getByText('本地示例数据')).toBeVisible()
   await expect(page.locator('input[type="text"]')).toHaveValue(MOCK_USERNAME)
   await expect(page.locator('input[type="password"]')).toHaveValue(MOCK_PASSWORD)
-  await page.locator('input[type="checkbox"]').check()
+  await page.locator('input[type="checkbox"]').first().check()
   await page.getByRole('button', { name: '登录' }).click()
   await expect(page).toHaveURL(/\/home$/)
   await expect(page.getByRole('heading', { name: '校园服务' })).toBeVisible()

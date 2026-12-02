@@ -126,6 +126,10 @@ class AdminGovernanceUnitTest {
         AdminAuditLogService auditLogService = new AdminAuditLogService(logDataMapper);
 
         when(roleService.getUserRoles("admin1")).thenReturn(List.of("SUPER_ADMIN"));
+        when(roleService.getUserRoles("peer_mod")).thenReturn(List.of("MODERATOR"));
+        when(roleService.getUserRoles("stu1")).thenReturn(List.of());
+        when(roleService.hasAnyRole("admin1", "SUPER_ADMIN")).thenReturn(true);
+        when(roleService.hasAnyRole("mod1", "SUPER_ADMIN")).thenReturn(false);
         when(reportService.countPendingReports()).thenReturn(2);
         when(feedbackService.countPendingFeedback()).thenReturn(5);
         when(logDataMapper.selectAdminAuditLogPage(0, 20)).thenReturn(List.of(new AdminAuditLogEntity()));
@@ -160,6 +164,16 @@ class AdminGovernanceUnitTest {
         assertTrue(controller.sanctionUser(req, "u2", new AdminController.SanctionRequest("BAN", "spam")).isSuccess());
         assertTrue(controller.unsanctionUser(req, "u2").isSuccess());
         assertEquals(1, controller.listAuditLogs(0, 20).getData().size());
+
+        // 禁止自罚及 MODERATOR 封禁 SUPER_ADMIN 或同级管理员
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(req, "admin1", new AdminController.SanctionRequest("BAN", "self")));
+        MockHttpServletRequest modReq = new MockHttpServletRequest();
+        modReq.setAttribute("user", new User("mod1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(modReq, "admin1", new AdminController.SanctionRequest("BAN", "escalate")));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.sanctionUser(modReq, "peer_mod", new AdminController.SanctionRequest("BAN", "peer")));
 
         verify(logDataMapper, atLeast(6)).insertAdminAuditLog(any(AdminAuditLogEntity.class));
 

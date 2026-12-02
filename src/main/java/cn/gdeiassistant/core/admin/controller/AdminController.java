@@ -5,6 +5,7 @@ import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
+import cn.gdeiassistant.common.tools.utils.Messages;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import cn.gdeiassistant.core.admin.pojo.entity.UserSanctionEntity;
@@ -257,6 +258,17 @@ public class AdminController {
             @PathVariable("username") String username,
             @RequestBody @Validated SanctionRequest body) {
         String operator = currentOperator(request);
+        if (operator.equals(username)) {
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
+        }
+        List<String> targetRoles = adminRoleService.getUserRoles(username);
+        if (targetRoles.contains(AdminRoleService.ROLE_SUPER_ADMIN)) {
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
+        }
+        boolean operatorIsSuperAdmin = adminRoleService.hasAnyRole(operator, AdminRoleService.ROLE_SUPER_ADMIN);
+        if (!targetRoles.isEmpty() && !operatorIsSuperAdmin) {
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
+        }
         UserSanctionEntity entity = adminSanctionService.sanctionUser(
                 username, body.sanctionType(), body.reason(), operator
         );

@@ -131,7 +131,7 @@ onUnmounted(() => {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 44px calc(88px + env(safe-area-inset-bottom, 0px));
+  padding: 32px 44px 48px;
 }
 
 .campus-sidebar-backdrop {
@@ -147,9 +147,9 @@ onUnmounted(() => {
   position: fixed;
   right: 0;
   bottom: 0;
-  left: var(--rail-width);
+  left: 0;
   z-index: 50;
-  display: grid;
+  display: none;
   grid-template-columns: repeat(3, 1fr);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--c-border);

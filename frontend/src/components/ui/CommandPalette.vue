@@ -1,8 +1,8 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { DialogRoot, DialogOverlay, DialogContent, DialogPortal } from 'reka-ui'
+import { DialogRoot, DialogOverlay, DialogContent, DialogPortal, DialogTitle, DialogDescription } from 'reka-ui'
 import {
   Search, Star, Calendar, CreditCard, FileText, GraduationCap,
   BookOpen, DoorOpen, Dumbbell, PenLine, Database, ShoppingCart,
@@ -79,21 +79,6 @@ function onKeydown(e) {
   }
 }
 
-function handleGlobalShortcut(e) {
-  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-    e.preventDefault()
-    window.dispatchEvent(new CustomEvent('open-command-palette'))
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('keydown', handleGlobalShortcut)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleGlobalShortcut)
-})
-
 function getFlatIndex(item) {
   return flatList.value.indexOf(item)
 }
@@ -114,6 +99,8 @@ function getFlatIndex(item) {
               @keydown="onKeydown"
               @escape-key-down="emit('close')"
             >
+              <DialogTitle class="sr-only">{{ t('home.openCommandPalette') }}</DialogTitle>
+              <DialogDescription class="sr-only">{{ t('commandPalette.searchPlaceholder') }}</DialogDescription>
               <!-- Search input -->
               <div class="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--c-divider)]">
                 <Search class="w-4 h-4 text-[var(--c-text-3)] shrink-0" />

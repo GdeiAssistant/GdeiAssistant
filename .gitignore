@@ -44,12 +44,17 @@ src/main/resources/rebel.xml
 .java_local/
 
 # ==================================
-# Frontend
+# Frontend & Admin
 # ==================================
 frontend/node_modules/
 frontend/dist/
 frontend/dist-ssr/
 frontend/.npm/
+admin/node_modules/
+admin/dist/
+admin/.vite/
+admin/.env.local
+admin/.env.*.local
 frontend/.env.local
 frontend/.env.*.local
 frontend/.env.development.local

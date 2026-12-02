@@ -1,4 +1,6 @@
 <script setup>
+import { CloudOff } from 'lucide-vue-next'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
 import { ChevronLeft } from 'lucide-vue-next'
@@ -22,8 +24,11 @@ const { t } = useI18n()
 const { success: toastSuccess, error: toastError, loading: toastLoading, hideLoading } = useToast()
 
 const loading = ref(false)
+const loadFailed = ref(false)
 const scheduleResult = ref(null)
 const currentWeek = ref(1)
+// 用户选周前不传周次，由后端返回当前教学周
+let selectedWeek = null
 const showActionSheet = ref(false)
 const showCourseDetail = ref(false)
 const selectedCourse = ref(null)
@@ -105,16 +110,20 @@ const latestRequest = useLatestRequest()
 async function fetchSchedule() {
   const task = latestRequest.begin()
   loading.value = true
+  loadFailed.value = false
   scheduleResult.value = null
   try {
-    const res = await getSchedule(currentWeek.value, { signal: task.signal })
+    const res = await getSchedule(selectedWeek, { signal: task.signal })
     if (!task.isCurrent()) return
     if (res && res.success && res.data) {
       scheduleResult.value = res.data
       currentWeek.value = res.data.week != null ? res.data.week : currentWeek.value
+    } else {
+      loadFailed.value = true
     }
   } catch (error) {
     // The request layer reports current failures; cancellation is silent.
+    if (task.isCurrent()) loadFailed.value = true
   } finally {
     if (task.isCurrent()) loading.value = false
   }
@@ -146,6 +155,7 @@ function closeWeekPicker() {
 }
 
 function selectWeek(weekValue) {
+  selectedWeek = weekValue
   currentWeek.value = weekValue
   closeWeekPicker()
   fetchSchedule()
@@ -349,8 +359,18 @@ onMounted(() => {
       </button>
     </div>
 
+    <AppEmpty
+      v-if="loadFailed"
+      :title="t('common.loadFailed')"
+      :description="t('common.loadFailedHint')"
+      :action-text="t('common.retry')"
+      @action="fetchSchedule"
+    >
+      <template #icon><CloudOff :size="26" aria-hidden="true" /></template>
+    </AppEmpty>
+
     <!-- Schedule grid: horizontal scroll container keeps the wide table usable on tablets -->
-    <div class="relative w-full bg-[var(--c-surface)] overflow-x-auto">
+    <div v-else class="relative w-full bg-[var(--c-surface)] overflow-x-auto">
       <div class="grid min-w-[640px]" :style="{ gridTemplateColumns: '30px repeat(7, 1fr)', gridTemplateRows: SCHEDULE_GRID_ROWS }">
         <!-- Corner cell -->
         <div class="flex items-center justify-center text-xs text-[var(--c-text-3)] border-[0.5px] border-[var(--c-divider)] bg-[var(--c-surface)]" style="grid-column: 1; grid-row: 1;"></div>

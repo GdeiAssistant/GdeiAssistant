@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
 import { getCurrentUserProfile } from '@/api/user'
+import { messageBadge } from '@/composables/useMessageUnread'
 import { useThemeAccent } from '@/composables/useThemeAccent'
 import { createFooterItems, createNavItems } from './navigation'
 
@@ -65,6 +66,7 @@ function avatarInitial() {
           >
             <component :is="item.icon" class="campus-sidebar__icon" />
             <span class="campus-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ messageBadge }}</span>
           </button>
         </li>
       </ul>
@@ -103,6 +105,7 @@ function avatarInitial() {
           >
             <component :is="item.icon" class="campus-sidebar__icon" />
             <span class="campus-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ messageBadge }}</span>
           </button>
         </li>
       </ul>
@@ -156,6 +159,21 @@ function avatarInitial() {
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.campus-sidebar__badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--c-danger);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .campus-sidebar__nav {

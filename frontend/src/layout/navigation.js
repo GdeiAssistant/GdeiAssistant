@@ -1,8 +1,10 @@
-import { Home, Settings, Info } from 'lucide-vue-next'
+import { Home, Bell, UserRound, Settings, Info } from 'lucide-vue-next'
 
 export function createNavItems(t) {
   return [
-    { label: t('tab.home'), icon: Home, path: '/home' }
+    { label: t('tab.home'), icon: Home, path: '/home' },
+    { label: t('tab.info'), icon: Bell, path: '/info', showBadge: true },
+    { label: t('tab.profile'), icon: UserRound, path: '/profile' }
   ]
 }
 

@@ -1,9 +1,9 @@
 <script setup>
-import { computed, useAttrs } from 'vue'
+import { computed, useAttrs, useId } from 'vue'
 
 defineOptions({ inheritAttrs: false })
 
-defineProps({
+const props = defineProps({
   label: {
     type: String,
     default: '',
@@ -28,28 +28,34 @@ defineProps({
 
 defineEmits(['update:modelValue'])
 
+const generatedId = useId()
 // class/style go to the wrapper (layout); everything else (maxlength, inputmode, listeners...) to the input.
 const attrs = useAttrs()
+const inputId = computed(() => attrs.id || generatedId)
+const errorId = computed(() => `${inputId.value}-error`)
 const inputAttrs = computed(() => {
-  const { class: _class, style: _style, ...rest } = attrs
+  const { class: _class, style: _style, id: _id, ...rest } = attrs
   return rest
 })
 </script>
 
 <template>
   <div class="app-input" :class="$attrs.class" :style="$attrs.style">
-    <label v-if="label" class="app-input__label">
+    <label v-if="label" :for="inputId" class="app-input__label">
       {{ label }}
     </label>
     <input
+      :id="inputId"
       v-bind="inputAttrs"
       :type="type"
       :value="modelValue"
       :placeholder="placeholder"
+      :aria-invalid="props.error ? 'true' : undefined"
+      :aria-describedby="props.error ? errorId : undefined"
       class="app-input__control"
       @input="$emit('update:modelValue', $event.target.value)"
     />
-    <p v-if="error" class="app-input__error">
+    <p v-if="error" :id="errorId" role="alert" class="app-input__error">
       {{ error }}
     </p>
   </div>

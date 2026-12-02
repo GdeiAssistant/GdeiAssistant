@@ -144,6 +144,8 @@ public class ExpressService {
         }
     }
 
+    private static final int MAX_GUESS_ATTEMPTS_PER_USER = 5;
+
     @Transactional(value = "appTransactionManager", rollbackFor = Exception.class)
     public boolean guessExpress(int expressId, String sessionId, String name) throws NoRealNameException, DataNotExistException, CorrectRecordException {
         User user = userCertificateService.getUserLoginCertificate(sessionId);
@@ -155,27 +157,30 @@ public class ExpressService {
         if (correctTime > 0) {
             throw new CorrectRecordException(Messages.get("express.nameAlreadyGuessed"));
         }
+        Integer attemptCount = expressMapper.countExpressGuessByUser(expressId, user.getUsername());
+        if (attemptCount != null && attemptCount >= MAX_GUESS_ATTEMPTS_PER_USER) {
+            throw new IllegalArgumentException("每条表白最多只能猜测 " + MAX_GUESS_ATTEMPTS_PER_USER + " 次");
+        }
         String realname = entity.getRealname();
         if (StringUtils.isBlank(realname)) {
             throw new NoRealNameException(Messages.get("express.realNameMissing"));
         }
         boolean correct = realname.equals(name);
-        if (realname.equals(name)) {
-            expressMapper.insertExpressGuess(expressId, user.getUsername(), 1);
-        } else {
-            expressMapper.insertExpressGuess(expressId, user.getUsername(), 0);
+        expressMapper.insertExpressGuess(expressId, user.getUsername(), correct ? 1 : 0);
+        // 仅在猜中或首次参与猜测时发送通知，防止反复猜错刷爆通知箱
+        if (correct || attemptCount == null || attemptCount == 0) {
+            interactionNotificationService.createInteractionNotification(
+                    "express",
+                    "guess",
+                    entity.getUsername(),
+                    user.getUsername(),
+                    String.valueOf(expressId),
+                    null,
+                    "guess",
+                    correct ? "表白墙有人猜中了" : "表白墙有人参与猜名字",
+                    correct ? "有人猜中了你的表白对象" : "有人参与了你的猜名字"
+            );
         }
-        interactionNotificationService.createInteractionNotification(
-                "express",
-                "guess",
-                entity.getUsername(),
-                user.getUsername(),
-                String.valueOf(expressId),
-                null,
-                "guess",
-                correct ? "表白墙有人猜中了" : "表白墙有人参与猜名字",
-                correct ? "有人猜中了你的表白对象" : "有人参与了你的猜名字"
-        );
         return correct;
     }
 }

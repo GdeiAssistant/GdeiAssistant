@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 import cn.gdeiassistant.common.i18n.Messages;
 
 @RestController
+@Validated
 public class MarketplaceController {
 
     private static final BigDecimal MIN_PRICE = new BigDecimal("0.01");

@@ -269,7 +269,11 @@
     "editionLabel": "岭南书院版 · 校园门户",
     "demoBadge": "演示数据",
     "demoDescription": "当前为本地演示环境，所有数据均为模拟数据，不会连接校园网或发送真实请求，无需输入真实账号或勾选授权。",
-    "enterDemo": "一键进入演示"
+    "enterDemo": "一键进入演示",
+    "policyConsentLabel": "我已阅读并同意《用户协议》和《隐私政策》",
+    "policyConsentRequired": "请先阅读并勾选同意《用户协议》和《隐私政策》",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码"
   },
   "libraryPage": {
     "title": "图书馆",

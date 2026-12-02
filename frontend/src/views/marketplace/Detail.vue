@@ -163,9 +163,11 @@ onMounted(async () => {
           role="button"
           @click="detail.seller?.authorId && router.push(`/social/users/${detail.seller.authorId}`)"
         >
-          <i class="w-[30px] h-[30px] absolute left-4 top-5 rounded-full overflow-hidden block">
-            <img :src="detail.seller?.avatar || '/img/avatar/default.png'" :alt="t('profile.avatar')" class="w-full h-full object-cover">
-          </i>
+          <AuthAvatar
+            class="w-[30px] h-[30px] absolute left-4 top-5 rounded-full overflow-hidden block"
+            :src="detail.seller?.avatar || ''"
+            :alt="t('profile.avatar')"
+          />
           <span class="leading-[30px] text-base" :class="detail.seller?.authorId ? 'text-[var(--c-primary)]' : 'text-[var(--c-text-2)]'">{{ t('marketplace.detail.publisher') }}{{ detail.seller?.name || '—' }}</span>
         </div>
 

@@ -111,6 +111,7 @@ public class SecretController {
         }
     }
 
+    @RateLimit(maxRequests = 10, windowSeconds = 60)
     @RequestMapping(value = {"/api/secret/{id}/comment"}, method = RequestMethod.POST)
     @RecordIPAddress(type = IPAddressEnum.POST)
     public JsonResult addSecretComment(HttpServletRequest request, @PathVariable("id") int id
@@ -123,6 +124,7 @@ public class SecretController {
         return new JsonResult(true);
     }
 
+    @RateLimit(maxRequests = 20, windowSeconds = 60)
     @RequestMapping(value = {"/api/secret/{id}/like"}, method = RequestMethod.POST)
     public JsonResult updateSecretLikeState(HttpServletRequest request
             , @PathVariable("id") int id, @Validated @Range(min = 0, max = 1) int like) throws Exception {

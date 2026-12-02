@@ -149,7 +149,7 @@ onUnmounted(() => {
   bottom: 0;
   left: var(--rail-width);
   z-index: 50;
-  display: grid;
+  display: none;
   grid-template-columns: repeat(3, 1fr);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--c-border);

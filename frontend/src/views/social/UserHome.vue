@@ -8,6 +8,26 @@
           <div class="min-w-0 break-words text-xl font-semibold text-[var(--c-text-primary)]">{{ user.nickname }}</div>
         </div>
         <p class="text-sm text-[var(--c-text-tertiary)] mt-2 whitespace-pre-wrap">{{ user.introduction || $t('social.noIntro') }}</p>
+        <div
+          v-if="user.major || user.enrollment || user.location || user.hometown || user.age !== null && user.age !== undefined"
+          class="flex flex-wrap gap-2 mt-3"
+        >
+          <span v-if="user.major" class="px-2.5 py-1 rounded-full text-xs bg-[var(--c-surface-sunken)] text-[var(--c-text-secondary)]">
+            {{ user.major }}
+          </span>
+          <span v-if="user.enrollment" class="px-2.5 py-1 rounded-full text-xs bg-[var(--c-surface-sunken)] text-[var(--c-text-secondary)]">
+            {{ user.enrollment }}
+          </span>
+          <span v-if="user.location" class="px-2.5 py-1 rounded-full text-xs bg-[var(--c-surface-sunken)] text-[var(--c-text-secondary)]">
+            {{ user.location }}
+          </span>
+          <span v-if="user.hometown" class="px-2.5 py-1 rounded-full text-xs bg-[var(--c-surface-sunken)] text-[var(--c-text-secondary)]">
+            {{ user.hometown }}
+          </span>
+          <span v-if="user.age !== null && user.age !== undefined" class="px-2.5 py-1 rounded-full text-xs bg-[var(--c-surface-sunken)] text-[var(--c-text-secondary)]">
+            {{ user.age }}
+          </span>
+        </div>
         <div class="social-profile-stats">
           <RouterLink :to="`/social/users/${user.id}/relationships?kind=following`" >
             <div class="social-stat-number">{{ user.followingCount }}</div>

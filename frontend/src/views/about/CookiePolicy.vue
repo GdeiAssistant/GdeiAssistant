@@ -27,6 +27,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           </div>
 
           <h3 class="!mt-0 text-center">《广东二师助手 Cookie 与本地存储说明》</h3>
+          <p class="text-center">版本号：v2.1</p>
           <p class="text-center">发布日期：2026年2月17日</p>
           <p class="text-center">更新日期：2026年10月7日</p>
           <p class="text-center">生效日期：2026年10月14日</p>
@@ -68,9 +69,9 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <p><strong>4.3</strong> 如您阻止浏览器保存必要状态、禁用相关存储或清理关键数据，登录保持、页面体验、偏好记忆和部分功能可能无法正常工作。</p>
 
           <h3>第五条 与隐私政策和安全说明的关系</h3>
-          <p><strong>5.1</strong> 本说明是 <a href="/policy/privacy">《隐私政策》</a> 的补充文件，主要解释 Cookie、本地存储和同类技术的使用方式。</p>
+          <p><strong>5.1</strong> 本说明是 <router-link to="/policy/privacy">《隐私政策》</router-link> 的补充文件，主要解释 Cookie、本地存储和同类技术的使用方式。</p>
           <p><strong>5.2</strong> 如 Cookie、本地存储或同类技术涉及个人信息处理，其处理目的、保存期限、用户权利和第三方服务规则，以隐私政策及相关页面提示为准。</p>
-          <p><strong>5.3</strong> 关于更完整的技术和部署安全建议，请同时参阅 <a href="/about/security">《安全说明》</a>。</p>
+          <p><strong>5.3</strong> 关于更完整的技术和部署安全建议，请同时参阅 <router-link to="/about/security">《安全说明》</router-link>。</p>
 
           <h3>第六条 更新与生效</h3>
           <p><strong>6.1</strong> 平台可根据法律法规、前端技术方案、登录状态保存机制或安全策略变化，对本说明进行更新。</p>

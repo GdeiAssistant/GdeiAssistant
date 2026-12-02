@@ -1,8 +1,11 @@
 package cn.gdeiassistant.common.config.application;
 
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
+import cn.gdeiassistant.common.interceptor.AdminAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.RateLimitInterceptor;
+import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,9 +37,16 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
     };
 
     private final String allowedOriginPatterns;
+    private final ObjectProvider<RoleAuthorizationProvider> roleAuthorizationProvider;
+    private final String cronSecret;
 
-    public ApplicationWebMvcConfig(@Value("${app.cors.allowed-origin-patterns:}") String allowedOriginPatterns) {
+    public ApplicationWebMvcConfig(
+            @Value("${app.cors.allowed-origin-patterns:}") String allowedOriginPatterns,
+            ObjectProvider<RoleAuthorizationProvider> roleAuthorizationProvider,
+            @Value("${cron.secret:}") String cronSecret) {
         this.allowedOriginPatterns = allowedOriginPatterns;
+        this.roleAuthorizationProvider = roleAuthorizationProvider;
+        this.cronSecret = cronSecret;
     }
 
     /**
@@ -49,7 +59,20 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
 
     @Bean
     public ApiAuthInterceptor apiAuthInterceptor() {
-        return new ApiAuthInterceptor(apiAuthExceptionList());
+        ApiAuthInterceptor interceptor = new ApiAuthInterceptor(apiAuthExceptionList());
+        if (roleAuthorizationProvider != null) {
+            interceptor.setRoleAuthorizationProvider(roleAuthorizationProvider.getIfAvailable());
+        }
+        interceptor.setActuatorSecret(cronSecret);
+        return interceptor;
+    }
+
+    @Bean
+    public AdminAuthInterceptor adminAuthInterceptor() {
+        RoleAuthorizationProvider provider = roleAuthorizationProvider != null
+                ? roleAuthorizationProvider.getIfAvailable()
+                : null;
+        return new AdminAuthInterceptor(provider);
     }
 
     @Bean
@@ -61,6 +84,7 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(rateLimitInterceptor());
         registry.addInterceptor(apiAuthInterceptor());
+        registry.addInterceptor(adminAuthInterceptor());
     }
 
     /**

@@ -65,6 +65,13 @@ public class UserCertificateService implements SessionCertificateProvider {
         return account != null && account.isActive();
     }
 
+    public int updateAccountStatus(String username, String status) {
+        if (username == null || username.isBlank() || status == null || status.isBlank()) {
+            return 0;
+        }
+        return userMapper.updateUserStatusByUsername(username.trim(), status.trim().toUpperCase());
+    }
+
     private final String casLoginUrl;
     private final String portalLoginUrl;
     private final java.util.Set<String> extraTrustedUpstreamUrls = new java.util.concurrent.CopyOnWriteArraySet<>();

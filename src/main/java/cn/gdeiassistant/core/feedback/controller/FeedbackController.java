@@ -5,8 +5,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
 import cn.gdeiassistant.common.pojo.entity.ClassifiedFeedback;
 import cn.gdeiassistant.common.pojo.entity.Feedback;
+import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
+import cn.gdeiassistant.common.tools.utils.PageUtils;
 import cn.gdeiassistant.core.feedback.pojo.dto.FeedbackSubmitDTO;
+import cn.gdeiassistant.core.feedback.pojo.entity.FeedbackEntity;
 import cn.gdeiassistant.core.feedback.service.FeedbackService;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
 import org.springframework.validation.annotation.Validated;
@@ -49,6 +52,17 @@ public class FeedbackController {
         String sessionId = (String) request.getAttribute("sessionId");
         feedbackService.submitFeedback(sessionId, body);
         return new JsonResult(true, Messages.forLanguage("feedback.received", request.getHeader("Accept-Language")));
+    }
+
+    @RequestMapping(value = "/api/feedback/my", method = RequestMethod.GET)
+    public DataJsonResult<java.util.List<FeedbackEntity>> getMyFeedback(
+            HttpServletRequest request,
+            @org.springframework.web.bind.annotation.RequestParam(value = "start", defaultValue = "0") int start,
+            @org.springframework.web.bind.annotation.RequestParam(value = "size", defaultValue = "20") int size) {
+        String sessionId = (String) request.getAttribute("sessionId");
+        int safeStart = PageUtils.requireNonNegativeStart(start);
+        int safeSize = PageUtils.normalizePageSize(safeStart, size);
+        return new DataJsonResult<>(true, feedbackService.queryMyFeedback(sessionId, safeStart, safeSize));
     }
 
     /**

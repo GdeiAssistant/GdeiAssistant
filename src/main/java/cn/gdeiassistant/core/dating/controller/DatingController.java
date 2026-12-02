@@ -65,7 +65,7 @@ public class DatingController {
         boolean isContactVisible = false, isPickNotAvailable = false;
         if (pick != null) {
             isPickNotAvailable = datingService.checkIsPickPageHidden(sessionId, pick.getPickId());
-            isContactVisible = isPickNotAvailable;
+            isContactVisible = Integer.valueOf(1).equals(pick.getState());
         }
         if (!isContactVisible) {
             profile.setQq(null);

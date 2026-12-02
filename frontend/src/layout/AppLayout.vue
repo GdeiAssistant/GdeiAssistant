@@ -80,6 +80,7 @@ onUnmounted(() => {
 
     <AppSidebar
       :class="{ 'campus-sidebar--open': sidebarOpen }"
+      :message-badge="messageBadge"
       @navigate="closeSidebar"
     />
 

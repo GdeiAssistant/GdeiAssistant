@@ -33,6 +33,13 @@ class AdminAndActuatorGuardTest {
         assertFalse(interceptor.preHandle(forbiddenReq, forbiddenRes, new Object()));
         assertEquals(403, forbiddenRes.getStatus());
 
+        // 百分号编码路径变体也不能绕过 /api/admin 角色拦截
+        MockHttpServletRequest encodedAdminReq = new MockHttpServletRequest("GET", "/api/%61dmin/dashboard");
+        encodedAdminReq.setAttribute("user", new User("normal_user"));
+        MockHttpServletResponse encodedAdminRes = new MockHttpServletResponse();
+        assertFalse(interceptor.preHandle(encodedAdminReq, encodedAdminRes, new Object()));
+        assertEquals(403, encodedAdminRes.getStatus());
+
         MockHttpServletRequest okReq = new MockHttpServletRequest("GET", "/api/admin/dashboard");
         okReq.setAttribute("user", new User("admin_user"));
         MockHttpServletResponse okRes = new MockHttpServletResponse();

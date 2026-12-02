@@ -185,10 +185,11 @@ public class SocialIdentityService {
         if (birthday == null) {
             return null;
         }
+        java.time.ZoneId appZone = java.time.ZoneId.of("Asia/Shanghai");
         java.time.LocalDate birthDate = birthday instanceof java.sql.Date sqlDate
                 ? sqlDate.toLocalDate()
-                : birthday.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
-        java.time.LocalDate today = java.time.LocalDate.now();
+                : birthday.toInstant().atZone(appZone).toLocalDate();
+        java.time.LocalDate today = java.time.LocalDate.now(appZone);
         if (birthDate.isAfter(today)) {
             return null;
         }

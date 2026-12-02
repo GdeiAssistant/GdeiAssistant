@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 
@@ -27,10 +28,10 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String uri = request.getRequestURI();
-        String contextPath = request.getContextPath();
-        String path = (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath))
-                ? uri.substring(contextPath.length()) : uri;
+        String path = UrlPathHelper.defaultInstance.getLookupPathForRequest(request);
+        if (path == null || path.isEmpty()) {
+            path = "/";
+        }
 
         RequireRole requireRole = null;
         if (handler instanceof HandlerMethod handlerMethod) {

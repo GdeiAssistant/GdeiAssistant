@@ -152,6 +152,7 @@ class AdminGovernanceUnitTest {
         ModerationReportController reportController = new ModerationReportController(reportService);
         when(reportService.submitReport("admin1", "topic", "9", "spam", "desc")).thenReturn(new ContentReportEntity());
         assertTrue(reportController.submitReport(req, new ModerationReportController.ReportRequest("topic", "9", "spam", "desc")).isSuccess());
+        assertFalse(reportController.submitReport(new MockHttpServletRequest(), new ModerationReportController.ReportRequest("topic", "9", "spam", "desc")).isSuccess());
     }
 
     @Test

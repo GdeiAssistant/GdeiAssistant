@@ -1,6 +1,7 @@
 package cn.gdeiassistant.core.admin.controller;
 
 import cn.gdeiassistant.common.annotation.RateLimit;
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
@@ -38,7 +39,10 @@ public class ModerationReportController {
     public DataJsonResult<ContentReportEntity> submitReport(
             HttpServletRequest request,
             @RequestBody @Validated ReportRequest body) {
-        User user = (User) request.getAttribute("user");
+        Object userAttr = request.getAttribute("user");
+        if (!(userAttr instanceof User user) || user.getUsername() == null || user.getUsername().isBlank()) {
+            return new DataJsonResult<>(false, Messages.get("request.invalid"));
+        }
         ContentReportEntity created = adminReportService.submitReport(
                 user.getUsername(), body.module(), body.targetId(), body.reason(), body.detail()
         );

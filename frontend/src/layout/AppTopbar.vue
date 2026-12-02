@@ -180,11 +180,11 @@ function openPalette() {
   }
 
   .campus-topbar__desktop-title {
-    display: none;
+    display: inline;
   }
 
   .campus-topbar__mobile-title {
-    display: inline;
+    display: none;
   }
 
   .campus-topbar__search-label,

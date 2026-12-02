@@ -7,14 +7,20 @@ const { toasts } = useToast()
 
 <template>
   <Teleport to="body">
-    <div class="toast-stack">
+    <div class="toast-stack" aria-live="polite" aria-atomic="false">
       <TransitionGroup
         enter-active-class="toast-enter-active"
         leave-active-class="toast-leave-active"
         enter-from-class="toast-enter-from"
         leave-to-class="toast-leave-to"
       >
-        <div v-for="t in toasts" :key="t.id" class="toast-item" :class="`toast-item--${t.type}`">
+        <div
+          v-for="t in toasts"
+          :key="t.id"
+          class="toast-item"
+          :class="`toast-item--${t.type}`"
+          :role="t.type === 'error' ? 'alert' : 'status'"
+        >
           <Check v-if="t.type === 'success'" class="toast-icon toast-icon--success size-4 shrink-0" />
           <X v-else-if="t.type === 'error'" class="toast-icon toast-icon--error size-4 shrink-0" />
           <Loader2 v-else-if="t.type === 'loading'" class="toast-icon toast-icon--loading size-4 shrink-0 animate-spin" />

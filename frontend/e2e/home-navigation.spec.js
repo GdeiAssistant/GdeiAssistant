@@ -8,7 +8,7 @@ for (const width of [320, 390, 1280]) {
       localStorage.setItem('locale', 'zh-CN')
     })
     await page.goto('/login')
-    await page.locator('input[type="checkbox"]').check()
+    await page.locator('input[type="checkbox"]').first().check()
     await page.getByRole('button', { name: '登录', exact: true }).click()
     await expect(page).toHaveURL(/\/home$/)
 

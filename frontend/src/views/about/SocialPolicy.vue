@@ -34,12 +34,12 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <div class="policy-notice policy-notice--important px-4 py-3 mb-5 text-sm leading-relaxed">
             <p class="!mb-2"><strong>适用范围：</strong>本准则适用于普通社区内容、二手交易、失物招领、快递代取、评论互动、资料页展示以及投诉举报、申诉等相关行为。</p>
             <p class="!mb-2"><strong>隐私提醒：</strong>证件、学生卡、取件码、地址、手机号、邮箱、聊天记录和其他个人信息应最小化展示，通常建议通过私密渠道沟通，不要在公开页面发布完整信息。</p>
-            <p class="!mb-0"><strong>本次修订说明：</strong>本次修订内容将自生效日期起适用；生效日前仍适用修订前版本。生效后继续使用社区或相关功能的，视为您已阅读并接受修订后的规则；属于重大变化需要单独同意的，以 <a href="/agreement">《用户协议》</a> 第 10.2 条所列情形为准，平台将依法取得您的单独同意或重新同意。</p>
+            <p class="!mb-0"><strong>本次修订说明：</strong>本次修订内容将自生效日期起适用；生效日前仍适用修订前版本。生效后继续使用社区或相关功能的，视为您已阅读并接受修订后的规则；属于重大变化需要单独同意的，以 <router-link to="/agreement">《用户协议》</router-link> 第 10.2 条所列情形为准，平台将依法取得您的单独同意或重新同意。</p>
           </div>
 
           <h3>第一条 社区定位与专项规则</h3>
           <p><strong>1.1</strong> 本准则适用于广东二师助手社区及相关功能。平台不对所有内容进行事前人工审核，也不当然对用户间线下行为承担保证责任。</p>
-          <p><strong>1.2</strong> 二手交易、失物招领、快递代取另有专项规则，分别详见 <a href="/policy/secondhand">《二手交易规则》</a>、<a href="/policy/lostandfound">《失物招领规则》</a>、<a href="/policy/errand">《快递代取规则》</a>。</p>
+          <p><strong>1.2</strong> 二手交易、失物招领、快递代取另有专项规则，分别详见 <router-link to="/policy/secondhand">《二手交易规则》</router-link>、<router-link to="/policy/lostandfound">《失物招领规则》</router-link>、<router-link to="/policy/errand">《快递代取规则》</router-link>。</p>
 
           <h3>第二条 倡导内容</h3>
           <ul>
@@ -88,7 +88,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
 
           <h3>第八条 投诉举报与申诉</h3>
           <p><strong>8.1</strong> 如您发现违法违规、诈骗、骚扰、隐私泄露、冒领失物、虚假交易或其他不当内容，可通过应用内“帮助与反馈”或页面公示的其他渠道提交举报。</p>
-          <p><strong>8.2</strong> 涉及侵权投诉与反通知的，请参阅 <a href="/policy/intellectualproperty">《侵权投诉与反通知规则》</a>。</p>
+          <p><strong>8.2</strong> 涉及侵权投诉与反通知的，请参阅 <router-link to="/policy/intellectualproperty">《侵权投诉与反通知规则》</router-link>。</p>
           <p><strong>8.3</strong> 如您对平台依据本准则作出的处理结果存在异议，可提交申诉材料。平台一般情况下将在十五个工作日内结合证据情况处理并反馈；情形复杂需延长的，将向您说明理由。但平台不承诺必然恢复内容或账号权限。</p>
 
           <h3>第九条 规则更新</h3>

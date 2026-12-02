@@ -156,7 +156,8 @@ async function handleSelect(item) {
     topic: targetId ? `/topic/detail/${targetId}` : '/topic/home',
     photograph: targetId ? `/photograph/detail/${targetId}` : '/photograph/home',
     dating: '/dating/center',
-    delivery: targetId ? `/delivery/detail/${targetId}` : '/delivery/home'
+    delivery: targetId ? `/delivery/detail/${targetId}` : '/delivery/home',
+    system: '/user/feedback'
   }
   const path = paths[module]
   if (!path) { loadError.value = true; return }

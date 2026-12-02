@@ -269,7 +269,11 @@
     "editionLabel": "Lingnan Academy · Campus Portal",
     "demoBadge": "Demo Data",
     "demoDescription": "You are in the local demo environment. All data is simulated locally with no real network requests, campus credentials, or authorization required.",
-    "enterDemo": "Enter Demo"
+    "enterDemo": "Enter Demo",
+    "policyConsentLabel": "I have read and agree to the User Agreement and Privacy Policy",
+    "policyConsentRequired": "Please read and agree to the User Agreement and Privacy Policy first",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "libraryPage": {
     "title": "Library",
@@ -1733,5 +1737,9 @@
       "publishing": "Publishing...",
       "publishSuccess": "Posted successfully"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The link you followed may be broken or the page may have moved."
   }
 }

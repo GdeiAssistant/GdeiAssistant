@@ -664,6 +664,18 @@ CREATE TABLE `campus_credential` (
   CONSTRAINT `fk_campus_credential_user` FOREIGN KEY (`user_id`) REFERENCES `app_user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='校园凭证';
 
+DROP TABLE IF EXISTS `user_role`;
+CREATE TABLE `user_role` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `username` varchar(24) NOT NULL COMMENT '校园账号用户名',
+  `role_code` varchar(32) NOT NULL COMMENT '角色编码：SUPER_ADMIN/ADMIN/MODERATOR/OPERATOR',
+  `granted_by` varchar(24) DEFAULT NULL COMMENT '授权人用户名',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '授权时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_role` (`username`, `role_code`),
+  KEY `idx_user_role_code` (`role_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='管理员角色授权表';
+
 BEGIN;
 INSERT INTO `app_user` (`id`, `public_id`, `status`, `created_at`, `updated_at`) VALUES
 (1, '11111111-1111-4111-8111-111111111111', 'ACTIVE', NOW(), NOW()),
@@ -764,9 +776,49 @@ CREATE TABLE `feedback` (
   `content` varchar(500) NOT NULL COMMENT '反馈内容',
   `contact` varchar(100) DEFAULT NULL COMMENT '联系方式（选填）',
   `type` varchar(50) DEFAULT NULL COMMENT '反馈类型',
+  `status` varchar(24) NOT NULL DEFAULT 'PENDING' COMMENT '工单状态：PENDING/IN_PROGRESS/RESOLVED/CLOSED',
+  `handler_username` varchar(24) DEFAULT NULL COMMENT '处理人用户名',
+  `reply_content` varchar(500) DEFAULT NULL COMMENT '处理回复内容',
+  `replied_at` datetime DEFAULT NULL COMMENT '回复时间',
   `create_time` datetime NOT NULL COMMENT '提交时间',
-  PRIMARY KEY (`id`)
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_feedback_status_time` (`status`, `create_time`),
+  KEY `idx_feedback_username` (`username`, `create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='用户帮助与反馈';
+
+DROP TABLE IF EXISTS `content_report`;
+CREATE TABLE `content_report` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '举报ID',
+  `module` varchar(32) NOT NULL COMMENT '所属社区模块：secret/express/marketplace/lostandfound/topic/photograph/delivery/dating',
+  `target_id` varchar(64) NOT NULL COMMENT '被举报对象ID',
+  `reporter_username` varchar(24) NOT NULL COMMENT '举报人用户名',
+  `reason` varchar(64) NOT NULL COMMENT '举报原因分类',
+  `detail` varchar(300) DEFAULT NULL COMMENT '补充说明',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '处理状态：0待处理/1已处置/2已驳回',
+  `handler_username` varchar(24) DEFAULT NULL COMMENT '处理人用户名',
+  `action_taken` varchar(128) DEFAULT NULL COMMENT '处置结果说明',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '举报时间',
+  `handled_at` datetime DEFAULT NULL COMMENT '处理时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_report_status_created` (`status`, `created_at`),
+  KEY `idx_report_target` (`module`, `target_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='社区内容举报表';
+
+DROP TABLE IF EXISTS `user_sanction`;
+CREATE TABLE `user_sanction` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '处罚ID',
+  `username` varchar(24) NOT NULL COMMENT '被处罚用户名',
+  `sanction_type` varchar(16) NOT NULL COMMENT '处罚类型：MUTE/BAN',
+  `reason` varchar(255) NOT NULL COMMENT '处罚原因',
+  `operator_username` varchar(24) NOT NULL COMMENT '操作管理员',
+  `expires_at` datetime DEFAULT NULL COMMENT '到期时间，NULL表示永久',
+  `active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否生效中',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `lifted_at` datetime DEFAULT NULL COMMENT '解除时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_user_sanction_user_active` (`username`, `active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='用户违规处罚记录';
 
 -- ----------------------------
 -- Records of feedback
@@ -1023,5 +1075,20 @@ CREATE TABLE `ip_log` (
   PRIMARY KEY (`id`),
   KEY `idx_ip_log_username_type_time` (`username`, `type`, `time` DESC) COMMENT '支持按用户名+类型分页查询'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+DROP TABLE IF EXISTS `admin_audit_log`;
+CREATE TABLE `admin_audit_log` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '审计日志ID',
+  `operator_username` varchar(24) NOT NULL COMMENT '操作管理员用户名',
+  `action` varchar(64) NOT NULL COMMENT '操作动作标识',
+  `target_module` varchar(32) NOT NULL COMMENT '目标模块',
+  `target_id` varchar(64) DEFAULT NULL COMMENT '目标对象ID',
+  `reason` varchar(255) DEFAULT NULL COMMENT '操作原因或备注',
+  `ip_address` varchar(64) DEFAULT NULL COMMENT '操作IP',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_admin_audit_created` (`created_at` DESC),
+  KEY `idx_admin_audit_operator` (`operator_username`, `created_at` DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='管理后台操作审计日志';
 
 SET FOREIGN_KEY_CHECKS = 1;

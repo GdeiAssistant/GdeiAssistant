@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.module.controller;
 
+import cn.gdeiassistant.common.annotation.RequireRole;
 import cn.gdeiassistant.common.enums.module.CoreModuleEnum;
 import cn.gdeiassistant.common.enums.module.ModuleEnum;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
@@ -25,6 +26,7 @@ public class ModuleController {
      *
      * @return
      */
+    @RequireRole({"SUPER_ADMIN", "OPERATOR"})
     @RequestMapping(value = "/api/module/state", method = RequestMethod.GET)
     public DataJsonResult<String> getModuleState() {
         return new DataJsonResult<>(true, moduleUtils.printModuleStateLog());
@@ -58,6 +60,7 @@ public class ModuleController {
      *
      * @return
      */
+    @RequireRole({"SUPER_ADMIN", "OPERATOR"})
     @RequestMapping(value = "/api/module/core/state", method = RequestMethod.GET)
     public DataJsonResult<String> getCoreModuleState() {
         return new DataJsonResult<>(true, moduleUtils.printCoreModuleStateLog());

@@ -9,19 +9,20 @@ import java.util.List;
 
 public interface ExpressMapper {
 
-    @Select("select e.id,e.username,e.nickname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
+    @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
-            " sum(distinct CASE WHEN eg.result=1 THEN 1 ELSE 0 END) as guess_count" +
+            " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +
             " from express e" +
             " left join express_like el on e.id=el.express_id" +
             " left join express_comment em on e.id=em.express_id" +
             " left join express_guess eg on e.id=eg.express_id" +
-            " group by e.id order by e.id limit #{start},#{size}")
+            " group by e.id order by e.id desc limit #{start},#{size}")
     @Results(id = "express", value = {
             @Result(property = "id", column = "id"),
             @Result(property = "username", column = "username"),
             @Result(property = "nickname", column = "nickname"),
+            @Result(property = "realname", column = "realname"),
             @Result(property = "selfGender", column = "self_gender"),
             @Result(property = "name", column = "name"),
             @Result(property = "content", column = "content"),
@@ -35,10 +36,10 @@ public interface ExpressMapper {
     })
     List<ExpressEntity> selectExpress(@Param("start") int start, @Param("size") int size, @Param("username") String username);
 
-    @Select("select e.id,e.username,e.nickname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
+    @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
-            " sum(distinct CASE WHEN eg.result=1 THEN 1 ELSE 0 END) as guess_count" +
+            " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +
             " from express e" +
             " left join express_like el on e.id=el.express_id" +
             " left join express_comment em on e.id=em.express_id" +
@@ -50,7 +51,7 @@ public interface ExpressMapper {
     @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
-            " sum(distinct CASE WHEN eg.result=1 THEN 1 ELSE 0 END) as guess_count" +
+            " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +
             " from express e" +
             " left join express_like el on e.id=el.express_id" +
             " left join express_comment em on e.id=em.express_id" +
@@ -74,16 +75,16 @@ public interface ExpressMapper {
     })
     ExpressEntity selectExpressById(@Param("id") int id, @Param("username") String username);
 
-    @Select("select e.id,e.username,e.nickname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
+    @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
-            " sum(distinct CASE WHEN eg.result=1 THEN 1 ELSE 0 END) as guess_count" +
+            " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +
             " from express e" +
             " left join express_like el on e.id=el.express_id" +
             " left join express_comment em on e.id=em.express_id" +
             " left join express_guess eg on e.id=eg.express_id" +
             " where e.nickname like concat(concat('%',#{keyword}),'%') or e.name like concat(concat('%',#{keyword}),'%')" +
-            " group by e.id order by e.id limit #{start},#{size}")
+            " group by e.id order by e.id desc limit #{start},#{size}")
     @ResultMap("express")
     List<ExpressEntity> selectExpressByKeyWord(@Param("start") int start, @Param("size") int size, @Param("username") String username, @Param("keyword") String keyword);
 
@@ -111,6 +112,9 @@ public interface ExpressMapper {
 
     @Select("select count(id) from express_guess where express_id=#{expressId} and username=#{username} and result=1")
     Integer selectCorrectExpressGuessRecord(@Param("expressId") int expressId, @Param("username") String username);
+
+    @Select("select count(id) from express_guess where express_id=#{expressId} and username=#{username}")
+    Integer countExpressGuessByUser(@Param("expressId") int expressId, @Param("username") String username);
 
     @Insert("insert into express_guess (express_id,username,result,create_time) values(#{expressId},#{username},#{result},now())")
     void insertExpressGuess(@Param("expressId") int expressId, @Param("username") String username, @Param("result") int result);

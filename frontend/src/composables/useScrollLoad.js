@@ -1,4 +1,4 @@
-import { ref, getCurrentScope, onScopeDispose } from 'vue'
+import { ref, getCurrentScope, onMounted, onScopeDispose } from 'vue'
 
 export function useScrollLoad(fetchDataCallback) {
   const items = ref([])
@@ -11,7 +11,32 @@ export function useScrollLoad(fetchDataCallback) {
   let generation = 0
   let disposed = false
   const error = ref(null)
-  if (getCurrentScope()) onScopeDispose(() => { disposed = true; generation++ })
+
+  const handleWindowScroll = () => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return
+    if (loading.value || finished.value || refreshing.value || error.value) return
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0
+    const clientHeight = window.innerHeight || document.documentElement.clientHeight || 0
+    const scrollHeight = document.documentElement.scrollHeight || 0
+    if (scrollHeight > clientHeight && scrollTop + clientHeight >= scrollHeight - 120) {
+      loadData()
+    }
+  }
+
+  if (getCurrentScope()) {
+    onMounted(() => {
+      if (typeof window !== 'undefined') {
+        window.addEventListener('scroll', handleWindowScroll, { passive: true })
+      }
+    })
+    onScopeDispose(() => {
+      disposed = true
+      generation++
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', handleWindowScroll)
+      }
+    })
+  }
 
   const loadData = async (isRefresh = false) => {
     if (disposed) return

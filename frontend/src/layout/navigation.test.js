@@ -5,6 +5,7 @@ describe('layout navigation i18n', () => {
   const messages = {
     'tab.home': 'Home',
     'tab.info': 'Info',
+    'tab.profile': 'Profile',
     'sidebar.settings': 'Settings',
     'sidebar.about': 'About',
     'profile.title': 'Profile',

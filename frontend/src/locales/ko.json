@@ -1383,7 +1383,11 @@
     "editionLabel": "영남서원 에디션 · 캠퍼스 포털",
     "demoBadge": "데모 데이터",
     "demoDescription": "현재 로컬 데모 환경입니다. 모든 데이터는 로컬 시뮬레이션 데이터이며 실제 네트워크 요청이나 캠퍼스 계정 입력, 동의 절차가 필요하지 않습니다.",
-    "enterDemo": "데모 바로 시작"
+    "enterDemo": "데모 바로 시작",
+    "policyConsentLabel": "이용약관 및 개인정보 처리방침을 읽고 동의합니다",
+    "policyConsentRequired": "먼저 이용약관 및 개인정보 처리방침에 동의해 주세요",
+    "showPassword": "비밀번호 표시",
+    "hidePassword": "비밀번호 숨기기"
   },
   "loginRecord": {
     "clientDevice": "{network} 클라이언트",
@@ -1498,7 +1502,7 @@
   },
   "spare": {
     "campus": {
-      "correspondence": "통신·函수 캠퍼스",
+      "correspondence": "통신·함수 캠퍼스",
       "haizhu": "하이주",
       "huadu": "화두",
       "nanhai": "광둥 경공업 남해 캠퍼스"

@@ -94,6 +94,7 @@ public class ExpressController {
      * @return
      * @throws DataNotExistException
      */
+    @RateLimit(maxRequests = 10, windowSeconds = 60)
     @RequestMapping(value = {"/api/express/{id}/comment"}, method = RequestMethod.POST)
     @RecordIPAddress(type = IPAddressEnum.POST)
     public JsonResult addExpressComment(HttpServletRequest request, @PathVariable("id") Integer id
@@ -104,6 +105,7 @@ public class ExpressController {
     }
 
     @RequestMapping(value = {"/api/express/{id}/guess"}, method = RequestMethod.POST)
+    @RateLimit(maxRequests = 5, windowSeconds = 60)
     @RecordIPAddress(type = IPAddressEnum.POST)
     public DataJsonResult<Boolean> guessExpress(HttpServletRequest request, @PathVariable("id") int id
             , @Validated @NotBlank @Length(min = 1, max = 10) String name) throws DataNotExistException, NoRealNameException, CorrectRecordException {
@@ -112,6 +114,7 @@ public class ExpressController {
         return new DataJsonResult<>(true, result);
     }
 
+    @RateLimit(maxRequests = 20, windowSeconds = 60)
     @RequestMapping(value = {"/api/express/{id}/like"}, method = RequestMethod.POST)
     public JsonResult likeExpress(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
         String sessionId = (String) request.getAttribute("sessionId");

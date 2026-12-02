@@ -66,6 +66,7 @@ function navigate(item) {
 }
 
 function onKeydown(e) {
+  if (!flatList.value.length) return
   if (e.key === 'ArrowDown') {
     e.preventDefault()
     selectedIndex.value = (selectedIndex.value + 1) % flatList.value.length

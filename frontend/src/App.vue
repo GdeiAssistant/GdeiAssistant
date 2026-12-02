@@ -44,7 +44,7 @@ const transitionName = computed(() => {
   min-height: 100vh;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .community-route-shell {
     min-height: 100vh;
     padding-left: 232px;
@@ -56,7 +56,7 @@ const transitionName = computed(() => {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .community-route-shell__sidebar {
     display: none;
   }

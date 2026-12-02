@@ -1383,7 +1383,11 @@
     "editionLabel": "嶺南書院版 · 校園入口",
     "demoBadge": "演示資料",
     "demoDescription": "目前為本地演示環境，所有資料均為模擬資料，不會連線校園網或發送真實請求，無需輸入真實帳號或勾選授權。",
-    "enterDemo": "一鍵進入演示"
+    "enterDemo": "一鍵進入演示",
+    "policyConsentLabel": "我已閱讀並同意《使用者協議》和《隱私權政策》",
+    "policyConsentRequired": "請先閱讀並勾選同意《使用者協議》和《隱私權政策》",
+    "showPassword": "顯示密碼",
+    "hidePassword": "隱藏密碼"
   },
   "loginRecord": {
     "clientDevice": "{network} 客戶端",

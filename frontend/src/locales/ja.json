@@ -1383,7 +1383,11 @@
     "editionLabel": "嶺南書院版 · キャンパスポータル",
     "demoBadge": "デモデータ",
     "demoDescription": "現在はローカルデモ環境です。すべてのデータはローカルで生成されたデモデータであり、学内ネットワークへの接続や実通信は行われません。実際のアカウント入力や同意は不要です。",
-    "enterDemo": "デモを開始"
+    "enterDemo": "デモを開始",
+    "policyConsentLabel": "利用規約とプライバシーポリシーを読み、同意します",
+    "policyConsentRequired": "先に利用規約とプライバシーポリシーに同意してください",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す"
   },
   "loginRecord": {
     "clientDevice": "{network} クライアント",

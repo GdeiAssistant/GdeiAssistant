@@ -39,8 +39,8 @@ public class CampusCredentialService {
     public static final String SCENE_BIND = "BIND";
     public static final String SCENE_QUICK_AUTH = "QUICK_AUTH";
     public static final String SCENE_SETTINGS = "SETTINGS";
-    public static final String DEFAULT_POLICY_DATE = "2026-04-25";
-    public static final String DEFAULT_EFFECTIVE_DATE = "2026-05-11";
+    public static final String DEFAULT_POLICY_DATE = "2026-10-07";
+    public static final String DEFAULT_EFFECTIVE_DATE = "2026-10-14";
     private static final LocalDate DEFAULT_POLICY_LOCAL_DATE = parseConfiguredDate(DEFAULT_POLICY_DATE);
     private static final LocalDate DEFAULT_EFFECTIVE_LOCAL_DATE = parseConfiguredDate(DEFAULT_EFFECTIVE_DATE);
 

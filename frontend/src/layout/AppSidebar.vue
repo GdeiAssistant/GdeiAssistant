@@ -31,7 +31,6 @@ onMounted(async () => {
 })
 
 const navItems = computed(() => createNavItems(t))
-const formattedMessageBadge = computed(() => (props.messageBadge > 99 ? '99+' : String(props.messageBadge)))
 const footerItems = computed(() => createFooterItems(t))
 
 function isActive(path) {
@@ -71,7 +70,7 @@ function avatarInitial() {
           >
             <component :is="item.icon" class="campus-sidebar__icon" />
             <span class="campus-sidebar__label">{{ item.label }}</span>
-            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ formattedMessageBadge }}</span>
+            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ messageBadge }}</span>
           </button>
         </li>
       </ul>

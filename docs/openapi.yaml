@@ -15158,11 +15158,7 @@
             "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "security": [],
         "summary": "检查核心功能模块启用状态",
         "tags": [
           "Module"
@@ -15234,11 +15230,7 @@
             "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "security": [],
         "summary": "检查功能模块启用状态",
         "tags": [
           "Module"

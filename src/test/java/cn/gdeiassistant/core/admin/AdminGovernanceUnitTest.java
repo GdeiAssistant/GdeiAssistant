@@ -121,27 +121,18 @@ class AdminGovernanceUnitTest {
     void adminAndModerationControllersDelegateAndRecordAuditLogs() {
         AdminRoleService roleService = mock(AdminRoleService.class);
         AdminReportService reportService = mock(AdminReportService.class);
-        AdminSanctionService sanctionService = mock(AdminSanctionService.class);
         FeedbackService feedbackService = mock(FeedbackService.class);
         AnnouncementService announcementService = mock(AnnouncementService.class);
         LogDataMapper logDataMapper = mock(LogDataMapper.class);
         AdminAuditLogService auditLogService = new AdminAuditLogService(logDataMapper);
 
         when(roleService.getUserRoles("admin1")).thenReturn(List.of("SUPER_ADMIN"));
-        when(roleService.getUserRoles("peer_mod")).thenReturn(List.of("MODERATOR"));
-        when(roleService.getUserRoles("stu1")).thenReturn(List.of());
-        when(roleService.hasAnyRole("admin1", "SUPER_ADMIN")).thenReturn(true);
-        when(roleService.hasAnyRole("mod1", "SUPER_ADMIN")).thenReturn(false);
         when(reportService.countPendingReports()).thenReturn(2);
         when(feedbackService.countPendingFeedback()).thenReturn(5);
         when(logDataMapper.selectAdminAuditLogPage(0, 20)).thenReturn(List.of(new AdminAuditLogEntity()));
 
-        UserSanctionEntity sanction = new UserSanctionEntity();
-        sanction.setSanctionType("BAN");
-        when(sanctionService.sanctionUser("u2", "BAN", "spam", "admin1")).thenReturn(sanction);
-
         AdminController controller = new AdminController(
-                roleService, reportService, sanctionService, feedbackService, announcementService, auditLogService);
+                roleService, reportService, feedbackService, announcementService, auditLogService);
 
         MockHttpServletRequest req = new MockHttpServletRequest();
         req.setAttribute("user", new User("admin1"));

@@ -9,7 +9,7 @@ public class SettingConstantUtils {
             // "/cron" — removed: cron endpoints now require X-Cron-Secret header authentication
             "/api/auth/login",
             "/api/auth/logout",
-            "/api/module/state/detail",
+            "/api/module",
             "/api/social/realtime",
             "/download",
             "/agreement",

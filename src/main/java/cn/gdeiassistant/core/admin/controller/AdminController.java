@@ -3,15 +3,11 @@ package cn.gdeiassistant.core.admin.controller;
 import cn.gdeiassistant.common.annotation.RequireRole;
 import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.entity.User;
-import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
-import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
-import cn.gdeiassistant.core.admin.pojo.entity.UserSanctionEntity;
 import cn.gdeiassistant.core.admin.service.AdminReportService;
 import cn.gdeiassistant.core.admin.service.AdminRoleService;
-import cn.gdeiassistant.core.admin.service.AdminSanctionService;
 import cn.gdeiassistant.core.feedback.pojo.entity.FeedbackEntity;
 import cn.gdeiassistant.core.feedback.service.FeedbackService;
 import cn.gdeiassistant.core.information.pojo.vo.AnnouncementVO;
@@ -22,7 +18,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,7 +38,6 @@ public class AdminController {
 
     private final AdminRoleService adminRoleService;
     private final AdminReportService adminReportService;
-    private final AdminSanctionService adminSanctionService;
     private final FeedbackService feedbackService;
     private final AnnouncementService announcementService;
     private final AdminAuditLogService adminAuditLogService;
@@ -51,13 +45,11 @@ public class AdminController {
     public AdminController(
             AdminRoleService adminRoleService,
             AdminReportService adminReportService,
-            AdminSanctionService adminSanctionService,
             FeedbackService feedbackService,
             AnnouncementService announcementService,
             AdminAuditLogService adminAuditLogService) {
         this.adminRoleService = adminRoleService;
         this.adminReportService = adminReportService;
-        this.adminSanctionService = adminSanctionService;
         this.feedbackService = feedbackService;
         this.announcementService = announcementService;
         this.adminAuditLogService = adminAuditLogService;

@@ -25,6 +25,13 @@ http.interceptors.response.use(
   },
   (err) => {
     const status = err.response?.status
+    if (status === 401) {
+      localStorage.removeItem(TOKEN_KEY)
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.replace('/login')
+      }
+      return Promise.reject(new Error('登录状态已失效，请重新登录'))
+    }
     const msg = err.response?.data?.message || (status === 403 ? '当前账号无管理后台访问权限' : '请求失败，请检查网络或服务端状态')
     return Promise.reject(new Error(msg))
   }

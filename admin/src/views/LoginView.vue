@@ -185,6 +185,7 @@ async function handleSubmit() {
   font-size: var(--ds-font-body);
   color: var(--c-on-band-muted);
   line-height: 1.7;
+  text-wrap: balance;
 }
 
 .admin-visual__grid {
@@ -227,6 +228,7 @@ async function handleSubmit() {
   margin: 8px 0 0;
   font-size: var(--ds-font-callout);
   color: var(--c-text-2);
+  text-wrap: balance;
 }
 
 .admin-form {

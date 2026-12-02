@@ -229,6 +229,10 @@ async function submitFeedbackReply(id) {
 async function processReport(id, status) {
   const defaultAction = status === 1 ? '已核实并处置违规内容' : '未发现违规，已驳回'
   const actionTaken = (reportActions.value[id] || defaultAction).trim()
+  const confirmMsg = status === 1
+    ? `确认核实并处置举报 #${id}？（处理说明：${actionTaken}）`
+    : `确认驳回举报 #${id}？`
+  if (!window.confirm(confirmMsg)) return
   submitting.value = true
   try {
     await handleReport(id, status, actionTaken)
@@ -259,6 +263,11 @@ async function submitSanction() {
     showToast('请填写目标账号与处罚原因', 'error')
     return
   }
+  const targetUser = sanctionForm.value.username.trim()
+  const typeLabel = sanctionForm.value.sanctionType === 'BAN' ? '封禁' : '禁言'
+  if (!window.confirm(`确认对账号「${targetUser}」执行${typeLabel}处罚？操作将立即生效并写入审计日志。`)) {
+    return
+  }
   submitting.value = true
   try {
     await sanctionUser(
@@ -277,6 +286,7 @@ async function submitSanction() {
 }
 
 async function liftUserSanction(username) {
+  if (!window.confirm(`确认解除账号「${username}」的当前处罚？`)) return
   submitting.value = true
   try {
     await unsanctionUser(username)

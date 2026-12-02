@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,6 +21,7 @@ public class AdminRoleService implements RoleAuthorizationProvider {
 
     private final AdminRoleMapper adminRoleMapper;
     private final Set<String> bootstrapSuperAdmins;
+    private final AtomicBoolean bootstrapCompleted = new AtomicBoolean(false);
 
     public AdminRoleService(
             AdminRoleMapper adminRoleMapper,
@@ -35,14 +37,33 @@ public class AdminRoleService implements RoleAuthorizationProvider {
         }
     }
 
+    /**
+     * 仅在数据库尚无任何 SUPER_ADMIN 记录时一次性物化引导超管到 user_role 表。
+     * 物化后所有鉴权只认数据库记录，确保撤销角色或注销账号后权限可真正收回。
+     */
+    private void ensureBootstrapMaterialized() {
+        if (bootstrapSuperAdmins.isEmpty() || bootstrapCompleted.get()) {
+            return;
+        }
+        synchronized (bootstrapCompleted) {
+            if (bootstrapCompleted.get()) {
+                return;
+            }
+            if (adminRoleMapper.countSuperAdmins() == 0) {
+                for (String username : bootstrapSuperAdmins) {
+                    adminRoleMapper.insertUserRole(username, ROLE_SUPER_ADMIN, "BOOTSTRAP");
+                }
+            }
+            bootstrapCompleted.set(true);
+        }
+    }
+
     public List<String> getUserRoles(String username) {
         if (username == null || username.isBlank()) {
             return Collections.emptyList();
         }
+        ensureBootstrapMaterialized();
         Set<String> roles = new HashSet<>();
-        if (bootstrapSuperAdmins.contains(username)) {
-            roles.add(ROLE_SUPER_ADMIN);
-        }
         List<String> dbRoles = adminRoleMapper.selectRoleCodesByUsername(username);
         if (dbRoles != null) {
             for (String role : dbRoles) {

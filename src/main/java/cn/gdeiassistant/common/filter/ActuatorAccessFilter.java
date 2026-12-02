@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -39,10 +40,10 @@ public class ActuatorAccessFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
-        String uri = request.getRequestURI();
-        String contextPath = request.getContextPath();
-        String path = (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath))
-                ? uri.substring(contextPath.length()) : uri;
+        String path = UrlPathHelper.defaultInstance.getLookupPathForRequest(request);
+        if (path == null || path.isEmpty()) {
+            path = "/";
+        }
 
         if (!path.startsWith("/actuator")) {
             filterChain.doFilter(request, response);

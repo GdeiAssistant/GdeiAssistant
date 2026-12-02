@@ -75,6 +75,9 @@ public interface ExpressMapper {
     })
     ExpressEntity selectExpressById(@Param("id") int id, @Param("username") String username);
 
+    @Select("select id from express where id=#{id} for update")
+    Integer lockExpressById(@Param("id") int id);
+
     @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +

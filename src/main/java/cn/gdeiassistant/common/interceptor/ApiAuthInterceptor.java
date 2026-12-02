@@ -6,6 +6,7 @@ import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.util.UrlPathHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -51,11 +52,8 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String uri = request.getRequestURI();
-        String contextPath = request.getContextPath();
-        String path = (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath))
-                ? uri.substring(contextPath.length()) : uri;
-        if (path.isEmpty()) {
+        String path = UrlPathHelper.defaultInstance.getLookupPathForRequest(request);
+        if (path == null || path.isEmpty()) {
             path = "/";
         }
 

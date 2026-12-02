@@ -43,21 +43,29 @@ import static org.mockito.Mockito.*;
 class AdminGovernanceUnitTest {
 
     @Test
-    void adminRoleServiceResolvesBootstrapAndDatabaseRoles() {
+    void adminRoleServiceMaterializesBootstrapOnceAndAllowsRevocation() {
         AdminRoleMapper mapper = mock(AdminRoleMapper.class);
-        when(mapper.selectRoleCodesByUsername("root_admin")).thenReturn(List.of("moderator"));
+        when(mapper.countSuperAdmins()).thenReturn(0);
+        when(mapper.selectRoleCodesByUsername("root_admin"))
+                .thenReturn(List.of("SUPER_ADMIN"))
+                .thenReturn(List.of());
         when(mapper.selectRoleCodesByUsername("mod_user")).thenReturn(List.of("moderator"));
 
         AdminRoleService service = new AdminRoleService(mapper, "root_admin");
         assertTrue(service.hasAnyRole("root_admin", "OPERATOR"));
+        verify(mapper, times(1)).insertUserRole("root_admin", "SUPER_ADMIN", "BOOTSTRAP");
+
+        // 撤销或注销后数据库无记录，不再凭环境变量永久放行
+        service.revokeRole("root_admin", "super_admin");
+        verify(mapper).deleteUserRole("root_admin", "SUPER_ADMIN");
+        assertFalse(service.hasAnyRole("root_admin", "OPERATOR"));
+
         assertTrue(service.hasAnyRole("mod_user", "MODERATOR"));
         assertFalse(service.hasAnyRole("mod_user", "OPERATOR"));
         assertFalse(service.hasAnyRole("", "ADMIN"));
 
         service.grantRole("u1", "operator", "root_admin");
         verify(mapper).insertUserRole("u1", "OPERATOR", "root_admin");
-        service.revokeRole("u1", "operator");
-        verify(mapper).deleteUserRole("u1", "OPERATOR");
     }
 
     @Test

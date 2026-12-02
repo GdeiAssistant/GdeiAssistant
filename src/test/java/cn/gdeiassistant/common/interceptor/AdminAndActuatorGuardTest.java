@@ -52,6 +52,14 @@ class AdminAndActuatorGuardTest {
         assertFalse(interceptor.preHandle(postReq, postRes, new Object()));
         assertEquals(403, postRes.getStatus());
 
+        // 百分号编码绕过也必须被拦截
+        MockHttpServletRequest encodedPostReq = new MockHttpServletRequest("POST", "/api/%65xpress/1/comment");
+        encodedPostReq.setAttribute("sessionId", "s1");
+        encodedPostReq.setAttribute("user", new User("muted_user"));
+        MockHttpServletResponse encodedPostRes = new MockHttpServletResponse();
+        assertFalse(interceptor.preHandle(encodedPostReq, encodedPostRes, new Object()));
+        assertEquals(403, encodedPostRes.getStatus());
+
         MockHttpServletRequest getReq = new MockHttpServletRequest("GET", "/api/secret/1");
         getReq.setAttribute("sessionId", "s1");
         getReq.setAttribute("user", new User("muted_user"));
@@ -75,6 +83,12 @@ class AdminAndActuatorGuardTest {
         MockHttpServletResponse anonRes = new MockHttpServletResponse();
         filter.doFilter(anonMetrics, anonRes, chain);
         assertEquals(403, anonRes.getStatus());
+
+        // 百分号编码路径变体不能绕过 Actuator 访问保护
+        MockHttpServletRequest encodedMetrics = new MockHttpServletRequest("GET", "/%61ctuator/metrics");
+        MockHttpServletResponse encodedRes = new MockHttpServletResponse();
+        filter.doFilter(encodedMetrics, encodedRes, chain);
+        assertEquals(403, encodedRes.getStatus());
 
         MockHttpServletRequest secretMetrics = new MockHttpServletRequest("GET", "/actuator/metrics");
         secretMetrics.addHeader("X-Cron-Secret", "secret-123");

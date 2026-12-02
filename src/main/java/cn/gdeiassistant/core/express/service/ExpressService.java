@@ -149,6 +149,8 @@ public class ExpressService {
     @Transactional(value = "appTransactionManager", rollbackFor = Exception.class)
     public boolean guessExpress(int expressId, String sessionId, String name) throws NoRealNameException, DataNotExistException, CorrectRecordException {
         User user = userCertificateService.getUserLoginCertificate(sessionId);
+        // 在事务内对表白行加悲观行锁，串行化同一表白的并发猜名字校验与写入，防止突破 5 次上限
+        expressMapper.lockExpressById(expressId);
         ExpressEntity entity = expressMapper.selectExpressById(expressId, user.getUsername());
         if (entity == null) {
             throw new DataNotExistException(Messages.get("express.confessionMissing"));

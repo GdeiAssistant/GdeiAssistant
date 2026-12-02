@@ -177,6 +177,11 @@ async function refreshCurrentTab() {
   }
 }
 
+function onFilterChange() {
+  pageStart.value = 0
+  refreshCurrentTab()
+}
+
 async function switchTab(tabId) {
   activeTab.value = tabId
   pageStart.value = 0
@@ -442,7 +447,7 @@ onMounted(loadInitial)
         <section v-if="activeTab === 'reports'" class="section">
           <div class="toolbar">
             <span class="toolbar__count">共 <strong class="tabular-num">{{ reports.length }}</strong> 条记录</span>
-            <select v-model="reportFilter" class="select" aria-label="举报状态筛选" @change="refreshCurrentTab">
+            <select v-model="reportFilter" class="select" aria-label="举报状态筛选" @change="onFilterChange">
               <option :value="0">仅看待处理</option>
               <option :value="1">已处置</option>
               <option :value="2">已驳回</option>
@@ -466,7 +471,7 @@ onMounted(loadInitial)
         <section v-if="activeTab === 'feedback'" class="section">
           <div class="toolbar">
             <span class="toolbar__count">共 <strong class="tabular-num">{{ feedbacks.length }}</strong> 条工单</span>
-            <select v-model="feedbackFilter" class="select" aria-label="反馈状态筛选" @change="refreshCurrentTab">
+            <select v-model="feedbackFilter" class="select" aria-label="反馈状态筛选" @change="onFilterChange">
               <option value="">全部状态</option>
               <option value="PENDING">待处理</option>
               <option value="RESOLVED">已解决</option>

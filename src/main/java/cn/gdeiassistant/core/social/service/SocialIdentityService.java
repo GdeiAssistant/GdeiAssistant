@@ -142,11 +142,42 @@ public class SocialIdentityService {
 
     private static boolean flag(Object value) { return Boolean.TRUE.equals(value) || value instanceof Number n && n.intValue() != 0; }
 
-    private static String joinRegion(String region, String state, String city) {
+    private static String joinRegion(String regionCode, String stateCode, String cityCode) {
         java.util.List<String> parts = new java.util.ArrayList<>(3);
-        if (region != null && !region.isBlank()) parts.add(region.trim());
-        if (state != null && !state.isBlank()) parts.add(state.trim());
-        if (city != null && !city.isBlank()) parts.add(city.trim());
+        cn.gdeiassistant.common.pojo.entity.Region region = regionCode != null && !regionCode.isBlank()
+                ? cn.gdeiassistant.common.tools.utils.LocationUtils.getRegionMap().get(regionCode.trim())
+                : null;
+        if (region != null) {
+            String regionName = (region.getAliasesName() != null && !region.getAliasesName().isBlank())
+                    ? region.getAliasesName() : region.getName();
+            if (regionName != null && !regionName.isBlank()) {
+                parts.add(regionName.trim());
+            }
+            cn.gdeiassistant.common.pojo.entity.State state = (stateCode != null && !stateCode.isBlank() && region.getStateMap() != null)
+                    ? region.getStateMap().get(stateCode.trim())
+                    : null;
+            if (state != null) {
+                String stateName = (state.getAliasesName() != null && !state.getAliasesName().isBlank())
+                        ? state.getAliasesName() : state.getName();
+                if (stateName != null && !stateName.isBlank() && !parts.contains(stateName.trim())) {
+                    parts.add(stateName.trim());
+                }
+                cn.gdeiassistant.common.pojo.entity.City city = (cityCode != null && !cityCode.isBlank() && state.getCityMap() != null)
+                        ? state.getCityMap().get(cityCode.trim())
+                        : null;
+                if (city != null) {
+                    String cityName = (city.getAliasesName() != null && !city.getAliasesName().isBlank())
+                            ? city.getAliasesName() : city.getName();
+                    if (cityName != null && !cityName.isBlank() && !parts.contains(cityName.trim())) {
+                        parts.add(cityName.trim());
+                    }
+                }
+            }
+            return parts.isEmpty() ? null : String.join(" ", parts);
+        }
+        if (regionCode != null && !regionCode.isBlank()) parts.add(regionCode.trim());
+        if (stateCode != null && !stateCode.isBlank()) parts.add(stateCode.trim());
+        if (cityCode != null && !cityCode.isBlank()) parts.add(cityCode.trim());
         return parts.isEmpty() ? null : String.join(" ", parts);
     }
 
@@ -154,7 +185,9 @@ public class SocialIdentityService {
         if (birthday == null) {
             return null;
         }
-        java.time.LocalDate birthDate = birthday.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+        java.time.LocalDate birthDate = birthday instanceof java.sql.Date sqlDate
+                ? sqlDate.toLocalDate()
+                : birthday.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
         java.time.LocalDate today = java.time.LocalDate.now();
         if (birthDate.isAfter(today)) {
             return null;

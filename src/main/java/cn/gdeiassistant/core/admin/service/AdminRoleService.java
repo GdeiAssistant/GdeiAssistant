@@ -3,6 +3,8 @@ package cn.gdeiassistant.core.admin.service;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
 import cn.gdeiassistant.core.admin.mapper.AdminRoleMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -40,10 +42,11 @@ public class AdminRoleService implements RoleAuthorizationProvider {
     }
 
     /**
-     * 仅在数据库从未完成过引导初始化且尚无 SUPER_ADMIN 时一次性物化引导超管，并写入持久化完成标记。
-     * 物化后即使撤销或注销所有超管并重启服务，也不会再次按环境变量恢复权限。
+     * 仅在应用启动完成且数据库从未完成引导初始化时一次性物化引导超管，并写入持久化完成标记。
+     * 避免在 GET 鉴权查询路径上执行写操作，且撤销或注销所有超管并重启后不会重新恢复权限。
      */
-    private void ensureBootstrapMaterialized() {
+    @EventListener(ApplicationReadyEvent.class)
+    public void bootstrapSuperAdminsOnStartup() {
         if (bootstrapSuperAdmins.isEmpty() || bootstrapCompleted.get()) {
             return;
         }
@@ -67,7 +70,6 @@ public class AdminRoleService implements RoleAuthorizationProvider {
         if (username == null || username.isBlank() || BOOTSTRAP_MARKER_USER.equals(username)) {
             return Collections.emptyList();
         }
-        ensureBootstrapMaterialized();
         Set<String> roles = new HashSet<>();
         List<String> dbRoles = adminRoleMapper.selectRoleCodesByUsername(username);
         if (dbRoles != null) {

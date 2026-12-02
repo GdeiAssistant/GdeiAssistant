@@ -76,6 +76,17 @@ class AdminAndActuatorGuardTest {
         deleteOrderReq.setAttribute("sessionId", "s1");
         deleteOrderReq.setAttribute("user", new User("muted_user"));
         assertTrue(interceptor.preHandle(deleteOrderReq, new MockHttpServletResponse(), new Object()));
+
+        // 被禁言用户仍可检索失物招领及标记会话已读
+        MockHttpServletRequest searchLostReq = new MockHttpServletRequest("POST", "/api/lostandfound/lostitem/type/0/start/0");
+        searchLostReq.setAttribute("sessionId", "s1");
+        searchLostReq.setAttribute("user", new User("muted_user"));
+        assertTrue(interceptor.preHandle(searchLostReq, new MockHttpServletResponse(), new Object()));
+
+        MockHttpServletRequest markReadReq = new MockHttpServletRequest("PUT", "/api/social/conversations/10/read");
+        markReadReq.setAttribute("sessionId", "s1");
+        markReadReq.setAttribute("user", new User("muted_user"));
+        assertTrue(interceptor.preHandle(markReadReq, new MockHttpServletResponse(), new Object()));
     }
 
     @Test

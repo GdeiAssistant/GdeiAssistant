@@ -3,9 +3,9 @@ package cn.gdeiassistant.core.admin.controller;
 import cn.gdeiassistant.common.annotation.RequireRole;
 import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
-import cn.gdeiassistant.common.tools.utils.Messages;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import cn.gdeiassistant.core.admin.pojo.entity.UserSanctionEntity;
@@ -251,14 +251,8 @@ public class AdminController {
         return new DataJsonResult<>(true, adminSanctionService.querySanctions(username, activeOnly, safeStart, safeSize));
     }
 
-    @RequireRole({"SUPER_ADMIN", "MODERATOR"})
-    @PostMapping("/users/{username}/sanction")
-    public DataJsonResult<UserSanctionEntity> sanctionUser(
-            HttpServletRequest request,
-            @PathVariable("username") String username,
-            @RequestBody @Validated SanctionRequest body) {
-        String operator = currentOperator(request);
-        String targetUsername = username == null ? "" : username.trim();
+    private String validateSanctionTarget(String operator, String rawUsername) {
+        String targetUsername = rawUsername == null ? "" : rawUsername.trim();
         if (targetUsername.isEmpty() || operator.equals(targetUsername)) {
             throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
@@ -270,6 +264,17 @@ public class AdminController {
         if (!targetRoles.isEmpty() && !operatorIsSuperAdmin) {
             throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
+        return targetUsername;
+    }
+
+    @RequireRole({"SUPER_ADMIN", "MODERATOR"})
+    @PostMapping("/users/{username}/sanction")
+    public DataJsonResult<UserSanctionEntity> sanctionUser(
+            HttpServletRequest request,
+            @PathVariable("username") String username,
+            @RequestBody @Validated SanctionRequest body) {
+        String operator = currentOperator(request);
+        String targetUsername = validateSanctionTarget(operator, username);
         UserSanctionEntity entity = adminSanctionService.sanctionUser(
                 targetUsername, body.sanctionType(), body.reason(), operator
         );
@@ -290,12 +295,13 @@ public class AdminController {
             HttpServletRequest request,
             @PathVariable("username") String username) {
         String operator = currentOperator(request);
-        adminSanctionService.liftSanction(username);
+        String targetUsername = validateSanctionTarget(operator, username);
+        adminSanctionService.liftSanction(targetUsername);
         adminAuditLogService.record(
                 operator,
                 "UNSANCTION_USER",
                 "user",
-                username,
+                targetUsername,
                 "解除账号处罚",
                 clientIp(request)
         );

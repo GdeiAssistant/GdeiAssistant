@@ -176,6 +176,10 @@ class AdminGovernanceUnitTest {
                 () -> controller.sanctionUser(modReq, " admin1", new AdminController.SanctionRequest("BAN", "trimmed-bypass")));
         assertThrows(IllegalArgumentException.class,
                 () -> controller.sanctionUser(modReq, "peer_mod", new AdminController.SanctionRequest("BAN", "peer")));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.unsanctionUser(modReq, "mod1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.unsanctionUser(modReq, "peer_mod"));
 
         verify(logDataMapper, atLeast(6)).insertAdminAuditLog(any(AdminAuditLogEntity.class));
 

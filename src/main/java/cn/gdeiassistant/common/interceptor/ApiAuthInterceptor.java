@@ -103,8 +103,10 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
                 || "OPTIONS".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method)) {
             return false;
         }
-        // 允许被禁言用户完成已接单的跑腿履约，避免阻塞交易另一方
-        if (path.startsWith("/api/delivery/trade/") && path.endsWith("/finishtrade")) {
+        // 允许被禁言用户完成已接单跑腿履约、查询失物招领及标记私信已读（非发布/互动写入）
+        if ((path.startsWith("/api/delivery/trade/") && path.endsWith("/finishtrade"))
+                || path.startsWith("/api/lostandfound/lostitem/type/")
+                || (path.startsWith("/api/social/conversations/") && path.endsWith("/read"))) {
             return false;
         }
         for (String prefix : COMMUNITY_WRITE_PREFIXES) {

@@ -40,6 +40,7 @@
    4. `upgrade-2026-10-05-social-messaging.sql`（`gdeiassistant`：迁移 `app_user`/`campus_credential` 并创建社交与私信表）
    5. `upgrade-2026-10-06-chat-image-messaging.sql`（`gdeiassistant`：为 `chat_message` 增加图片私信列）
    6. `upgrade-2026-10-08-announcement-read.sql`（`gdeiassistant_data`：公告已读记录表）
+   7. `upgrade-2026-12-admin-governance.sql`（`gdeiassistant` / `gdeiassistant_log`：管理员角色、举报、处罚、审计日志表及 `feedback` 工单列与索引）
 3. **注意事项**：
    - 若点赞表存在历史重复记录，社交升级脚本会输出 `REVIEW_REQUIRED` 并跳过对应唯一键，需先核查清理重复数据再补加唯一约束。
    - **TiDB Cloud**：迁移前先创建隔离数据分支，确认开启 `SET GLOBAL tidb_enable_check_constraint=ON` 且与 `@@session.foreign_key_checks` 均为 `1`（TiDB 默认关闭 CHECK 约束）。

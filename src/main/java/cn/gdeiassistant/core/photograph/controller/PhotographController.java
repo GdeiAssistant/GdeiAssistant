@@ -96,6 +96,7 @@ public class PhotographController {
         return new DataJsonResult<>(true, list);
     }
 
+    @RateLimit(maxRequests = 10, windowSeconds = 60)
     @RequestMapping(value = {"/api/photograph/{id}/comment"}, method = RequestMethod.POST)
     @RecordIPAddress(type = IPAddressEnum.POST)
     public JsonResult addPhotographComment(HttpServletRequest request, @PathVariable("id") Integer id
@@ -167,6 +168,7 @@ public class PhotographController {
         return new JsonResult(true);
     }
 
+    @RateLimit(maxRequests = 20, windowSeconds = 60)
     @RequestMapping(value = {"/api/photograph/{id}/like"}, method = RequestMethod.POST)
     public JsonResult likePhotograph(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
         photographService.likePhotograph(id, (String) request.getAttribute("sessionId"));

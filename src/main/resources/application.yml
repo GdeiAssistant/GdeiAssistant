@@ -559,3 +559,7 @@ outbound:
     connect-timeout-ms: ${OUTBOUND_HTTP_CONNECT_TIMEOUT_MS:3000}
     read-timeout-ms: ${OUTBOUND_HTTP_READ_TIMEOUT_MS:6000}
     provider-budget-ms: ${OUTBOUND_PROVIDER_BUDGET_MS:15000}
+
+gdeiassistant:
+  authentication:
+    enabled: ${AUTHENTICATION_ENABLED:false}

@@ -142,20 +142,96 @@ public class SocialIdentityService {
 
     private static boolean flag(Object value) { return Boolean.TRUE.equals(value) || value instanceof Number n && n.intValue() != 0; }
 
+    private static String joinRegion(String regionCode, String stateCode, String cityCode) {
+        java.util.List<String> parts = new java.util.ArrayList<>(3);
+        cn.gdeiassistant.common.pojo.entity.Region region = regionCode != null && !regionCode.isBlank()
+                ? cn.gdeiassistant.common.tools.utils.LocationUtils.getRegionMap().get(regionCode.trim())
+                : null;
+        if (region != null) {
+            String regionName = (region.getAliasesName() != null && !region.getAliasesName().isBlank())
+                    ? region.getAliasesName() : region.getName();
+            if (regionName != null && !regionName.isBlank()) {
+                parts.add(regionName.trim());
+            }
+            cn.gdeiassistant.common.pojo.entity.State state = (stateCode != null && !stateCode.isBlank() && region.getStateMap() != null)
+                    ? region.getStateMap().get(stateCode.trim())
+                    : null;
+            if (state != null) {
+                String stateName = (state.getAliasesName() != null && !state.getAliasesName().isBlank())
+                        ? state.getAliasesName() : state.getName();
+                if (stateName != null && !stateName.isBlank() && !parts.contains(stateName.trim())) {
+                    parts.add(stateName.trim());
+                }
+                cn.gdeiassistant.common.pojo.entity.City city = (cityCode != null && !cityCode.isBlank() && state.getCityMap() != null)
+                        ? state.getCityMap().get(cityCode.trim())
+                        : null;
+                if (city != null) {
+                    String cityName = (city.getAliasesName() != null && !city.getAliasesName().isBlank())
+                            ? city.getAliasesName() : city.getName();
+                    if (cityName != null && !cityName.isBlank() && !parts.contains(cityName.trim())) {
+                        parts.add(cityName.trim());
+                    }
+                }
+            }
+            return parts.isEmpty() ? null : String.join(" ", parts);
+        }
+        if (regionCode != null && !regionCode.isBlank()) parts.add(regionCode.trim());
+        if (stateCode != null && !stateCode.isBlank()) parts.add(stateCode.trim());
+        if (cityCode != null && !cityCode.isBlank()) parts.add(cityCode.trim());
+        return parts.isEmpty() ? null : String.join(" ", parts);
+    }
+
+    private static Integer computeAge(java.util.Date birthday) {
+        if (birthday == null) {
+            return null;
+        }
+        java.time.ZoneId appZone = java.time.ZoneId.of("Asia/Shanghai");
+        java.time.LocalDate birthDate = birthday instanceof java.sql.Date sqlDate
+                ? sqlDate.toLocalDate()
+                : birthday.toInstant().atZone(appZone).toLocalDate();
+        java.time.LocalDate today = java.time.LocalDate.now(appZone);
+        if (birthDate.isAfter(today)) {
+            return null;
+        }
+        return java.time.Period.between(birthDate, today).getYears();
+    }
+
     public SocialUserDTO buildSocialUser(CampusAccountView viewer, CampusAccountView target) {
         SocialUserDTO dto = new SocialUserDTO();
         dto.setId(target.getPublicId());
         ProfileEntity profile = target.getUsername() == null ? null : profileMapper.selectUserProfile(target.getUsername());
         dto.setNickname(profile != null && profile.getNickname() != null ? profile.getNickname() : "用户");
         PrivacyEntity privacy = target.getUsername() == null ? null : privacyMapper.selectPrivacy(target.getUsername());
-        // 简介隐私缺失不能默认公开
-        boolean introOpen = viewer.getId().equals(target.getId())
-                || (privacy != null && Boolean.TRUE.equals(privacy.getIntroductionOpen()));
+        boolean isSelf = viewer.getId().equals(target.getId());
+        // 简介与各项扩展资料隐私缺失时均不能默认公开
+        boolean introOpen = isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getIntroductionOpen()));
         if (introOpen && target.getUsername() != null) {
             Introduction introduction = profileMapper.selectUserIntroduction(target.getUsername());
             if (introduction != null && introduction.getIntroductionContent() != null
                     && !introduction.getIntroductionContent().isBlank()) {
                 dto.setIntroduction(introduction.getIntroductionContent());
+            }
+        }
+        if (profile != null) {
+            if (isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getFacultyOpen()))) {
+                dto.setFaculty(profile.getFaculty());
+            }
+            if (isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getMajorOpen()))) {
+                if (profile.getMajor() != null && !profile.getMajor().isBlank()) {
+                    dto.setMajor(profile.getMajor().trim());
+                }
+            }
+            if (isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getEnrollmentOpen()))) {
+                dto.setEnrollment(profile.getEnrollment());
+            }
+            if (isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getLocationOpen()))) {
+                dto.setLocation(joinRegion(profile.getLocationRegion(), profile.getLocationState(), profile.getLocationCity()));
+            }
+            if (isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getHometownOpen()))) {
+                dto.setHometown(joinRegion(profile.getHometownRegion(), profile.getHometownState(), profile.getHometownCity()));
+            }
+            if (isSelf || (privacy != null && Boolean.TRUE.equals(privacy.getAgeOpen()))) {
+                dto.setAge(computeAge(profile.getBirthday()));
             }
         }
         dto.setAvatarUrl("/api/social/users/" + target.getPublicId() + "/avatar");

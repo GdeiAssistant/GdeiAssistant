@@ -215,6 +215,9 @@ public class MarketplaceController {
     @RequestMapping(value = {"/api/marketplace/item/state/{id}"}, method = RequestMethod.POST)
     public JsonResult updateItemState(HttpServletRequest request, @PathVariable("id") int id,
             @Validated @Range(min = 0, max = 2) int state) throws Exception {
+        if (state < 0 || state > 2) {
+            return failure(request, "请求参数不合法");
+        }
         String sessionId = (String) request.getAttribute("sessionId");
         marketplaceService.updateItemState(sessionId, id, state);
         return new JsonResult(true);

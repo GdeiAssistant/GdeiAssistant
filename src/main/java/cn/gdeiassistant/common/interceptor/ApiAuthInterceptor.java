@@ -1,11 +1,17 @@
 package cn.gdeiassistant.common.interceptor;
 
+import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
+import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.util.UrlPathHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 
 /**
@@ -15,10 +21,29 @@ import java.util.List;
 public class ApiAuthInterceptor implements HandlerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(ApiAuthInterceptor.class);
+    private static final List<String> COMMUNITY_WRITE_PREFIXES = List.of(
+            "/api/secret", "/api/express", "/api/marketplace", "/api/lostandfound",
+            "/api/topic", "/api/photograph", "/api/delivery", "/api/dating", "/api/social/conversations"
+    );
     private final List<String> exceptionList;
+    private RoleAuthorizationProvider roleAuthorizationProvider;
+    private UserSanctionProvider userSanctionProvider;
+    private String actuatorSecret;
 
     public ApiAuthInterceptor(List<String> exceptionList) {
         this.exceptionList = exceptionList;
+    }
+
+    public void setRoleAuthorizationProvider(RoleAuthorizationProvider roleAuthorizationProvider) {
+        this.roleAuthorizationProvider = roleAuthorizationProvider;
+    }
+
+    public void setUserSanctionProvider(UserSanctionProvider userSanctionProvider) {
+        this.userSanctionProvider = userSanctionProvider;
+    }
+
+    public void setActuatorSecret(String actuatorSecret) {
+        this.actuatorSecret = actuatorSecret;
     }
 
     @Override
@@ -27,12 +52,13 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String uri = request.getRequestURI();
-        String contextPath = request.getContextPath();
-        String path = (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath))
-                ? uri.substring(contextPath.length()) : uri;
-        if (path.isEmpty()) {
+        String path = UrlPathHelper.defaultInstance.getLookupPathForRequest(request);
+        if (path == null || path.isEmpty()) {
             path = "/";
+        }
+
+        if (path.startsWith("/actuator")) {
+            return handleActuatorAccess(request, response, path);
         }
 
         for (String prefix : exceptionList) {
@@ -55,8 +81,63 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
                 response.getWriter().close();
                 return false;
             }
+            if (isCommunityWriteRequest(request.getMethod(), path) && userSanctionProvider != null) {
+                Object userAttr = request.getAttribute("user");
+                if (userAttr instanceof User user && userSanctionProvider.isUserMuted(user.getUsername())) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().print("{\"success\":false,\"code\":403,\"message\":\"账号已被禁言，暂时无法发布或互动\",\"errorCode\":\"USER_MUTED\"}");
+                    response.getWriter().flush();
+                    response.getWriter().close();
+                    return false;
+                }
+            }
         }
 
         return true;
+    }
+
+    private boolean isCommunityWriteRequest(String method, String path) {
+        if (method == null || "GET".equalsIgnoreCase(method) || "HEAD".equalsIgnoreCase(method)
+                || "OPTIONS".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method)) {
+            return false;
+        }
+        // 允许被禁言用户完成已接单跑腿履约、查询失物招领及标记私信已读（非发布/互动写入）
+        if ((path.startsWith("/api/delivery/trade/") && path.endsWith("/finishtrade"))
+                || path.startsWith("/api/lostandfound/lostitem/type/")
+                || (path.startsWith("/api/social/conversations/") && path.endsWith("/read"))) {
+            return false;
+        }
+        for (String prefix : COMMUNITY_WRITE_PREFIXES) {
+            if (path.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean handleActuatorAccess(HttpServletRequest request, HttpServletResponse response, String path) throws Exception {
+        if (path.equals("/actuator/health") || path.startsWith("/actuator/health/")) {
+            return true;
+        }
+        String headerSecret = request.getHeader("X-Cron-Secret");
+        if (actuatorSecret != null && !actuatorSecret.isEmpty() && headerSecret != null
+                && MessageDigest.isEqual(
+                        headerSecret.getBytes(StandardCharsets.UTF_8),
+                        actuatorSecret.getBytes(StandardCharsets.UTF_8))) {
+            return true;
+        }
+        Object userAttr = request.getAttribute("user");
+        if (userAttr instanceof User user && roleAuthorizationProvider != null
+                && roleAuthorizationProvider.hasAnyRole(user.getUsername(), "SUPER_ADMIN", "OPERATOR")) {
+            return true;
+        }
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().print("{\"success\":false,\"code\":403,\"message\":\"Forbidden\",\"errorCode\":\"USER_GROUP_NO_ACCESS\"}");
+        response.getWriter().flush();
+        return false;
     }
 }

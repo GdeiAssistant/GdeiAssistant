@@ -1721,6 +1721,30 @@
         },
         "type": "object"
       },
+      "common_pojo_result_DataJsonResult_java_util_List_core_feedback_pojo_entity_FeedbackEntity_": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/core_feedback_pojo_entity_FeedbackEntity"
+            },
+            "type": "array"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "common_pojo_result_DataJsonResult_java_util_List_core_information_pojo_vo_AnnouncementVO_": {
         "properties": {
           "code": {
@@ -2793,6 +2817,48 @@
         ],
         "type": "object"
       },
+      "core_feedback_pojo_entity_FeedbackEntity": {
+        "properties": {
+          "contact": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createTime": {
+            "description": "Configured date/time text in Asia/Shanghai",
+            "type": "string"
+          },
+          "handlerUsername": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "repliedAt": {
+            "description": "Configured date/time text in Asia/Shanghai",
+            "type": "string"
+          },
+          "replyContent": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Configured date/time text in Asia/Shanghai",
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "core_gradequery_pojo_GradeQueryResult": {
         "properties": {
           "firstTermGPA": {
@@ -3726,6 +3792,10 @@
       },
       "core_social_pojo_dto_SocialUserDTO": {
         "properties": {
+          "age": {
+            "format": "int32",
+            "type": "integer"
+          },
           "avatarUrl": {
             "type": "string"
           },
@@ -3734,6 +3804,14 @@
           },
           "canMessage": {
             "type": "boolean"
+          },
+          "enrollment": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "faculty": {
+            "format": "int32",
+            "type": "integer"
           },
           "followerCount": {
             "format": "int32",
@@ -3747,10 +3825,19 @@
             "format": "int32",
             "type": "integer"
           },
+          "hometown": {
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
           "introduction": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "major": {
             "type": "string"
           },
           "messagePermissionReason": {
@@ -9448,6 +9535,102 @@
           }
         ],
         "summary": "提交意见建议反馈表单",
+        "tags": [
+          "Feedback"
+        ]
+      }
+    },
+    "/api/feedback/my": {
+      "get": {
+        "operationId": "FeedbackController_getMyFeedback_get__api_feedback_my",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_util_List_core_feedback_pojo_entity_FeedbackEntity_"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "getMyFeedback",
         "tags": [
           "Feedback"
         ]

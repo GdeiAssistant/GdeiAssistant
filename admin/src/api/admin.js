@@ -27,7 +27,8 @@ http.interceptors.response.use(
   },
   (err) => {
     const status = err.response?.status
-    if (status === 401) {
+    const reqUrl = String(err.config?.url || '')
+    if (status === 401 && !reqUrl.includes('/api/auth/login')) {
       localStorage.removeItem(TOKEN_KEY)
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
         window.location.replace('/login')

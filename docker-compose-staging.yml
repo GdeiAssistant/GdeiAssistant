@@ -111,6 +111,7 @@ services:
       CRON_SECRET: "${CRON_SECRET:?CRON_SECRET is required for staging}"
       ENCRYPT_ENABLE: "true"
       ENCRYPT_PRIVATE_KEY: "${ENCRYPT_PRIVATE_KEY:?ENCRYPT_PRIVATE_KEY is required for staging}"
+      # 仅控制实名认证（KYC）写入入口 /api/authentication/update，不影响账号登录与 /api/admin/** JWT 鉴权
       AUTHENTICATION_ENABLED: "${AUTHENTICATION_ENABLED:-false}"
       GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES: "${GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES:-}"
     restart: unless-stopped

@@ -22,6 +22,7 @@ const {
   getAdminToken,
   setAdminToken,
   clearAdminToken,
+  loginAdmin,
   fetchReportList,
   fetchFeedbackList
 } = await import('./admin.js')
@@ -66,6 +67,19 @@ test('401 response clears stored token and redirects to /login', async () => {
   await assert.rejects(() => fetchReportList(0, 0, 20), /登录状态已失效/)
   assert.equal(getAdminToken(), '')
   assert.equal(replacedUrl, '/login')
+})
+
+test('401 on login preserves backend error message without redirect', async () => {
+  localStorage.clear()
+  replacedUrl = null
+  http.defaults.adapter = async (config) => {
+    const err = new Error('Request failed with status code 401')
+    err.response = { status: 401, data: { message: '账号或密码错误' } }
+    err.config = config
+    throw err
+  }
+  await assert.rejects(() => loginAdmin('admin', 'wrong'), /账号或密码错误/)
+  assert.equal(replacedUrl, null)
 })
 
 test('fetchReportList preserves numeric status 0 and omits empty string status', async () => {

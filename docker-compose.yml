@@ -118,6 +118,7 @@ services:
       MONGO_DATABASE: "${MONGO_DATABASE:-gdeiassistant}"
       SERVER_PORT: 8080
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required}"
+      # 仅控制实名认证（KYC）写入入口 /api/authentication/update，不影响账号登录与 /api/admin/** JWT 鉴权
       AUTHENTICATION_ENABLED: "${AUTHENTICATION_ENABLED:-false}"
       GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES: "${GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES:-}"
     ports:

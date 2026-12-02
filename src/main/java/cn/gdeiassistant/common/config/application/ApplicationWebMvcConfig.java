@@ -5,6 +5,7 @@ import cn.gdeiassistant.common.interceptor.AdminAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.RateLimitInterceptor;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
+import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -38,14 +39,17 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
 
     private final String allowedOriginPatterns;
     private final ObjectProvider<RoleAuthorizationProvider> roleAuthorizationProvider;
+    private final ObjectProvider<UserSanctionProvider> userSanctionProvider;
     private final String cronSecret;
 
     public ApplicationWebMvcConfig(
             @Value("${app.cors.allowed-origin-patterns:}") String allowedOriginPatterns,
             ObjectProvider<RoleAuthorizationProvider> roleAuthorizationProvider,
-            @Value("${cron.secret:}") String cronSecret) {
+            ObjectProvider<UserSanctionProvider> userSanctionProvider,
+            @Value("${app.cron.secret:}") String cronSecret) {
         this.allowedOriginPatterns = allowedOriginPatterns;
         this.roleAuthorizationProvider = roleAuthorizationProvider;
+        this.userSanctionProvider = userSanctionProvider;
         this.cronSecret = cronSecret;
     }
 
@@ -62,6 +66,9 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
         ApiAuthInterceptor interceptor = new ApiAuthInterceptor(apiAuthExceptionList());
         if (roleAuthorizationProvider != null) {
             interceptor.setRoleAuthorizationProvider(roleAuthorizationProvider.getIfAvailable());
+        }
+        if (userSanctionProvider != null) {
+            interceptor.setUserSanctionProvider(userSanctionProvider.getIfAvailable());
         }
         interceptor.setActuatorSecret(cronSecret);
         return interceptor;

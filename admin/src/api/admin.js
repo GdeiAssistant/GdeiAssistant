@@ -16,7 +16,13 @@ http.interceptors.request.use((config) => {
 })
 
 http.interceptors.response.use(
-  (res) => res.data,
+  (res) => {
+    const payload = res.data
+    if (payload && typeof payload === 'object' && payload.success === false) {
+      return Promise.reject(new Error(payload.message || '操作失败'))
+    }
+    return payload
+  },
   (err) => {
     const status = err.response?.status
     const msg = err.response?.data?.message || (status === 403 ? '当前账号无管理后台访问权限' : '请求失败，请检查网络或服务端状态')

@@ -118,6 +118,8 @@ services:
       MONGO_DATABASE: "${MONGO_DATABASE:-gdeiassistant}"
       SERVER_PORT: 8080
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required}"
+      AUTHENTICATION_ENABLED: "${AUTHENTICATION_ENABLED:-false}"
+      GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES: "${GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES:-}"
     ports:
       - "${BACKEND_EXPOSE_PORT:-8080}:8080"
     healthcheck:
@@ -147,8 +149,30 @@ services:
     depends_on:
       - backend
 
+  admin:
+    image: node:24.14.1-alpine
+    container_name: gdeiassistant-admin-development
+    profiles: ["admin"]
+    networks:
+      - gdei-dev
+    env_file:
+      - .env
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5174"
+    volumes:
+      - ./admin:/app
+      - ./frontend/src/styles:/frontend/src/styles:ro
+      - admin-node-modules:/app/node_modules
+    environment:
+      VITE_API_BASE_URL: "${VITE_API_BASE_URL:-}"
+    ports:
+      - "${ADMIN_EXPOSE_PORT:-5174}:5174"
+    depends_on:
+      - backend
+
 volumes:
   mysql-data:
   mongo-data:
   redis-data:
   frontend-node-modules:
+  admin-node-modules:

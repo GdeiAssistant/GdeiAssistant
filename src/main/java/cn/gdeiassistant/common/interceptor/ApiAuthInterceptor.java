@@ -2,6 +2,7 @@ package cn.gdeiassistant.common.interceptor;
 
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
+import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -19,8 +20,13 @@ import java.util.List;
 public class ApiAuthInterceptor implements HandlerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(ApiAuthInterceptor.class);
+    private static final List<String> COMMUNITY_WRITE_PREFIXES = List.of(
+            "/api/secret", "/api/express", "/api/marketplace", "/api/lostandfound",
+            "/api/topic", "/api/photograph", "/api/delivery", "/api/dating", "/api/social/conversations"
+    );
     private final List<String> exceptionList;
     private RoleAuthorizationProvider roleAuthorizationProvider;
+    private UserSanctionProvider userSanctionProvider;
     private String actuatorSecret;
 
     public ApiAuthInterceptor(List<String> exceptionList) {
@@ -29,6 +35,10 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
 
     public void setRoleAuthorizationProvider(RoleAuthorizationProvider roleAuthorizationProvider) {
         this.roleAuthorizationProvider = roleAuthorizationProvider;
+    }
+
+    public void setUserSanctionProvider(UserSanctionProvider userSanctionProvider) {
+        this.userSanctionProvider = userSanctionProvider;
     }
 
     public void setActuatorSecret(String actuatorSecret) {
@@ -73,9 +83,33 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
                 response.getWriter().close();
                 return false;
             }
+            if (isCommunityWriteRequest(request.getMethod(), path) && userSanctionProvider != null) {
+                Object userAttr = request.getAttribute("user");
+                if (userAttr instanceof User user && userSanctionProvider.isUserMuted(user.getUsername())) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().print("{\"success\":false,\"code\":403,\"message\":\"账号已被禁言，暂时无法发布或互动\",\"errorCode\":\"USER_MUTED\"}");
+                    response.getWriter().flush();
+                    response.getWriter().close();
+                    return false;
+                }
+            }
         }
 
         return true;
+    }
+
+    private boolean isCommunityWriteRequest(String method, String path) {
+        if (method == null || "GET".equalsIgnoreCase(method) || "HEAD".equalsIgnoreCase(method) || "OPTIONS".equalsIgnoreCase(method)) {
+            return false;
+        }
+        for (String prefix : COMMUNITY_WRITE_PREFIXES) {
+            if (path.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean handleActuatorAccess(HttpServletRequest request, HttpServletResponse response, String path) throws Exception {

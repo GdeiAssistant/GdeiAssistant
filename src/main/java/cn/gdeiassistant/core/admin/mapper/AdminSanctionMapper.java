@@ -45,4 +45,9 @@ public interface AdminSanctionMapper {
 
     @Update("update user_sanction set active = 0, lifted_at = now() where username = #{username} and active = 1")
     int liftActiveSanctions(@Param("username") String username);
+
+    @Select("select count(id) from user_sanction " +
+            "where username = #{username} and active = 1 and sanction_type = 'MUTE' " +
+            "and (expires_at is null or expires_at > now())")
+    int countActiveMute(@Param("username") String username);
 }

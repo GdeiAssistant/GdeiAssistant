@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.admin.service;
 
+import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import cn.gdeiassistant.core.admin.mapper.AdminSanctionMapper;
 import cn.gdeiassistant.core.admin.pojo.entity.UserSanctionEntity;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
-public class AdminSanctionService {
+public class AdminSanctionService implements UserSanctionProvider {
 
     private final AdminSanctionMapper adminSanctionMapper;
     private final UserCertificateService userCertificateService;
@@ -61,5 +62,13 @@ public class AdminSanctionService {
 
     public List<UserSanctionEntity> querySanctions(String username, Boolean activeOnly, int start, int size) {
         return adminSanctionMapper.selectSanctions(username, activeOnly, start, size);
+    }
+
+    @Override
+    public boolean isUserMuted(String username) {
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        return adminSanctionMapper.countActiveMute(username.trim()) > 0;
     }
 }

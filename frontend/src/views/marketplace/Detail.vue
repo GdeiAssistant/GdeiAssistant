@@ -165,7 +165,7 @@ onMounted(async () => {
         >
           <AuthAvatar
             class="w-[30px] h-[30px] absolute left-4 top-5 rounded-full overflow-hidden block"
-            :src="detail.seller?.avatar || ''"
+            :url="detail.seller?.avatar || ''"
             :alt="t('profile.avatar')"
           />
           <span class="leading-[30px] text-base" :class="detail.seller?.authorId ? 'text-[var(--c-primary)]' : 'text-[var(--c-text-2)]'">{{ t('marketplace.detail.publisher') }}{{ detail.seller?.name || '—' }}</span>

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 增量升级脚本：管理后台 RBAC、内容举报、用户治理、反馈工单闭环与操作审计日志
--- 适用对象：已有存量 gdeiassistant（业务库）与 gdeiassistant_log（日志库）
--- 注意：本脚本不删除存量表数据，可安全用于保留数据的升级环境。
+-- 适用对象：MySQL 8.0 / 8.4 存量或新建 gdeiassistant 与 gdeiassistant_log 库
+-- 注意：本脚本完全幂等且不删除存量表数据，可安全重复执行。
 -- =============================================================================
 
 USE `gdeiassistant`;
@@ -48,12 +48,48 @@ CREATE TABLE IF NOT EXISTS `user_sanction` (
   KEY `idx_user_sanction_user_active` (`username`, `active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='用户违规处罚记录';
 
-ALTER TABLE `feedback`
-  ADD COLUMN IF NOT EXISTS `status` varchar(24) NOT NULL DEFAULT 'PENDING' COMMENT '工单状态：PENDING/IN_PROGRESS/RESOLVED/CLOSED' AFTER `type`,
-  ADD COLUMN IF NOT EXISTS `handler_username` varchar(24) DEFAULT NULL COMMENT '处理人用户名' AFTER `status`,
-  ADD COLUMN IF NOT EXISTS `reply_content` varchar(500) DEFAULT NULL COMMENT '处理回复内容' AFTER `handler_username`,
-  ADD COLUMN IF NOT EXISTS `replied_at` datetime DEFAULT NULL COMMENT '回复时间' AFTER `reply_content`,
-  ADD COLUMN IF NOT EXISTS `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间' AFTER `create_time`;
+DROP PROCEDURE IF EXISTS `upgrade_feedback_columns_202612`;
+DELIMITER //
+CREATE PROCEDURE `upgrade_feedback_columns_202612`()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND COLUMN_NAME = 'status'
+  ) THEN
+    ALTER TABLE `feedback` ADD COLUMN `status` varchar(24) NOT NULL DEFAULT 'PENDING' COMMENT '工单状态：PENDING/IN_PROGRESS/RESOLVED/CLOSED' AFTER `type`;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND COLUMN_NAME = 'handler_username'
+  ) THEN
+    ALTER TABLE `feedback` ADD COLUMN `handler_username` varchar(24) DEFAULT NULL COMMENT '处理人用户名' AFTER `status`;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND COLUMN_NAME = 'reply_content'
+  ) THEN
+    ALTER TABLE `feedback` ADD COLUMN `reply_content` varchar(500) DEFAULT NULL COMMENT '处理回复内容' AFTER `handler_username`;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND COLUMN_NAME = 'replied_at'
+  ) THEN
+    ALTER TABLE `feedback` ADD COLUMN `replied_at` datetime DEFAULT NULL COMMENT '回复时间' AFTER `reply_content`;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND COLUMN_NAME = 'updated_at'
+  ) THEN
+    ALTER TABLE `feedback` ADD COLUMN `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间' AFTER `create_time`;
+  END IF;
+END //
+DELIMITER ;
+CALL `upgrade_feedback_columns_202612`();
+DROP PROCEDURE IF EXISTS `upgrade_feedback_columns_202612`;
 
 USE `gdeiassistant_log`;
 

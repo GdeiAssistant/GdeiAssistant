@@ -15,8 +15,11 @@ describe('layout navigation i18n', () => {
   const t = (key) => messages[key] ?? key
 
   it('creates sidebar labels from translation keys', () => {
-    expect(createNavItems(t).map((item) => item.label)).toEqual(['Home'])
-    expect(createNavItems(t).map((item) => item.path)).toEqual(['/home'])
+    expect(createNavItems(t).map((item) => item.label)).toEqual(['Home', 'Info', 'Profile'])
+    const navItems = createNavItems(t)
+    expect(navItems.map((item) => item.path)).toEqual(['/home', '/info', '/profile'])
+    expect(navItems.find((item) => item.path === '/info')?.showBadge).toBe(true)
+    expect(navItems.filter((item) => item.desktopOnly).map((item) => item.path)).toEqual(['/info', '/profile'])
     expect(createFooterItems(t).map((item) => item.label)).toEqual(['Settings', 'About'])
   })
 

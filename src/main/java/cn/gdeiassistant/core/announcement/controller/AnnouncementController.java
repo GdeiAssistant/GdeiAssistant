@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.announcement.controller;
 
+import cn.gdeiassistant.common.annotation.RequireRole;
 import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
@@ -53,6 +54,7 @@ public class AnnouncementController {
      * @param announcement
      * @return
      */
+    @RequireRole({"SUPER_ADMIN", "OPERATOR"})
     @RequestMapping(value = "", method = RequestMethod.POST)
     public JsonResult saveAnnouncement(HttpServletRequest request, @Validated Announcement announcement) {
         announcementService.saveAnnouncement(announcement);

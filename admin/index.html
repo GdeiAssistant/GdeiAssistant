@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>广东二师助手 · 运营管理后台</title>
+    <script>
+      ;(function(){
+        var t='system';
+        try{t=localStorage.getItem('gdei_admin_theme')||'system'}catch(e){}
+        var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+        document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+        var accents=['banyan','kapok','haizhu','bauhinia'];
+        var a='banyan';
+        try{var ra=localStorage.getItem('gdei_admin_accent');if(accents.indexOf(ra)!==-1)a=ra}catch(e){}
+        document.documentElement.dataset.accent=a;
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

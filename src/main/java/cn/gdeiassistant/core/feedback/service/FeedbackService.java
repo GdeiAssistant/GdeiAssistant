@@ -6,6 +6,7 @@ import cn.gdeiassistant.common.tools.utils.StringUtils;
 import cn.gdeiassistant.core.feedback.mapper.FeedbackMapper;
 import cn.gdeiassistant.core.feedback.pojo.dto.FeedbackSubmitDTO;
 import cn.gdeiassistant.core.feedback.pojo.entity.FeedbackEntity;
+import cn.gdeiassistant.core.message.service.InteractionNotificationService;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import cn.gdeiassistant.common.tools.springutils.EmailUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,15 +37,29 @@ public class FeedbackService {
 
     private final FeedbackMapper feedbackMapper;
 
+    private final InteractionNotificationService interactionNotificationService;
+
+    public FeedbackService(EmailUtils emailUtils,
+                           UserCertificateService userCertificateService,
+                           FeedbackMapper feedbackMapper,
+                           String senderEmail,
+                           String feedbackEmail,
+                           String ticketEmail) {
+        this(emailUtils, userCertificateService, feedbackMapper, null, senderEmail, feedbackEmail, ticketEmail);
+    }
+
+    @Autowired
     public FeedbackService(@Autowired(required = false) EmailUtils emailUtils,
                            UserCertificateService userCertificateService,
                            FeedbackMapper feedbackMapper,
+                           @Autowired(required = false) InteractionNotificationService interactionNotificationService,
                            @Value("${email.from:${email.smtp.username:}}") String senderEmail,
                            @Value("${email.feedback:}") String feedbackEmail,
                            @Value("${email.ticket:}") String ticketEmail) {
         this.emailUtils = emailUtils;
         this.userCertificateService = userCertificateService;
         this.feedbackMapper = feedbackMapper;
+        this.interactionNotificationService = interactionNotificationService;
         this.senderEmail = senderEmail;
         this.feedbackEmail = feedbackEmail;
         this.ticketEmail = ticketEmail;
@@ -91,6 +106,47 @@ public class FeedbackService {
         entity.setContact(dto.getContact() != null ? dto.getContact().trim() : null);
         entity.setType(dto.getType() != null ? dto.getType().trim() : null);
         feedbackMapper.insertFeedback(entity);
+    }
+
+    public java.util.List<FeedbackEntity> queryMyFeedback(String sessionId, int start, int size) {
+        User user = userCertificateService.getUserLoginCertificate(sessionId);
+        return feedbackMapper.selectMyFeedbackPage(user.getUsername(), start, size);
+    }
+
+    public java.util.List<FeedbackEntity> queryAdminFeedbackPage(String status, int start, int size) {
+        return feedbackMapper.selectFeedbackAdminPage(status, start, size);
+    }
+
+    public int countPendingFeedback() {
+        return feedbackMapper.countFeedbackByStatus("PENDING");
+    }
+
+    public void replyFeedback(int id, String status, String handlerUsername, String replyContent) {
+        FeedbackEntity existing = feedbackMapper.selectFeedbackById(id);
+        if (existing == null) {
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
+        }
+        String normalizedStatus = (status == null || status.isBlank()) ? "RESOLVED" : status.trim().toUpperCase();
+        feedbackMapper.replyFeedback(id, normalizedStatus, handlerUsername, replyContent);
+        if (interactionNotificationService != null && existing.getUsername() != null) {
+            String preview = (replyContent != null && !replyContent.isBlank())
+                    ? replyContent.trim()
+                    : "管理员已处理您的反馈";
+            if (preview.length() > 200) {
+                preview = preview.substring(0, 200) + "…";
+            }
+            interactionNotificationService.createInteractionNotification(
+                    "system",
+                    "feedback_reply",
+                    existing.getUsername(),
+                    handlerUsername,
+                    String.valueOf(id),
+                    null,
+                    "reply",
+                    "您的反馈已收到回复",
+                    preview
+            );
+        }
     }
 
 }

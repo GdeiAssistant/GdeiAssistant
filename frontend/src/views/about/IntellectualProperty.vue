@@ -81,7 +81,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           </ul>
           <p>邮寄材料请在封面注明“侵权投诉/申诉材料”字样，并附 2.1 条所列各项材料；具体楼栋与收件安排以页面公示为准。</p>
           <p><strong>6.2</strong> 公开渠道不适合提交真实证件号、完整联系方式、原始密钥、原始取件码、未打码证件照或其他高敏材料；必要时请先使用打码版本说明问题，再根据平台提示补充更完整的证明。</p>
-          <p><strong>6.3</strong> 本规则未尽事宜，适用 <a href="/agreement">《用户协议》</a>、<a href="/policy/social">《社区准则》</a>、<a href="/policy/privacy">《隐私政策》</a> 及适用法律规定。</p>
+          <p><strong>6.3</strong> 本规则未尽事宜，适用 <router-link to="/agreement">《用户协议》</router-link>、<router-link to="/policy/social">《社区准则》</router-link>、<router-link to="/policy/privacy">《隐私政策》</router-link> 及适用法律规定。</p>
         </div>
       </div>
     </div>

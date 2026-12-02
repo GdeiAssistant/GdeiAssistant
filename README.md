@@ -56,6 +56,7 @@ docker compose up -d
 
 - 后端 API：`http://localhost:8080/api`
 - 前端：`http://localhost:5173`
+- 管理后台（可选 profile）：`docker compose --profile admin up -d` 启动后访问 `http://localhost:5174`；首次引导超级管理员可在 `.env` 中设置 `GDEIASSISTANT_ADMIN_BOOTSTRAP_USERNAMES`（逗号分隔的校园账号用户名，仅首次初始化写入 `user_role` 表）。
 
 看日志 `docker compose logs -f backend`，停止 `docker compose down`。
 

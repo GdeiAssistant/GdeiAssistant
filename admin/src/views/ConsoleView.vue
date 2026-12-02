@@ -498,16 +498,17 @@ onMounted(loadInitial)
               v-model="announcementForm.title"
               type="text"
               class="input"
-              maxlength="100"
+              maxlength="50"
               aria-label="公告标题"
-              placeholder="公告标题（例如：系统维护通知）"
+              placeholder="公告标题（50 字以内，例如：系统维护通知）"
             />
             <textarea
               v-model="announcementForm.content"
               rows="4"
+              maxlength="250"
               class="textarea"
               aria-label="公告正文"
-              placeholder="输入公告正文内容…"
+              placeholder="输入公告正文内容（250 字以内）…"
             />
             <div class="composer__foot">
               <span>发布后将立即在学生端展示并记录操作审计</span>

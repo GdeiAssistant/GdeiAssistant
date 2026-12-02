@@ -99,7 +99,12 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
     }
 
     private boolean isCommunityWriteRequest(String method, String path) {
-        if (method == null || "GET".equalsIgnoreCase(method) || "HEAD".equalsIgnoreCase(method) || "OPTIONS".equalsIgnoreCase(method)) {
+        if (method == null || "GET".equalsIgnoreCase(method) || "HEAD".equalsIgnoreCase(method)
+                || "OPTIONS".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method)) {
+            return false;
+        }
+        // 允许被禁言用户完成已接单的跑腿履约，避免阻塞交易另一方
+        if (path.startsWith("/api/delivery/trade/") && path.endsWith("/finishtrade")) {
             return false;
         }
         for (String prefix : COMMUNITY_WRITE_PREFIXES) {

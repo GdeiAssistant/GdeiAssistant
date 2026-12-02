@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
 public class AdminRoleService implements RoleAuthorizationProvider {
 
     public static final String ROLE_SUPER_ADMIN = "SUPER_ADMIN";
+    public static final String BOOTSTRAP_MARKER_USER = "__SYSTEM_BOOTSTRAP__";
+    public static final String BOOTSTRAP_MARKER_ROLE = "BOOTSTRAP_DONE";
 
     private final AdminRoleMapper adminRoleMapper;
     private final Set<String> bootstrapSuperAdmins;
@@ -38,8 +40,8 @@ public class AdminRoleService implements RoleAuthorizationProvider {
     }
 
     /**
-     * 仅在数据库尚无任何 SUPER_ADMIN 记录时一次性物化引导超管到 user_role 表。
-     * 物化后所有鉴权只认数据库记录，确保撤销角色或注销账号后权限可真正收回。
+     * 仅在数据库从未完成过引导初始化且尚无 SUPER_ADMIN 时一次性物化引导超管，并写入持久化完成标记。
+     * 物化后即使撤销或注销所有超管并重启服务，也不会再次按环境变量恢复权限。
      */
     private void ensureBootstrapMaterialized() {
         if (bootstrapSuperAdmins.isEmpty() || bootstrapCompleted.get()) {
@@ -49,17 +51,20 @@ public class AdminRoleService implements RoleAuthorizationProvider {
             if (bootstrapCompleted.get()) {
                 return;
             }
-            if (adminRoleMapper.countSuperAdmins() == 0) {
-                for (String username : bootstrapSuperAdmins) {
-                    adminRoleMapper.insertUserRole(username, ROLE_SUPER_ADMIN, "BOOTSTRAP");
+            if (adminRoleMapper.countRoleGrant(BOOTSTRAP_MARKER_USER, BOOTSTRAP_MARKER_ROLE) == 0) {
+                if (adminRoleMapper.countSuperAdmins() == 0) {
+                    for (String username : bootstrapSuperAdmins) {
+                        adminRoleMapper.insertUserRole(username, ROLE_SUPER_ADMIN, "BOOTSTRAP");
+                    }
                 }
+                adminRoleMapper.insertUserRole(BOOTSTRAP_MARKER_USER, BOOTSTRAP_MARKER_ROLE, "SYSTEM");
             }
             bootstrapCompleted.set(true);
         }
     }
 
     public List<String> getUserRoles(String username) {
-        if (username == null || username.isBlank()) {
+        if (username == null || username.isBlank() || BOOTSTRAP_MARKER_USER.equals(username)) {
             return Collections.emptyList();
         }
         ensureBootstrapMaterialized();
@@ -68,7 +73,10 @@ public class AdminRoleService implements RoleAuthorizationProvider {
         if (dbRoles != null) {
             for (String role : dbRoles) {
                 if (role != null && !role.isBlank()) {
-                    roles.add(role.trim().toUpperCase(Locale.ROOT));
+                    String normalized = role.trim().toUpperCase(Locale.ROOT);
+                    if (!BOOTSTRAP_MARKER_ROLE.equals(normalized)) {
+                        roles.add(normalized);
+                    }
                 }
             }
         }

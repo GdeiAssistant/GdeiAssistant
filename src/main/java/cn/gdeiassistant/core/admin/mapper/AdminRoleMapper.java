@@ -15,6 +15,9 @@ public interface AdminRoleMapper {
     @Select("select count(*) from user_role where role_code = 'SUPER_ADMIN'")
     int countSuperAdmins();
 
+    @Select("select count(*) from user_role where username = #{username} and role_code = #{roleCode}")
+    int countRoleGrant(@Param("username") String username, @Param("roleCode") String roleCode);
+
     @Insert("insert ignore into user_role (username, role_code, granted_by, created_at) " +
             "values (#{username}, #{roleCode}, #{grantedBy}, now())")
     void insertUserRole(@Param("username") String username,

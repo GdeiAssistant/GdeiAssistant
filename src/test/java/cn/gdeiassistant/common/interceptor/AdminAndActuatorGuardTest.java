@@ -65,6 +65,17 @@ class AdminAndActuatorGuardTest {
         getReq.setAttribute("user", new User("muted_user"));
         MockHttpServletResponse getRes = new MockHttpServletResponse();
         assertTrue(interceptor.preHandle(getReq, getRes, new Object()));
+
+        // 被禁言用户仍可完成已有跑腿交易或删除自己的订单
+        MockHttpServletRequest finishTradeReq = new MockHttpServletRequest("POST", "/api/delivery/trade/42/finishtrade");
+        finishTradeReq.setAttribute("sessionId", "s1");
+        finishTradeReq.setAttribute("user", new User("muted_user"));
+        assertTrue(interceptor.preHandle(finishTradeReq, new MockHttpServletResponse(), new Object()));
+
+        MockHttpServletRequest deleteOrderReq = new MockHttpServletRequest("DELETE", "/api/delivery/order/42");
+        deleteOrderReq.setAttribute("sessionId", "s1");
+        deleteOrderReq.setAttribute("user", new User("muted_user"));
+        assertTrue(interceptor.preHandle(deleteOrderReq, new MockHttpServletResponse(), new Object()));
     }
 
     @Test

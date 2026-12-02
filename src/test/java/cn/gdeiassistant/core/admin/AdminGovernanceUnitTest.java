@@ -54,11 +54,15 @@ class AdminGovernanceUnitTest {
         AdminRoleService service = new AdminRoleService(mapper, "root_admin");
         assertTrue(service.hasAnyRole("root_admin", "OPERATOR"));
         verify(mapper, times(1)).insertUserRole("root_admin", "SUPER_ADMIN", "BOOTSTRAP");
+        verify(mapper, times(1)).insertUserRole(AdminRoleService.BOOTSTRAP_MARKER_USER, AdminRoleService.BOOTSTRAP_MARKER_ROLE, "SYSTEM");
 
-        // 撤销或注销后数据库无记录，不再凭环境变量永久放行
+        // 撤销或注销后即使新实例重启且 countSuperAdmins==0，因持久化标记已存在也不再重新授权
+        when(mapper.countRoleGrant(AdminRoleService.BOOTSTRAP_MARKER_USER, AdminRoleService.BOOTSTRAP_MARKER_ROLE)).thenReturn(1);
         service.revokeRole("root_admin", "super_admin");
         verify(mapper).deleteUserRole("root_admin", "SUPER_ADMIN");
-        assertFalse(service.hasAnyRole("root_admin", "OPERATOR"));
+        AdminRoleService restarted = new AdminRoleService(mapper, "root_admin");
+        assertFalse(restarted.hasAnyRole("root_admin", "OPERATOR"));
+        verify(mapper, times(1)).insertUserRole("root_admin", "SUPER_ADMIN", "BOOTSTRAP");
 
         assertTrue(service.hasAnyRole("mod_user", "MODERATOR"));
         assertFalse(service.hasAnyRole("mod_user", "OPERATOR"));

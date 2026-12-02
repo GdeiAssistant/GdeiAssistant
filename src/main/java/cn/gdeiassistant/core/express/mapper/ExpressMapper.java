@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ExpressMapper {
 
-    @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
+    @Select("select e.id,e.username,e.nickname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
             " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +
@@ -22,7 +22,6 @@ public interface ExpressMapper {
             @Result(property = "id", column = "id"),
             @Result(property = "username", column = "username"),
             @Result(property = "nickname", column = "nickname"),
-            @Result(property = "realname", column = "realname"),
             @Result(property = "selfGender", column = "self_gender"),
             @Result(property = "name", column = "name"),
             @Result(property = "content", column = "content"),
@@ -36,7 +35,7 @@ public interface ExpressMapper {
     })
     List<ExpressEntity> selectExpress(@Param("start") int start, @Param("size") int size, @Param("username") String username);
 
-    @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
+    @Select("select e.id,e.username,e.nickname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
             " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +
@@ -78,7 +77,7 @@ public interface ExpressMapper {
     @Select("select id from express where id=#{id} for update")
     Integer lockExpressById(@Param("id") int id);
 
-    @Select("select e.id,e.username,e.nickname,e.realname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
+    @Select("select e.id,e.username,e.nickname,e.self_gender,e.name,e.content,e.person_gender,e.publish_time," +
             " count(distinct el.id) as like_count,count(distinct em.id) as comment_count,count(distinct eg.id) as guess_sum," +
             " sum(distinct CASE WHEN el.username=#{username} THEN 1 ELSE 0 END) as liked," +
             " count(distinct CASE WHEN eg.result=1 THEN eg.id END) as guess_count" +

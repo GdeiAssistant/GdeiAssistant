@@ -124,7 +124,7 @@ public class FeedbackService {
     public void replyFeedback(int id, String status, String handlerUsername, String replyContent) {
         FeedbackEntity existing = feedbackMapper.selectFeedbackById(id);
         if (existing == null) {
-            throw new IllegalArgumentException("反馈记录不存在");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         String normalizedStatus = (status == null || status.isBlank()) ? "RESOLVED" : status.trim().toUpperCase();
         feedbackMapper.replyFeedback(id, normalizedStatus, handlerUsername, replyContent);

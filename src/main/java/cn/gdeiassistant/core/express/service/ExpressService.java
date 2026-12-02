@@ -159,7 +159,7 @@ public class ExpressService {
         }
         Integer attemptCount = expressMapper.countExpressGuessByUser(expressId, user.getUsername());
         if (attemptCount != null && attemptCount >= MAX_GUESS_ATTEMPTS_PER_USER) {
-            throw new IllegalArgumentException("每条表白最多只能猜测 " + MAX_GUESS_ATTEMPTS_PER_USER + " 次");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         String realname = entity.getRealname();
         if (StringUtils.isBlank(realname)) {

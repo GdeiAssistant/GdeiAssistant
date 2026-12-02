@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.admin.service;
 
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.core.admin.mapper.AdminReportMapper;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import org.springframework.stereotype.Service;
@@ -25,10 +26,10 @@ public class AdminReportService {
                                             String targetId, String reason, String detail) {
         String normalizedModule = module != null ? module.trim().toLowerCase() : "";
         if (!ALLOWED_MODULES.contains(normalizedModule)) {
-            throw new IllegalArgumentException("不支持的举报模块");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         if (targetId == null || targetId.isBlank() || reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("举报目标与原因不能为空");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         ContentReportEntity entity = new ContentReportEntity();
         entity.setModule(normalizedModule);
@@ -50,11 +51,11 @@ public class AdminReportService {
 
     public void handleReport(long id, int status, String handlerUsername, String actionTaken) {
         if (status != 1 && status != 2) {
-            throw new IllegalArgumentException("处理状态仅支持 1(已处置) 或 2(已驳回)");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         int updated = adminReportMapper.updateReportStatus(id, status, handlerUsername, actionTaken);
         if (updated == 0) {
-            throw new IllegalArgumentException("举报记录不存在");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
     }
 }

@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.admin.service;
 
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import cn.gdeiassistant.core.admin.mapper.AdminSanctionMapper;
 import cn.gdeiassistant.core.admin.pojo.entity.UserSanctionEntity;
@@ -29,16 +30,16 @@ public class AdminSanctionService implements UserSanctionProvider {
         String normalizedUser = username != null ? username.trim() : "";
         String normalizedType = sanctionType != null ? sanctionType.trim().toUpperCase(Locale.ROOT) : "";
         if (normalizedUser.isEmpty() || (!"BAN".equals(normalizedType) && !"MUTE".equals(normalizedType))) {
-            throw new IllegalArgumentException("处罚类型仅支持 BAN(封禁) 或 MUTE(禁言)");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         // 仅 BAN 改变账号状态为 BANNED；MUTE 保持账号 ACTIVE 以保留登录与只读查询
         if ("BAN".equals(normalizedType)) {
             int updated = userCertificateService.updateAccountStatus(normalizedUser, "BANNED");
             if (updated == 0) {
-                throw new IllegalArgumentException("目标用户不存在或已注销");
+                throw new IllegalArgumentException(Messages.get("request.invalid"));
             }
         } else if (!userCertificateService.isAccountActive(normalizedUser)) {
-            throw new IllegalArgumentException("目标用户不存在或非正常状态");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         adminSanctionMapper.liftActiveSanctions(normalizedUser);
         UserSanctionEntity entity = new UserSanctionEntity();
@@ -54,7 +55,7 @@ public class AdminSanctionService implements UserSanctionProvider {
     public void liftSanction(String username) {
         String normalizedUser = username != null ? username.trim() : "";
         if (normalizedUser.isEmpty()) {
-            throw new IllegalArgumentException("用户名不能为空");
+            throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         adminSanctionMapper.liftActiveSanctions(normalizedUser);
         userCertificateService.updateAccountStatus(normalizedUser, "ACTIVE");

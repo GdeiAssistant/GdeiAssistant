@@ -165,6 +165,7 @@ services:
       - admin-node-modules:/app/node_modules
     environment:
       VITE_API_BASE_URL: "${VITE_API_BASE_URL:-}"
+      DEV_BACKEND_PROXY_TARGET: "${DEV_BACKEND_PROXY_TARGET:-http://backend:8080}"
     ports:
       - "${ADMIN_EXPOSE_PORT:-5174}:5174"
     depends_on:

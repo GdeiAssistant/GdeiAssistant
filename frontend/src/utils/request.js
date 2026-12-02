@@ -101,7 +101,12 @@ function handleLogout(rawMessage, config) {
     resetSocialRealtimeOnAuthChange()
     sessionStorage.clear()
   } catch (_) {}
-  router.push(LOGIN_PATH).catch(() => {})
+  const currentPath = router.currentRoute?.value?.fullPath
+  if (currentPath && currentPath !== LOGIN_PATH && !currentPath.startsWith(`${LOGIN_PATH}?`)) {
+    router.push({ path: LOGIN_PATH, query: { redirect: currentPath } }).catch(() => {})
+  } else {
+    router.push(LOGIN_PATH).catch(() => {})
+  }
 }
 
 function entriesToObject(entries) {
@@ -283,18 +288,24 @@ service.interceptors.response.use(
 
     // 404：接口不存在
     if (status === 404) {
-      if (!error.config?.skipErrorTip) showErrorTopTips(_t('common.apiNotFound'))
+      const notFoundMsg = _t('common.apiNotFound')
+      error.message = notFoundMsg
+      if (!error.config?.skipErrorTip) showErrorTopTips(notFoundMsg)
       return Promise.reject(error)
     }
 
     // 500：服务器错误
     if (status === 500) {
-      if (!error.config?.skipErrorTip) showErrorTopTips(_t('common.serverError'))
+      const serverErrMsg = _t('common.serverError')
+      error.message = serverErrMsg
+      if (!error.config?.skipErrorTip) showErrorTopTips(serverErrMsg)
       return Promise.reject(error)
     }
 
-    // 其他 HTTP / 网络错误直接映射为本地化友好提示，不再二次经过 sanitizeMessage
-    const friendlyMessage = mapErrorToMessage(error, { isLoginRequest })
+    // 其他 HTTP / 网络错误：400 优先透出净化后的业务校验原因
+    const backendMessage = status === 400 ? sanitizeMessage(error.response?.data?.message) : ''
+    const friendlyMessage = backendMessage || mapErrorToMessage(error, { isLoginRequest })
+    error.message = friendlyMessage
     try {
       if (!error.config?.skipErrorTip) showErrorTopTips(friendlyMessage)
     } catch (_) {}

@@ -1,8 +1,9 @@
 <script setup>
 import { resetSocialRealtimeOnAuthChange } from '../composables/useSocialRealtime.js'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Eye, EyeOff } from 'lucide-vue-next'
 import { login } from '../api/user.js'
 import { useToast } from '@/composables/useToast'
 import { isDemoMockBuild, isMockMode, toggleDataSourceMode } from '@/services/data-source.js'
@@ -10,16 +11,20 @@ import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD, getMockCredentialsHint } 
 import { LOCALE_OPTIONS, resolveSupportedLocale } from '@/constants/localeOptions'
 import { setLocale } from '@/i18n'
 
+const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const { error: showError, loading: showLoading, hideLoading } = useToast()
 
 const username = ref('')
 const password = ref('')
+const showPassword = ref(false)
+const submitting = ref(false)
 // 公开演示站强制启用本地演示入口；本地开发构建保留数据源开关；正式 Web 构建沿用真实登录
 const isDemoSite = isDemoMockBuild()
 const isDemoMockEnabled = import.meta.env.DEV || isDemoSite
 const mockMode = ref(isMockMode())
+const policyConsent = ref(false)
 const campusCredentialConsent = ref(false)
 
 // 未登录时也能切换语言：浏览器语言自动识别可能不是用户想要的
@@ -48,7 +53,17 @@ function toggleMock() {
   }
 }
 
+function resolveRedirectTarget() {
+  const target = typeof route.query?.redirect === 'string' ? route.query.redirect : ''
+  if (target.startsWith('/') && !target.startsWith('//') && target !== '/login') {
+    return target
+  }
+  return '/home'
+}
+
 async function performLogin(account, secret, consentMetadata = {}) {
+  if (submitting.value) return
+  submitting.value = true
   showLoading(t('loginPage.loading'))
   try {
     const res = await login(account, secret, consentMetadata)
@@ -57,13 +72,15 @@ async function performLogin(account, secret, consentMetadata = {}) {
     if (res && res.code === 200 && res.data && res.data.token) {
       localStorage.setItem('token', res.data.token)
       resetSocialRealtimeOnAuthChange()
-      router.push('/home')
+      router.push(resolveRedirectTarget())
     } else {
       showError(res?.message || t('loginPage.failed'))
     }
   } catch (err) {
     hideLoading()
     // 错误提示由 request.js 全局拦截器统一展示（如账号或密码错误、网络连接失败等），此处仅关闭加载态
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -72,24 +89,20 @@ async function handleLogin() {
     showError(t('loginPage.incompleteFields'))
     return
   }
-  if (!campusCredentialConsent.value) {
-    showError(t('loginPage.campusConsentRequired'))
+  if (!policyConsent.value) {
+    showError(t('loginPage.policyConsentRequired'))
     return
   }
   await performLogin(username.value.trim(), password.value, {
-    campusCredentialConsent: true,
+    campusCredentialConsent: campusCredentialConsent.value,
     consentScene: 'LOGIN',
-    policyDate: '2026-04-25',
-    effectiveDate: '2026-05-11'
+    policyDate: '2026-10-07',
+    effectiveDate: '2026-10-14'
   })
 }
 
 async function enterDemo() {
   await performLogin(MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD)
-}
-
-function handleThirdPartyLogin(type) {
-  showError(t('loginPage.thirdPartyUnavailable'))
 }
 </script>
 
@@ -193,13 +206,34 @@ function handleThirdPartyLogin(type) {
 
           <label class="login-field">
             <span>{{ t('loginPage.passwordLabel') }}</span>
-            <input
-              v-model="password"
-              type="password"
-              maxlength="35"
-              autocomplete="current-password"
-              :placeholder="t('loginPage.passwordPlaceholder')"
-            />
+            <div class="login-password-wrap">
+              <input
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                maxlength="35"
+                autocomplete="current-password"
+                :placeholder="t('loginPage.passwordPlaceholder')"
+              />
+              <button
+                type="button"
+                class="login-password-toggle"
+                :aria-label="showPassword ? t('loginPage.hidePassword') : t('loginPage.showPassword')"
+                @click="showPassword = !showPassword"
+              >
+                <EyeOff v-if="showPassword" :size="18" aria-hidden="true" />
+                <Eye v-else :size="18" aria-hidden="true" />
+              </button>
+            </div>
+          </label>
+
+          <label class="login-consent">
+            <input v-model="policyConsent" type="checkbox" />
+            <span>
+              {{ t('loginPage.policyConsentLabel') }}
+              （<router-link to="/agreement">{{ t('loginPage.agreementLink') }}</router-link>
+              {{ t('loginPage.and') }}
+              <router-link to="/policy/privacy">{{ t('loginPage.privacyLink') }}</router-link>）
+            </span>
           </label>
 
           <label class="login-consent">
@@ -207,8 +241,8 @@ function handleThirdPartyLogin(type) {
             <span>{{ t('loginPage.campusConsentLabel') }}</span>
           </label>
 
-          <button type="submit" class="login-submit">
-            {{ t('loginPage.submit') }}
+          <button type="submit" class="login-submit" :disabled="submitting">
+            {{ submitting ? t('loginPage.loading') : t('loginPage.submit') }}
           </button>
         </form>
 
@@ -228,15 +262,6 @@ function handleThirdPartyLogin(type) {
           {{ t('loginPage.and') }}
           <router-link to="/policy/privacy">{{ t('loginPage.privacyLink') }}</router-link>
         </p>
-      </div>
-
-      <div class="login-third-party">
-        <span>{{ t('loginPage.otherLogin') }}</span>
-        <div>
-          <button type="button" @click="handleThirdPartyLogin('WeChat')"><img src="/img/login/wechat.png" alt="WeChat" /></button>
-          <button type="button" @click="handleThirdPartyLogin('QQ')"><img src="/img/login/qq.png" alt="QQ" /></button>
-          <button type="button" @click="handleThirdPartyLogin('Apple')"><img src="/img/login/apple.png" alt="Apple" /></button>
-        </div>
       </div>
     </section>
   </main>
@@ -442,6 +467,45 @@ function handleThirdPartyLogin(type) {
   border-color: var(--c-primary);
   background: var(--c-surface);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 18%, transparent);
+}
+
+.login-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-password-wrap input {
+  padding-right: 44px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-text-3);
+  cursor: pointer;
+}
+
+.login-password-toggle:hover {
+  color: var(--c-text-1);
+}
+
+.login-consent a {
+  color: var(--c-primary);
+  text-decoration: none;
+}
+
+.login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .login-consent {

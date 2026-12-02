@@ -65,6 +65,7 @@ const { t } = useI18n()
 const { success: toastSuccess } = useToast()
 
 const privacyList = ref(createPrivacyItems(t).map(({ key, status }) => ({ key, status })))
+const rawSettings = ref({})
 
 const fieldMapping = {
   faculty: 'facultyOpen',
@@ -79,7 +80,7 @@ const fieldMapping = {
 }
 
 function buildPayload() {
-  const payload = {}
+  const payload = { ...rawSettings.value }
   privacyList.value.forEach((item) => {
     const field = fieldMapping[item.key]
     if (field) payload[field] = item.status === true
@@ -92,6 +93,7 @@ async function loadPrivacySettings() {
     const res = await getPrivacySettings()
     if (res && res.success && res.data) {
       const d = res.data
+      rawSettings.value = { ...d }
       privacyList.value.forEach((item) => {
         const field = fieldMapping[item.key]
         if (field && d[field] !== undefined) {

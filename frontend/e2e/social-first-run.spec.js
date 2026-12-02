@@ -17,7 +17,7 @@ test('fresh mock login can follow peer then send text and image DM', async ({ pa
   await page.goto('/login')
   await page.locator('input[autocomplete="username"]').fill('gdeiassistant')
   await page.locator('input[autocomplete="current-password"]').fill('gdeiassistant')
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox').first().check()
   await page.locator('button.login-submit').click()
   await expect.poll(async () => page.evaluate(() => localStorage.getItem('token'))).toBeTruthy()
 

@@ -26,7 +26,7 @@ for (const width of [375, 1366]) {
     await page.goto('/login')
     await page.locator('input[autocomplete="username"]').fill('gdeiassistant')
     await page.locator('input[autocomplete="current-password"]').fill('gdeiassistant')
-    await page.getByRole('checkbox').check()
+    await page.getByRole('checkbox').first().check()
     await page.locator('button.login-submit').click()
     await expect(page).toHaveURL(/\/home$/)
     await page.goto('/social/privacy')

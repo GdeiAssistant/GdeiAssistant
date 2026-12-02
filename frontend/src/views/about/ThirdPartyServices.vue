@@ -84,13 +84,14 @@ const rows = [
           </div>
 
           <h3 class="!mt-0 text-center">《第三方服务清单》</h3>
+          <p class="text-center">版本号：v2.1</p>
           <p class="text-center">发布日期：2026年4月25日</p>
           <p class="text-center">更新日期：2026年10月7日</p>
           <p class="text-center">生效日期：2026年10月14日</p>
 
           <div class="policy-notice policy-notice--neutral px-4 py-3 mb-5 text-sm leading-relaxed">
             <p class="!mb-2"><strong>说明：</strong>以下服务商为“可能包括”或“根据实际部署选择”的范围，不代表所有服务在每个版本、终端或部署环境中均已启用。</p>
-            <p class="!mb-0"><strong>配套阅读：</strong>涉及个人信息处理时，请与 <a href="/policy/privacy">《隐私政策》</a> 一并阅读；涉及安全配置要求时，请同时参阅 <a href="/about/security">《安全说明》</a>。</p>
+            <p class="!mb-0"><strong>配套阅读：</strong>涉及个人信息处理时，请与 <router-link to="/policy/privacy">《隐私政策》</router-link> 一并阅读；涉及安全配置要求时，请同时参阅 <router-link to="/about/security">《安全说明》</router-link>。</p>
           </div>
 
           <div class="policy-table-scroll policy-table-scroll--wide">

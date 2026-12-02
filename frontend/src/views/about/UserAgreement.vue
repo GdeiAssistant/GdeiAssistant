@@ -27,14 +27,16 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           </div>
 
           <h3 class="!mt-0 text-center">《广东二师助手用户协议》</h3>
+          <p class="text-center">版本号：v2.1</p>
           <p class="text-center">发布日期：2026年2月17日</p>
           <p class="text-center">更新日期：2026年10月7日</p>
           <p class="text-center">生效日期：2026年10月14日</p>
 
           <div class="policy-notice policy-notice--important px-4 py-3 mb-5 text-sm leading-relaxed">
+            <p class="!mb-2"><strong>服务提供方与联系渠道：</strong>本服务由「广东二师助手」开源项目运营方（或当前部署实例公示的运营主体）提供与维护，联系与投诉渠道详见站内「帮助与反馈」及实例公示信息。</p>
             <p class="!mb-2"><strong>重要提示：</strong>广东二师助手是校园助手类服务，主要提供信息展示、查询、发布、沟通、撮合或辅助管理能力，不代表学校官方系统，也不等同于学校官方通知、官方教务、官方财务、官方校园卡、官方图书馆或官方快递服务。</p>
             <p class="!mb-2"><strong>校内系统优先：</strong>与学校官方系统数据、学校官方通知或相关部门说明不一致时，以学校官方系统、官方通知或相关部门说明为准。</p>
-            <p class="!mb-0"><strong>本次修订说明：</strong>本次修订内容将自生效日期起适用；生效日前仍适用修订前版本。您在生效日期后继续使用相关服务的，视为已阅读并接受修订后的规则；但属于本协议第 10.2 条所列重大变化情形的，平台将通过弹窗、单独页面等方式提示您重新阅读并取得您的同意，未经您同意不影响您对原版本条款的信赖利益。法律法规另有规定或平台另行要求单独同意的，从其规定或以您的单独同意为准。</p>
+            <p class="!mb-0"><strong>本次修订说明与历史版本：</strong>本次修订内容自生效日期起适用；生效日前仍适用修订前版本（历史版本可通过开源仓库提交记录查阅）。属于本协议第 10.2 条所列重大变化情形的，平台将通过弹窗、单独页面等方式提示您重新阅读并取得您的同意。</p>
           </div>
 
           <p><strong>请您在注册、登录、访问或使用广东二师助手及相关网站、应用程序、小程序、接口和社区功能前，认真阅读并充分理解本协议全部内容，尤其是校园账号凭证与模拟登录、个人信息处理、社区与交易规则、账号限制、内容处理、投诉举报、争议处理和责任限制等条款。</strong></p>
@@ -84,7 +86,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
 
           <h3>第六条 社区、二手交易、失物招领与快递代取</h3>
           <p><strong>6.1</strong> 您在社区模块（含动态、话题、树洞、校园交友/表白、约拍等场景）中发布的昵称、头像、标题、描述、图片、价格、地点、联系方式等内容，可能被其他用户浏览、转发、截图、收藏或在合理范围内用于投诉举报、风险识别和纠纷处理。交友、约拍等涉及线下见面或肖像照片发布的场景，请尤其注意人身安全与肖像权保护，具体要求见《社区准则》。</p>
-          <p><strong>6.2</strong> 二手交易、失物招领、快递代取相关规则分别详见 <a href="/policy/secondhand">《二手交易规则》</a>、<a href="/policy/lostandfound">《失物招领规则》</a>、<a href="/policy/errand">《快递代取规则》</a>。如专项规则与本协议存在差异，以专项规则在对应场景中的约定为准。</p>
+          <p><strong>6.2</strong> 二手交易、失物招领、快递代取相关规则分别详见 <router-link to="/policy/secondhand">《二手交易规则》</router-link>、<router-link to="/policy/lostandfound">《失物招领规则》</router-link>、<router-link to="/policy/errand">《快递代取规则》</router-link>。如专项规则与本协议存在差异，以专项规则在对应场景中的约定为准。</p>
           <p><strong>6.3</strong> 您应自行核验对方身份、商品状态、价格、地点、取件信息、交付方式和线下安全条件，自行判断是否继续交易、认领、委托、接单或见面。</p>
           <p><strong>6.4</strong> 禁止发布或传播违法违规物品、危险品、管制物品、虚假信息、诈骗信息、刷单引流、诱导私下转账、冒充官方、冒领失物、侵犯隐私或其他不适合校园场景的信息。</p>
           <p><strong>6.5</strong> 基于投诉、举报、风控、安全或合规需要，平台可以对相关内容或账号采取折叠、隐藏、下架、删除、限制发布、限制接单、禁言、封禁、保留必要记录或协助处理纠纷等措施。</p>
@@ -106,7 +108,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <p><strong>8.3</strong> 为提供、维护、审核、展示、缓存、推荐、处理投诉举报和改进服务，平台可在必要范围内对您主动提交的内容进行存储、处理和展示；该等处理不改变您依法对用户内容享有的权利。</p>
 
           <h3>第九条 个人信息与隐私保护</h3>
-          <p><strong>9.1</strong> 有关个人信息处理的目的、方式、保存期限、第三方服务、校园账号凭证、用户权利与操作路径等内容，以 <a href="/policy/privacy">《广东二师助手隐私政策》</a> 为准。</p>
+          <p><strong>9.1</strong> 有关个人信息处理的目的、方式、保存期限、第三方服务、校园账号凭证、用户权利与操作路径等内容，以 <router-link to="/policy/privacy">《广东二师助手隐私政策》</router-link> 为准。</p>
           <p><strong>9.2</strong> 您应尊重其他用户的隐私和个人信息权益，不得超范围保存、传播、出售或公开他人个人信息。</p>
 
           <h3>第十条 协议更新、历史版本与重大变更提示</h3>
@@ -140,7 +142,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <h3>第十四条 联系与反馈</h3>
           <p><strong>14.1</strong> 如您对本协议、账号安全、校园凭证处理、投诉举报、侵权申诉、交易纠纷有疑问，可优先通过应用内“帮助与反馈”或页面公示的其他渠道联系平台。</p>
           <p><strong>14.2</strong> 涉及个人信息保护事项（包括行使查询、更正、删除、撤回同意等权利）的，您可通过《隐私政策》载明的渠道（含隐私专用邮箱 private@gdeiassistant.cn）联系平台或平台的个人信息保护负责人。</p>
-          <p><strong>14.3</strong> 涉及侵权投诉与反通知的，请同时参阅 <a href="/policy/intellectualproperty">《侵权投诉与反通知规则》</a>；涉及个人信息处理的，请同时参阅 <a href="/policy/privacy">《隐私政策》</a>。</p>
+          <p><strong>14.3</strong> 涉及侵权投诉与反通知的，请同时参阅 <router-link to="/policy/intellectualproperty">《侵权投诉与反通知规则》</router-link>；涉及个人信息处理的，请同时参阅 <router-link to="/policy/privacy">《隐私政策》</router-link>。</p>
           <p><strong>14.4</strong> 平台通常会在合理期限内处理您的问题，并可能要求您补充必要的身份或事实证明材料，以防止冒名操作、误删误封或恶意申诉。</p>
         </div>
       </div>

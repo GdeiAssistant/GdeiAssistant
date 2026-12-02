@@ -1737,5 +1737,9 @@
       "publishing": "正在发布……",
       "publishSuccess": "发布成功"
     }
+  },
+  "notFound": {
+    "title": "页面不存在或已迁移",
+    "description": "你访问的链接可能已失效，或路径输入有误。"
   }
 }

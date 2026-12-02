@@ -1737,5 +1737,9 @@
       "publishing": "게시 중…",
       "publishSuccess": "등록되었습니다"
     }
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다",
+    "description": "접속한 링크가 만료되었거나 경로가 잘못되었을 수 있습니다."
   }
 }

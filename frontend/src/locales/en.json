@@ -1737,5 +1737,9 @@
       "publishing": "Publishing...",
       "publishSuccess": "Posted successfully"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The link you followed may be broken or the page may have moved."
   }
 }

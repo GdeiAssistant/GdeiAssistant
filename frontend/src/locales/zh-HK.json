@@ -1737,5 +1737,9 @@
       "publishing": "發佈緊…",
       "publishSuccess": "發佈成功"
     }
+  },
+  "notFound": {
+    "title": "頁面不存在或已遷移",
+    "description": "你存取的連結可能已失效，或路徑輸入有誤。"
   }
 }

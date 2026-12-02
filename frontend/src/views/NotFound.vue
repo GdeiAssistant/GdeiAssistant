@@ -22,8 +22,8 @@ function goBack() {
   <main class="not-found">
     <section class="not-found__card">
       <p class="not-found__code tabular-num">404</p>
-      <h1 class="editorial-serif">页面不存在或已迁移</h1>
-      <p class="not-found__desc">你访问的链接可能已失效，或路径输入有误。</p>
+      <h1 class="editorial-serif">{{ t('notFound.title') }}</h1>
+      <p class="not-found__desc">{{ t('notFound.description') }}</p>
       <div class="not-found__actions">
         <button type="button" class="not-found__btn not-found__btn--primary" @click="goHome">
           {{ t('tab.home') }}

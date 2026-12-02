@@ -1737,5 +1737,9 @@
       "publishing": "投稿中…",
       "publishSuccess": "投稿しました"
     }
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "description": "アクセスしたリンクは無効か、ページが移動した可能性があります。"
   }
 }

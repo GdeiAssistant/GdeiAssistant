@@ -86,6 +86,20 @@ BEGIN
   ) THEN
     ALTER TABLE `feedback` ADD COLUMN `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间' AFTER `create_time`;
   END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND INDEX_NAME = 'idx_feedback_status_time'
+  ) THEN
+    ALTER TABLE `feedback` ADD INDEX `idx_feedback_status_time` (`status`, `create_time`);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'feedback' AND INDEX_NAME = 'idx_feedback_username'
+  ) THEN
+    ALTER TABLE `feedback` ADD INDEX `idx_feedback_username` (`username`, `create_time`);
+  END IF;
 END //
 DELIMITER ;
 CALL `upgrade_feedback_columns_202612`();

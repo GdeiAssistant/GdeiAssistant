@@ -99,7 +99,7 @@ function getFlatIndex(item) {
               @keydown="onKeydown"
               @escape-key-down="emit('close')"
             >
-              <DialogTitle class="sr-only">{{ t('commandPalette.searchPlaceholder') }}</DialogTitle>
+              <DialogTitle class="sr-only">{{ t('home.openCommandPalette') }}</DialogTitle>
               <DialogDescription class="sr-only">{{ t('commandPalette.searchPlaceholder') }}</DialogDescription>
               <!-- Search input -->
               <div class="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--c-divider)]">

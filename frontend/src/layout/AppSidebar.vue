@@ -31,6 +31,7 @@ onMounted(async () => {
 })
 
 const navItems = computed(() => createNavItems(t))
+const formattedMessageBadge = computed(() => (props.messageBadge > 99 ? '99+' : String(props.messageBadge)))
 const footerItems = computed(() => createFooterItems(t))
 
 function isActive(path) {
@@ -57,7 +58,11 @@ function avatarInitial() {
 
     <nav class="campus-sidebar__nav" :aria-label="t('navigationAccessibility.primaryNavigation')">
       <ul class="campus-sidebar__list">
-        <li v-for="item in navItems" :key="item.path">
+        <li
+          v-for="item in navItems"
+          :key="item.path"
+          :class="{ 'campus-sidebar__nav-item--desktop-only': item.desktopOnly }"
+        >
           <button
             class="campus-sidebar__item"
             :class="{ 'campus-sidebar__item--active': isActive(item.path) }"
@@ -66,7 +71,7 @@ function avatarInitial() {
           >
             <component :is="item.icon" class="campus-sidebar__icon" />
             <span class="campus-sidebar__label">{{ item.label }}</span>
-            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ messageBadge }}</span>
+            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ formattedMessageBadge }}</span>
           </button>
         </li>
       </ul>
@@ -105,7 +110,6 @@ function avatarInitial() {
           >
             <component :is="item.icon" class="campus-sidebar__icon" />
             <span class="campus-sidebar__label">{{ item.label }}</span>
-            <span v-if="item.showBadge && messageBadge" class="campus-sidebar__badge">{{ messageBadge }}</span>
           </button>
         </li>
       </ul>
@@ -376,6 +380,11 @@ function avatarInitial() {
     transform: translateX(0);
     visibility: visible;
     transition: transform 0.22s ease, visibility 0s;
+  }
+}
+@media (max-width: 1023px) {
+  .campus-sidebar__nav-item--desktop-only {
+    display: none;
   }
 }
 </style>

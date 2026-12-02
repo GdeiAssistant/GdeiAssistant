@@ -5,6 +5,7 @@ import cn.gdeiassistant.common.pojo.entity.Authentication;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.core.authentication.service.AuthenticationService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.lang.Nullable;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,9 +19,13 @@ import jakarta.servlet.http.HttpServletRequest;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+    private final boolean authenticationEnabled;
 
-    public AuthenticationController(AuthenticationService authenticationService) {
+    public AuthenticationController(
+            AuthenticationService authenticationService,
+            @Value("${gdeiassistant.authentication.enabled:false}") boolean authenticationEnabled) {
         this.authenticationService = authenticationService;
+        this.authenticationEnabled = authenticationEnabled;
     }
 
     /**
@@ -53,6 +58,9 @@ public class AuthenticationController {
     public JsonResult updateAuthentication(HttpServletRequest request
             , @Validated Authentication authentication
             , @Nullable MultipartFile[] images) throws NullIDPhotoException, InconsistentAuthenticationException, AuthenticationRecordExistException, IDPhotoCountLimitationException, IDPhotoSizeLimitationException {
+        if (!authenticationEnabled) {
+            return new JsonResult(false, "实名认证功能暂未开放");
+        }
         String sessionId = (String) request.getAttribute("sessionId");
         authenticationService.updateAuthentication(sessionId, authentication, images);
         return new JsonResult(true);

@@ -5,6 +5,7 @@ import cn.gdeiassistant.common.spi.SessionCertificateProvider;
 import cn.gdeiassistant.common.tools.utils.JwtUtil;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.*;
@@ -17,6 +18,7 @@ import java.util.Map;
  * 将 sessionId 和 user 注入 request attribute，供后续拦截器与业务使用。
  */
 @Component("jwtSessionIdFilter")
+@Order(5)
 public class JwtSessionIdFilter implements Filter {
 
     private static final String AUTHORIZATION = "Authorization";

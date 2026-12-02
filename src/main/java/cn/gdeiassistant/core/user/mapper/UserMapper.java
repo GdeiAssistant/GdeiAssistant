@@ -83,6 +83,11 @@ public interface UserMapper {
     @Update("update app_user set status='CLOSED', updated_at=now() where id=#{id}")
     void closeAppUser(@Param("id") Long id);
 
+    @Update("update app_user au inner join campus_credential cc on au.id = cc.user_id " +
+            "set au.status=#{status}, au.updated_at=now() " +
+            "where cc.campus_username=#{username} and au.status != 'CLOSED'")
+    int updateUserStatusByUsername(@Param("username") String username, @Param("status") String status);
+
     @Update("update campus_credential set campus_username=#{resetname}, password=null where campus_username=#{username}")
     void closeUser(@Param("resetname") String resetname, @Param("username") String username);
 

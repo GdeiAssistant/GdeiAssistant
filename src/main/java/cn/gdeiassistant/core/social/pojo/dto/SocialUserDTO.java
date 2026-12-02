@@ -7,6 +7,12 @@ public class SocialUserDTO implements Serializable {
     private String nickname;
     private String avatarUrl;
     private String introduction;
+    private Integer faculty;
+    private String major;
+    private Integer enrollment;
+    private String location;
+    private String hometown;
+    private Integer age;
     private int followingCount;
     private int followerCount;
     private int friendCount;
@@ -23,6 +29,18 @@ public class SocialUserDTO implements Serializable {
     public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public String getIntroduction() { return introduction; }
     public void setIntroduction(String introduction) { this.introduction = introduction; }
+    public Integer getFaculty() { return faculty; }
+    public void setFaculty(Integer faculty) { this.faculty = faculty; }
+    public String getMajor() { return major; }
+    public void setMajor(String major) { this.major = major; }
+    public Integer getEnrollment() { return enrollment; }
+    public void setEnrollment(Integer enrollment) { this.enrollment = enrollment; }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
+    public String getHometown() { return hometown; }
+    public void setHometown(String hometown) { this.hometown = hometown; }
+    public Integer getAge() { return age; }
+    public void setAge(Integer age) { this.age = age; }
     public int getFollowingCount() { return followingCount; }
     public void setFollowingCount(int followingCount) { this.followingCount = followingCount; }
     public int getFollowerCount() { return followerCount; }

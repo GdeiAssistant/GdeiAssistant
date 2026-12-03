@@ -82,6 +82,9 @@ public class AccountDeletionService {
     @Transactional(value = "appTransactionManager", rollbackFor = Exception.class)
     public void deleteAccount(String sessionId) throws Exception {
         User user = userCertificateService.getUserLoginCertificate(sessionId);
+        if (userCertificateService.isDemoAccount(user.getUsername())) {
+            throw new cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException();
+        }
         CampusAccountView existing = userMapper.selectUser(user.getUsername());
         // Same ordered app_user row lock that sending and following take: once closed,
         // the sending side re-reads under the lock and gets CONTACT_UNAVAILABLE.

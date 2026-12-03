@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.env.MockEnvironment;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -87,5 +88,31 @@ class UserLoginServiceTest {
         verify(userCertificateService).syncUpdateSessionCertificate("session-prod", "demo-student", "demo-token-value");
         verify(userDataService).syncUserData(any(), eq(false));
         verify(userCertificateService).saveUserLoginCertificate("session-prod", "demo-student", "demo-token-value");
+    }
+
+    @Test
+    void stagingDemoAdminAccountAuthenticatesSeparatelyFromDemoStudent() throws Exception {
+        MockEnvironment env = new MockEnvironment();
+        env.setActiveProfiles("staging");
+        UserLoginService service = new UserLoginService(userCertificateService, userDataService);
+        DemoAccount demo = new DemoAccount(env, true, "demo-student", "student-pass", "demo-admin", "admin-pass");
+        service.configureDemoAccount(demo);
+
+        service.userLogin("session-admin", "demo-admin", "admin-pass", false);
+        verify(userCertificateService, never()).syncUpdateSessionCertificate(anyString(), anyString(), anyString());
+        verify(userCertificateService).saveUserLoginCertificate("session-admin", "demo-admin", "admin-pass");
+
+        // 两个演示账号密码不能混用
+        assertThrows(PasswordIncorrectException.class,
+                () -> service.userLogin("session-bad", "demo-admin", "student-pass", false));
+        assertThrows(PasswordIncorrectException.class,
+                () -> service.userLogin("session-bad2", "demo-student", "admin-pass", false));
+
+        // production profile 下演示管理员账号同样禁用
+        MockEnvironment prodEnv = new MockEnvironment();
+        prodEnv.setActiveProfiles("production");
+        DemoAccount prodDemo = new DemoAccount(prodEnv, true, "demo-student", "student-pass", "demo-admin", "admin-pass");
+        assertFalse(prodDemo.matches("demo-admin"));
+        assertFalse(prodDemo.isEnabled());
     }
 }

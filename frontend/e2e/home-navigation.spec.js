@@ -13,7 +13,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page).toHaveURL(/\/home$/)
 
     await expect(page.locator('.home-page').getByRole('button', { name: /消息/ })).toHaveCount(0)
-    await expect(page.locator('.feature-section h2')).toHaveText(['校园服务', '校园生活'])
+    await expect(page.getByRole('heading', { name: '校园服务', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '校园生活', exact: true })).toBeVisible()
 
     if (width < 1024) {
       const inbox = page.locator('.campus-mobile-tabbar__item').filter({ hasText: '消息' })
@@ -32,7 +33,7 @@ for (const width of [320, 390, 1280]) {
       await page.locator('.campus-mobile-tabbar__item').filter({ hasText: '首页' }).click()
       await expect(page).toHaveURL(/\/home$/)
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-      const lastCard = await page.locator('.feature-card').last().boundingBox()
+      const lastCard = await page.locator('.home-link').last().boundingBox()
       const bottomNav = await page.locator('.campus-mobile-tabbar').boundingBox()
       expect(lastCard.y + lastCard.height).toBeLessThanOrEqual(bottomNav.y)
     } else {

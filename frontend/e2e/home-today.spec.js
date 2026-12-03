@@ -23,7 +23,7 @@ async function openWithSchedule(page, data) {
     return route.fulfill({ status: 200, json: { success: true, data: response } })
   })
   await page.goto('/home')
-  await expect(page.locator('.home-hero__date')).toHaveText('10月12日星期一')
+  await expect(page.locator('.home-date')).toContainText('10月12日星期一')
   return requests
 }
 
@@ -40,8 +40,8 @@ for (const [name, data] of [
 ]) {
   test(`successful HTTP with ${name} remains unavailable`, async ({ page }) => {
     const requests = await openWithSchedule(page, data)
-    await expect(page.locator('.home-today__empty')).toContainText('课表暂时无法获取')
-    await expect(page.locator('.home-today__course')).toHaveCount(0)
+    await expect(page.locator('.home-today__unavailable')).toContainText('课表暂时无法获取')
+    await expect(page.locator('.home-today__item')).toHaveCount(0)
     expect(requests.some(request => request.path === '/api/schedule')).toBe(true)
     expect(requests.every(request => request.method === 'GET')).toBe(true)
   })
@@ -49,8 +49,8 @@ for (const [name, data] of [
 
 test('valid empty HTTP timetable alone establishes an empty campus day', async ({ page }) => {
   await openWithSchedule(page, { week: 8, scheduleList: [] })
-  await expect(page.locator('.home-today__empty')).toContainText('今天没有课')
-  await expect(page.locator('.home-today__course')).toHaveCount(0)
+  await expect(page.locator('.home-headline')).toHaveText('今天没有课')
+  await expect(page.locator('.home-today__item')).toHaveCount(0)
 })
 
 test('HTTP timetable uses campus Monday/current API week and retains actual lesson labels', async ({ page }) => {
@@ -63,9 +63,9 @@ test('HTTP timetable uses campus Monday/current API week and retains actual less
       { ...complete, scheduleName: 'Wrong day', column: 1 }
     ]
   })
-  await expect(page.locator('.home-today__course strong')).toHaveText(['Early', 'Later'])
-  await expect(page.locator('.home-today__lesson')).toHaveText(['第 1-2 节', '第 5-6 节'])
-  await expect(page.locator('.home-today__heading p')).toHaveText('今天 2 节课')
+  await expect(page.locator('.home-today__name')).toHaveText(['Early', 'Later'])
+  await expect(page.locator('.home-today__section-num')).toHaveText(['1–2', '5–6'])
+  await expect(page.locator('.home-headline')).toHaveText('今天 2 节课，第一节在Synthetic room')
   expect(requests.filter(request => request.path === '/api/schedule').every(request => request.query === '')).toBe(true)
   expect(requests.every(request => request.method === 'GET')).toBe(true)
 })

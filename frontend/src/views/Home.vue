@@ -134,7 +134,7 @@ const visibleMenuList = computed(() => {
 })
 
 const SERVICE_FEATURE_IDS = new Set(['grade', 'schedule', 'cet', 'kaoyan', 'spare', 'collection', 'card', 'pe', 'data', 'evaluate'])
-const LIFE_FEATURE_IDS = new Set(['ershou', 'delivery', 'lostfound', 'secret', 'dating', 'express', 'topic', 'photograph'])
+const LIFE_FEATURE_IDS = new Set(['ershou', 'delivery', 'lostandfound', 'secret', 'dating', 'express', 'topic', 'photograph'])
 
 const featureSections = computed(() => {
   const serviceItems = visibleMenuList.value.filter((item) => SERVICE_FEATURE_IDS.has(item.id))

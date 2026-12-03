@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import Grade from './grade/Grade.vue'
 import Schedule from './schedule/Schedule.vue'
+import { campusWeekDayNumbers } from './homeToday'
 
 const mocks = vi.hoisted(() => ({
   getGrade: vi.fn(), updateGradeCache: vi.fn(),
@@ -150,5 +151,38 @@ describe('academic page request ownership', () => {
     expect(root.textContent).not.toContain('gradePage.empty')
     mocks.getGrade.mockResolvedValue(grade('高等数学')); await click('common.retry'); await flush()
     expect(root.textContent).toContain('高等数学')
+  })
+})
+
+describe('schedule week anchor', () => {
+  const dayheadDates = () => [...document.querySelectorAll('.schedule-dayhead__date')].map(element => element.textContent)
+  const stripDates = () => [...document.querySelectorAll('.schedule-strip__date')].map(element => element.textContent)
+
+  it('withholds week dates and the today highlight when a week is selected before the first response', async () => {
+    // 首个（未指定周次的）请求仍在等待时，用户先选了第 2 周：该请求被取消，服务端当前周锚点未知。
+    const anchor = deferred()
+    const chosen = deferred()
+    mocks.getSchedule.mockImplementation((week) => {
+      if (week === 0) return Promise.resolve(schedule('整学期', 0))
+      return week == null ? anchor.promise : chosen.promise
+    })
+    await mount(Schedule)
+    await click('schedule.pageTitle')
+    await click('schedule.weekLabel:2')
+    chosen.resolve(schedule('当前课表', 2)); await flush()
+
+    expect(root.textContent).toContain('当前课表')
+    expect(dayheadDates()).toEqual(['', '', '', '', '', '', ''])
+    expect(stripDates()).toEqual(['', '', '', '', '', '', ''])
+    expect(document.querySelector('.schedule-dayhead--today')).toBeNull()
+  })
+
+  it('renders week dates and the today highlight once a current-week response anchors the grid', async () => {
+    mocks.getSchedule.mockImplementation(() => Promise.resolve(schedule('当前课表', 2)))
+    await mount(Schedule); await flush()
+
+    expect(dayheadDates()).toEqual(campusWeekDayNumbers(new Date()).map(String))
+    expect(stripDates()).toEqual(campusWeekDayNumbers(new Date()).map(String))
+    expect(document.querySelector('.schedule-dayhead--today')).toBeTruthy()
   })
 })

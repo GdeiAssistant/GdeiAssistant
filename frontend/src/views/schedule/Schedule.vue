@@ -71,11 +71,11 @@ const showWeekPicker = ref(false)
 
 // 今日索引按北京时间计算（0=周一 … 6=周日），避免浏览器时区在跨日时选错列。
 const todayIndex = computed(() => todayColumn(new Date()))
-const dayDateNumbers = computed(() => campusWeekDayNumbers(
-  new Date(),
-  currentWeek.value - (serverWeek.value ?? currentWeek.value)
-))
-const isCurrentWeek = computed(() => serverWeek.value == null || currentWeek.value === serverWeek.value)
+// 日期和"今天"都依赖服务端返回的当前周；锚点未知时（例如首个请求被提前切换的周次取消）不显示，避免把本周日期配到别的周。
+const dayDateNumbers = computed(() => (serverWeek.value == null
+  ? Array(7).fill('')
+  : campusWeekDayNumbers(new Date(), currentWeek.value - serverWeek.value)))
+const isCurrentWeek = computed(() => serverWeek.value != null && currentWeek.value === serverWeek.value)
 const mobileDay = ref(todayColumn(new Date()))
 
 // 仅当 currentWeek 在 [minScheduleWeek, maxScheduleWeek] 内时显示该课程

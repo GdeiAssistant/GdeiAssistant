@@ -11,6 +11,7 @@ export function useScrollLoad(fetchDataCallback) {
   let generation = 0
   let disposed = false
   const error = ref(null)
+  let failedRefresh = false
 
   const handleWindowScroll = () => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
@@ -82,6 +83,7 @@ export function useScrollLoad(fetchDataCallback) {
     } catch (e) {
       if (disposed || requestGeneration !== generation) return
       error.value = e
+      failedRefresh = isRefresh
       if (isRefresh) {
         refreshing.value = false
         pullY.value = 0
@@ -91,9 +93,12 @@ export function useScrollLoad(fetchDataCallback) {
     }
   }
 
+  // Repeat what failed: after a failed refresh the old items stay, so loading page 1 again would append duplicates.
+  const retry = () => loadData(failedRefresh)
+
   const handleScroll = (e) => {
     const { scrollTop, clientHeight, scrollHeight } = e.target
-    if (scrollTop + clientHeight >= scrollHeight - 50 && !loading.value && !finished.value && !refreshing.value) {
+    if (scrollTop + clientHeight >= scrollHeight - 50 && !loading.value && !finished.value && !refreshing.value && !error.value) {
       loadData()
     }
   }
@@ -129,6 +134,7 @@ export function useScrollLoad(fetchDataCallback) {
     refreshing,
     pullY,
     loadData,
+    retry,
     handleScroll,
     handleTouchStart,
     handleTouchMove,

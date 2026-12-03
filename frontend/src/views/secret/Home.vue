@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useThemeMode } from '../../composables/useThemeMode'
 import {
   getThemeBg,
@@ -44,7 +45,7 @@ const fetchSecretData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchSecretData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchSecretData)
 
 function goDetail(id) {
   router.push(`/secret/detail/${id}`)
@@ -187,7 +188,9 @@ onMounted(() => {
       </div>
 
       <!-- 空状态 -->
-      <div v-if="!loading && !refreshing && list.length === 0" class="community-secret-empty-shell">
+      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+      <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-secret-empty-shell">
         <AppEmpty
           :title="t('secret.empty')"
           :description="t('feature.secret.description')"

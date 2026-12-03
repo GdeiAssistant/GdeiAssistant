@@ -3,7 +3,7 @@
     "loading": "加载中……",
     "retry": "重试",
     "loadFailed": "加载失败",
-    "loadFailedHint": "网络或教务系统暂时不可用，请稍后重试。",
+    "loadFailedHint": "网络或服务暂时不可用，请稍后重试。",
     "confirm": "确定",
     "cancel": "取消",
     "save": "保存",

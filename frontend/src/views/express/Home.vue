@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useToast } from '@/composables/useToast'
 import { showErrorTopTips } from '@/utils/toast.js'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
@@ -47,7 +48,7 @@ const fetchExpressData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchExpressData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchExpressData)
 
 function getGenderColor(gender) {
   if (gender === 'male') return 'var(--express-gender-male)'
@@ -217,7 +218,9 @@ onUnmounted(() => {
     </div>
 
     <!-- 空状态 -->
-    <div v-if="!loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
+    <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+    <div v-if="!error && !loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
       <Mail class="mb-3" :size="40" :stroke-width="1.5" aria-hidden="true" />
       <p class="text-sm">{{ t('express.empty') }}</p>
       <button

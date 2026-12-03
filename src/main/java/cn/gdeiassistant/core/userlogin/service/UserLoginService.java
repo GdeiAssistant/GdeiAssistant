@@ -49,7 +49,7 @@ public class UserLoginService {
      */
     public void userLogin(String sessionId, String username, String password, boolean persistCredential) throws Exception {
         if (demoAccount != null && demoAccount.matches(username)) {
-            if (!demoAccount.passwordMatches(password)) {
+            if (!demoAccount.passwordMatches(username, password)) {
                 throw new PasswordIncorrectException(Messages.get("userlogin.loginCredentialsIncorrect"));
             }
             userDataService.syncUserData(new User(username, password), persistCredential);

@@ -485,6 +485,8 @@ app:
     account-enabled: ${APP_DEMO_ACCOUNT_ENABLED:false}
     username: ${APP_DEMO_USERNAME:}
     # APP_DEMO_PASSWORD binds to app.demo.password at runtime via Spring Environment.
+    admin-username: ${APP_DEMO_ADMIN_USERNAME:}
+    # APP_DEMO_ADMIN_PASSWORD binds to app.demo.admin-password at runtime via Spring Environment.
   cron:
     secret: ${CRON_SECRET:}
   cors:

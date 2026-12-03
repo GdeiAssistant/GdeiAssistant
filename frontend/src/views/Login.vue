@@ -407,9 +407,10 @@ async function enterDemo() {
 .login-panel h1 {
   margin: 0;
   color: var(--c-text-1);
-  font-size: 24px;
+  font-size: clamp(20px, 5vw, 24px);
   font-weight: 700;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 .login-panel__brand p {

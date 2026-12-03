@@ -1704,7 +1704,8 @@
       "submitAction": "메시지 보내기",
       "success": "보냈습니다. 답장을 기다려 주세요",
       "emptyMessage": "메시지를 먼저 입력해 주세요",
-      "tooLongMessage": "메시지는 50자 이내여야 합니다"
+      "tooLongMessage": "메시지는 50자 이내여야 합니다",
+      "notFound": "이 콘텐츠는 삭제되었거나 존재하지 않습니다"
     },
     "publish": {
       "title": "프로필 등록",

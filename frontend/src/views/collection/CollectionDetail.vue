@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { getCollectionDetail } from '@/api/collection'
 import { useToast } from '@/composables/useToast'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { BookOpenText, ChevronLeft } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -13,27 +15,33 @@ const { t } = useI18n()
 const { loading: showLoading, hideLoading } = useToast()
 const detail = ref(null)
 const loading = ref(true)
+const loadFailed = ref(false)
 
 function goBack() {
   router.back()
 }
 
-onMounted(() => {
+function loadDetail() {
   const detailURL = typeof route.query.detailURL === 'string' ? route.query.detailURL.trim() : ''
   if (!detailURL) {
     loading.value = false
     return
   }
+  loading.value = true
+  loadFailed.value = false
   showLoading(t('common.loading'))
   getCollectionDetail(detailURL).then((res) => {
     loading.value = false
     hideLoading()
     if (res?.success && res.data) detail.value = res.data
-  }).catch(() => {
+  }).catch((e) => {
     loading.value = false
     hideLoading()
+    if (isTemporaryFailure(e)) loadFailed.value = true
   })
-})
+}
+
+onMounted(loadDetail)
 </script>
 
 <template>
@@ -48,7 +56,7 @@ onMounted(() => {
     </div>
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
-      <template v-if="!loading && detail">
+      <template v-if="!loading && !loadFailed && detail">
         <div class="ui-panel bg-[var(--c-surface)] p-5 border border-[var(--c-border)]">
           <h2 class="text-xl font-bold text-[var(--c-text-1)] mb-3">{{ detail.bookname || '—' }}</h2>
           <div class="divide-y divide-[var(--c-divider)]">
@@ -67,6 +75,7 @@ onMounted(() => {
           </div>
         </div>
       </template>
+      <AppLoadFailed v-else-if="!loading && loadFailed" @retry="loadDetail" />
       <div v-else-if="!loading" class="collection-empty-shell">
         <AppEmpty
           :title="t('libraryPage.detail.empty')"

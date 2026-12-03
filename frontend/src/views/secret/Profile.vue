@@ -1,5 +1,6 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getSecretProfilePage0, getSecretProfilePage } from "../../api/secretEndpoints.js"
 
 import { ref, onMounted } from 'vue'
@@ -15,6 +16,7 @@ const router = useRouter()
 const { t } = useI18n()
 const secretList = ref([])
 const loading = ref(true)
+const loadFailed = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(true)
 const start = ref(0)
@@ -22,12 +24,14 @@ const start = ref(0)
 const loadMySecrets = async () => {
   try {
     loading.value = true
+    loadFailed.value = false
     start.value = 0
     const res = await getSecretProfilePage0(PAGE_SIZE)
     secretList.value = res.data || []
     hasMore.value = (res.data || []).length >= PAGE_SIZE
     start.value = secretList.value.length
-  } catch (_) {
+  } catch (e) {
+    if (e?.status !== 404) loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -63,6 +67,7 @@ onMounted(() => {
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
+    <AppLoadFailed v-else-if="loadFailed && secretList.length === 0" @retry="loadMySecrets" />
     <!-- 发布的树洞消息列表 -->
     <div v-else class="p-2">
       <div

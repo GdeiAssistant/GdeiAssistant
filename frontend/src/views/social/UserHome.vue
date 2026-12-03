@@ -73,12 +73,15 @@
         {{ $t('social.cannotMessage') }}
       </p>
     </template>
+    <AppLoadFailed v-else-if="loadFailed" @retry="load" />
     <div v-else class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.userNotFound') }}</div>
   </div>
 </template>
 
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -91,6 +94,7 @@ const route = useRoute()
 const router = useRouter()
 const user = ref(null)
 const loading = ref(true)
+const loadFailed = ref(false)
 const { onEvent, ensureConnected } = useSocialRealtime()
 let dispose = null
 let alive = true
@@ -99,12 +103,17 @@ let loadEpoch = 0
 async function load() {
   const epoch = ++loadEpoch
   loading.value = true
+  loadFailed.value = false
   try {
     const res = await fetchSocialUser(route.params.id)
     if (!alive || epoch !== loadEpoch) return
     user.value = res?.data || null
-  } catch (_) {
-    if (alive && epoch === loadEpoch) user.value = null
+  } catch (e) {
+    if (alive && epoch === loadEpoch) {
+      // 刷新失败时保留当前用户已显示的数据；切换到其他用户时不能沿用旧数据。
+      if (String(user.value?.id) !== String(route.params.id)) user.value = null
+      if (isTemporaryFailure(e)) loadFailed.value = true
+    }
   } finally {
     if (alive && epoch === loadEpoch) loading.value = false
   }

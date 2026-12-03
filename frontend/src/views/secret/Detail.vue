@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { postSecretByIdLike, postSecretByIdComment, getSecretById, getSecretByIdComments } from "../../api/secretEndpoints.js"
 
 import { Inbox } from 'lucide-vue-next'
@@ -26,6 +28,8 @@ const secret = ref(null)
 const comments = ref([])
 const commentText = ref('')
 const loading = ref(true)
+const detailFailed = ref(false)
+const commentsFailed = ref(false)
 const dialogVisible = ref(false)
 const dialogKey = ref('')
 const dialogParams = ref({})
@@ -200,6 +204,7 @@ const submitComment = () => {
 const loadDetail = async () => {
   try {
     loading.value = true
+    detailFailed.value = false
     destroyAudio()
     const res = await getSecretById(route.params.id)
     const data = res?.data
@@ -218,6 +223,7 @@ const loadDetail = async () => {
     }
   } catch (err) {
     secret.value = null
+    if (isTemporaryFailure(err)) detailFailed.value = true
   } finally {
     loading.value = false
   }
@@ -225,11 +231,12 @@ const loadDetail = async () => {
 
 // 加载评论
 const loadComments = async () => {
+  commentsFailed.value = false
   try {
     const res = await getSecretByIdComments(route.params.id)
     comments.value = res?.data || []
   } catch (err) {
-    comments.value = []
+    if (isTemporaryFailure(err)) commentsFailed.value = true
   }
 }
 
@@ -264,10 +271,11 @@ function voiceIcon(playingState) {
     : '/img/secret/voice_normal_white.png'
 }
 
-onMounted(async () => {
+const loadAll = async () => {
   await loadDetail()
-  await loadComments()
-})
+  if (!detailFailed.value) await loadComments()
+}
+onMounted(loadAll)
 
 onBeforeUnmount(() => {
   destroyAudio()
@@ -281,6 +289,7 @@ onBeforeUnmount(() => {
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
+    <AppLoadFailed v-else-if="detailFailed" class="mt-4" @retry="loadAll" />
     <div v-else-if="secret" class="min-h-full pb-16 pt-4">
       <!-- 树洞卡片 -->
       <div
@@ -340,6 +349,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- 评论列表 -->
+      <AppLoadFailed v-if="commentsFailed && comments.length === 0" @retry="loadComments" />
       <div
         v-for="(comment, index) in comments"
         :key="comment.id"

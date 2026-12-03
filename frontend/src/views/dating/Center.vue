@@ -1,5 +1,6 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getDatingPickMyReceived, getDatingPickMySent, getDatingProfileMy, postDatingPickById, postDatingProfileByIdState } from "../../api/datingEndpoints.js"
 
 import { computed, ref, onMounted, watch } from 'vue'
@@ -18,6 +19,7 @@ const receivedList = ref([])
 const sentList = ref([])
 const postsList = ref([])
 const loading = ref(false)
+const loadFailed = ref(false)
 const dialogVisible = ref(false)
 const dialogMessage = ref('')
 const deleteTargetId = ref(null)
@@ -90,6 +92,7 @@ function normalizeId(value) {
 
 async function loadData() {
   loading.value = true
+  loadFailed.value = false
   try {
     if (activeTab.value === 0) {
       const res = await getDatingPickMyReceived()
@@ -130,6 +133,8 @@ async function loadData() {
         publishTime: p.createTime || copy.value.published
       })) : []
     }
+  } catch (e) {
+    if (e?.status !== 404) loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -219,6 +224,7 @@ watch(() => route.fullPath, () => {
     <!-- Tab 1: Received -->
     <div v-if="activeTab === 0" class="p-4">
       <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="py-4" />
+      <AppLoadFailed v-else-if="loadFailed && receivedList.length === 0" @retry="loadData" />
       <div v-else-if="receivedList.length === 0" class="dating-empty-state">
         <div class="dating-empty-state__icon">
           <Sparkles class="size-7" />
@@ -253,6 +259,7 @@ watch(() => route.fullPath, () => {
     <!-- Tab 2: Sent -->
     <div v-if="activeTab === 1" class="p-4">
       <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="py-4" />
+      <AppLoadFailed v-else-if="loadFailed && sentList.length === 0" @retry="loadData" />
       <div v-else-if="sentList.length === 0" class="dating-empty-state">
         <div class="dating-empty-state__icon">
           <Sparkles class="size-7" />
@@ -290,6 +297,7 @@ watch(() => route.fullPath, () => {
     <!-- Tab 3: My posts -->
     <div v-if="activeTab === 2" class="p-4">
       <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="py-4" />
+      <AppLoadFailed v-else-if="loadFailed && postsList.length === 0" @retry="loadData" />
       <div v-else-if="postsList.length === 0" class="dating-empty-state">
         <div class="dating-empty-state__icon">
           <Sparkles class="size-7" />

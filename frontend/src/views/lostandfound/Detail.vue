@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { getLostFoundItemById } from "../../api/lostandfoundEndpoints.js"
 
 import { ref, onMounted } from 'vue'
@@ -18,6 +20,7 @@ const { t } = useI18n()
 const id = route.params.id
 const detail = ref(null)
 const loading = ref(true)
+const loadFailed = ref(false)
 const errorMessage = ref('')
 
 function mapDetail(info) {
@@ -43,8 +46,9 @@ function mapDetail(info) {
   }
 }
 
-onMounted(async () => {
+async function loadDetail() {
   loading.value = true
+  loadFailed.value = false
   try {
     const res = await getLostFoundItemById(id)
     const info = res?.data
@@ -57,10 +61,13 @@ onMounted(async () => {
   } catch (e) {
     detail.value = null
     errorMessage.value = t('communityCommon.loadFailed')
+    if (isTemporaryFailure(e)) loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadDetail)
 
 function copyText(text) {
   if (navigator.clipboard) {
@@ -162,6 +169,9 @@ function copyText(text) {
       </div>
     </template>
 
+    <div v-else-if="loadFailed" class="community-lostandfound-detail-state-shell px-4 pt-4 pb-6">
+      <AppLoadFailed @retry="loadDetail" />
+    </div>
     <div v-else class="community-lostandfound-detail-state-shell px-4 pt-4 pb-6">
       <div class="community-lostandfound-detail-state-card">
         <AppEmpty

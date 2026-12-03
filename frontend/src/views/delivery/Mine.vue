@@ -1,5 +1,6 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -15,6 +16,7 @@ const activeTab = ref('published') // published, accepted
 const publishedList = ref([])
 const acceptedList = ref([])
 const loading = ref(false)
+const loadFailed = ref(false)
 
 function getStatusText(status) {
   const map = createDeliveryStatusMap(t)
@@ -70,6 +72,7 @@ function goDetail(id) {
 
 async function loadData() {
   loading.value = true
+  loadFailed.value = false
   try {
     const res = await getDeliveryMine()
     const data = res?.data || {}
@@ -98,8 +101,7 @@ async function loadData() {
       deliveryAddress: o.deliveryAddress || ''
     })) : []
   } catch (e) {
-    publishedList.value = []
-    acceptedList.value = []
+    if (e?.status !== 404) loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -143,6 +145,7 @@ watch(() => route.fullPath, () => {
     <!-- Published list -->
     <div v-if="activeTab === 'published'" class="p-4 animate-[fade-in_0.3s_ease_both]">
       <AppLoading v-if="loading" :label="t('common.loading')" class="py-4" />
+      <AppLoadFailed v-else-if="loadFailed && publishedList.length === 0" @retry="loadData" />
       <div v-else-if="publishedList.length === 0" class="community-delivery-empty-shell">
         <AppEmpty
           :title="t('delivery.mine.emptyPublished')"
@@ -200,6 +203,7 @@ watch(() => route.fullPath, () => {
     <!-- Accepted list -->
     <div v-if="activeTab === 'accepted'" class="p-4 animate-[fade-in_0.3s_ease_both]">
       <AppLoading v-if="loading" :label="t('common.loading')" class="py-4" />
+      <AppLoadFailed v-else-if="loadFailed && acceptedList.length === 0" @retry="loadData" />
       <div v-else-if="acceptedList.length === 0" class="community-delivery-empty-shell">
         <AppEmpty
           :title="t('delivery.mine.emptyAccepted')"

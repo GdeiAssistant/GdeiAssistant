@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -16,12 +18,13 @@ const { loading: showLoading, hideLoading } = useToast()
 const scoreData = ref({})
 const hasData = ref(false)
 const isLoading = ref(true)
+const loadFailed = ref(false)
 
 function reQuery() {
   router.back()
 }
 
-onMounted(() => {
+function loadScore() {
   const { name, candidateNo, idNo } = route.query
   if (!name || !candidateNo || !idNo) {
     isLoading.value = false
@@ -29,6 +32,7 @@ onMounted(() => {
   }
 
   isLoading.value = true
+  loadFailed.value = false
   showLoading(t('common.loading'))
   const payload = {
     name,
@@ -50,14 +54,17 @@ onMounted(() => {
         hasData.value = false
       }
     })
-    .catch(() => {
+    .catch((e) => {
       hasData.value = false
+      if (isTemporaryFailure(e)) loadFailed.value = true
     })
     .finally(() => {
       isLoading.value = false
       hideLoading()
     })
-})
+}
+
+onMounted(loadScore)
 </script>
 
 <template>
@@ -123,7 +130,8 @@ onMounted(() => {
       </template>
 
       <!-- No data -->
-      <div v-if="!isLoading && !hasData" class="graduate-empty-shell">
+      <AppLoadFailed v-if="!isLoading && loadFailed" @retry="loadScore" />
+      <div v-if="!isLoading && !hasData && !loadFailed" class="graduate-empty-shell">
         <AppEmpty
           :title="t('graduateExam.emptyTitle')"
           :description="t('graduateExam.emptyDescription')"

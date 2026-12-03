@@ -1720,7 +1720,8 @@
       "submitAction": "メッセージを送る",
       "success": "送信しました。返信をお待ちください",
       "emptyMessage": "メッセージを入力してください",
-      "tooLongMessage": "メッセージは50文字以内にしてください"
+      "tooLongMessage": "メッセージは50文字以内にしてください",
+      "notFound": "このコンテンツは削除されたか存在しません"
     },
     "publish": {
       "title": "プロフィールを投稿",

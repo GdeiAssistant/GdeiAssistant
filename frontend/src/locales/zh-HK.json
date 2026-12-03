@@ -1720,7 +1720,8 @@
       "submitAction": "撩一下",
       "success": "留言已送出，等對方覆你啦",
       "emptyMessage": "請先寫低你嘅留言",
-      "tooLongMessage": "留言太長，唔可以超過50字"
+      "tooLongMessage": "留言太長，唔可以超過50字",
+      "notFound": "呢條內容已經刪除或者唔存在"
     },
     "publish": {
       "title": "發佈資料",

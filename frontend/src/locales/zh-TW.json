@@ -1720,7 +1720,8 @@
       "submitAction": "撩一下",
       "success": "發送成功，請耐心等待對方回覆",
       "emptyMessage": "請輸入撩一下的留言內容",
-      "tooLongMessage": "撩一下輸入的內容太長了"
+      "tooLongMessage": "撩一下輸入的內容太長了",
+      "notFound": "這則內容已刪除或不存在"
     },
     "publish": {
       "title": "發布資料",

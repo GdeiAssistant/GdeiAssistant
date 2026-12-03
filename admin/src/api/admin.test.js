@@ -23,6 +23,9 @@ const {
   setAdminToken,
   clearAdminToken,
   isTemporaryError,
+  classifyAdminError,
+  ADMIN_ERROR_KEEP_SESSION,
+  ADMIN_ERROR_SIGN_OUT,
   fetchAdminMe,
   loginAdmin,
   fetchReportList,
@@ -109,7 +112,47 @@ test('only network and server problems count as temporary', async () => {
   }
   assert.equal(await outcome(0), true)
   assert.equal(await outcome(503, {}), true)
+  assert.equal(await outcome(429, {}), true)
   assert.equal(await outcome(200, { success: false, code: 50001 }), true)
+  assert.equal(await outcome(200, { success: false, code: 50301 }), true)
+  assert.equal(await outcome(200, { success: false, code: 50002 }), false)
+  assert.equal(await outcome(200, { success: false, code: 50003 }), false)
   assert.equal(await outcome(403, {}), false)
   assert.equal(await outcome(200, { success: false, message: '无权限操作' }), false)
+})
+
+test('isTemporaryError accepts only explicit recoverable codes among 5xxxx', () => {
+  for (const code of [50001, 50301, 50502]) {
+    assert.equal(isTemporaryError({ status: 200, code }), true, `code ${code} should be temporary`)
+  }
+  for (const code of [50002, 50003, 50401, 50501]) {
+    assert.equal(isTemporaryError({ status: 200, code }), false, `code ${code} should be permanent`)
+  }
+  assert.equal(isTemporaryError({ network: true }), true)
+  assert.equal(isTemporaryError({ status: 429 }), true)
+  assert.equal(isTemporaryError({ status: 503 }), true)
+  assert.equal(isTemporaryError(new TypeError('x is not a function')), false)
+  assert.equal(isTemporaryError(null), false)
+})
+
+test('admin error classification keeps session only for temporary failures', () => {
+  const keepSession = [
+    { network: true },
+    { status: 503 },
+    { status: 429 },
+    { status: 200, code: 50301 }
+  ]
+  const signOut = [
+    { status: 401 },
+    { status: 403 },
+    { status: 200, code: 50003 },
+    new TypeError('x is not a function')
+  ]
+
+  for (const err of keepSession) {
+    assert.equal(classifyAdminError(err), ADMIN_ERROR_KEEP_SESSION)
+  }
+  for (const err of signOut) {
+    assert.equal(classifyAdminError(err), ADMIN_ERROR_SIGN_OUT)
+  }
 })

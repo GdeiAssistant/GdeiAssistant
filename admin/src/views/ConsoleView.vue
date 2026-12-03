@@ -18,7 +18,8 @@ import {
 } from 'lucide-vue-next'
 import {
   clearAdminToken,
-  isTemporaryError,
+  classifyAdminError,
+  ADMIN_ERROR_KEEP_SESSION,
   logoutAdmin,
   fetchAdminMe,
   fetchDashboard,
@@ -95,6 +96,8 @@ const currentListLength = computed(() => {
 })
 
 let refreshSeq = 0
+let identityLoading = false
+let tabLoading = false
 
 function applyThemeAttrs() {
   document.documentElement.setAttribute('data-theme', theme.value)
@@ -143,8 +146,17 @@ function feedbackStatusLabel(status) {
 }
 
 async function refreshCurrentTab() {
+  // 身份尚未取到时（例如 /admin/me 临时失败），所有刷新入口都先重试身份。
+  if (!profile.value.username) {
+    return loadInitial()
+  }
+  return loadTabData()
+}
+
+async function loadTabData() {
   const seq = ++refreshSeq
   const tab = activeTab.value
+  tabLoading = true
   loading.value = true
   loadError.value = ''
   try {
@@ -177,7 +189,10 @@ async function refreshCurrentTab() {
     if (seq !== refreshSeq) return
     loadError.value = err?.message || '数据加载失败'
   } finally {
-    if (seq === refreshSeq) loading.value = false
+    if (seq === refreshSeq) {
+      tabLoading = false
+      if (!identityLoading) loading.value = false
+    }
   }
 }
 
@@ -206,24 +221,32 @@ async function nextPage(currentLength) {
 }
 
 async function loadInitial() {
+  // 身份请求进行中时忽略重复触发，避免并发请求 /admin/me。
+  if (identityLoading) return
+  identityLoading = true
+  loading.value = true
+  loadError.value = ''
   applyThemeAttrs()
   try {
     const me = await fetchAdminMe()
     profile.value = me.data || { username: '', roles: [] }
-    await refreshCurrentTab()
+    await loadTabData()
   } catch (err) {
-    if (isTemporaryError(err)) {
+    if (classifyAdminError(err) === ADMIN_ERROR_KEEP_SESSION) {
       loadError.value = err?.message || '数据加载失败'
       return
     }
     clearAdminToken()
     router.push('/login')
+  } finally {
+    identityLoading = false
+    if (!tabLoading) loading.value = false
   }
 }
 
 // 身份还没取到时，重试要从身份开始
 function retryLoad() {
-  return profile.value.username ? refreshCurrentTab() : loadInitial()
+  return refreshCurrentTab()
 }
 
 async function submitAnnouncement() {

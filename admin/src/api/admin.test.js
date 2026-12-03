@@ -22,6 +22,8 @@ const {
   getAdminToken,
   setAdminToken,
   clearAdminToken,
+  isTemporaryError,
+  fetchAdminMe,
   loginAdmin,
   fetchReportList,
   fetchFeedbackList
@@ -92,4 +94,22 @@ test('fetchReportList preserves numeric status 0 and omits empty string status',
   await fetchReportList('', 0, 20)
   assert.equal(seenParams[0].status, 0)
   assert.equal(seenParams[1].status, undefined)
+})
+
+test('only network and server problems count as temporary', async () => {
+  const outcome = async (status, data) => {
+    http.defaults.adapter = async (config) => {
+      if (status === 200) return { status, statusText: 'OK', headers: {}, config, data }
+      const err = new Error('failed')
+      if (status) err.response = { status, data }
+      err.config = config
+      throw err
+    }
+    return fetchAdminMe().then(() => null, isTemporaryError)
+  }
+  assert.equal(await outcome(0), true)
+  assert.equal(await outcome(503, {}), true)
+  assert.equal(await outcome(200, { success: false, code: 50001 }), true)
+  assert.equal(await outcome(403, {}), false)
+  assert.equal(await outcome(200, { success: false, message: '无权限操作' }), false)
 })

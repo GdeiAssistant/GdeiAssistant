@@ -9,6 +9,15 @@ const http = axios.create({
 
 export { http }
 
+function requestError(message, status, code) {
+  return Object.assign(new Error(message), { status, code })
+}
+
+/** 网络或服务端问题，重试可能成功；其余是明确的拒绝，例如没有后台权限。 */
+export function isTemporaryError(err) {
+  return !err?.status || err.status === 429 || err.status >= 500 || Number(err.code) >= 50000
+}
+
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY)
   if (token) {
@@ -21,7 +30,7 @@ http.interceptors.response.use(
   (res) => {
     const payload = res.data
     if (payload && typeof payload === 'object' && payload.success === false) {
-      return Promise.reject(new Error(payload.message || '操作失败'))
+      return Promise.reject(requestError(payload.message || '操作失败', res.status, payload.code))
     }
     return payload
   },
@@ -33,10 +42,10 @@ http.interceptors.response.use(
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
         window.location.replace('/login')
       }
-      return Promise.reject(new Error('登录状态已失效，请重新登录'))
+      return Promise.reject(requestError('登录状态已失效，请重新登录', status))
     }
     const msg = err.response?.data?.message || (status === 403 ? '当前账号无管理后台访问权限' : '请求失败，请检查网络或服务端状态')
-    return Promise.reject(new Error(msg))
+    return Promise.reject(requestError(msg, status, err.response?.data?.code))
   }
 )
 

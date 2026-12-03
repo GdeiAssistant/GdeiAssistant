@@ -2,6 +2,8 @@
   "common": {
     "loading": "載入中……",
     "retry": "重試",
+    "loadFailed": "載入失敗",
+    "loadFailedHint": "網路或教務系統暫時無法使用，請稍後重試。",
     "confirm": "確定",
     "cancel": "取消",
     "save": "儲存",

@@ -45,6 +45,15 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 当前仅 `production` 加载定时任务与生产专用 cron Bean；`staging` 默认不启动这些任务，避免测试环境误触真实后台任务。
 - 演示后端可通过 `APP_DEMO_ACCOUNT_ENABLED`、`APP_DEMO_USERNAME` 和 `APP_DEMO_PASSWORD` 配置专用演示账号。该账号的成绩、课表、校园卡余额和消费流水使用合成数据，刷新课表和成绩会继续展示样例。演示账号无法获取校园登录会话或执行校园卡挂失。`production` 禁用演示账号。
 
+## 教学周与学期
+
+课表默认打开后端计算的当前教学周。每学期开始前在后端环境变量中更新：
+
+- `SCHEDULE_START_YEAR`、`SCHEDULE_START_MONTH`、`SCHEDULE_START_DATE`：第一教学周的第一天，默认 2024-09-01。
+- `SCHEDULE_YEAR`、`SCHEDULE_TERM`：教务系统使用的学年和学期。
+
+周次按 `Asia/Shanghai` 的日期计算，范围是第 1 到 20 周。开学日期过期时，课表会停在第 20 周。
+
 ## Deployment shape
 
 - `development`：保持现状，直接使用仓库内 `docker-compose.yml`，前后端和 MySQL / Redis / MongoDB 一起起。

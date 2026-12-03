@@ -6,12 +6,14 @@ import { useI18n } from 'vue-i18n'
 import { queryCardInfo, reportCardLost } from '@/api/card'
 import { useToast } from '@/composables/useToast'
 import AppInput from '@/components/ui/AppInput.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 
 const router = useRouter()
 const { t } = useI18n()
 const { success: showSuccess, error: showError, loading: showLoading, hideLoading } = useToast()
 const info = ref(null)
 const loading = ref(false)
+const loadFailed = ref(false)
 const submitLoading = ref(false)
 const showPasswordDialog = ref(false)
 const verifyPassword = ref('')
@@ -44,7 +46,7 @@ function confirmReportLoss() {
       submitLoading.value = false
       hideLoading()
       showSuccess(t('card.info.reportSuccess'))
-      info.value = { ...info.value, cardLostState: t('card.info.reportedState') }
+      if (info.value) info.value = { ...info.value, cardLostState: t('card.info.reportedState') }
     })
     .catch(() => {
       submitLoading.value = false
@@ -52,8 +54,9 @@ function confirmReportLoss() {
     })
 }
 
-onMounted(() => {
+function loadInfo() {
   loading.value = true
+  loadFailed.value = false
   showLoading(t('common.loading'))
   queryCardInfo()
     .then((res) => {
@@ -64,16 +67,20 @@ onMounted(() => {
             ? body.data
             : body
           : null
-      info.value = data || {}
+      info.value = data || null
+      loadFailed.value = !data
     })
     .catch(() => {
-      info.value = {}
+      info.value = null
+      loadFailed.value = true
     })
     .finally(() => {
       loading.value = false
       hideLoading()
     })
-})
+}
+
+onMounted(loadInfo)
 </script>
 
 <template>
@@ -87,7 +94,9 @@ onMounted(() => {
       <span aria-hidden="true"></span>
     </div>
 
-    <div class="subpage-body max-w-lg mx-auto px-4 py-6" v-if="info">
+    <div class="subpage-body max-w-lg mx-auto px-4 py-6" v-if="info || loadFailed">
+      <AppLoadFailed v-if="loadFailed" class="mb-6" @retry="loadInfo" />
+      <template v-else>
       <!-- Balance highlight panel -->
       <div class="ui-panel bg-[var(--c-surface)] p-6 border border-[var(--c-border)] mb-5">
         <div class="text-center">
@@ -135,6 +144,9 @@ onMounted(() => {
         </div>
       </div>
 
+      </template>
+
+      <!-- 查询失败时也保留挂失入口 -->
       <p class="text-center text-sm text-[var(--c-text-2)]">
         {{ t('card.info.reportPromptPrefix') }}
         <a href="javascript:" class="text-[var(--c-primary)] font-medium" @click.prevent="onReportLoss">{{ t('card.info.reportPromptLink') }}</a>

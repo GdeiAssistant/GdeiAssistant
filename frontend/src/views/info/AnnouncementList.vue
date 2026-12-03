@@ -2,6 +2,8 @@
   <div class="space-y-3">
     <AppLoading v-if="loading" class="py-12" />
 
+    <AppLoadFailed v-else-if="loadFailed" @retry="loadFirst" />
+
     <template v-else>
       <div
         v-for="item in list"
@@ -33,6 +35,7 @@
 
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getInformationAnnouncementPage } from "../../api/informationEndpoints.js"
 
 import { ref, onMounted } from 'vue'
@@ -44,6 +47,7 @@ const router = useRouter()
 const { t } = useI18n()
 const list = ref([])
 const loading = ref(true)
+const loadFailed = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(false)
 const PAGE_SIZE = 10
@@ -53,18 +57,24 @@ async function loadPage(start) {
   if (res?.success && Array.isArray(res.data)) {
     return res.data
   }
-  return []
+  throw new Error('invalid announcement page')
 }
 
-onMounted(async () => {
+async function loadFirst() {
+  loading.value = true
+  loadFailed.value = false
   try {
     const items = await loadPage(0)
     list.value = items
     hasMore.value = items.length >= PAGE_SIZE
+  } catch (_) {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadFirst)
 
 async function loadMore() {
   loadingMore.value = true
@@ -72,6 +82,8 @@ async function loadMore() {
     const items = await loadPage(list.value.length)
     list.value = [...list.value, ...items]
     hasMore.value = items.length >= PAGE_SIZE
+  } catch (_) {
+    // 已加载的公告保留，按钮仍可再次点击
   } finally {
     loadingMore.value = false
   }

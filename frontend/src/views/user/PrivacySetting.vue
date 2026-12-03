@@ -12,7 +12,9 @@
 
     <!-- Content -->
     <div class="max-w-lg mx-auto px-4 py-6 space-y-4">
-      <div class="privacy-setting-card rounded-xl shadow-sm divide-y">
+      <AppLoadFailed v-if="loadState === 'failed'" @retry="loadPrivacySettings" />
+      <AppLoading v-else-if="loadState === 'loading'" :label="t('common.loading')" class="py-16" />
+      <div v-else class="privacy-setting-card rounded-xl shadow-sm divide-y">
         <label
           v-for="item in privacyList"
           :key="item.key"
@@ -54,6 +56,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight, ChevronLeft } from 'lucide-vue-next'
 import { getPrivacySettings, updatePrivacySettings } from '../../api/privacy.js'
@@ -66,6 +70,8 @@ const { success: toastSuccess } = useToast()
 
 const privacyList = ref(createPrivacyItems(t).map(({ key, status }) => ({ key, status })))
 const rawSettings = ref({})
+// 保存时会提交全部字段，所以取得真实设置之前不显示开关
+const loadState = ref('loading')
 
 const fieldMapping = {
   faculty: 'facultyOpen',
@@ -89,6 +95,7 @@ function buildPayload() {
 }
 
 async function loadPrivacySettings() {
+  loadState.value = 'loading'
   try {
     const res = await getPrivacySettings()
     if (res && res.success && res.data) {
@@ -100,9 +107,13 @@ async function loadPrivacySettings() {
           item.status = d[field] === true
         }
       })
+      loadState.value = 'ready'
+    } else {
+      loadState.value = 'failed'
     }
   } catch (e) {
-    // 错误提示由 request.js 全局拦截器统一展示，此处仅静默处理
+    // 错误提示由 request.js 全局拦截器统一展示
+    loadState.value = 'failed'
   }
 }
 

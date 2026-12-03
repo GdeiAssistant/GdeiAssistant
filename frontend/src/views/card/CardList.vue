@@ -7,6 +7,7 @@ import { queryCardRecord } from '@/api/card'
 import { useToast } from '@/composables/useToast'
 import { formatCardAmount } from './cardContent'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -15,6 +16,7 @@ const { error: showError, loading: showLoading, hideLoading } = useToast()
 
 const list = ref([])
 const loading = ref(false)
+const loadFailed = ref(false)
 const queryDate = computed(() => (route.query.date || '').trim())
 
 function reQuery() {
@@ -43,6 +45,7 @@ function fetchList() {
   }
 
   loading.value = true
+  loadFailed.value = false
   showLoading(t('common.loading'))
   queryCardRecord(payload)
     .then((res) => {
@@ -58,6 +61,7 @@ function fetchList() {
     })
     .catch(() => {
       list.value = []
+      loadFailed.value = true
     })
     .finally(() => {
       loading.value = false
@@ -110,7 +114,8 @@ onMounted(() => {
         </div>
 
         <!-- Empty state -->
-        <div v-if="!loading && list.length === 0" class="text-center py-12 text-sm text-[var(--c-text-3)]">
+        <AppLoadFailed v-if="loadFailed" @retry="fetchList" />
+        <div v-else-if="!loading && list.length === 0" class="text-center py-12 text-sm text-[var(--c-text-3)]">
           {{ t('card.list.empty') }}
         </div>
 

@@ -1,5 +1,6 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getDataYellowpage } from "../../api/dataEndpoints.js"
 
 import { ChevronLeft } from 'lucide-vue-next'
@@ -14,6 +15,7 @@ const { t } = useI18n()
 const { loading: showLoading, hideLoading } = useToast()
 
 const loading = ref(false)
+const loadFailed = ref(false)
 const yellowPageData = ref({ type: [], data: [] })
 
 const groupedData = computed(() => {
@@ -35,6 +37,7 @@ const groupedData = computed(() => {
 
 function loadYellowPage() {
   loading.value = true
+  loadFailed.value = false
   showLoading(t('common.loading'))
   getDataYellowpage()
     .then((res) => {
@@ -42,9 +45,12 @@ function loadYellowPage() {
       hideLoading()
       if (res.success && res.data) {
         yellowPageData.value = res.data
+      } else {
+        loadFailed.value = true
       }
     })
     .catch(() => {
+      loadFailed.value = true
       loading.value = false
       hideLoading()
     })
@@ -68,6 +74,8 @@ onMounted(() => {
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <AppLoading v-if="loading" :label="t('common.loading')" class="py-14" />
+
+      <AppLoadFailed v-else-if="loadFailed" @retry="loadYellowPage" />
 
       <div v-else class="space-y-5">
         <div

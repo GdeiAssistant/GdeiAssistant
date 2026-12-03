@@ -194,7 +194,20 @@
     "openCommandPalette": "命令面板",
     "weekLabel": "第 {week} 周",
     "railShortcutsTitle": "校园直达",
-    "railNoticeTitle": "近期与公告"
+    "railNoticeTitle": "近期与公告",
+    "weekPrefix": "第 ",
+    "weekSuffix": " 周，共 {total} 周",
+    "weekOfTotal": "第 {week} 周，共 {total} 周",
+    "headlineNone": "今天没有课",
+    "headlineOneClass": "今天 1 节课",
+    "headlineOneClassIn": "今天 1 节课，第一节在{room}",
+    "headlineClasses": "今天 {count} 节课",
+    "headlineClassesIn": "今天 {count} 节课，第一节在{room}",
+    "sectionUnit": "节",
+    "roomLabel": "教室",
+    "firstToday": "今天第一节",
+    "openWeek": "看整周课表",
+    "balanceLabel": "余额"
   },
   "profile": {
     "title": "个人中心",
@@ -837,7 +850,10 @@
       "addSuccess": "自定义课程已添加",
       "deleteConfirm": "确定删除这门自定义课程吗？",
       "deleteSuccess": "自定义课程已删除"
-    }
+    },
+    "pageTitleWithWeek": "课表 · 第 {week} 周",
+    "sectionRange": "{start}–{end} 节",
+    "noClassesDay": "当天没有课"
   },
   "electricityFees": {
     "title": "电费查询",

@@ -194,7 +194,20 @@
     "openCommandPalette": "Quick Jump",
     "weekLabel": "Week {week}",
     "railShortcutsTitle": "Campus Desk",
-    "railNoticeTitle": "Today & Notices"
+    "railNoticeTitle": "Today & Notices",
+    "weekPrefix": "Week ",
+    "weekSuffix": " of {total}",
+    "weekOfTotal": "Week {week} of {total}",
+    "headlineNone": "No classes today",
+    "headlineOneClass": "1 class today",
+    "headlineOneClassIn": "1 class today, the first in {room}",
+    "headlineClasses": "{count} classes today",
+    "headlineClassesIn": "{count} classes today, the first in {room}",
+    "sectionUnit": "sec.",
+    "roomLabel": "Room",
+    "firstToday": "First today",
+    "openWeek": "Open the week",
+    "balanceLabel": "Balance"
   },
   "profile": {
     "title": "Profile",
@@ -837,7 +850,10 @@
       "addSuccess": "Custom course added",
       "deleteConfirm": "Delete this custom course?",
       "deleteSuccess": "Custom course deleted"
-    }
+    },
+    "pageTitleWithWeek": "Timetable · Week {week}",
+    "sectionRange": "{start}–{end}",
+    "noClassesDay": "No classes this day"
   },
   "electricityFees": {
     "title": "Electricity Fees",

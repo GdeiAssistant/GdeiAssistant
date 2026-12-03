@@ -1,23 +1,21 @@
 <script setup>
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { onMounted, onActivated, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
 import { useLatestRequest } from '@/composables/useLatestRequest'
-import { campusDateLabel, selectTodayCourses, todayColumn } from './homeToday'
 import {
-  ArrowRight, Bell, Calendar, CalendarCheck, Database, DoorOpen,
-  Dumbbell, Eye, FileText, GraduationCap, Heart, Info as InfoIcon, MessageCircle,
-  PenLine, Search, ShoppingCart, Star, Truck, Users, BookOpen,
-  Camera, WalletCards
-} from 'lucide-vue-next'
+  campusDateLabel, headlineForCourses, sectionLabel, selectTodayCourses, todayColumn,
+  roomPlate
+} from './homeToday'
 
 const STORAGE_KEY = 'user_features_config'
 const MIGRATION_KEY = 'user_features_migrated_v2'
+const WEEK_TOTAL = 20
 
-const router = useRouter()
 const { t, locale } = useI18n()
 
 const localizedFeatures = computed(() => getLocalizedFeatures(ALL_FEATURES, t))
@@ -62,7 +60,7 @@ onMounted(loadFeaturesConfig)
 onActivated(loadFeaturesConfig)
 
 // Load today's schedule silently so failures degrade gracefully into an entry link.
-const todayState = ref('loading') // loading | ready | unavailable
+const todayState = ref('loading') // loading | ready | unavailable | failed
 const todayCourses = ref([])
 const scheduleWeek = ref(null)
 const todayDate = ref(new Date())
@@ -91,7 +89,7 @@ async function loadTodayCourses() {
       todayState.value = 'unavailable'
     }
   } catch (error) {
-    if (task.isCurrent() && !error?.cancelled) todayState.value = 'unavailable'
+    if (task.isCurrent() && !error?.cancelled) todayState.value = 'failed'
   }
 }
 
@@ -136,60 +134,16 @@ const visibleMenuList = computed(() => {
 })
 
 const SERVICE_FEATURE_IDS = new Set(['grade', 'schedule', 'cet', 'kaoyan', 'spare', 'collection', 'card', 'pe', 'data', 'evaluate'])
-const LIFE_FEATURE_IDS = new Set(['ershou', 'delivery', 'lostandfound', 'secret', 'dating', 'express', 'topic', 'photograph'])
+const LIFE_FEATURE_IDS = new Set(['ershou', 'delivery', 'lostfound', 'secret', 'dating', 'express', 'topic', 'photograph'])
 
 const featureSections = computed(() => {
   const serviceItems = visibleMenuList.value.filter((item) => SERVICE_FEATURE_IDS.has(item.id))
   const lifeItems = visibleMenuList.value.filter((item) => LIFE_FEATURE_IDS.has(item.id))
 
   return [
-    {
-      id: 'service',
-      title: t('home.sectionService'),
-      description: t('home.sectionServiceDesc'),
-      items: serviceItems
-    },
-    {
-      id: 'life',
-      title: t('home.sectionLife'),
-      description: t('home.sectionLifeDesc'),
-      items: lifeItems
-    }
+    { id: 'service', title: t('home.sectionService'), items: serviceItems },
+    { id: 'life', title: t('home.sectionLife'), items: lifeItems }
   ].filter((section) => section.items.length > 0)
-})
-
-const iconMap = {
-  grade: Star, schedule: Calendar, card: WalletCards, cet: FileText,
-  kaoyan: GraduationCap, collection: BookOpen, spare: DoorOpen,
-  pe: Dumbbell, evaluate: PenLine, data: Database, about: InfoIcon,
-  ershou: ShoppingCart, lostandfound: Search, express: Heart,
-  secret: Eye, dating: Users, topic: MessageCircle,
-  photograph: Camera, delivery: Truck,
-}
-
-function handleMenuClick(item) {
-  if (item.path) {
-    router.push(item.path)
-  }
-}
-
-function goTo(path) {
-  router.push(path)
-}
-
-function openPalette() {
-  window.dispatchEvent(new CustomEvent('open-command-palette'))
-}
-
-function resolveFeatureIcon(id) {
-  return iconMap[id] || InfoIcon
-}
-
-const greetingKey = computed(() => {
-  const hour = new Date().getHours()
-  if (hour < 6 || hour >= 18) return 'home.greetingEvening'
-  if (hour < 12) return 'home.greetingMorning'
-  return 'home.greetingAfternoon'
 })
 
 const todayLabel = computed(() => {
@@ -199,362 +153,332 @@ const todayLabel = computed(() => {
     return ''
   }
 })
+
+const headline = computed(() => (
+  todayState.value === 'ready' ? headlineForCourses(todayCourses.value, t) : ''
+))
+
+const rulerTicks = computed(() => {
+  const week = scheduleWeek.value
+  if (!week) return []
+  return Array.from({ length: WEEK_TOTAL }, (_, index) => {
+    const tickWeek = index + 1
+    return {
+      week: tickWeek,
+      state: tickWeek < week ? 'past' : tickWeek === week ? 'current' : 'future',
+      label: [1, 5, 10, 15, 20].includes(tickWeek)
+    }
+  })
+})
+
+const cardBalance = computed(() => {
+  const value = cardSummary.value?.cardBalance
+  if (value === undefined || value === null || value === '') return null
+  return value
+})
 </script>
 
 <template>
-  <div class="home-broadside home-page">
-    <div class="home-broadside__main">
-      <!-- Editorial Masthead -->
-      <header class="home-masthead">
-        <p v-if="todayLabel || scheduleWeek" class="home-masthead__eyebrow editorial-eyebrow tabular-num">
-          <span v-if="todayLabel" class="home-hero__date">{{ todayLabel }}</span>
-          <span v-if="todayLabel && scheduleWeek" aria-hidden="true">·</span>
-          <span v-if="scheduleWeek">{{ $t('home.weekLabel', { week: scheduleWeek }) }}</span>
+  <div class="home-redesign">
+    <div class="home-redesign__main">
+      <section class="home-today" :aria-busy="todayState === 'loading'">
+        <p v-if="todayLabel || scheduleWeek" class="home-date">
+          <span v-if="todayLabel">{{ todayLabel }}</span>
+          <span v-if="todayLabel && scheduleWeek" class="home-date__dot" aria-hidden="true">·</span>
+          <span v-if="scheduleWeek" class="home-date__week">
+            {{ $t('home.weekPrefix') }}<strong class="tabular-num">{{ scheduleWeek }}</strong>{{ $t('home.weekSuffix', { total: WEEK_TOTAL }) }}
+          </span>
         </p>
-        <div class="home-masthead__row">
-          <h1 class="home-masthead__title editorial-serif">{{ $t(greetingKey) }}</h1>
-          <div class="home-masthead__triggers">
-            <RouterLink to="/schedule" class="home-chip home-chip--accent campus-press">
-              <CalendarCheck class="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{{ $t('home.todayScheduleTitle') }}</span>
-            </RouterLink>
-            <RouterLink to="/card" class="home-chip campus-press">
-              <WalletCards class="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{{ $t('home.todayCardTitle') }}</span>
-            </RouterLink>
-            <button type="button" class="home-chip campus-press" @click="openPalette">
-              <Search class="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{{ $t('home.openCommandPalette') }}</span>
-              <kbd class="home-chip__kbd tabular-num">⌘K</kbd>
-            </button>
+
+        <div
+          v-if="scheduleWeek"
+          class="home-ruler"
+          role="img"
+          :aria-label="$t('home.weekOfTotal', { week: scheduleWeek, total: WEEK_TOTAL })"
+        >
+          <div class="home-ruler__grid">
+            <span
+              v-for="tick in rulerTicks"
+              :key="tick.week"
+              class="home-ruler__col"
+              :class="`home-ruler__col--${tick.state}`"
+            >
+              <span class="home-ruler__tick"></span>
+              <span v-if="tick.label" class="home-ruler__label tabular-num">{{ tick.week }}</span>
+            </span>
           </div>
         </div>
-      </header>
 
-      <!-- Single Elevated Primary Focal Card: Today's Course Overview -->
-      <section class="home-focal-card" aria-labelledby="home-today-title" :aria-busy="todayState === 'loading'">
-        <header class="home-focal-card__header">
-          <div class="home-focal-card__heading home-today__heading">
-            <span class="home-focal-card__icon" aria-hidden="true">
-              <CalendarCheck class="w-5 h-5" />
-            </span>
-            <div>
-              <h2 id="home-today-title" class="editorial-serif">{{ $t('home.todayScheduleTitle') }}</h2>
-              <p v-if="todayState === 'ready' && todayCourses.length" class="tabular-num">
-                {{ $t('home.todayCourseCount', { count: todayCourses.length }) }}
-              </p>
-            </div>
-          </div>
-          <button type="button" class="home-focal-card__action campus-press" @click="goTo('/schedule')">
-            {{ $t('home.todayOpenSchedule') }}
-            <ArrowRight class="w-4 h-4" aria-hidden="true" />
-          </button>
-        </header>
+        <AppLoadFailed v-if="todayState === 'failed'" @retry="loadTodayCourses" />
 
-        <ul v-if="todayState === 'loading'" class="home-today__list" aria-hidden="true">
-          <li v-for="n in 2" :key="n" class="home-today__item home-today__item--skeleton">
-            <span class="home-today__skeleton home-today__skeleton--short"></span>
-            <span class="home-today__skeleton"></span>
-          </li>
-        </ul>
-        <ol v-else-if="todayState === 'ready' && todayCourses.length" class="home-today__list">
-          <li
-            v-for="(course, idx) in todayCourses"
-            :key="course.key"
-            class="home-today__item"
-            :class="{ 'home-today__item--emphasis': idx === 0 }"
-          >
-            <span class="home-today__lesson tabular-num">{{ course.lesson }}</span>
-            <span class="home-today__course">
-              <strong>{{ course.name }}</strong>
-              <small v-if="course.location">{{ course.location }}</small>
-            </span>
-          </li>
-        </ol>
-        <p v-else class="home-today__empty">
-          {{ todayState === 'ready' ? $t('home.todayNoCourse') : $t('home.todayUnavailable') }}
+        <template v-else-if="todayState === 'loading' && todayCourses.length === 0">
+          <span class="home-headline-skeleton" aria-hidden="true"></span>
+          <ul class="home-today__list home-today__list--skeleton" aria-hidden="true">
+            <li v-for="n in 2" :key="n" class="home-today__item home-today__item--skeleton">
+              <span class="home-skeleton home-skeleton--short"></span>
+              <span class="home-skeleton"></span>
+              <span class="home-skeleton home-skeleton--plate"></span>
+            </li>
+          </ul>
+        </template>
+
+        <p v-else-if="todayState === 'unavailable'" class="home-today__unavailable">
+          {{ $t('home.todayUnavailable') }}
         </p>
+
+        <template v-else>
+          <h1 id="home-today-title" class="home-headline">{{ headline }}</h1>
+          <ol v-if="todayCourses.length" class="home-today__list">
+            <li
+              v-for="(course, idx) in todayCourses"
+              :key="course.key"
+              class="home-today__item"
+              :class="{ 'home-today__item--first': idx === 0 }"
+            >
+              <span class="home-today__section">
+                <span class="home-today__section-line">
+                  <span class="home-today__section-num tabular-num">{{ sectionLabel(course) }}</span>
+                  <span class="home-today__section-unit">{{ $t('home.sectionUnit') }}</span>
+                </span>
+                <span v-if="idx === 0" class="home-today__first">{{ $t('home.firstToday') }}</span>
+              </span>
+              <span class="home-today__course">
+                <span class="home-today__name">{{ course.name }}</span>
+                <span v-if="course.teacher" class="home-today__teacher">{{ course.teacher }}</span>
+              </span>
+              <span v-if="roomPlate(course.location)" class="home-today__plate">
+                <span class="home-today__plate-label">{{ roomPlate(course.location).label || $t('home.roomLabel') }}</span>
+                <span class="home-today__plate-code">{{ roomPlate(course.location).code }}</span>
+              </span>
+            </li>
+          </ol>
+        </template>
+
+        <RouterLink to="/schedule" class="home-week-link">{{ $t('home.openWeek') }}</RouterLink>
+      </section>
+    </div>
+
+    <aside class="home-aside">
+      <section class="home-aside__block">
+        <h2 class="home-aside__label">{{ $t('home.todayCardTitle') }}</h2>
+        <RouterLink to="/card" class="home-row home-row--balance">
+          <span class="home-row__label">{{ $t('home.balanceLabel') }}</span>
+          <span class="home-row__balance tabular-num">
+            <template v-if="cardBalance !== null">
+              {{ cardBalance }}<span class="home-row__unit">{{ $t('card.amountUnit') }}</span>
+            </template>
+            <template v-else>—</template>
+          </span>
+        </RouterLink>
       </section>
 
-      <!-- Anti-Cardification Secondary Canvas Directory -->
-      <section
-        v-for="section in featureSections"
-        :id="`home-${section.id}`"
-        :key="section.id"
-        class="home-directory feature-section"
-      >
-        <header class="home-directory__header">
-          <div class="home-directory__heading">
-            <h2 class="editorial-serif">{{ section.title }}</h2>
-            <span class="home-directory__count tabular-num">{{ section.items.length }}</span>
-          </div>
-          <p v-if="section.description" class="home-directory__desc">{{ section.description }}</p>
-        </header>
-
-        <div class="home-directory__list">
-          <button
-            v-for="(item, index) in section.items"
-            :key="item.id || item.path || item.key || index"
-            type="button"
-            :aria-label="item.title"
-            class="home-directory__item feature-card campus-press"
-            @click="handleMenuClick(item)"
+      <section v-for="section in featureSections" :key="section.id" class="home-aside__block">
+        <h2 class="home-aside__label">{{ section.title }}</h2>
+        <div class="home-links">
+          <RouterLink
+            v-for="item in section.items"
+            :key="item.id || item.path || item.key"
+            :to="item.path"
+            class="home-row home-link"
           >
-            <span class="home-directory__icon" aria-hidden="true">
-              <component :is="resolveFeatureIcon(item.id)" class="w-4 h-4" />
+            <span class="home-row__label home-link__title">{{ item.title }}</span>
+            <span class="home-link__chevron" aria-hidden="true">›</span>
+          </RouterLink>
+        </div>
+      </section>
+
+      <section v-if="recentNotices.length" class="home-aside__block">
+        <div class="home-aside__head">
+          <h2 class="home-aside__label">{{ $t('home.railNoticeTitle') }}</h2>
+          <RouterLink to="/info" class="home-aside__more">{{ $t('home.todayMore') }}</RouterLink>
+        </div>
+        <div class="home-links home-links--one">
+          <RouterLink
+            v-for="notice in recentNotices"
+            :key="notice.id"
+            :to="notice.id ? `/info/announcements/${notice.id}` : '/info'"
+            class="home-row home-notice"
+          >
+            <span class="home-notice__body">
+              <span class="home-link__title">{{ notice.title }}</span>
+              <span v-if="notice.publishTime" class="home-notice__time">{{ notice.publishTime }}</span>
             </span>
-            <span class="home-directory__title">{{ item.title }}</span>
-            <ArrowRight class="home-directory__arrow" aria-hidden="true" />
-          </button>
+            <span class="home-link__chevron" aria-hidden="true">›</span>
+          </RouterLink>
         </div>
       </section>
 
       <div v-if="featureSections.length === 0" class="home-empty">
         {{ $t('home.noFeatures') }}
       </div>
-    </div>
-
-    <!-- Editorial Right Utility Rail -->
-    <aside class="home-rail">
-      <section class="home-rail__card" @click="goTo('/card')">
-        <div class="home-rail__card-top">
-          <span class="home-rail__eyebrow">{{ $t('home.todayCardTitle') }}</span>
-          <WalletCards class="w-4 h-4 opacity-80" aria-hidden="true" />
-        </div>
-        <div class="home-rail__balance tabular-num">
-          <template v-if="cardSummary?.cardBalance !== undefined && cardSummary?.cardBalance !== null">
-            <span class="home-rail__balance-num">{{ cardSummary.cardBalance }}</span>
-            <span class="home-rail__balance-unit">{{ $t('card.amountUnit') }}</span>
-          </template>
-          <span v-else class="home-rail__balance-fallback">{{ $t('home.todayCardTitle') }}</span>
-        </div>
-        <p class="home-rail__card-desc">
-          {{ cardSummary?.cardLostState || $t('home.todayCardDesc') }}
-        </p>
-        <div class="home-rail__card-link">
-          <span>{{ $t('home.todayCardMeta') }}</span>
-          <ArrowRight class="w-3.5 h-3.5" aria-hidden="true" />
-        </div>
-      </section>
-
-      <section v-if="recentNotices.length" class="home-rail__ledger">
-        <div class="home-rail__ledger-head">
-          <h3 class="editorial-eyebrow">{{ $t('home.railNoticeTitle') }}</h3>
-          <RouterLink to="/info" class="home-rail__more">
-            {{ $t('home.todayMore') }}
-          </RouterLink>
-        </div>
-        <ul class="home-rail__notice-list">
-          <li v-for="notice in recentNotices" :key="notice.id">
-            <RouterLink
-              :to="notice.id ? `/info/announcements/${notice.id}` : '/info'"
-              class="home-rail__notice-item"
-            >
-              <Bell class="w-3.5 h-3.5 shrink-0 text-[var(--c-primary)] mt-0.5" aria-hidden="true" />
-              <span class="home-rail__notice-body">
-                <strong>{{ notice.title }}</strong>
-                <small v-if="notice.publishTime">{{ notice.publishTime }}</small>
-              </span>
-            </RouterLink>
-          </li>
-        </ul>
-      </section>
     </aside>
   </div>
 </template>
 
 <style scoped>
-.home-broadside {
+.home-redesign {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 56px;
   align-items: start;
+  padding: 8px 0 48px;
 }
 
-.home-broadside__main {
+.home-redesign__main {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
 }
 
-/* Editorial Masthead */
-.home-masthead {
-  padding-top: 4px;
-}
-
-.home-masthead__eyebrow {
+/* Date line */
+.home-date {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  margin: 0 0 8px;
-  color: var(--c-primary);
-}
-
-.home-masthead__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px 20px;
-}
-
-.home-masthead__title {
-  margin: 0;
-  color: var(--c-text-1);
-  font-size: clamp(28px, 3.6vw, 38px);
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.home-masthead__triggers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.home-chip {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid var(--c-border);
-  border-radius: 999px;
-  background: var(--c-surface);
+  margin: 0 0 18px;
   color: var(--c-text-2);
-  font: inherit;
-  font-size: var(--ds-font-caption);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
-.home-chip:hover {
-  border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-border));
-  color: var(--c-primary);
-}
-
-.home-chip--accent {
-  border-color: color-mix(in srgb, var(--c-primary) 26%, var(--c-border));
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-
-.home-chip__kbd {
-  font-family: var(--font-mono);
-  font-size: 10px;
+.home-date__dot {
   color: var(--c-text-3);
 }
 
-/* Single Elevated Primary Focal Card */
-.home-focal-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 24px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-surface);
-}
-
-.home-focal-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.home-focal-card__heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.home-focal-card__icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  place-items: center;
-  border-radius: var(--radius-control);
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-
-.home-focal-card__heading h2 {
-  margin: 0;
+.home-date__week strong {
   color: var(--c-text-1);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.home-focal-card__heading p {
-  margin: 2px 0 0;
-  color: var(--c-text-2);
-  font-size: var(--ds-font-caption);
-}
-
-.home-focal-card__action {
-  display: inline-flex;
-  min-height: 38px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-  font: inherit;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
 }
 
-.home-focal-card__action:hover {
-  background: var(--c-primary-hover);
+/* Teaching-week ruler */
+.home-ruler {
+  margin: 0 0 40px;
 }
 
-.home-today__list {
+.home-ruler__grid {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.home-ruler__col {
   display: flex;
+  min-width: 0;
   flex-direction: column;
+}
+
+.home-ruler__tick {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--c-divider);
+}
+
+.home-ruler__col--past .home-ruler__tick {
+  background: color-mix(in srgb, var(--c-primary) 45%, var(--c-divider));
+}
+
+.home-ruler__col--current .home-ruler__tick {
+  background: var(--c-primary);
+}
+
+.home-ruler__label {
+  margin-top: 8px;
+  color: var(--c-text-3);
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+}
+
+.home-ruler__col:first-child .home-ruler__label {
+  transform: translateX(-4px);
+}
+
+.home-ruler__col:last-child .home-ruler__label {
+  transform: translateX(4px);
+}
+
+/* Headline */
+.home-headline {
+  margin: 0 0 12px;
+  color: var(--c-text-1);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.home-headline-skeleton {
+  display: block;
+  width: min(70%, 420px);
+  height: 32px;
+  margin: 0 0 20px;
+  border-radius: 6px;
+  background: var(--c-surface-sunken);
+}
+
+.home-today__unavailable {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Today list */
+.home-today__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .home-today__item {
-  position: relative;
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  padding: 18px 0;
   border-top: 1px solid var(--c-divider);
-  padding: 13px 0 13px 12px;
 }
 
-.home-today__item--emphasis::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 2.5px;
-  border-radius: 2px;
-  background: var(--c-primary);
+.home-today__item--first {
+  padding-inline: 14px;
+  border-top-color: transparent;
+  border-radius: 10px;
+  background: var(--c-primary-soft);
 }
 
-.home-today__lesson {
-  color: var(--c-primary);
-  font-family: var(--font-mono);
-  font-size: var(--ds-font-caption);
+.home-today__section {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-today__section-line {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.home-today__section-num {
+  color: var(--c-text-1);
+  font-size: 20px;
   font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-today__section-unit {
+  color: var(--c-text-2);
+  font-size: 15px;
+}
+
+.home-today__first {
+  color: var(--c-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .home-today__course {
@@ -564,334 +488,251 @@ const todayLabel = computed(() => {
   gap: 2px;
 }
 
-.home-today__course strong {
-  overflow: hidden;
+.home-today__name {
   color: var(--c-text-1);
-  font-size: var(--ds-font-body);
+  font-size: 18px;
   font-weight: 600;
-  text-overflow: ellipsis;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.home-today__teacher {
+  color: var(--c-text-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.home-today__plate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--c-text-2);
+  border-radius: 6px;
   white-space: nowrap;
 }
 
-.home-today__course small {
-  color: var(--c-text-2);
-  font-size: var(--ds-font-caption);
+.home-today__item--first .home-today__plate {
+  border-color: var(--c-primary);
+  background: var(--c-surface);
 }
 
-.home-today__empty {
-  margin: 0;
-  border-top: 1px solid var(--c-divider);
-  color: var(--c-text-2);
-  font-size: var(--ds-font-callout);
-  padding: 14px 0 2px;
-}
-
-.home-today__skeleton {
-  display: block;
-  height: 14px;
-  border-radius: 6px;
-  background: var(--c-fill-2);
-}
-
-.home-today__skeleton--short {
-  width: 64px;
-}
-
-/* Anti-Cardification Secondary Canvas Directory */
-.home-directory {
-  padding-top: 18px;
-  border-top: 1px solid var(--c-border);
-  scroll-margin-top: 88px;
-}
-
-.home-directory__header {
-  margin-bottom: 12px;
-}
-
-.home-directory__heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.home-directory__heading h2 {
-  margin: 0;
-  color: var(--c-text-1);
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.home-directory__count {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--c-text-3);
-}
-
-.home-directory__desc {
-  margin: 4px 0 0;
+.home-today__plate-label {
   color: var(--c-text-2);
   font-size: 13px;
-  line-height: 1.5;
 }
 
-.home-directory__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
-  border-top: 1px solid var(--c-divider);
-}
-
-.home-directory__item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 10px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--c-divider);
-  border-radius: 0;
-  background: transparent;
+.home-today__plate-code {
   color: var(--c-text-1);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease, padding-inline 0.14s ease;
-}
-
-.home-directory__item:hover {
-  background: var(--c-surface);
-  color: var(--c-primary);
-  padding-inline: 12px;
-}
-
-.home-directory__icon {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-
-.home-directory__title {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--ds-font-callout);
+  font-size: 18px;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.home-directory__arrow {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  color: var(--c-text-3);
-  transition: transform 0.14s ease, color 0.14s ease;
+.home-today__item--skeleton {
+  grid-template-columns: 88px minmax(0, 1fr) 88px;
 }
 
-.home-directory__item:hover .home-directory__arrow {
+.home-skeleton {
+  display: block;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--c-surface-sunken);
+}
+
+.home-skeleton--short {
+  width: 48px;
+}
+
+.home-skeleton--plate {
+  height: 30px;
+}
+
+.home-week-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 26px;
   color: var(--c-primary);
-  transform: translateX(2px);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
-/* Right Utility Rail */
-.home-rail {
-  position: sticky;
-  top: 88px;
+.home-week-link:hover {
+  color: var(--c-primary-hover);
+}
+
+/* Aside */
+.home-aside {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 28px;
+  min-width: 0;
 }
 
-.home-rail__card {
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background: var(--c-brand-deep);
-  color: var(--c-on-brand-deep);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.home-rail__card:hover {
-  opacity: 0.96;
-}
-
-.home-rail__card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--ds-font-caption);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--c-on-band-muted);
-}
-
-.home-rail__balance {
+.home-aside__head {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  margin-top: 14px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.home-rail__balance-num {
-  font-family: var(--font-serif);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.home-rail__balance-unit {
+.home-aside__label {
+  margin: 0 0 6px;
+  color: var(--c-text-3);
   font-size: 13px;
-  color: var(--c-on-band-muted);
-}
-
-.home-rail__balance-fallback {
-  font-family: var(--font-sans);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.home-rail__card-desc {
-  margin: 8px 0 0;
-  font-size: var(--ds-font-caption);
-  line-height: 1.5;
-  color: var(--c-on-band-muted);
-}
-
-.home-rail__card-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 14px;
-  font-size: var(--ds-font-caption);
   font-weight: 600;
+  letter-spacing: 0.06em;
 }
 
-.home-rail__ledger {
-  border-top: 1px solid var(--c-border);
-  padding-top: 14px;
+.home-aside__head .home-aside__label {
+  margin-bottom: 6px;
 }
 
-.home-rail__ledger-head {
+.home-aside__more {
+  color: var(--c-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+
+.home-links--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-row {
   display: flex;
+  min-height: 50px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.home-rail__more {
-  border: 0;
-  background: transparent;
-  color: var(--c-primary);
-  font: inherit;
-  font-size: var(--ds-font-caption);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-
-.home-rail__notice-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-rail__notice-list li + li {
-  border-top: 1px solid var(--c-divider);
-}
-
-.home-rail__notice-item {
-  display: flex;
-  width: 100%;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 2px;
-  border: 0;
-  background: transparent;
+  gap: 12px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--c-divider);
   color: var(--c-text-1);
-  text-align: left;
+  font-size: 16px;
+  font-weight: 400;
   text-decoration: none;
-  cursor: pointer;
 }
 
-.home-rail__notice-item:hover strong {
+.home-row:hover .home-link__title,
+.home-row:hover .home-row__label {
   color: var(--c-primary);
 }
 
-.home-rail__notice-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.home-row__label {
   min-width: 0;
-}
-
-.home-rail__notice-body strong {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.45;
   transition: color 0.14s ease;
 }
 
-.home-rail__notice-body small {
-  font-size: 11px;
+.home-link__title {
+  overflow-wrap: anywhere;
+}
+
+.home-link__chevron {
+  flex: none;
   color: var(--c-text-3);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.home-row--balance {
+  min-height: 58px;
+}
+
+.home-row--balance .home-row__label {
+  color: var(--c-text-2);
+  font-size: 15px;
+}
+
+.home-row__balance {
+  color: var(--c-text-1);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-row__unit {
+  margin-left: 2px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--c-text-2);
+}
+
+.home-notice {
+  align-items: flex-start;
+  padding-block: 10px;
+}
+
+.home-notice__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.home-notice__time {
+  color: var(--c-text-3);
+  font-size: 13px;
 }
 
 .home-empty {
-  border-top: 1px solid var(--c-border);
   color: var(--c-text-3);
-  font-size: var(--ds-font-callout);
-  padding: 48px 20px;
-  text-align: center;
+  font-size: 15px;
+  padding: 24px 0;
 }
 
-.home-directory__item:focus-visible,
-.home-focal-card__action:focus-visible,
-.home-chip:focus-visible {
+.home-row:focus-visible,
+.home-week-link:focus-visible,
+.home-aside__more:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
-@media (max-width: 1023px) {
-  .home-broadside {
-    grid-template-columns: 1fr;
-    gap: 24px;
+@media (max-width: 759px) {
+  .home-redesign {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-bottom: 40px;
   }
 
-  .home-rail {
-    position: static;
-  }
-}
-
-@media (max-width: 639px) {
-  .home-broadside__main {
-    gap: 20px;
-  }
-
-  .home-focal-card {
-    padding: 16px;
+  .home-headline {
+    font-size: 24px;
   }
 
   .home-today__item {
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
   }
 
-  .home-directory__list {
-    grid-template-columns: 1fr;
+  .home-today__item--skeleton {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .home-today__plate {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .home-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-aside {
+    padding-top: 28px;
+    border-top: 1px solid var(--c-border);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-directory__item,
-  .home-directory__arrow,
-  .home-focal-card__action,
-  .home-chip {
+  .home-row__label {
     transition: none;
   }
 }

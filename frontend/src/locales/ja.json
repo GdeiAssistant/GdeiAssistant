@@ -120,7 +120,20 @@
     "openCommandPalette": "クイック移動",
     "weekLabel": "第 {week} 週",
     "railShortcutsTitle": "学内ショートカット",
-    "railNoticeTitle": "本日の連絡・お知らせ"
+    "railNoticeTitle": "本日の連絡・お知らせ",
+    "weekPrefix": "第 ",
+    "weekSuffix": " 週（全 {total} 週）",
+    "weekOfTotal": "第 {week} 週（全 {total} 週）",
+    "headlineNone": "今日は授業がありません",
+    "headlineOneClass": "今日は 1 コマです",
+    "headlineOneClassIn": "今日は 1 コマ、最初は {room} です",
+    "headlineClasses": "今日は {count} コマです",
+    "headlineClassesIn": "今日は {count} コマ、最初は {room} です",
+    "sectionUnit": "コマ",
+    "roomLabel": "教室",
+    "firstToday": "今日の最初",
+    "openWeek": "週間時間割を開く",
+    "balanceLabel": "残高"
   },
   "profile": {
     "title": "マイページ",
@@ -1494,7 +1507,10 @@
     "sectionLabel": "第 {section} コマ",
     "selectWeek": "週を選択",
     "weekLabel": "第 {week} 週",
-    "weekRange": "第 {start} 週〜第 {end} 週"
+    "weekRange": "第 {start} 週〜第 {end} 週",
+    "pageTitleWithWeek": "時間割 · 第 {week} 週",
+    "sectionRange": "{start}–{end} コマ",
+    "noClassesDay": "この日の授業はありません"
   },
   "settings": {
     "section": {

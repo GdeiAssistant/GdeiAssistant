@@ -120,7 +120,20 @@
     "openCommandPalette": "빠른 이동",
     "weekLabel": "{week}주차",
     "railShortcutsTitle": "캠퍼스 바로가기",
-    "railNoticeTitle": "오늘의 안내 및 공지"
+    "railNoticeTitle": "오늘의 안내 및 공지",
+    "weekPrefix": "제 ",
+    "weekSuffix": "주차 / 총 {total}주",
+    "weekOfTotal": "{week}주차 / 총 {total}주",
+    "headlineNone": "오늘은 수업이 없습니다",
+    "headlineOneClass": "오늘 1개 수업",
+    "headlineOneClassIn": "오늘 1개 수업, 첫 수업은 {room}",
+    "headlineClasses": "오늘 {count}개 수업",
+    "headlineClassesIn": "오늘 {count}개 수업, 첫 수업은 {room}",
+    "sectionUnit": "교시",
+    "roomLabel": "강의실",
+    "firstToday": "오늘 첫 수업",
+    "openWeek": "주간 시간표 보기",
+    "balanceLabel": "잔액"
   },
   "profile": {
     "title": "프로필",
@@ -1494,7 +1507,10 @@
     "sectionLabel": "{section}교시",
     "selectWeek": "주차 선택",
     "weekLabel": "{week}주",
-    "weekRange": "{start}주 - {end}주"
+    "weekRange": "{start}주 - {end}주",
+    "pageTitleWithWeek": "시간표 · {week}주차",
+    "sectionRange": "{start}–{end}교시",
+    "noClassesDay": "이 날은 수업이 없습니다"
   },
   "settings": {
     "section": {

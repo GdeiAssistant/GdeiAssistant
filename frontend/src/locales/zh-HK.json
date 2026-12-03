@@ -120,7 +120,20 @@
     "openCommandPalette": "命令面板",
     "weekLabel": "第 {week} 週",
     "railShortcutsTitle": "校園直達",
-    "railNoticeTitle": "近期與公告"
+    "railNoticeTitle": "近期與公告",
+    "weekPrefix": "第 ",
+    "weekSuffix": " 週，共 {total} 週",
+    "weekOfTotal": "第 {week} 週，共 {total} 週",
+    "headlineNone": "今天沒有課",
+    "headlineOneClass": "今天 1 節課",
+    "headlineOneClassIn": "今天 1 節課，第一節在{room}",
+    "headlineClasses": "今天 {count} 節課",
+    "headlineClassesIn": "今天 {count} 節課，第一節在{room}",
+    "sectionUnit": "節",
+    "roomLabel": "教室",
+    "firstToday": "今天第一節",
+    "openWeek": "看整週課表",
+    "balanceLabel": "餘額"
   },
   "profile": {
     "title": "個人中心",
@@ -1494,7 +1507,10 @@
     "sectionLabel": "第 {section} 節",
     "selectWeek": "選擇周次",
     "weekLabel": "第 {week} 周",
-    "weekRange": "第 {start} 周 - 第 {end} 周"
+    "weekRange": "第 {start} 周 - 第 {end} 周",
+    "pageTitleWithWeek": "課表 · 第 {week} 週",
+    "sectionRange": "{start}–{end} 節",
+    "noClassesDay": "當天沒有課"
   },
   "settings": {
     "section": {

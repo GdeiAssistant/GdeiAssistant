@@ -88,13 +88,13 @@ describe('academic page request ownership', () => {
     const old = deferred(), current = deferred()
     const weekQueue = [old.promise, current.promise]
     mocks.getSchedule.mockImplementation((week) => (week === 0 ? Promise.resolve(schedule('整学期', 0)) : weekQueue.shift()))
-    await mount(Schedule); await click('schedule.selectWeek'); await click('schedule.weekLabel:2')
+    await mount(Schedule); await click('schedule.pageTitle'); await click('schedule.weekLabel:2')
     expect(mocks.getSchedule.mock.calls[0][1].signal.aborted).toBe(true)
     expect(mocks.getSchedule.mock.calls[0][0]).toBeNull()
     expect(mocks.getSchedule.mock.calls[1][0]).toBe(0)
     expect(mocks.getSchedule.mock.calls[2][0]).toBe(2)
     current.resolve(schedule('当前课表', 2)); await flush(); old.resolve(schedule('过期课表', 1)); await flush()
-    expect(root.textContent).toContain('当前课表'); expect(root.textContent).toContain('schedule.weekLabel:2')
+    expect(root.textContent).toContain('当前课表'); expect(root.textContent).toContain('schedule.pageTitleWithWeek:2')
     expect(root.textContent).not.toContain('过期课表')
   })
 
@@ -133,7 +133,7 @@ describe('academic page request ownership', () => {
     mocks.getSchedule.mockImplementation(week => Promise.resolve(week === 0 ? schedule('整学期', 0) : schedule('本周课程', 5)))
     await click('common.retry'); await flush()
     expect(root.textContent).not.toContain('common.loadFailed')
-    expect(root.textContent).toContain('schedule.weekLabel:5'); expect(root.textContent).toContain('本周课程')
+    expect(root.textContent).toContain('schedule.pageTitleWithWeek:5'); expect(root.textContent).toContain('本周课程')
   })
 
   it('keeps the empty grade page for a successful response without data', async () => {

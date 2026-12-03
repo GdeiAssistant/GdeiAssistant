@@ -113,7 +113,7 @@ export function assignCoursePairs(courses) {
 }
 
 // Grid rows: header, periods 1-4, 8px lunch band, periods 5-8, 8px dinner band, periods 9-12.
-export const SCHEDULE_GRID_ROWS = '36px repeat(4, 52px) 8px repeat(4, 52px) 8px repeat(4, 52px)'
+export const SCHEDULE_GRID_ROWS = '44px repeat(4, 76px) 8px repeat(4, 76px) 8px repeat(4, 76px)'
 export const LUNCH_BAND_ROW = 6
 export const DINNER_BAND_ROW = 11
 

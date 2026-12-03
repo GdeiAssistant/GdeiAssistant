@@ -4,10 +4,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 @Component
 public class WeekUtils {
+
+    private static final ZoneId CAMPUS_ZONE = ZoneId.of("Asia/Shanghai");
 
     private static int startYear;
 
@@ -51,7 +54,7 @@ public class WeekUtils {
      */
     public static int getCurrentWeek() {
         //当前日期
-        LocalDate current = LocalDate.now();
+        LocalDate current = LocalDate.now(CAMPUS_ZONE);
         //开学日期
         LocalDate start = LocalDate.of(startYear, startMonth, startDate);
         //计算当前周数

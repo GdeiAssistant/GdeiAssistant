@@ -6,6 +6,8 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { getGrade, updateGradeCache } from '@/api/grade'
 import { useToast } from '@/composables/useToast'
+import { CloudOff } from 'lucide-vue-next'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import {
@@ -20,6 +22,7 @@ const { success: toastSuccess, loading: showLoading, hideLoading } = useToast()
 
 const activeYear = ref(0)
 const loading = ref(false)
+const loadFailed = ref(false)
 const gradeResult = ref(null)
 const showActionSheet = ref(false)
 
@@ -32,15 +35,20 @@ const latestRequest = useLatestRequest()
 async function fetchGrade() {
   const task = latestRequest.begin()
   loading.value = true
+  loadFailed.value = false
   gradeResult.value = null
   try {
     const res = await getGrade(activeYear.value, { signal: task.signal })
     if (!task.isCurrent()) return
-    if (res && res.success && res.data != null) {
-      gradeResult.value = res.data
+    if (res && res.success) {
+      // 没有成绩时后端成功返回空数据，显示空状态
+      gradeResult.value = res.data ?? null
+    } else {
+      loadFailed.value = true
     }
   } catch (e) {
     // 报错 Toast 由 request.js 全局拦截器处理
+    if (task.isCurrent()) loadFailed.value = true
   } finally {
     if (task.isCurrent()) loading.value = false
   }
@@ -125,8 +133,18 @@ onMounted(() => {
       </button>
     </div>
 
+    <AppEmpty
+      v-if="loadFailed"
+      :title="t('common.loadFailed')"
+      :description="t('common.loadFailedHint')"
+      :action-text="t('common.retry')"
+      @action="fetchGrade"
+    >
+      <template #icon><CloudOff :size="26" aria-hidden="true" /></template>
+    </AppEmpty>
+
     <!-- Loading skeleton -->
-    <div v-if="loading" class="px-5 space-y-4">
+    <div v-else-if="loading" class="px-5 space-y-4">
       <AppCard>
         <div class="px-5 py-4 space-y-3">
           <AppSkeleton class="h-5 w-24 mx-auto" />

@@ -2,6 +2,8 @@
   "common": {
     "loading": "読み込み中...",
     "retry": "再試行",
+    "loadFailed": "読み込めませんでした",
+    "loadFailedHint": "ネットワークまたは教務システムを利用できません。しばらくしてから再試行してください。",
     "confirm": "確定",
     "cancel": "キャンセル",
     "save": "保存",

@@ -95,7 +95,7 @@ class CardQueryServiceTest {
     }
 
     CardQuery date(boolean today) {
-        Calendar c = Calendar.getInstance();
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Shanghai"));
         CardQuery q = new CardQuery();
         q.setYear(today ? c.get(Calendar.YEAR) : 2020);
         q.setMonth(today ? c.get(Calendar.MONTH) + 1 : 1);

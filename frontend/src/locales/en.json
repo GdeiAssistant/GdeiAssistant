@@ -2,6 +2,8 @@
   "common": {
     "loading": "Loading...",
     "retry": "Retry",
+    "loadFailed": "Could not load",
+    "loadFailedHint": "The network or the academic system is unavailable. Try again later.",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "save": "Save",

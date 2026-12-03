@@ -2,6 +2,8 @@
   "common": {
     "loading": "로딩 중...",
     "retry": "재시도",
+    "loadFailed": "불러오지 못했습니다",
+    "loadFailedHint": "네트워크 또는 학사 시스템을 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
     "confirm": "확인",
     "cancel": "취소",
     "save": "저장",

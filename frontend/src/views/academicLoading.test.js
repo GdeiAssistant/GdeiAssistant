@@ -90,6 +90,7 @@ describe('academic page request ownership', () => {
     mocks.getSchedule.mockImplementation((week) => (week === 0 ? Promise.resolve(schedule('整学期', 0)) : weekQueue.shift()))
     await mount(Schedule); await click('schedule.selectWeek'); await click('schedule.weekLabel:2')
     expect(mocks.getSchedule.mock.calls[0][1].signal.aborted).toBe(true)
+    expect(mocks.getSchedule.mock.calls[0][0]).toBeNull()
     expect(mocks.getSchedule.mock.calls[1][0]).toBe(0)
     expect(mocks.getSchedule.mock.calls[2][0]).toBe(2)
     current.resolve(schedule('当前课表', 2)); await flush(); old.resolve(schedule('过期课表', 1)); await flush()
@@ -122,5 +123,32 @@ describe('academic page request ownership', () => {
       scheduleLength: 1, position: 1, minScheduleWeek: 1, maxScheduleWeek: 1 })
     expect(mocks.getSchedule).toHaveBeenCalledTimes(4)
     expect(mocks.getSchedule.mock.calls.filter(([week]) => week === 0)).toHaveLength(2)
+  })
+
+  it('opens the week returned by the server and offers a retry after a failure', async () => {
+    mocks.getSchedule.mockImplementation(week => week === 0 ? Promise.resolve(schedule('整学期', 0)) : Promise.reject(new Error('synthetic outage')))
+    await mount(Schedule); await flush()
+    expect(root.textContent).toContain('common.loadFailed')
+    expect(root.textContent).not.toContain('schedule.empty')
+    mocks.getSchedule.mockImplementation(week => Promise.resolve(week === 0 ? schedule('整学期', 0) : schedule('本周课程', 5)))
+    await click('common.retry'); await flush()
+    expect(root.textContent).not.toContain('common.loadFailed')
+    expect(root.textContent).toContain('schedule.weekLabel:5'); expect(root.textContent).toContain('本周课程')
+  })
+
+  it('keeps the empty grade page for a successful response without data', async () => {
+    mocks.getGrade.mockResolvedValue({ success: true, data: null })
+    await mount(Grade); await flush()
+    expect(root.textContent).toContain('gradePage.empty')
+    expect(root.textContent).not.toContain('common.loadFailed')
+  })
+
+  it('shows a failure instead of an empty grade page', async () => {
+    mocks.getGrade.mockRejectedValue(new Error('synthetic outage'))
+    await mount(Grade); await flush()
+    expect(root.textContent).toContain('common.loadFailed')
+    expect(root.textContent).not.toContain('gradePage.empty')
+    mocks.getGrade.mockResolvedValue(grade('高等数学')); await click('common.retry'); await flush()
+    expect(root.textContent).toContain('高等数学')
   })
 })

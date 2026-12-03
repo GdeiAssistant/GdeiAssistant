@@ -207,7 +207,7 @@ public class CardQueryService {
     }
 
     private List<Card> queryCardListViaClient(String sessionId, CardQuery cardQuery) throws IOException, ServerErrorException {
-        Calendar currentTime = Calendar.getInstance();
+        Calendar currentTime = Calendar.getInstance(TimeZone.getTimeZone("Asia/Shanghai"));
         boolean isToday = false;
         if (currentTime.get(Calendar.YEAR) == cardQuery.getYear()) {
             if (currentTime.get(Calendar.MONTH) == cardQuery.getMonth() - 1) {

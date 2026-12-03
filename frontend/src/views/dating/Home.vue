@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { Sparkles } from 'lucide-vue-next'
@@ -35,7 +36,7 @@ const fetchDatingData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchDatingData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchDatingData)
 const scrollContainer = ref({ get scrollTop() { return window.pageYOffset || document.documentElement.scrollTop } })
 
 function switchArea(index) {
@@ -131,7 +132,9 @@ onUnmounted(() => {
     </div>
 
     <!-- Empty -->
-    <div v-if="!loading && !refreshing && list.length === 0" class="community-dating-empty-shell">
+    <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+    <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-dating-empty-shell">
       <AppEmpty
         :title="copy.empty"
         :description="t('feature.dating.description')"

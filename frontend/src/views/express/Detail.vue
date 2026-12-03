@@ -8,6 +8,8 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useToast } from '@/composables/useToast'
 import { showErrorTopTips } from '@/utils/toast.js'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 
 const route = useRoute()
@@ -16,6 +18,8 @@ const { t } = useI18n()
 const { success: toastSuccess } = useToast()
 const item = ref(null)
 const comments = ref([])
+const detailFailed = ref(false)
+const commentsFailed = ref(false)
 const commentInput = ref('')
 const submitting = ref(false)
 
@@ -108,6 +112,7 @@ function submitComment() {
 }
 
 async function loadDetail() {
+  detailFailed.value = false
   try {
     const res = await getExpressById(route.params.id)
     const e = res?.data
@@ -132,10 +137,12 @@ async function loadDetail() {
     }
   } catch (err) {
     item.value = null
+    if (isTemporaryFailure(err)) detailFailed.value = true
   }
 }
 
 async function loadComments() {
+  commentsFailed.value = false
   try {
     const res = await getExpressByIdComment(route.params.id)
     const raw = res?.data || []
@@ -146,16 +153,18 @@ async function loadComments() {
       publishTime: c.publishTime || c.createTime || ''
     })) : []
   } catch (err) {
-    comments.value = []
+    if (isTemporaryFailure(err)) commentsFailed.value = true
   }
 }
 
-onMounted(async () => {
+async function loadAll() {
   await loadDetail()
   if (item.value) {
     await loadComments()
   }
-})
+}
+
+onMounted(loadAll)
 </script>
 
 <template>
@@ -165,7 +174,8 @@ onMounted(async () => {
     <!-- 主体容器 -->
     <div class="p-4 pb-[60px]">
       <!-- 表白卡片 -->
-      <div v-if="item" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm overflow-hidden mb-4 animate-[community-slide-up_0.4s_ease_both]">
+      <AppLoadFailed v-if="detailFailed" class="mb-4" @retry="loadAll" />
+      <div v-else-if="item" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm overflow-hidden mb-4 animate-[community-slide-up_0.4s_ease_both]">
         <div class="text-center text-lg px-4 pt-5 pb-2.5 leading-relaxed">
           <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.senderGender), color: getGenderColor(item.senderGender) }">{{ item.senderName }}</span>
           <span class="text-[var(--c-text-2)] mx-1.5"><Heart :size="14" class="inline-block align-[-2px]" aria-hidden="true" /></span>
@@ -208,9 +218,10 @@ onMounted(async () => {
       </div>
 
       <!-- 评论区 -->
-      <div class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm p-4 mb-5">
+      <div v-if="!detailFailed" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm p-4 mb-5">
         <h3 class="text-base font-medium text-[var(--c-text-1)] mb-4">{{ t('express.detail.commentList') }}</h3>
-        <div v-if="comments.length === 0" class="text-center py-10 text-[var(--c-text-3)] text-sm">
+        <AppLoadFailed v-if="commentsFailed && comments.length === 0" @retry="loadComments" />
+        <div v-else-if="comments.length === 0" class="text-center py-10 text-[var(--c-text-3)] text-sm">
           <p>{{ t('express.detail.commentEmpty') }}</p>
         </div>
         <div v-else class="flex flex-col gap-4">

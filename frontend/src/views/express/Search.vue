@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { createCommunityPullMessages } from '../community/communityContent'
 
@@ -52,7 +53,7 @@ const fetchSearchData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchSearchData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchSearchData)
 
 function getGenderColor(gender) {
   if (gender === 'male') return 'var(--express-gender-male)'
@@ -182,7 +183,9 @@ watch(
         {{ t('express.legend') }}
       </div>
 
-      <div v-if="!loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
+      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+      <div v-if="!error && !loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
         <SearchIcon class="mb-3" :size="40" :stroke-width="1.5" aria-hidden="true" />
         <p class="text-sm">{{ keyword ? t('express.searchEmpty') : t('express.searchPrompt') }}</p>
       </div>

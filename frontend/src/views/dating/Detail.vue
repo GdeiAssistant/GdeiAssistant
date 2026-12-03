@@ -5,12 +5,15 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const item = ref(null)
+const loadFailed = ref(false)
 const pickContent = ref('')
 const pickSubmitting = ref(false)
 const pickSuccessVisible = ref(false)
@@ -84,7 +87,8 @@ function submitPick() {
     .catch(() => { pickSubmitting.value = false })
 }
 
-onMounted(async () => {
+async function loadDetail() {
+  loadFailed.value = false
   try {
     const res = await getDatingProfileById(route.params.id)
     const data = res?.data
@@ -111,15 +115,19 @@ onMounted(async () => {
     }
   } catch (e) {
     item.value = null
+    if (isTemporaryFailure(e)) loadFailed.value = true
   }
-})
+}
+
+onMounted(loadDetail)
 </script>
 
 <template>
   <div class="community-dating-page community-dating-detail-page min-h-screen bg-[var(--c-bg)] pb-10">
     <CommunityHeader :title="t('feature.dating.name')" moduleColor="var(--c-dating)" backTo="/dating/home" />
 
-    <div v-if="item" class="community-dating-shell w-[90%] mx-auto mt-4 p-6 rounded-xl shadow-sm overflow-hidden animate-[slide-up_0.4s_ease_both]">
+    <AppLoadFailed v-if="loadFailed" class="mt-4" @retry="loadDetail" />
+    <div v-else-if="item" class="community-dating-shell w-[90%] mx-auto mt-4 p-6 rounded-xl shadow-sm overflow-hidden animate-[slide-up_0.4s_ease_both]">
       <div class="community-dating-shell__title text-title font-bold mb-4">{{ item.name }}</div>
       <button
         v-if="item.authorId"

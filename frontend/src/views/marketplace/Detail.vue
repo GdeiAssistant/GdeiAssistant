@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { getMarketplaceItemById } from "../../api/marketplaceEndpoints.js"
 
 import { ref, onMounted } from 'vue'
@@ -19,6 +21,7 @@ const id = route.params.id
 
 const loading = ref(true)
 const detail = ref(null)
+const loadFailed = ref(false)
 const errorMessage = ref('')
 const tipVisible = ref(false)
 const tipText = ref('')
@@ -90,8 +93,9 @@ function mapMarketplaceDetail(info) {
   }
 }
 
-onMounted(async () => {
+async function loadDetail() {
   loading.value = true
+  loadFailed.value = false
   try {
     const res = await getMarketplaceItemById(id)
     const info = res?.data
@@ -104,10 +108,13 @@ onMounted(async () => {
   } catch (e) {
     detail.value = null
     errorMessage.value = t('marketplace.detail.loadFailed')
+    if (isTemporaryFailure(e)) loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadDetail)
 </script>
 
 <template>
@@ -194,6 +201,9 @@ onMounted(async () => {
       </section>
     </template>
 
+    <div v-else-if="loadFailed" class="marketplace-detail-state-shell px-4 pt-4">
+      <AppLoadFailed @retry="loadDetail" />
+    </div>
     <!-- Empty State -->
     <div v-else class="marketplace-detail-state-shell px-4 pt-4">
       <div class="marketplace-detail-state-card">

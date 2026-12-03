@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { getTopicById, postTopicByIdLike } from "../../api/topicEndpoints.js"
 
 import { ref, onMounted } from 'vue'
@@ -14,10 +16,12 @@ const { t } = useI18n()
 
 const topic = ref(null)
 const loading = ref(true)
+const loadFailed = ref(false)
 
 async function loadDetail() {
   try {
     loading.value = true
+    loadFailed.value = false
     const res = await getTopicById(route.params.id)
     const data = res?.data
     if (data && res.success !== false) {
@@ -35,8 +39,9 @@ async function loadDetail() {
     } else {
       topic.value = null
     }
-  } catch (_) {
+  } catch (e) {
     topic.value = null
+    if (isTemporaryFailure(e)) loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -98,6 +103,7 @@ onMounted(async () => {
       </div>
     </div>
 
+    <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />
     <div v-else class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
       <p class="text-sm">{{ t('topic.detail.notFound') }}</p>
     </div>

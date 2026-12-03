@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { createCommunityPullMessages, createMarketplaceCategoryNames } from '../community/communityContent'
 
@@ -53,7 +54,7 @@ const fetchTypeData = async (page) => {
   }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchTypeData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchTypeData)
 
 function goDetail(id) {
   router.push(`/marketplace/detail/${id}`)
@@ -112,7 +113,9 @@ watch(
       </div>
 
       <!-- 空状态 -->
-      <div v-if="!loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
+      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+      <div v-if="!error && !loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
         <div class="text-3xl mb-3">?</div>
         <p class="text-sm">{{ t('marketplace.emptyByCategory') }}</p>
         <button

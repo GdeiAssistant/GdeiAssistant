@@ -103,4 +103,41 @@ describe('sanitizeMessage', () => {
     expect(showErrorTopTips).not.toHaveBeenCalled()
   })
 
+  it('marks an HTTP 200 business failure with code 50301 as temporary through the real interceptor', async () => {
+    const { default: service } = await import('./request.js')
+    const { isTemporaryFailure } = await import('./loadError.js')
+    const error = await service.get('/synthetic', {
+      skipErrorTip: true,
+      adapter: async (config) => ({
+        data: { success: false, code: 50301, message: 'recognition service unavailable' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config
+      })
+    }).catch(value => value)
+    expect(error).toBeInstanceOf(Error)
+    expect(error.status).toBe(200)
+    expect(error.businessCode).toBe(50301)
+    expect(isTemporaryFailure(error)).toBe(true)
+  })
+
+  it('does not mark an HTTP 200 business failure with permanent code 50401 as temporary', async () => {
+    const { default: service } = await import('./request.js')
+    const { isTemporaryFailure } = await import('./loadError.js')
+    const error = await service.get('/synthetic', {
+      skipErrorTip: true,
+      adapter: async (config) => ({
+        data: { success: false, code: 50401, message: 'datasource not configured' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config
+      })
+    }).catch(value => value)
+    expect(error.status).toBe(200)
+    expect(error.businessCode).toBe(50401)
+    expect(isTemporaryFailure(error)).toBe(false)
+  })
+
 })

@@ -6,8 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { getGrade, updateGradeCache } from '@/api/grade'
 import { useToast } from '@/composables/useToast'
-import { CloudOff } from 'lucide-vue-next'
-import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import {
@@ -133,15 +132,7 @@ onMounted(() => {
       </button>
     </div>
 
-    <AppEmpty
-      v-if="loadFailed"
-      :title="t('common.loadFailed')"
-      :description="t('common.loadFailedHint')"
-      :action-text="t('common.retry')"
-      @action="fetchGrade"
-    >
-      <template #icon><CloudOff :size="26" aria-hidden="true" /></template>
-    </AppEmpty>
+    <AppLoadFailed v-if="loadFailed" @retry="fetchGrade" />
 
     <!-- Loading skeleton -->
     <div v-else-if="loading" class="px-5 space-y-4">

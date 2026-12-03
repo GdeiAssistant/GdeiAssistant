@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useToast } from '../../composables/useToast'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { createCommunityPullMessages, createMarketplaceCategoryNames } from '../community/communityContent'
@@ -43,7 +44,7 @@ const fetchHomeData = async (page) => {
   }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchHomeData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchHomeData)
 const pullMessages = computed(() => createCommunityPullMessages(t))
 const categoryNames = computed(() => createMarketplaceCategoryNames(locale.value))
 
@@ -148,6 +149,8 @@ onMounted(() => {
       </div>
 
       <!-- 上拉加载更多 -->
+      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
       <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
         <i class="w-5 h-5 border-2 border-[var(--c-border)] marketplace-spinner-accent rounded-full animate-spin"></i>
         <span>{{ pullMessages.loading }}</span>

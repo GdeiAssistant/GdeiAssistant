@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import AppButton from '@/components/ui/AppButton.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
@@ -19,6 +21,7 @@ const router = useRouter()
 const { error: showError } = useToast()
 const { t } = useI18n()
 const loading = ref(false)
+const loadFailed = ref(false)
 const showResult = ref(false)
 const spareList = ref([])
 
@@ -71,6 +74,7 @@ function buildQuery() {
 
 function doSearch() {
   loading.value = true
+  loadFailed.value = false
   showResult.value = true
   const data = buildQuery()
   querySpareRoom(data)
@@ -78,8 +82,9 @@ function doSearch() {
       const list = res?.data?.data ?? res?.data ?? []
       spareList.value = Array.isArray(list) ? list : []
     })
-    .catch(() => {
+    .catch((e) => {
       spareList.value = []
+      if (isTemporaryFailure(e)) loadFailed.value = true
     })
     .finally(() => {
       loading.value = false
@@ -200,6 +205,7 @@ const isEmpty = computed(() => !loading.value && spareList.value.length === 0)
         <!-- Loading -->
         <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
+        <AppLoadFailed v-else-if="loadFailed" @retry="doSearch" />
         <!-- Results ledger -->
         <template v-else>
           <p class="editorial-eyebrow mb-3">{{ t('spare.resultList') }}</p>

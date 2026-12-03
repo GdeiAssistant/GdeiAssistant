@@ -15,6 +15,8 @@
       <!-- Loading -->
       <AppLoading v-if="isLoading" :label="t('common.loading')" class="py-16" />
 
+      <AppLoadFailed v-else-if="loadFailed" @retry="loadRecords" />
+
       <!-- Empty -->
       <div v-else-if="records.length === 0" class="flex items-center justify-center py-16">
         <p class="login-record-muted text-sm">{{ t('loginRecord.empty') }}</p>
@@ -41,6 +43,7 @@
 
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getIpPage020 } from "../../api/ipEndpoints.js"
 
 import { ChevronLeft } from 'lucide-vue-next'
@@ -66,6 +69,7 @@ const records = computed(() => {
   }))
 })
 const isLoading = ref(true)
+const loadFailed = ref(false)
 
 function formatTime(time) {
   if (!time) return ''
@@ -87,12 +91,14 @@ function formatTime(time) {
 // 加载数据
 const loadRecords = async () => {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const res = await getIpPage020()
     const list = (res && res.data) || []
     rawRecords.value = list
   } catch (e) {
     rawRecords.value = []
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }

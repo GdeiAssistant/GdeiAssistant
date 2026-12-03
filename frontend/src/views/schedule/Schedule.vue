@@ -1,6 +1,5 @@
 <script setup>
-import { CloudOff } from 'lucide-vue-next'
-import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
 import { ChevronLeft } from 'lucide-vue-next'
@@ -359,15 +358,7 @@ onMounted(() => {
       </button>
     </div>
 
-    <AppEmpty
-      v-if="loadFailed"
-      :title="t('common.loadFailed')"
-      :description="t('common.loadFailedHint')"
-      :action-text="t('common.retry')"
-      @action="fetchSchedule"
-    >
-      <template #icon><CloudOff :size="26" aria-hidden="true" /></template>
-    </AppEmpty>
+    <AppLoadFailed v-if="loadFailed" @retry="fetchSchedule" />
 
     <!-- Schedule grid: horizontal scroll container keeps the wide table usable on tablets -->
     <div v-else class="relative w-full bg-[var(--c-surface)] overflow-x-auto">

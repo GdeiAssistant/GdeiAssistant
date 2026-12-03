@@ -6,6 +6,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { getDeliveryDetail, acceptDeliveryOrder, finishDeliveryTrade } from '../../api/delivery'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import {
   createDeliverySizeOptions,
   createDeliveryStatusMap,
@@ -26,6 +28,7 @@ const dialogVisible = ref(false)
 const dialogMessage = ref('')
 const confirmCompleteVisible = ref(false)
 const loading = ref(true)
+const loadFailed = ref(false)
 const errorMessage = ref('')
 const canViewSensitiveInfo = computed(() => detailType.value === 0 || detailType.value === 3)
 
@@ -99,8 +102,9 @@ function handleComplete() {
     .catch(() => { completing.value = false })
 }
 
-onMounted(async () => {
+async function loadDetail() {
   loading.value = true
+  loadFailed.value = false
   try {
     const res = await getDeliveryDetail(route.params.id)
     const data = res?.data
@@ -131,10 +135,13 @@ onMounted(async () => {
   } catch (e) {
     item.value = null
     errorMessage.value = t('communityCommon.loadFailed')
+    if (isTemporaryFailure(e)) loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadDetail)
 </script>
 
 <template>
@@ -236,6 +243,9 @@ onMounted(async () => {
       </div>
     </div>
 
+    <div v-else-if="loadFailed" class="community-delivery-detail-state-shell p-4">
+      <AppLoadFailed @retry="loadDetail" />
+    </div>
     <div v-else class="community-delivery-detail-state-shell p-4">
       <div class="community-delivery-detail-state-card">
         <AppEmpty

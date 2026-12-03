@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { createCommunityPullMessages } from '../community/communityContent'
@@ -39,6 +40,8 @@ const fetchPhotographList = async (page) => {
 
 const {
   items: list,
+  error,
+  retry,
   loading,
   finished,
   refreshing,
@@ -170,7 +173,9 @@ onMounted(() => {
       </div>
 
       <!-- Empty -->
-      <div v-if="!loading && !refreshing && list.length === 0" class="community-photograph-empty-shell">
+      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+      <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-photograph-empty-shell">
         <AppEmpty
           :title="copy.empty"
           :description="t('feature.photograph.description')"

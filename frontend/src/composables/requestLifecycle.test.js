@@ -25,6 +25,22 @@ describe('request lifecycles', () => {
     const refresh = list.loadData(true); calls[1].reject(new Error('synthetic outage')); await refresh
     expect(list.items.value).toEqual([{ id: 'saved' }]); expect(list.error.value.message).toBe('synthetic outage')
   })
+  it('repeats a failed refresh on retry and never appends page one to the old items', async () => {
+    const pages = [], calls = [], list = useScrollLoad(current => { const task = deferred(); pages.push(current); calls.push(task); return task.promise })
+    const first = list.loadData(); calls[0].resolve(page('saved')); await first
+    const refresh = list.loadData(true); calls[1].reject(new Error('synthetic outage')); await refresh
+    list.handleScroll({ target: { scrollTop: 440, clientHeight: 50, scrollHeight: 500 } })
+    expect(calls).toHaveLength(2)
+    const retry = list.retry(); calls[2].resolve(page('fresh')); await retry
+    expect(pages).toEqual([1, 1, 1]); expect(list.items.value).toEqual([{ id: 'fresh' }]); expect(list.error.value).toBeNull()
+  })
+  it('retries the same page after a failed next page', async () => {
+    const pages = [], calls = [], list = useScrollLoad(current => { const task = deferred(); pages.push(current); calls.push(task); return task.promise })
+    const first = list.loadData(); calls[0].resolve(page('a')); await first
+    const next = list.loadData(); calls[1].reject(new Error('synthetic outage')); await next
+    const retry = list.retry(); calls[2].resolve(page('b', false)); await retry
+    expect(pages).toEqual([1, 2, 2]); expect(list.items.value).toEqual([{ id: 'a' }, { id: 'b' }])
+  })
   it('invalidates prior requests and cannot commit after its scope ends', () => {
     const scope = effectScope(), gate = scope.run(() => useLatestRequest())
     const old = gate.begin(), current = gate.begin()

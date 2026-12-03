@@ -1,5 +1,7 @@
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import { isTemporaryFailure } from '@/utils/loadError'
 import { getPhotographById, postPhotographByIdComment, postPhotographByIdLike } from "../../api/photographEndpoints.js"
 
 import { ref, onMounted, computed } from 'vue'
@@ -17,6 +19,7 @@ const copy = computed(() => getPhotographCopy(locale.value))
 
 const work = ref(null)
 const loading = ref(true)
+const loadFailed = ref(false)
 const dialogVisible = ref(false)
 const dialogMessage = ref('')
 const images = ref([])
@@ -31,6 +34,7 @@ const showDialog = (msg) => {
 const loadDetail = async () => {
   try {
     loading.value = true
+    loadFailed.value = false
     const res = await getPhotographById(route.params.id)
     const data = res?.data
     if (data && res.success !== false) {
@@ -63,6 +67,7 @@ const loadDetail = async () => {
     }
   } catch (e) {
     work.value = null
+    if (isTemporaryFailure(e)) loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -122,6 +127,7 @@ onMounted(async () => {
     <!-- Loading -->
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
+    <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />
     <div v-else-if="work" class="pb-20">
       <!-- Stats bar -->
       <div class="community-photograph-detail-stats mx-4 mt-3 rounded-xl shadow-sm flex overflow-hidden animate-[slide-up_0.3s_ease_both]">

@@ -21,13 +21,15 @@
         {{ $t('social.unblock') }}
       </button>
     </div>
-    <div v-if="!loading && !items.length" class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.blocksEmpty') }}</div>
+    <AppLoadFailed v-if="loadFailed && !loading" @retry="load(failedAppend)" />
+    <div v-if="!loading && !loadFailed && !items.length" class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.blocksEmpty') }}</div>
     <button v-if="hasMore" type="button" :disabled="loading" class="social-text-action text-sm text-[var(--c-primary)]" @click="loadMore">{{ $t('social.loadMore') }}</button>
   </div>
 </template>
 
 <script setup>
 import AppLoading from '@/components/ui/AppLoading.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchBlocks, unblockUser } from '../../api/social.js'
@@ -35,6 +37,8 @@ import { fetchBlocks, unblockUser } from '../../api/social.js'
 const router = useRouter()
 const items = ref([])
 const loading = ref(false)
+const loadFailed = ref(false)
+const failedAppend = ref(false)
 const nextCursor = ref(null)
 const hasMore = ref(false)
 let alive = true
@@ -44,6 +48,7 @@ async function load(append = false) {
   if (append && (loading.value || !hasMore.value)) return
   const epoch = append ? generation : ++generation
   loading.value = true
+  loadFailed.value = false
   try {
     const res = await fetchBlocks({ cursor: append ? nextCursor.value : undefined, limit: 20 })
     if (!alive || epoch !== generation) return
@@ -54,6 +59,10 @@ async function load(append = false) {
     hasMore.value = !!page.hasMore && !!nextCursor.value
   } catch (_) {
     // 保留已加载列表；用户可重试。
+    if (alive && epoch === generation) {
+      loadFailed.value = true
+      failedAppend.value = append
+    }
   } finally {
     if (alive && epoch === generation) loading.value = false
   }
@@ -66,5 +75,5 @@ async function doUnblock(id) {
   await load()
 }
 
-onMounted(load)
+onMounted(() => load())
 </script>

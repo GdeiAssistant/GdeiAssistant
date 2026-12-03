@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getLostFoundFeed } from '../../api/lostandfoundEndpoints.js'
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { createCommunityPullMessages } from '../community/communityContent'
@@ -33,7 +34,7 @@ const fetchLostData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchLostData)
+const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchLostData)
 
 function switchType(type) {
   activeType.value = type
@@ -119,7 +120,9 @@ onMounted(() => {
       </div>
 
       <!-- 空状态 -->
-      <div v-if="!loading && !refreshing && list.length === 0" class="community-lostandfound-empty-shell mx-[15px] mt-4">
+      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
+
+      <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-lostandfound-empty-shell mx-[15px] mt-4">
         <AppEmpty
           :title="activeType === 0 ? t('lostandfound.emptyLost') : t('lostandfound.emptyFound')"
           :description="t('feature.lostandfound.description')"

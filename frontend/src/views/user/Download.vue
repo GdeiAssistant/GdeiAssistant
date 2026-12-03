@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useToast } from '@/composables/useToast'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import {
   EXPORT_STATUS,
   getDownloadStatusDescription,
@@ -19,6 +20,8 @@ const { t } = useI18n()
 
 const exportStatus = ref(EXPORT_STATUS.NOT_EXPORT)
 const loadingState = ref(true)
+const loadFailed = ref(false)
+let stateKnown = false
 const exporting = ref(false)
 const downloading = ref(false)
 let pollTimerId = null
@@ -38,15 +41,23 @@ function startPolling() {
 }
 
 async function loadExportState() {
+  if (!stateKnown) {
+    loadingState.value = true
+    loadFailed.value = false
+  }
   try {
     const res = await getUserdataState()
     const nextStatus = Number(res?.data ?? EXPORT_STATUS.NOT_EXPORT)
     exportStatus.value = nextStatus
+    stateKnown = true
     if (nextStatus === EXPORT_STATUS.EXPORTING) {
       startPolling()
     } else {
       stopPolling()
     }
+  } catch (e) {
+    // 已取得过状态时，刷新失败保留当前状态
+    if (!stateKnown && e?.status !== 404) loadFailed.value = true
   } finally {
     loadingState.value = false
   }
@@ -108,7 +119,8 @@ onUnmounted(() => {
     </div>
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
-      <div class="bg-[var(--c-surface)] rounded-xl shadow-sm p-6 text-center mb-4">
+      <AppLoadFailed v-if="loadFailed" @retry="loadExportState" />
+      <div v-if="!loadFailed" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-6 text-center mb-4">
         <div class="flex justify-center items-center w-20 h-20 mx-auto mb-5">
           <div v-if="loadingState || exportStatus === EXPORT_STATUS.EXPORTING" class="download-page-loading w-12 h-12 border-3 border-[var(--c-border)] rounded-full animate-spin"></div>
           <svg v-else-if="exportStatus === EXPORT_STATUS.EXPORTED" class="w-full h-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -129,7 +141,7 @@ onUnmounted(() => {
         <p class="text-callout leading-relaxed text-[var(--c-text-3)] text-left mt-4 pt-4 border-t border-[var(--c-divider)]">{{ t('downloadPage.frequencyNotice') }}</p>
       </div>
 
-      <div class="bg-[var(--c-surface)] rounded-xl shadow-sm p-5">
+      <div v-if="!loadFailed" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-5">
         <div v-if="loadingState">
           <button type="button" class="download-page-primary-action w-full rounded-lg text-white font-medium py-2.5 opacity-60 cursor-not-allowed" disabled>
             {{ t('downloadPage.actions.checking') }}

@@ -3,7 +3,7 @@
     "loading": "載入緊……",
     "retry": "再試一次",
     "loadFailed": "載入失敗",
-    "loadFailedHint": "網絡或教務系統暫時未能使用，請稍後重試。",
+    "loadFailedHint": "網絡或服務暫時未能使用，請稍後重試。",
     "confirm": "確定",
     "cancel": "取消",
     "save": "儲存",

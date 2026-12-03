@@ -159,7 +159,7 @@ public class GlobalRestExceptionHandler {
     @ExceptionHandler(RecognitionException.class)
     public ResponseEntity<JsonResult> handleRecognitionException(RecognitionException e, HttpServletRequest request) {
         logger.warn("图像识别异常: exceptionType={}", e.getClass().getSimpleName());
-        return ResponseEntity.ok(new JsonResult(false,
+        return ResponseEntity.ok(new JsonResult(ErrorConstantUtils.INTERNAL_SERVER_ERROR, false,
                 resolveExceptionMessage(e, request, "图像识别服务异常，请稍后重试")));
     }
 

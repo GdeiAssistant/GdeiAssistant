@@ -6,6 +6,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { searchBooks } from '@/api/collection'
 import { useToast } from '@/composables/useToast'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -63,7 +64,8 @@ function nextPage() {
   fetchList()
 }
 
-const showNoResult = computed(() => !loading.value && !fetchError.value && list.value.length === 0 && !!keyword.value)
+const loadFailed = computed(() => !!fetchError.value && fetchError.value.status !== 404)
+const showNoResult = computed(() => !loading.value && !loadFailed.value && list.value.length === 0 && !!keyword.value)
 
 onMounted(() => {
   if (!keyword.value) {
@@ -122,6 +124,8 @@ onMounted(() => {
             @click="nextPage"
           >{{ t('libraryPage.list.nextPage') }}</button>
         </div>
+
+        <AppLoadFailed v-if="!loading && loadFailed" @retry="fetchList" />
 
         <div v-if="showNoResult" class="flex items-center justify-center min-h-[120px] py-10 text-sm text-[var(--c-text-3)]">
           {{ t('libraryPage.list.empty') }}

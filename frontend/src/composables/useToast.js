@@ -10,6 +10,8 @@ export function resolveLoadingMessage(message, t = i18n.global.t.bind(i18n.globa
 
 export function useToast() {
   function toast({ message, type = 'default', duration = 3000 }) {
+    // Several requests often fail together; one copy of the same error is enough.
+    if (type === 'error' && toasts.value.some(t => t.type === 'error' && t.message === message)) return
     const toastId = ++id
     toasts.value.push({ id: toastId, message, type })
     setTimeout(() => {

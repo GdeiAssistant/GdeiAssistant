@@ -10,6 +10,7 @@ import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException
 import cn.gdeiassistant.common.exception.databaseexception.NoAccessException;
 import cn.gdeiassistant.common.exception.deliveryexception.DeliveryOrderTakenException;
 import cn.gdeiassistant.common.exception.expressexception.CorrectRecordException;
+import cn.gdeiassistant.common.exception.recognitionexception.RecognitionException;
 import cn.gdeiassistant.common.exception.verificationexception.SendEmailException;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
 import cn.gdeiassistant.common.i18n.Messages;
@@ -106,5 +107,23 @@ class GlobalRestExceptionHandlerKeyedMessageTest {
         ResponseEntity<JsonResult> keyedVerification = handler.handleVerificationException(
                 SendEmailException.ofKey("request.invalid"), koRequest);
         assertEquals(MessageCatalog.get("request.invalid", "ko"), keyedVerification.getBody().getMessage());
+    }
+
+    @Test
+    void recognitionFailureCarriesInternalServerErrorCodeAndStaysHttp200() {
+        ResponseEntity<JsonResult> recognition = handler.handleRecognitionException(
+                new RecognitionException("synthetic recognition outage"), requestWithLanguage("en"));
+        assertEquals(200, recognition.getStatusCode().value());
+        assertEquals(ErrorConstantUtils.INTERNAL_SERVER_ERROR, recognition.getBody().getCode());
+        assertFalse(recognition.getBody().isSuccess());
+        assertEquals("synthetic recognition outage", recognition.getBody().getMessage());
+
+        ResponseEntity<JsonResult> keyedRecognition = handler.handleRecognitionException(
+                RecognitionException.ofKey("graduateexam.recognitionUnavailable"), requestWithLanguage("ja"));
+        assertEquals(200, keyedRecognition.getStatusCode().value());
+        assertEquals(ErrorConstantUtils.INTERNAL_SERVER_ERROR, keyedRecognition.getBody().getCode());
+        assertFalse(keyedRecognition.getBody().isSuccess());
+        assertEquals(MessageCatalog.get("graduateexam.recognitionUnavailable", "ja"),
+                keyedRecognition.getBody().getMessage());
     }
 }

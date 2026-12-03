@@ -40,8 +40,9 @@ async function fetchGrade() {
   try {
     const res = await getGrade(activeYear.value, { signal: task.signal })
     if (!task.isCurrent()) return
-    if (res && res.success && res.data != null) {
-      gradeResult.value = res.data
+    if (res && res.success) {
+      // 没有成绩时后端成功返回空数据，显示空状态
+      gradeResult.value = res.data ?? null
     } else {
       loadFailed.value = true
     }

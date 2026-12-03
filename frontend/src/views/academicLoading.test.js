@@ -136,6 +136,13 @@ describe('academic page request ownership', () => {
     expect(root.textContent).toContain('schedule.weekLabel:5'); expect(root.textContent).toContain('本周课程')
   })
 
+  it('keeps the empty grade page for a successful response without data', async () => {
+    mocks.getGrade.mockResolvedValue({ success: true, data: null })
+    await mount(Grade); await flush()
+    expect(root.textContent).toContain('gradePage.empty')
+    expect(root.textContent).not.toContain('common.loadFailed')
+  })
+
   it('shows a failure instead of an empty grade page', async () => {
     mocks.getGrade.mockRejectedValue(new Error('synthetic outage'))
     await mount(Grade); await flush()

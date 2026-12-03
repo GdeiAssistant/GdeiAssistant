@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { moduleLabel } from '../utils/labels'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -61,7 +62,7 @@ function onDraftInput(event) {
               {{ statusLabel(item.status).text }}
             </span>
             <span class="tabular-num queue-row__id">#{{ item.id }}</span>
-            <span class="queue-row__mod">{{ item.module }}</span>
+            <span class="queue-row__mod">{{ moduleLabel(item.module) }}</span>
           </div>
           <span class="tabular-num queue-row__time">{{ formatDate(item.createdAt) }}</span>
         </div>
@@ -87,7 +88,7 @@ function onDraftInput(event) {
       <dl class="drawer-meta">
         <div>
           <dt>所属模块</dt>
-          <dd>{{ activeItem.module }}</dd>
+          <dd>{{ moduleLabel(activeItem.module) }}</dd>
         </div>
         <div>
           <dt>目标编号</dt>

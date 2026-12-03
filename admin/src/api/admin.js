@@ -9,6 +9,36 @@ const http = axios.create({
 
 export { http }
 
+function requestError(message, status, code, { network = false } = {}) {
+  return Object.assign(new Error(message), { status, code, network })
+}
+
+// 后端 ErrorConstantUtils 中可重试的错误码；同为 5xxxx 的 50002/50003/50401/50501 是永久错误。
+const TEMPORARY_ERROR_CODES = new Set([50001, 50301, 50502])
+
+/** 网络或服务端问题，重试可能成功；其余是明确的拒绝，例如没有后台权限。 */
+export function isTemporaryError(err) {
+  if (!err) return false
+  const status = Number(err.status)
+  return (
+    err.network === true ||
+    status === 429 ||
+    status >= 500 ||
+    TEMPORARY_ERROR_CODES.has(Number(err.code))
+  )
+}
+
+export const ADMIN_ERROR_KEEP_SESSION = 'keep-session'
+export const ADMIN_ERROR_SIGN_OUT = 'sign-out'
+
+/**
+ * 加载失败后的会话处理：临时错误保留 token 并展示错误，其余情况清理 token 并回登录页。
+ * 纯函数，只根据错误本身做判断。
+ */
+export function classifyAdminError(err) {
+  return isTemporaryError(err) ? ADMIN_ERROR_KEEP_SESSION : ADMIN_ERROR_SIGN_OUT
+}
+
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY)
   if (token) {
@@ -21,7 +51,7 @@ http.interceptors.response.use(
   (res) => {
     const payload = res.data
     if (payload && typeof payload === 'object' && payload.success === false) {
-      return Promise.reject(new Error(payload.message || '操作失败'))
+      return Promise.reject(requestError(payload.message || '操作失败', res.status, payload.code))
     }
     return payload
   },
@@ -33,10 +63,10 @@ http.interceptors.response.use(
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
         window.location.replace('/login')
       }
-      return Promise.reject(new Error('登录状态已失效，请重新登录'))
+      return Promise.reject(requestError('登录状态已失效，请重新登录', status))
     }
     const msg = err.response?.data?.message || (status === 403 ? '当前账号无管理后台访问权限' : '请求失败，请检查网络或服务端状态')
-    return Promise.reject(new Error(msg))
+    return Promise.reject(requestError(msg, status, err.response?.data?.code, { network: !err.response }))
   }
 )
 

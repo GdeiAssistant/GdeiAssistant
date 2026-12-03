@@ -18,6 +18,8 @@ import {
 } from 'lucide-vue-next'
 import {
   clearAdminToken,
+  classifyAdminError,
+  ADMIN_ERROR_KEEP_SESSION,
   logoutAdmin,
   fetchAdminMe,
   fetchDashboard,
@@ -34,15 +36,17 @@ import {
 } from '../api/admin'
 import ReportsSplitPanel from '../components/ReportsSplitPanel.vue'
 import FeedbackSplitPanel from '../components/FeedbackSplitPanel.vue'
+import { actionLabel, auditNote, moduleLabel, roleLabel, sanctionLabel } from '../utils/labels'
 
 const router = useRouter()
 const activeTab = ref('dashboard')
 const mobileMenuOpen = ref(false)
 const loading = ref(false)
+const loadError = ref('')
 const submitting = ref(false)
 
 const profile = ref({ username: '', roles: [] })
-const summary = ref({ pendingReports: 0, pendingFeedback: 0 })
+const summary = ref({})
 const announcements = ref([])
 const feedbacks = ref([])
 const reports = ref([])
@@ -92,6 +96,8 @@ const currentListLength = computed(() => {
 })
 
 let refreshSeq = 0
+let identityLoading = false
+let tabLoading = false
 
 function applyThemeAttrs() {
   document.documentElement.setAttribute('data-theme', theme.value)
@@ -140,14 +146,24 @@ function feedbackStatusLabel(status) {
 }
 
 async function refreshCurrentTab() {
+  // 身份尚未取到时（例如 /admin/me 临时失败），所有刷新入口都先重试身份。
+  if (!profile.value.username) {
+    return loadInitial()
+  }
+  return loadTabData()
+}
+
+async function loadTabData() {
   const seq = ++refreshSeq
   const tab = activeTab.value
+  tabLoading = true
   loading.value = true
+  loadError.value = ''
   try {
     if (tab === 'dashboard') {
       const dash = await fetchDashboard()
       if (seq !== refreshSeq) return
-      summary.value = dash.data || { pendingReports: 0, pendingFeedback: 0 }
+      summary.value = dash.data || {}
     } else if (tab === 'announcements') {
       const res = await fetchAnnouncements(pageStart.value, PAGE_SIZE)
       if (seq !== refreshSeq) return
@@ -171,9 +187,12 @@ async function refreshCurrentTab() {
     }
   } catch (err) {
     if (seq !== refreshSeq) return
-    showToast(err?.message || '数据加载失败，请重试', 'error')
+    loadError.value = err?.message || '数据加载失败'
   } finally {
-    if (seq === refreshSeq) loading.value = false
+    if (seq === refreshSeq) {
+      tabLoading = false
+      if (!identityLoading) loading.value = false
+    }
   }
 }
 
@@ -202,15 +221,32 @@ async function nextPage(currentLength) {
 }
 
 async function loadInitial() {
+  // 身份请求进行中时忽略重复触发，避免并发请求 /admin/me。
+  if (identityLoading) return
+  identityLoading = true
+  loading.value = true
+  loadError.value = ''
   applyThemeAttrs()
   try {
     const me = await fetchAdminMe()
     profile.value = me.data || { username: '', roles: [] }
-    await refreshCurrentTab()
-  } catch {
+    await loadTabData()
+  } catch (err) {
+    if (classifyAdminError(err) === ADMIN_ERROR_KEEP_SESSION) {
+      loadError.value = err?.message || '数据加载失败'
+      return
+    }
     clearAdminToken()
     router.push('/login')
+  } finally {
+    identityLoading = false
+    if (!tabLoading) loading.value = false
   }
+}
+
+// 身份还没取到时，重试要从身份开始
+function retryLoad() {
+  return refreshCurrentTab()
 }
 
 async function submitAnnouncement() {
@@ -392,7 +428,7 @@ onMounted(loadInitial)
         <div class="user-card">
           <div class="user-card__info">
             <strong>{{ profile.username || '管理员' }}</strong>
-            <span>{{ (profile.roles || []).join(' · ') || 'ADMIN' }}</span>
+            <span>{{ (profile.roles || []).map(roleLabel).join('、') || '管理员' }}</span>
           </div>
           <button type="button" class="user-card__logout" title="退出登录" aria-label="退出登录" @click="logout">
             <LogOut :size="16" />
@@ -427,26 +463,31 @@ onMounted(loadInitial)
           {{ toast.text }}
         </div>
 
+        <div v-if="loadError" class="empty-state" style="margin-bottom: 20px;" role="alert">
+          <p>加载失败：{{ loadError }}</p>
+          <button type="button" class="btn-ghost" :disabled="loading" @click="retryLoad">重试</button>
+        </div>
+
         <!-- 运营概览 -->
-        <section v-if="activeTab === 'dashboard'" class="section">
+        <section v-if="activeTab === 'dashboard' && !loadError" class="section">
           <div class="metrics">
             <button type="button" class="metric-card" @click="switchTab('reports')">
               <span class="metric-card__label">待处理内容举报</span>
-              <strong class="metric-card__value editorial-serif tabular-num">{{ summary.pendingReports }}</strong>
+              <strong class="metric-card__value editorial-serif tabular-num">{{ summary.pendingReports ?? '—' }}</strong>
               <span class="metric-card__hint">点击进入举报处置队列</span>
             </button>
             <button type="button" class="metric-card" @click="switchTab('feedback')">
               <span class="metric-card__label">待处理用户反馈</span>
-              <strong class="metric-card__value editorial-serif tabular-num">{{ summary.pendingFeedback }}</strong>
+              <strong class="metric-card__value editorial-serif tabular-num">{{ summary.pendingFeedback ?? '—' }}</strong>
               <span class="metric-card__hint">点击查看并回复站内反馈</span>
             </button>
           </div>
         </section>
 
         <!-- 内容举报队列（左右分栏） -->
-        <section v-if="activeTab === 'reports'" class="section">
+        <section v-if="activeTab === 'reports' && !loadError" class="section">
           <div class="toolbar">
-            <span class="toolbar__count">共 <strong class="tabular-num">{{ reports.length }}</strong> 条记录</span>
+            <span class="toolbar__count">本页 <strong class="tabular-num">{{ reports.length }}</strong> 条记录</span>
             <select v-model="reportFilter" class="select" aria-label="举报状态筛选" @change="onFilterChange">
               <option :value="0">仅看待处理</option>
               <option :value="1">已处置</option>
@@ -468,9 +509,9 @@ onMounted(loadInitial)
         </section>
 
         <!-- 反馈工单（左右分栏） -->
-        <section v-if="activeTab === 'feedback'" class="section">
+        <section v-if="activeTab === 'feedback' && !loadError" class="section">
           <div class="toolbar">
-            <span class="toolbar__count">共 <strong class="tabular-num">{{ feedbacks.length }}</strong> 条工单</span>
+            <span class="toolbar__count">本页 <strong class="tabular-num">{{ feedbacks.length }}</strong> 条工单</span>
             <select v-model="feedbackFilter" class="select" aria-label="反馈状态筛选" @change="onFilterChange">
               <option value="">全部状态</option>
               <option value="PENDING">待处理</option>
@@ -518,7 +559,7 @@ onMounted(loadInitial)
             </div>
           </form>
 
-          <div class="ledger" style="margin-top: 20px;">
+          <div v-if="!loadError" class="ledger" style="margin-top: 20px;">
             <article v-for="item in announcements" :key="item.id" class="ledger-row">
               <div class="ledger-row__head">
                 <strong class="ledger-row__title">{{ item.title }}</strong>
@@ -563,7 +604,7 @@ onMounted(loadInitial)
             </div>
           </form>
 
-          <div class="ledger" style="margin-top: 20px;">
+          <div v-if="!loadError" class="ledger" style="margin-top: 20px;">
             <div v-if="!loading && !sanctions.length" class="empty-state" style="border: 0;">
               暂无账号处罚记录
             </div>
@@ -573,7 +614,7 @@ onMounted(loadInitial)
                   <span class="badge" :class="item.active ? 'badge--warn' : 'badge--muted'">
                     {{ item.active ? '生效中' : '已解除' }}
                   </span>
-                  <span class="badge badge--primary">{{ item.sanctionType }}</span>
+                  <span class="badge badge--primary">{{ sanctionLabel(item.sanctionType) }}</span>
                   <strong>{{ item.username }}</strong>
                 </div>
                 <span class="ledger-row__time tabular-num">{{ formatDate(item.createdAt) }}</span>
@@ -596,7 +637,7 @@ onMounted(loadInitial)
         </section>
 
         <!-- 审计日志 -->
-        <section v-if="activeTab === 'audit'" class="section">
+        <section v-if="activeTab === 'audit' && !loadError" class="section">
           <div v-if="!loading && !auditLogs.length" class="empty-state">
             暂无管理员操作审计日志
           </div>
@@ -605,8 +646,8 @@ onMounted(loadInitial)
             <article v-for="log in auditLogs" :key="log.id" class="ledger-row">
               <div class="ledger-row__head">
                 <div class="ledger-row__meta">
-                  <span class="badge badge--primary">{{ log.action }}</span>
-                  <span>模块：{{ log.targetModule }}</span>
+                  <span class="badge badge--primary">{{ actionLabel(log.action) }}</span>
+                  <span>模块：{{ moduleLabel(log.targetModule) }}</span>
                   <span v-if="log.targetId" class="tabular-num">目标：{{ log.targetId }}</span>
                 </div>
                 <span class="ledger-row__time tabular-num">{{ formatDate(log.createdAt) }}</span>
@@ -614,14 +655,14 @@ onMounted(loadInitial)
               <p class="ledger-row__sub">
                 操作人：<strong>{{ log.operatorUsername }}</strong>
                 <span v-if="log.ipAddress" class="tabular-num"> · IP：{{ log.ipAddress }}</span>
-                <span v-if="log.reason"> · 备注：{{ log.reason }}</span>
+                <span v-if="log.reason"> · 备注：{{ auditNote(log) }}</span>
               </p>
             </article>
           </div>
         </section>
 
         <!-- 列表通用翻页条 -->
-        <nav v-if="activeTab !== 'dashboard'" class="pager" aria-label="分页导航">
+        <nav v-if="activeTab !== 'dashboard' && !loadError" class="pager" aria-label="分页导航">
           <button type="button" class="btn-ghost" :disabled="loading || pageStart === 0" @click="prevPage">
             上一页
           </button>

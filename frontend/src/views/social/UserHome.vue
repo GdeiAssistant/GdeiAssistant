@@ -110,9 +110,10 @@ async function load() {
     user.value = res?.data || null
   } catch (e) {
     if (alive && epoch === loadEpoch) {
-      // 刷新失败时保留当前用户已显示的数据；切换到其他用户时不能沿用旧数据。
-      if (String(user.value?.id) !== String(route.params.id)) user.value = null
-      if (isTemporaryFailure(e)) loadFailed.value = true
+      // 临时失败时保留同一用户已显示的资料；对方不可见（例如互相拉黑后返回 404）或换了用户时清空。
+      const temporary = isTemporaryFailure(e)
+      if (!temporary || String(user.value?.id) !== String(route.params.id)) user.value = null
+      if (temporary) loadFailed.value = true
     }
   } finally {
     if (alive && epoch === loadEpoch) loading.value = false

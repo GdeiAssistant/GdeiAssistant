@@ -43,6 +43,20 @@ describe('social user home load failure', () => {
     expect(root.textContent).toContain('Alice')
   })
 
+  it('drops the shown profile when the user becomes unavailable after blocking', async () => {
+    api.fetchSocialUser.mockResolvedValueOnce({ data: { ...user, relationship: 'NONE' } })
+    await mount()
+    expect(root.textContent).toContain('Alice')
+    api.blockUser.mockResolvedValue({})
+    api.fetchSocialUser.mockRejectedValueOnce(Object.assign(new Error('gone'), { status: 404, response: {} }))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    ;[...root.querySelectorAll('button')].find(button => button.textContent.includes('social.block')).click()
+    await flush()
+    expect(api.blockUser).toHaveBeenCalled()
+    expect(root.textContent).not.toContain('Alice')
+    expect(root.textContent).toContain('social.userNotFound')
+  })
+
   it('keeps user-not-found for a 404', async () => {
     api.fetchSocialUser.mockRejectedValueOnce(Object.assign(new Error('gone'), { status: 404, response: {} }))
     await mount()

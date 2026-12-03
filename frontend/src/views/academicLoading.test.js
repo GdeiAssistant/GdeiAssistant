@@ -92,8 +92,8 @@ describe('academic page request ownership', () => {
     await mount(Schedule); await click('schedule.pageTitle'); await click('schedule.weekLabel:2')
     expect(mocks.getSchedule.mock.calls[0][1].signal.aborted).toBe(true)
     expect(mocks.getSchedule.mock.calls[0][0]).toBeNull()
-    expect(mocks.getSchedule.mock.calls[1][0]).toBe(0)
-    expect(mocks.getSchedule.mock.calls[2][0]).toBe(2)
+    expect(mocks.getSchedule.mock.calls[1][0]).toBe(2)
+    expect(mocks.getSchedule.mock.calls.some(([week]) => week === 0)).toBe(false)
     current.resolve(schedule('当前课表', 2)); await flush(); old.resolve(schedule('过期课表', 1)); await flush()
     expect(root.textContent).toContain('当前课表'); expect(root.textContent).toContain('schedule.pageTitleWithWeek:2')
     expect(root.textContent).not.toContain('过期课表')
@@ -104,7 +104,7 @@ describe('academic page request ownership', () => {
     mocks.updateScheduleCache.mockRejectedValue(new Error('synthetic outage'))
     await mount(Schedule); await click('schedule.more'); await click('schedule.action.refresh')
     expect(mocks.hideLoading).toHaveBeenCalled(); expect(mocks.success).not.toHaveBeenCalled()
-    expect(mocks.getSchedule).toHaveBeenCalledTimes(2); expect(root.textContent).toContain('保留课程')
+    expect(mocks.getSchedule).toHaveBeenCalledTimes(1); expect(root.textContent).toContain('保留课程')
   })
 
   it('custom courses validate required fields and overlap before posting', async () => {
@@ -122,8 +122,8 @@ describe('academic page request ownership', () => {
     await click('schedule.addDialog.submit')
     expect(mocks.addCustomSchedule).toHaveBeenCalledWith({ scheduleName: '合成课程', scheduleLocation: '合成教室',
       scheduleLength: 1, position: 1, minScheduleWeek: 1, maxScheduleWeek: 1 })
-    expect(mocks.getSchedule).toHaveBeenCalledTimes(4)
-    expect(mocks.getSchedule.mock.calls.filter(([week]) => week === 0)).toHaveLength(2)
+    expect(mocks.getSchedule).toHaveBeenCalledTimes(2)
+    expect(mocks.getSchedule.mock.calls.some(([week]) => week === 0)).toBe(false)
   })
 
   it('opens the week returned by the server and offers a retry after a failure', async () => {

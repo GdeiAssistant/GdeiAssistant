@@ -92,9 +92,6 @@ const showEmptyState = computed(() => {
   return !!scheduleResult.value && filteredList.value.length === 0
 })
 
-// 整学期课表仍按原流程预取，保留原有数据加载；课程块不再按服务端 colorCode 上色。
-const termScheduleList = ref(null)
-
 function courseColumn(course) {
   return course.column != null ? course.column : (course.position || 0) % 7
 }
@@ -153,23 +150,6 @@ async function fetchSchedule() {
   }
 }
 
-let termRequestId = 0
-
-// 课表数据可能变化（刷新缓存、增删自定义课程）后调用：先作废旧列表，再重新拉取整学期课表
-async function refreshTermSchedule() {
-  const requestId = ++termRequestId
-  termScheduleList.value = null
-  try {
-    const res = await getSchedule(0)
-    if (requestId !== termRequestId) return
-    if (res && res.success && res.data && Array.isArray(res.data.scheduleList)) {
-      termScheduleList.value = res.data.scheduleList
-    }
-  } catch (error) {
-    // 失败时沿用当前周响应配色；错误由请求层统一提示
-  }
-}
-
 function openWeekPicker() {
   showWeekPicker.value = true
 }
@@ -206,7 +186,6 @@ async function onRefreshSchedule() {
     if (res && res.success) {
       hideLoading()
       toastSuccess(scheduleMessages.value.syncSuccess)
-      refreshTermSchedule()
       await fetchSchedule()
     }
   } catch (e) {
@@ -302,7 +281,6 @@ async function submitAddCustom() {
     await addCustomSchedule(payload)
     toastSuccess(scheduleMessages.value.addSuccess)
     showAddCustomDialog.value = false
-    refreshTermSchedule()
     await fetchSchedule()
   } catch (e) {
     // 错误由 request.js 全局拦截器统一提示
@@ -321,7 +299,6 @@ async function handleDeleteCustomCourse() {
     try {
       await deleteCustomSchedule(position, courseId)
       toastSuccess(scheduleMessages.value.deleteSuccess)
-      refreshTermSchedule()
       await fetchSchedule()
     } catch (e) {
       // 错误由 request.js 全局拦截器统一提示
@@ -351,7 +328,6 @@ function closeCourseDetail() {
 
 onMounted(() => {
   fetchSchedule()
-  refreshTermSchedule()
 })
 </script>
 

@@ -421,7 +421,7 @@ onMounted(() => {
             v-for="(_, index) in 84"
             :key="'slot-' + index"
             class="schedule-slot"
-            :class="{ 'schedule-slot--today': (index % 7) === todayIndex }"
+            :class="{ 'schedule-slot--today': (index % 7) === todayIndex && isCurrentWeek }"
             :style="{
               gridColumn: (index % 7) + 2,
               gridRow: periodGridRow(Math.floor(index / 7))

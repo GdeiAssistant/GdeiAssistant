@@ -1232,7 +1232,7 @@
       "name": "拍好校園"
     },
     "schedule": {
-      "description": "一眼看清這周每天上什麼課",
+      "description": "一眼看清這週每天上什麼課",
       "name": "課表查詢"
     },
     "secret": {
@@ -1461,8 +1461,8 @@
       "dayOfWeek": "星期",
       "location": "上課地點",
       "locationPlaceholder": "請輸入上課地點",
-      "maxWeek": "結束周次",
-      "minWeek": "開始周次",
+      "maxWeek": "結束週次",
+      "minWeek": "開始週次",
       "name": "課程名稱",
       "namePlaceholder": "請輸入課程名稱",
       "scheduleLength": "課程長度",
@@ -1485,7 +1485,7 @@
       "name": "課程名稱",
       "teacher": "授課教師",
       "title": "課程詳情",
-      "weekRangeTitle": "上課周次"
+      "weekRangeTitle": "上課週次"
     },
     "empty": "本週暫無課程安排",
     "lengthLabel": "{count} 節",
@@ -1495,7 +1495,7 @@
       "deleteSuccess": "自定義課程已刪除",
       "duplicateCourse": "當前時間段已有課程安排",
       "invalidSectionRange": "課程節次超出當天範圍",
-      "invalidWeekRange": "結束周次不能早於開始周次",
+      "invalidWeekRange": "結束週次不能早於開始週次",
       "locationRequired": "請輸入上課地點",
       "nameRequired": "請輸入課程名稱",
       "syncLoading": "正在同步課表……",
@@ -1505,9 +1505,9 @@
     "noTeacher": "暫無教師資訊",
     "pageTitle": "課表查詢",
     "sectionLabel": "第 {section} 節",
-    "selectWeek": "選擇周次",
-    "weekLabel": "第 {week} 周",
-    "weekRange": "第 {start} 周 - 第 {end} 周",
+    "selectWeek": "選擇週次",
+    "weekLabel": "第 {week} 週",
+    "weekRange": "第 {start} 週 - 第 {end} 週",
     "pageTitleWithWeek": "課表 · 第 {week} 週",
     "sectionRange": "{start}–{end} 節",
     "noClassesDay": "當天沒有課"

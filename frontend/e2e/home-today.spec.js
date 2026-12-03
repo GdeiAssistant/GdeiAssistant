@@ -69,3 +69,35 @@ test('HTTP timetable uses campus Monday/current API week and retains actual less
   expect(requests.filter(request => request.path === '/api/schedule').every(request => request.query === '')).toBe(true)
   expect(requests.every(request => request.method === 'GET')).toBe(true)
 })
+
+test('a failed timetable request shows the failure panel and retry recovers', async ({ page }) => {
+  let fail = true
+  await page.clock.setFixedTime(new Date('2026-10-11T16:30:00Z'))
+  await page.addInitScript(() => {
+    localStorage.setItem('token', 'synthetic-home-contract')
+    localStorage.setItem('gdei_data_source_mode', 'remote')
+    localStorage.setItem('locale', 'zh-CN')
+  })
+  await page.route(url => url.pathname.startsWith('/api/'), route => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/schedule' && fail) {
+      return route.fulfill({ status: 500, json: { success: false, code: 50001, message: 'synthetic' } })
+    }
+    let response = {}
+    if (path === '/api/schedule') response = { week: 8, scheduleList: [{ ...complete, scheduleName: 'Recovered' }] }
+    if (path === '/api/user/profile') response = { nickname: 'Synthetic' }
+    if (path === '/api/social/unread') response = { total: 0 }
+    if (path === '/api/information/message/categories/unread') response = { interaction: 0, service: 0 }
+    if (path === '/api/information/announcement/unread') response = 0
+    return route.fulfill({ status: 200, json: { success: true, data: response } })
+  })
+  await page.goto('/home')
+  const retry = page.locator('.home-today').getByRole('button', { name: '重试' })
+  await expect(retry).toBeVisible()
+  await expect(page.locator('.home-today__item')).toHaveCount(0)
+  await expect(page.locator('.home-headline')).toHaveCount(0)
+  fail = false
+  await retry.click()
+  await expect(page.locator('.home-today__name')).toHaveText(['Recovered'])
+  await expect(page.locator('.home-headline')).toHaveText('今天 1 节课，第一节在Synthetic room')
+})

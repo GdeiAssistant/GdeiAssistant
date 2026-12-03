@@ -59,7 +59,7 @@ function loadFeaturesConfig() {
 onMounted(loadFeaturesConfig)
 onActivated(loadFeaturesConfig)
 
-// Load today's schedule silently so failures degrade gracefully into an entry link.
+// Load today's schedule; a failure shows AppLoadFailed with a retry.
 const todayState = ref('loading') // loading | ready | unavailable | failed
 const todayCourses = ref([])
 const scheduleWeek = ref(null)

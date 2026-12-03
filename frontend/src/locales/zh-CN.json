@@ -1704,7 +1704,8 @@
       "submitAction": "撩一下",
       "success": "发送成功，请耐心等待对方回复",
       "emptyMessage": "请输入撩一下的留言信息",
-      "tooLongMessage": "撩一下输入的内容太长了"
+      "tooLongMessage": "撩一下输入的内容太长了",
+      "notFound": "这条内容已删除或不存在"
     },
     "publish": {
       "title": "发布资料",

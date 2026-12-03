@@ -1704,7 +1704,8 @@
       "submitAction": "Send a Message",
       "success": "Message sent. Please wait for their reply.",
       "emptyMessage": "Please enter a message first",
-      "tooLongMessage": "Your message must be within 50 characters"
+      "tooLongMessage": "Your message must be within 50 characters",
+      "notFound": "This content has been deleted or does not exist"
     },
     "publish": {
       "title": "Post Profile",

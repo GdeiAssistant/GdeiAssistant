@@ -5,14 +5,18 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
+import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import { SearchX } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const item = ref(null)
+const loading = ref(true)
 const loadFailed = ref(false)
 const pickContent = ref('')
 const pickSubmitting = ref(false)
@@ -88,6 +92,7 @@ function submitPick() {
 }
 
 async function loadDetail() {
+  loading.value = true
   loadFailed.value = false
   try {
     const res = await getDatingProfileById(route.params.id)
@@ -116,6 +121,8 @@ async function loadDetail() {
   } catch (e) {
     item.value = null
     if (isTemporaryFailure(e)) loadFailed.value = true
+  } finally {
+    loading.value = false
   }
 }
 
@@ -126,7 +133,8 @@ onMounted(loadDetail)
   <div class="community-dating-page community-dating-detail-page min-h-screen bg-[var(--c-bg)] pb-10">
     <CommunityHeader :title="t('feature.dating.name')" moduleColor="var(--c-dating)" backTo="/dating/home" />
 
-    <AppLoadFailed v-if="loadFailed" class="mt-4" @retry="loadDetail" />
+    <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="mt-4" />
+    <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />
     <div v-else-if="item" class="community-dating-shell w-[90%] mx-auto mt-4 p-6 rounded-xl shadow-sm overflow-hidden animate-[slide-up_0.4s_ease_both]">
       <div class="community-dating-shell__title text-title font-bold mb-4">{{ item.name }}</div>
       <button
@@ -153,6 +161,18 @@ onMounted(loadDetail)
         <button type="button" class="community-dating-submit px-7 py-2.5 text-white border-none rounded-full text-lg cursor-pointer transition-opacity active:opacity-85 disabled:opacity-60" :disabled="pickSubmitting" @click="submitPick">{{ copy.submitAction }}</button>
       </div>
     </div>
+
+    <AppEmpty
+      v-else
+      class="mt-4"
+      :title="t('dating.detail.notFound')"
+      :action-text="t('common.back')"
+      accent="var(--c-dating)"
+      action-variant="primary"
+      @action="router.push('/dating/home')"
+    >
+      <template #icon><SearchX :size="26" aria-hidden="true" /></template>
+    </AppEmpty>
 
     <!-- Success toast -->
     <div v-if="pickSuccessVisible" class="fixed inset-0 z-[1002]"></div>

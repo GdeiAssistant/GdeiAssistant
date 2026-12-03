@@ -81,7 +81,7 @@ jobs:
           const fs = require('node:fs');
           const data = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const projects = Array.isArray(data) ? data : (data.result ?? data.items ?? []);
-          if (!projects.some((project) => (project.name ?? project.Name) === process.argv[3])) {
+          if (!projects.some((project) => (project['Project Name'] ?? project.name ?? project.Name) === process.argv[3])) {
             throw new Error('Configured Cloudflare Pages project is not accessible to this token');
           }
           console.log('Cloudflare Pages project access verified.');
@@ -131,7 +131,8 @@ jobs:
           }
           console.log('Cloudflare Pages production deployment verified.');
           JS
-          node - <<'JS'
+          origin_file="$RUNNER_TEMP/cloudflare-pages-origin.txt"
+          node - "$origin_file" <<'JS'
           let url;
           try {
             url = new URL(process.env.CLOUDFLARE_PAGES_URL ?? '');
@@ -143,8 +144,11 @@ jobs:
           }
           console.log(`::add-mask::${url.origin}`);
           console.log(`::add-mask::${url.hostname}`);
+          require('node:fs').writeFileSync(process.argv[2], url.origin, { mode: 0o600 });
           require('node:fs').appendFileSync(process.env.GITHUB_ENV, `CLOUDFLARE_PAGES_ORIGIN=${url.origin}\n`);
           JS
+          CLOUDFLARE_PAGES_ORIGIN="$(cat "$origin_file")"
+          rm -f "$origin_file"
           curl_log="$RUNNER_TEMP/cloudflare-pages-http.log"
           if ! code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$CLOUDFLARE_PAGES_ORIGIN/" 2>"$curl_log")"; then
             echo "Cloudflare Pages HTTP verification failed; endpoint details were suppressed." >&2

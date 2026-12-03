@@ -143,7 +143,7 @@ onMounted(() => {
     </AppEmpty>
 
     <!-- Loading skeleton -->
-    <div v-if="loading" class="px-5 space-y-4">
+    <div v-else-if="loading" class="px-5 space-y-4">
       <AppCard>
         <div class="px-5 py-4 space-y-3">
           <AppSkeleton class="h-5 w-24 mx-auto" />

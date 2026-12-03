@@ -35,14 +35,14 @@ test.describe('mock 模式 UI smoke', () => {
     await loginAsMockUser(page)
 
     await expect(page.getByRole('heading', { name: '校园生活' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '成绩查询' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '二手交易' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '成绩查询' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '二手交易' })).toBeVisible()
   })
 
   test('首页成绩入口可以打开成绩页并渲染 mock 成绩', async ({ page }) => {
     await loginAsMockUser(page)
 
-    await page.getByRole('button', { name: '成绩查询' }).click()
+    await page.getByRole('link', { name: '成绩查询' }).click()
 
     await expect(page).toHaveURL(/\/grade$/)
     await expect(page.getByText('成绩查询')).toBeVisible()

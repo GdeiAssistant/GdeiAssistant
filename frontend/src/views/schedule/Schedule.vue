@@ -2,7 +2,7 @@
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
-import { ChevronLeft } from 'lucide-vue-next'
+import { ChevronDown, ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -16,7 +16,8 @@ import {
   createSectionOptions,
   createWeekOptions
 } from './scheduleContent'
-import { assignCoursePairs, blockGridRow, periodGridRow, SCHEDULE_GRID_ROWS, LUNCH_BAND_ROW, DINNER_BAND_ROW } from './courseColors'
+import { blockGridRow, periodGridRow, SCHEDULE_GRID_ROWS, LUNCH_BAND_ROW, DINNER_BAND_ROW } from './courseColors'
+import { campusWeekDayNumbers, roomPlate, sectionLabel, todayColumn } from '../homeToday'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -26,6 +27,8 @@ const loading = ref(false)
 const loadFailed = ref(false)
 const scheduleResult = ref(null)
 const currentWeek = ref(1)
+// 服务端返回的真实当前周，用作课表日期数字的锚点。
+const serverWeek = ref(null)
 // 用户选周前不传周次，由后端返回当前教学周
 let selectedWeek = null
 const showActionSheet = ref(false)
@@ -52,7 +55,6 @@ const weekOptions = computed(() => createWeekOptions(t))
 const sectionOptions = computed(() => createSectionOptions(t))
 const lengthOptions = computed(() => createScheduleLengthOptions(addCustomForm.value.startSection, t))
 const scheduleMessages = computed(() => createScheduleMessages(t))
-const currentWeekLabel = computed(() => t('schedule.weekLabel', { week: currentWeek.value }))
 
 // 开始节数变化时，若当前占用节数超出当天剩余节数，自动重置为合法最大值
 watch(
@@ -67,8 +69,14 @@ watch(
 
 const showWeekPicker = ref(false)
 
-// 动态获取今日索引：0=周一, 1=周二, … 6=周日，用于表头与整列高亮
-const todayIndex = computed(() => (new Date().getDay() + 6) % 7)
+// 今日索引按北京时间计算（0=周一 … 6=周日），避免浏览器时区在跨日时选错列。
+const todayIndex = computed(() => todayColumn(new Date()))
+// 日期和"今天"都依赖服务端返回的当前周；锚点未知时（例如首个请求被提前切换的周次取消）不显示，避免把本周日期配到别的周。
+const dayDateNumbers = computed(() => (serverWeek.value == null
+  ? Array(7).fill('')
+  : campusWeekDayNumbers(new Date(), currentWeek.value - serverWeek.value)))
+const isCurrentWeek = computed(() => serverWeek.value != null && currentWeek.value === serverWeek.value)
+const mobileDay = ref(todayColumn(new Date()))
 
 // 仅当 currentWeek 在 [minScheduleWeek, maxScheduleWeek] 内时显示该课程
 const filteredList = computed(() => {
@@ -84,24 +92,36 @@ const showEmptyState = computed(() => {
   return !!scheduleResult.value && filteredList.value.length === 0
 })
 
-// 课程配色按课程名分配（RE-REVIEW 2.2），忽略服务端按位置下发的 colorCode；token 见 --c-course-N-bg/ink/stripe
-// 配色取自整学期课表（week=0），转周不变色；整学期列表未返回前回退到当前周响应
-const termScheduleList = ref(null)
-const coursePairs = computed(() => assignCoursePairs(termScheduleList.value ?? scheduleResult.value?.scheduleList))
+function courseColumn(course) {
+  return course.column != null ? course.column : (course.position || 0) % 7
+}
 
-function getCoursePair(course) {
-  return coursePairs.value.get(String(course.scheduleName ?? '').trim()) || 1
+function courseRow(course) {
+  return course.row != null ? course.row : Math.floor((course.position || 0) / 7)
 }
 
 function getCourseStyle(course) {
-  const pair = getCoursePair(course)
   return {
-    gridColumn: course.column + 2,
-    gridRow: blockGridRow(course.row, course.scheduleLength),
-    borderLeftColor: `var(--c-course-${pair}-stripe)`,
-    backgroundColor: `var(--c-course-${pair}-bg)`,
-    color: `var(--c-course-${pair}-ink)`,
+    gridColumn: courseColumn(course) + 2,
+    gridRow: blockGridRow(courseRow(course), course.scheduleLength || 1)
   }
+}
+
+const sectionRows = computed(() => Array.from({ length: 6 }, (_, index) => ({
+  start: index * 2,
+  label: t('schedule.sectionRange', { start: index * 2 + 1, end: index * 2 + 2 })
+})))
+
+function hasClassesOn(column) {
+  return filteredList.value.some((course) => courseColumn(course) === column)
+}
+
+const selectedDayCourses = computed(() => filteredList.value
+  .filter((course) => courseColumn(course) === mobileDay.value)
+  .sort((a, b) => courseRow(a) - courseRow(b)))
+
+function selectMobileDay(index) {
+  mobileDay.value = index
 }
 
 const latestRequest = useLatestRequest()
@@ -116,6 +136,8 @@ async function fetchSchedule() {
     if (!task.isCurrent()) return
     if (res && res.success && res.data) {
       scheduleResult.value = res.data
+      // 只有未指定周次的首次请求才代表服务端当前周。
+      if (selectedWeek == null && res.data.week != null) serverWeek.value = res.data.week
       currentWeek.value = res.data.week != null ? res.data.week : currentWeek.value
     } else {
       loadFailed.value = true
@@ -125,23 +147,6 @@ async function fetchSchedule() {
     if (task.isCurrent()) loadFailed.value = true
   } finally {
     if (task.isCurrent()) loading.value = false
-  }
-}
-
-let termRequestId = 0
-
-// 课表数据可能变化（刷新缓存、增删自定义课程）后调用：先作废旧列表，再重新拉取整学期课表
-async function refreshTermSchedule() {
-  const requestId = ++termRequestId
-  termScheduleList.value = null
-  try {
-    const res = await getSchedule(0)
-    if (requestId !== termRequestId) return
-    if (res && res.success && res.data && Array.isArray(res.data.scheduleList)) {
-      termScheduleList.value = res.data.scheduleList
-    }
-  } catch (error) {
-    // 失败时沿用当前周响应配色；错误由请求层统一提示
   }
 }
 
@@ -181,7 +186,6 @@ async function onRefreshSchedule() {
     if (res && res.success) {
       hideLoading()
       toastSuccess(scheduleMessages.value.syncSuccess)
-      refreshTermSchedule()
       await fetchSchedule()
     }
   } catch (e) {
@@ -277,7 +281,6 @@ async function submitAddCustom() {
     await addCustomSchedule(payload)
     toastSuccess(scheduleMessages.value.addSuccess)
     showAddCustomDialog.value = false
-    refreshTermSchedule()
     await fetchSchedule()
   } catch (e) {
     // 错误由 request.js 全局拦截器统一提示
@@ -296,7 +299,6 @@ async function handleDeleteCustomCourse() {
     try {
       await deleteCustomSchedule(position, courseId)
       toastSuccess(scheduleMessages.value.deleteSuccess)
-      refreshTermSchedule()
       await fetchSchedule()
     } catch (e) {
       // 错误由 request.js 全局拦截器统一提示
@@ -326,7 +328,6 @@ function closeCourseDetail() {
 
 onMounted(() => {
   fetchSchedule()
-  refreshTermSchedule()
 })
 </script>
 
@@ -342,114 +343,153 @@ onMounted(() => {
       <button type="button" class="subpage-bar__action" @click="showOptionMenu">{{ t('schedule.more') }}</button>
     </div>
 
+    <!-- Page title / week picker -->
+    <header class="schedule-head">
+      <h1 class="schedule-title">
+        <button type="button" class="schedule-title__button" @click="openWeekPicker">
+          <span>{{ scheduleResult ? t('schedule.pageTitleWithWeek', { week: currentWeek }) : t('schedule.pageTitle') }}</span>
+          <ChevronDown :size="20" aria-hidden="true" />
+        </button>
+      </h1>
+    </header>
+
     <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-20">
       <AppLoading :label="t('common.loading')" />
     </div>
 
-    <!-- Week selector pill -->
-    <div class="flex justify-center py-3">
-      <button
-        @click="openWeekPicker"
-        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--c-primary)]/8 text-[var(--c-primary)] text-sm font-medium transition duration-[0.12s] active:scale-[0.98]"
-      >
-        <span>{{ scheduleResult ? currentWeekLabel : t('schedule.selectWeek') }}</span>
-        <svg class="w-3.5 h-3.5 opacity-60" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
-      </button>
-    </div>
+    <AppLoadFailed v-else-if="loadFailed" @retry="fetchSchedule" />
 
-    <AppLoadFailed v-if="loadFailed" @retry="fetchSchedule" />
+    <template v-else>
+      <!-- Desktop grid -->
+      <div class="schedule-grid-wrap">
+        <div class="schedule-grid" :style="{ gridTemplateRows: SCHEDULE_GRID_ROWS }">
+          <!-- Corner cell -->
+          <div class="schedule-corner" style="grid-column: 1; grid-row: 1;" aria-hidden="true"></div>
 
-    <!-- Schedule grid: horizontal scroll container keeps the wide table usable on tablets -->
-    <div v-else class="relative w-full bg-[var(--c-surface)] overflow-x-auto">
-      <div class="grid min-w-[640px]" :style="{ gridTemplateColumns: '30px repeat(7, 1fr)', gridTemplateRows: SCHEDULE_GRID_ROWS }">
-        <!-- Corner cell -->
-        <div class="flex items-center justify-center text-xs text-[var(--c-text-3)] border-[0.5px] border-[var(--c-divider)] bg-[var(--c-surface)]" style="grid-column: 1; grid-row: 1;"></div>
-
-        <!-- Day headers -->
-        <div
-          v-for="(label, idx) in dayLabels"
-          :key="'head-' + label"
-          class="flex flex-col items-center justify-center gap-1 text-xs border-[0.5px] border-[var(--c-divider)] bg-[var(--c-surface)]"
-          :class="idx === todayIndex ? 'text-[var(--c-primary)] font-medium' : 'text-[var(--c-text-1)]'"
-          :style="{
-            gridColumn: idx + 2,
-            gridRow: 1,
-            backgroundColor: idx === todayIndex ? 'color-mix(in srgb, var(--c-primary) 8%, var(--c-surface))' : undefined
-          }"
-        >
-          <span>{{ label }}</span>
-          <span v-if="idx === todayIndex" class="w-1 h-1 rounded-full bg-[var(--c-primary)]" aria-hidden="true"></span>
-        </div>
-
-        <!-- Row index (section numbers) -->
-        <div
-          v-for="row in 12"
-          :key="'index-' + row"
-          class="flex items-center justify-center text-xs font-mono tabular-num text-[var(--c-text-3)] bg-[var(--c-surface)] border-[0.5px] border-[var(--c-divider)] border-r-[1px] min-w-[30px]"
-          :style="{ gridColumn: 1, gridRow: periodGridRow(row - 1) }"
-        >
-          {{ row }}
-        </div>
-
-        <!-- 84 empty grid slots -->
-        <div
-          v-for="(_, index) in 84"
-          :key="'slot-' + index"
-          class="border-[0.5px] border-[var(--c-divider)]"
-          :style="{
-            gridColumn: (index % 7) + 2,
-            gridRow: periodGridRow(Math.floor(index / 7)),
-            backgroundColor: (index % 7) === todayIndex
-              ? 'color-mix(in srgb, var(--c-primary) 8%, var(--c-bg))'
-              : 'var(--c-bg)'
-          }"
-        ></div>
-
-        <!-- Lunch and dinner bands -->
-        <div
-          v-for="bandRow in [LUNCH_BAND_ROW, DINNER_BAND_ROW]"
-          :key="'band-' + bandRow"
-          class="schedule-band"
-          :style="{ gridColumn: '1 / -1', gridRow: bandRow }"
-          aria-hidden="true"
-        ></div>
-
-        <!-- Empty state -->
-        <div
-          v-if="showEmptyState"
-          class="flex flex-col items-center justify-center z-10 pointer-events-none"
-          style="grid-column: 2 / -1; grid-row: 2 / -1;"
-          aria-live="polite"
-        >
-          <svg class="shrink-0" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: var(--c-border)">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-            <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>
-            <path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path>
-          </svg>
-          <p class="mt-4 text-sm text-[var(--c-text-3)]">{{ t('schedule.empty') }}</p>
-        </div>
-
-        <!-- Course blocks -->
-        <button
-          v-for="(course, index) in filteredList"
-          :key="'course-' + index"
-          type="button"
-          class="schedule-course m-0.5 px-1 py-1.5 rounded-r-md border-l-4 overflow-hidden flex items-center justify-center text-center cursor-pointer transition duration-[0.12s] active:scale-[0.98]"
-          :class="{ 'schedule-course--selected': selectedCourse === course }"
-          :style="getCourseStyle(course)"
-          @click="openCourseDetail(course)"
-        >
-          <div class="flex flex-col items-center justify-center gap-0.5 w-full min-h-0 break-all leading-tight">
-            <span class="text-xs font-semibold">{{ course.scheduleName }}</span>
-            <span class="text-xs">{{ course.scheduleLocation }}</span>
+          <!-- Day headers -->
+          <div
+            v-for="(label, idx) in dayLabels"
+            :key="'head-' + label"
+            class="schedule-dayhead"
+            :class="{ 'schedule-dayhead--today': idx === todayIndex && isCurrentWeek }"
+            :style="{ gridColumn: idx + 2, gridRow: 1 }"
+          >
+            <span class="schedule-dayhead__weekday">{{ label }}</span>
+            <span class="schedule-dayhead__date tabular-num">{{ dayDateNumbers[idx] }}</span>
           </div>
-        </button>
+
+          <!-- Section pair labels -->
+          <div
+            v-for="row in sectionRows"
+            :key="'index-' + row.start"
+            class="schedule-section-label tabular-num"
+            :style="{
+              gridColumn: 1,
+              gridRow: `${periodGridRow(row.start)} / ${periodGridRow(row.start + 1) + 1}`
+            }"
+          >
+            {{ row.label }}
+          </div>
+
+          <!-- Empty grid slots -->
+          <div
+            v-for="(_, index) in 84"
+            :key="'slot-' + index"
+            class="schedule-slot"
+            :class="{ 'schedule-slot--today': (index % 7) === todayIndex && isCurrentWeek }"
+            :style="{
+              gridColumn: (index % 7) + 2,
+              gridRow: periodGridRow(Math.floor(index / 7))
+            }"
+          ></div>
+
+          <!-- Lunch and dinner bands -->
+          <div
+            v-for="bandRow in [LUNCH_BAND_ROW, DINNER_BAND_ROW]"
+            :key="'band-' + bandRow"
+            class="schedule-band"
+            :style="{ gridColumn: '1 / -1', gridRow: bandRow }"
+            aria-hidden="true"
+          ></div>
+
+          <!-- Empty state -->
+          <div
+            v-if="showEmptyState"
+            class="schedule-empty"
+            style="grid-column: 2 / -1; grid-row: 2 / -1;"
+            aria-live="polite"
+          >
+            <svg class="shrink-0" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: var(--c-border)">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>
+              <path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path>
+            </svg>
+            <p class="schedule-empty__text">{{ t('schedule.empty') }}</p>
+          </div>
+
+          <!-- Course blocks -->
+          <button
+            v-for="(course, index) in filteredList"
+            :key="'course-' + index"
+            type="button"
+            class="schedule-course"
+            :class="{ 'schedule-course--selected': selectedCourse === course }"
+            :style="getCourseStyle(course)"
+            @click="openCourseDetail(course)"
+          >
+            <span class="schedule-course__name">{{ course.scheduleName }}</span>
+            <span v-if="course.scheduleLocation" class="schedule-course__room">{{ course.scheduleLocation }}</span>
+          </button>
+        </div>
       </div>
-    </div>
+
+      <!-- Mobile day strip and selected-day list -->
+      <div class="schedule-mobile">
+        <div class="schedule-strip" role="group">
+          <button
+            v-for="(label, idx) in dayLabels"
+            :key="'strip-' + label"
+            type="button"
+            class="schedule-strip__day"
+            :class="{ 'schedule-strip__day--selected': idx === mobileDay }"
+            :aria-pressed="idx === mobileDay"
+            @click="selectMobileDay(idx)"
+          >
+            <span class="schedule-strip__weekday">{{ label }}</span>
+            <span class="schedule-strip__date tabular-num">{{ dayDateNumbers[idx] }}</span>
+            <span
+              class="schedule-strip__dot"
+              :class="{ 'schedule-strip__dot--on': hasClassesOn(idx) }"
+              aria-hidden="true"
+            ></span>
+          </button>
+        </div>
+
+        <ol v-if="selectedDayCourses.length" class="schedule-day-list">
+          <li v-for="(course, index) in selectedDayCourses" :key="'day-' + index">
+            <button type="button" class="schedule-day-row" @click="openCourseDetail(course)">
+              <span class="schedule-day-row__section">
+                <span class="schedule-day-row__num tabular-num">{{ sectionLabel(course) }}</span>
+                <span class="schedule-day-row__unit">{{ t('home.sectionUnit') }}</span>
+              </span>
+              <span class="schedule-day-row__course">
+                <span class="schedule-day-row__name">{{ course.scheduleName }}</span>
+                <span v-if="course.scheduleTeacher" class="schedule-day-row__teacher">{{ course.scheduleTeacher }}</span>
+              </span>
+              <span v-if="roomPlate(course.scheduleLocation)" class="schedule-day-row__plate">
+                <span class="schedule-day-row__plate-label">{{ roomPlate(course.scheduleLocation).label || t('home.roomLabel') }}</span>
+                <span class="schedule-day-row__plate-code">{{ roomPlate(course.scheduleLocation).code }}</span>
+              </span>
+            </button>
+          </li>
+        </ol>
+        <p v-else class="schedule-mobile-empty">{{ t('schedule.noClassesDay') }}</p>
+      </div>
+    </template>
 
     <!-- Action Sheet -->
     <Teleport to="body">
@@ -656,11 +696,161 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.schedule-head {
+  padding: 20px 20px 10px;
+}
+
+.schedule-title {
+  margin: 0;
+}
+
+.schedule-title__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-1);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.schedule-title__button:hover {
+  color: var(--c-primary);
+}
+
+.schedule-grid-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--c-surface);
+}
+
+.schedule-grid {
+  display: grid;
+  min-width: 640px;
+  grid-template-columns: 64px repeat(7, minmax(0, 1fr));
+}
+
+.schedule-corner {
+  border-right: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-divider);
+  background: var(--c-surface);
+}
+
+.schedule-dayhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-right: 1px solid var(--c-divider);
+  border-bottom: 1px solid var(--c-divider);
+  background: var(--c-surface);
+  color: var(--c-text-1);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.schedule-dayhead__date {
+  font-weight: 600;
+}
+
+.schedule-dayhead--today {
+  color: var(--c-primary);
+  box-shadow: inset 0 -3px 0 var(--c-primary);
+}
+
+.schedule-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding-right: 10px;
+  border-right: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-divider);
+  background: var(--c-surface);
+  color: var(--c-text-3);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.schedule-slot {
+  border-right: 1px solid var(--c-divider);
+  border-bottom: 1px solid var(--c-divider);
+  background: var(--c-bg);
+}
+
+.schedule-slot--today {
+  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-bg));
+}
+
 .schedule-band {
   background: var(--c-surface-sunken);
 }
 
-/* Selection is a 2px primary-ink ring, never a fill (p1 shares the banyan hue). */
+.schedule-empty {
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.schedule-empty__text {
+  margin: 12px 0 0;
+  color: var(--c-text-3);
+  font-size: 15px;
+}
+
+.schedule-course {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px;
+  padding: 8px;
+  overflow: hidden;
+  border: 0;
+  border-left: 3px solid var(--c-primary);
+  border-radius: 6px;
+  background: var(--c-surface-sunken);
+  color: var(--c-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.schedule-course:hover {
+  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface-sunken));
+}
+
+.schedule-course__name {
+  color: var(--c-text-1);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Latin course names are long words; keep them whole in a narrow day column. */
+.schedule-course__name:lang(en) {
+  font-size: 14px;
+}
+
+.schedule-course__room {
+  color: var(--c-text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Selection is a 2px primary-ink ring, never a fill. */
 .schedule-course--selected {
   box-shadow: inset 0 0 0 2px var(--c-primary-ink);
 }
@@ -675,6 +865,194 @@ onMounted(() => {
   background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
 }
 
+/* Mobile: seven-day strip + selected day list */
+.schedule-mobile {
+  display: none;
+  padding: 4px 20px 24px;
+}
+
+.schedule-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 0 16px;
+}
+
+.schedule-strip__day {
+  display: flex;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 2px 4px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.schedule-strip__weekday {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.schedule-strip__date {
+  color: var(--c-text-1);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.schedule-strip__dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  visibility: hidden;
+}
+
+.schedule-strip__dot--on {
+  visibility: visible;
+}
+
+.schedule-strip__day--selected {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.schedule-strip__day--selected .schedule-strip__date {
+  color: var(--c-on-primary);
+}
+
+.schedule-strip__day--selected .schedule-strip__dot {
+  background: var(--c-on-primary);
+}
+
+.schedule-day-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-day-list li:first-child .schedule-day-row {
+  border-top: 0;
+}
+
+.schedule-day-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--c-divider);
+  background: transparent;
+  color: var(--c-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.schedule-day-row__section {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.schedule-day-row__num {
+  color: var(--c-text-1);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.schedule-day-row__unit {
+  color: var(--c-text-2);
+  font-size: 15px;
+}
+
+.schedule-day-row__course {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.schedule-day-row__name {
+  color: var(--c-text-1);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.schedule-day-row__teacher {
+  color: var(--c-text-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.schedule-day-row__plate {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--c-text-2);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.schedule-day-row__plate-label {
+  color: var(--c-text-2);
+  font-size: 13px;
+}
+
+.schedule-day-row__plate-code {
+  color: var(--c-text-1);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.schedule-mobile-empty {
+  margin: 18px 0;
+  color: var(--c-text-2);
+  font-size: 16px;
+}
+
+.schedule-title__button:focus-visible,
+.schedule-course:focus-visible,
+.schedule-strip__day:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 759px) {
+  .schedule-grid-wrap {
+    display: none;
+  }
+
+  .schedule-mobile {
+    display: block;
+  }
+
+  .schedule-head {
+    padding: 18px 20px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-course {
+    transition: none;
+  }
+}
 </style>
 
 <style>

@@ -94,6 +94,19 @@ npm run dev
 
 `staging` 和 `production` **不要**复用本地 `.env`，改用各自独立的环境变量配置，例如 Azure App Service App Settings、CI Secret、部署平台 Secret 文件。
 
+### GitHub 发布前端
+
+Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
+工作流执行，不依赖维护者本机。仓库需要 `web-production` Environment，并在其中配置：
+
+- Secrets：`CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`；Token 只授权目标
+  Cloudflare 账户的 Pages Edit。
+- Variables：`CLOUDFLARE_PAGES_PROJECT`、`CLOUDFLARE_PAGES_URL`、
+  `VITE_APP_BASE_API`。
+
+手动运行默认只构建并核对 Cloudflare 项目访问；将 `dry_run` 设为 `false`
+才发布。`master` 上的 Frontend CI 成功后仍会自动发布，发布完成后会回读生产部署并验证首页。
+
 ### 生产 / 预发必填
 
 缺任何一项都会 fail-fast 拒绝启动：

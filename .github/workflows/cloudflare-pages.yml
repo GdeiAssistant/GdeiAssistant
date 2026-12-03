@@ -2,6 +2,12 @@ name: Cloudflare Pages Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and validate Cloudflare access without publishing
+        required: true
+        type: boolean
+        default: true
   workflow_run:
     workflows: ["Frontend CI"]
     types:
@@ -12,16 +18,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: gdeiassistant-pages-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'master' && github.event.workflow_run.head_repository.full_name == github.repository) }}
     environment: web-production
     name: Build and Deploy to Cloudflare Pages
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     env:
-      VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API || 'https://gdeiassistant.azurewebsites.net/api' }}
+      VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API }}
       VITE_ENABLE_DEMO_MOCK: 'true'
     steps:
       - name: Checkout repository
@@ -47,9 +58,104 @@ jobs:
 
       - name: Install pinned publishing tool without deployment credentials
         run: npm install --prefix "$RUNNER_TEMP/cloudflare-tools" --no-audit --no-fund wrangler@4.152.0
-      - name: Deploy to Cloudflare Pages
+
+      - name: Verify protected Cloudflare Pages configuration
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'gdeiassistant' }}
-        run: '"$RUNNER_TEMP/cloudflare-tools/node_modules/.bin/wrangler" pages deploy frontend/dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch master'
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" || -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_PAGES_PROJECT:-}" || -z "${VITE_APP_BASE_API:-}" ]]; then
+            echo "Missing required web-production Cloudflare or frontend configuration." >&2
+            exit 1
+          fi
+          projects="$RUNNER_TEMP/cloudflare-pages-projects.json"
+          log="$RUNNER_TEMP/cloudflare-pages-project-list.log"
+          if ! "$RUNNER_TEMP/cloudflare-tools/node_modules/.bin/wrangler" pages project list --json >"$projects" 2>"$log"; then
+            echo "Cloudflare Pages project access check failed; protected output was suppressed." >&2
+            exit 1
+          fi
+          node - "$projects" "$CLOUDFLARE_PAGES_PROJECT" <<'JS'
+          const fs = require('node:fs');
+          const data = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const projects = Array.isArray(data) ? data : (data.result ?? data.items ?? []);
+          if (!projects.some((project) => (project['Project Name'] ?? project.name ?? project.Name) === process.argv[3])) {
+            throw new Error('Configured Cloudflare Pages project is not accessible to this token');
+          }
+          console.log('Cloudflare Pages project access verified.');
+          JS
+
+      - name: Deploy to Cloudflare Pages
+        if: ${{ github.event_name == 'workflow_run' || !inputs.dry_run }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/cloudflare-pages-deploy.log"
+          if ! "$RUNNER_TEMP/cloudflare-tools/node_modules/.bin/wrangler" pages deploy frontend/dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch master >"$log" 2>&1; then
+            echo "Cloudflare Pages deployment failed; protected output was suppressed." >&2
+            exit 1
+          fi
+          echo "Cloudflare Pages deployment completed."
+
+      - name: Verify production deployment and HTTP response
+        if: ${{ github.event_name == 'workflow_run' || !inputs.dry_run }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          CLOUDFLARE_PAGES_URL: ${{ vars.CLOUDFLARE_PAGES_URL }}
+          DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          deployments="$RUNNER_TEMP/cloudflare-pages-deployments.json"
+          log="$RUNNER_TEMP/cloudflare-pages-deployment-list.log"
+          if ! "$RUNNER_TEMP/cloudflare-tools/node_modules/.bin/wrangler" pages deployment list --project-name "$CLOUDFLARE_PAGES_PROJECT" --environment production --json >"$deployments" 2>"$log"; then
+            echo "Cloudflare Pages deployment readback failed; protected output was suppressed." >&2
+            exit 1
+          fi
+          node - "$deployments" "$DEPLOY_SHA" <<'JS'
+          const fs = require('node:fs');
+          const data = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const deployments = Array.isArray(data) ? data : (data.result ?? data.items ?? []);
+          const latest = deployments.find((item) => /^production$/i.test(String(item.Environment ?? item.environment ?? '')));
+          const source = String(latest?.Source ?? latest?.source ?? '');
+          if (!latest || source !== process.argv[3].slice(0, 7)) {
+            throw new Error('Latest production deployment does not match the requested commit');
+          }
+          console.log('Cloudflare Pages production deployment verified.');
+          JS
+          origin_file="$RUNNER_TEMP/cloudflare-pages-origin.txt"
+          node - "$origin_file" <<'JS'
+          let url;
+          try {
+            url = new URL(process.env.CLOUDFLARE_PAGES_URL ?? '');
+          } catch {
+            throw new Error('CLOUDFLARE_PAGES_URL must be a valid URL');
+          }
+          if (url.protocol !== 'https:' || url.username || url.password) {
+            throw new Error('CLOUDFLARE_PAGES_URL must be an HTTPS origin without credentials');
+          }
+          console.log(`::add-mask::${url.origin}`);
+          console.log(`::add-mask::${url.hostname}`);
+          require('node:fs').writeFileSync(process.argv[2], url.origin, { mode: 0o600 });
+          require('node:fs').appendFileSync(process.env.GITHUB_ENV, `CLOUDFLARE_PAGES_ORIGIN=${url.origin}\n`);
+          JS
+          CLOUDFLARE_PAGES_ORIGIN="$(cat "$origin_file")"
+          rm -f "$origin_file"
+          curl_log="$RUNNER_TEMP/cloudflare-pages-http.log"
+          if ! code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$CLOUDFLARE_PAGES_ORIGIN/" 2>"$curl_log")"; then
+            echo "Cloudflare Pages HTTP verification failed; endpoint details were suppressed." >&2
+            exit 1
+          fi
+          if [[ "$code" != "200" ]]; then
+            echo "Cloudflare Pages HTTP verification returned an unexpected status." >&2
+            exit 1
+          fi
+          echo "Cloudflare Pages HTTP verification passed."

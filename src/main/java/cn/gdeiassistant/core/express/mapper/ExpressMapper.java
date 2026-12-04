@@ -6,6 +6,7 @@ import cn.gdeiassistant.core.express.pojo.entity.ExpressEntity;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ExpressMapper {
 
@@ -164,4 +165,11 @@ public interface ExpressMapper {
 
     @Update("update express_comment set username=#{newUsername} where username=#{oldUsername}")
     void anonymizeCommentsByUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
+    // Report queue summary: public body only.
+    @Select("<script>" +
+            "select id, content as text from express where id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

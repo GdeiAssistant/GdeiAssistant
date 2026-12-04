@@ -1,6 +1,7 @@
 package cn.gdeiassistant.core.admin;
 
-import cn.gdeiassistant.core.admin.mapper.AdminReportContentMapper;
+import cn.gdeiassistant.common.spi.ReportTargetSummary;
+import cn.gdeiassistant.common.spi.ReportTargetSummaryProvider;
 import cn.gdeiassistant.core.admin.mapper.AdminReportMapper;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import cn.gdeiassistant.core.admin.service.AdminReportContentService;
@@ -8,6 +9,7 @@ import cn.gdeiassistant.core.admin.service.AdminReportService;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,38 +17,24 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class AdminReportContentUnitTest {
 
-    private final AdminReportContentMapper contentMapper = mock(AdminReportContentMapper.class);
-    private final AdminReportContentService service = new AdminReportContentService(contentMapper);
-
     @Test
     void everySupportedModuleGetsASummaryFromOneBatchQuery() {
-        when(contentMapper.selectSecretSummaries(anyList()))
-                .thenReturn(List.of(row("id", 11, "text", "树洞正文", "state", 0)));
-        when(contentMapper.selectExpressSummaries(anyList()))
-                .thenReturn(List.of(row("id", 12, "text", "表白正文")));
-        when(contentMapper.selectMarketplaceSummaries(anyList()))
-                .thenReturn(List.of(row("id", 13, "title", "二手教材", "text", "九成新", "state", 1)));
-        when(contentMapper.selectLostAndFoundSummaries(anyList()))
-                .thenReturn(List.of(row("id", 14, "title", "校园卡", "text", "在图书馆丢失", "state", 0)));
-        when(contentMapper.selectTopicSummaries(anyList()))
-                .thenReturn(List.of(row("id", 15, "title", "期末复习", "text", "求组队")));
-        when(contentMapper.selectPhotographSummaries(anyList()))
-                .thenReturn(List.of(row("id", 16, "title", "晚霞", "text", "操场拍摄")));
-        when(contentMapper.selectDeliverySummaries(anyList()))
-                .thenReturn(List.of(row("id", 17, "title", "取快递", "state", 0)));
-        when(contentMapper.selectDatingSummaries(anyList()))
-                .thenReturn(List.of(row("id", 18, "title", "小明", "text", "找室友", "state", 1)));
-        when(contentMapper.selectSocialSummaries(anyList()))
-                .thenReturn(List.of(row("id", "stu_social", "title", "社交昵称")));
+        FakeProvider secret = fake("secret", Map.of("11", ReportTargetSummary.of(null, "树洞正文")));
+        FakeProvider express = fake("express", Map.of("12", ReportTargetSummary.of(null, "表白正文")));
+        FakeProvider marketplace = fake("marketplace", Map.of("13", ReportTargetSummary.of("二手教材", "九成新")));
+        FakeProvider lostandfound = fake("lostandfound", Map.of("14", ReportTargetSummary.of("校园卡", "在图书馆丢失")));
+        FakeProvider topic = fake("topic", Map.of("15", ReportTargetSummary.of("期末复习", "求组队")));
+        FakeProvider photograph = fake("photograph", Map.of("16", ReportTargetSummary.of("晚霞", "操场拍摄")));
+        FakeProvider delivery = fake("delivery", Map.of("17", ReportTargetSummary.of("取快递", null)));
+        FakeProvider dating = fake("dating", Map.of("18", ReportTargetSummary.of("小明", "找室友")));
+        FakeProvider social = fake("social", Map.of("stu_social", ReportTargetSummary.of("社交昵称", null)));
 
         List<ContentReportEntity> reports = List.of(
                 report("secret", "11"),
@@ -60,7 +48,8 @@ class AdminReportContentUnitTest {
                 report("social", "stu_social")
         );
 
-        service.enrich(reports);
+        service(secret, express, marketplace, lostandfound, topic, photograph, delivery, dating, social)
+                .enrich(reports);
 
         assertSummary(reports.get(0), "树洞正文");
         assertSummary(reports.get(1), "表白正文");
@@ -72,34 +61,33 @@ class AdminReportContentUnitTest {
         assertSummary(reports.get(7), "小明 找室友");
         assertSummary(reports.get(8), "社交昵称");
 
-        verify(contentMapper).selectSecretSummaries(anyList());
-        verify(contentMapper).selectExpressSummaries(anyList());
-        verify(contentMapper).selectMarketplaceSummaries(anyList());
-        verify(contentMapper).selectLostAndFoundSummaries(anyList());
-        verify(contentMapper).selectTopicSummaries(anyList());
-        verify(contentMapper).selectPhotographSummaries(anyList());
-        verify(contentMapper).selectDeliverySummaries(anyList());
-        verify(contentMapper).selectDatingSummaries(anyList());
-        verify(contentMapper).selectSocialSummaries(anyList());
+        assertCalledOnce(secret, "11");
+        assertCalledOnce(express, "12");
+        assertCalledOnce(marketplace, "13");
+        assertCalledOnce(lostandfound, "14");
+        assertCalledOnce(topic, "15");
+        assertCalledOnce(photograph, "16");
+        assertCalledOnce(delivery, "17");
+        assertCalledOnce(dating, "18");
+        assertCalledOnce(social, "stu_social");
     }
 
     @Test
     void deletedTakenDownAndMissingTargetsAreMarkedMissingWithoutError() {
-        when(contentMapper.selectSecretSummaries(anyList()))
-                .thenReturn(List.of(row("id", 21, "text", "不应展示", "state", 2)));
-        when(contentMapper.selectMarketplaceSummaries(anyList()))
-                .thenReturn(List.of(row("id", 23, "title", "已下架商品", "text", "不应展示", "state", 0)));
-        when(contentMapper.selectLostAndFoundSummaries(anyList()))
-                .thenReturn(List.of(row("id", 24, "title", "已删除失物", "text", "不应展示", "state", 2)));
-        when(contentMapper.selectDeliverySummaries(anyList()))
-                .thenReturn(List.of(row("id", 27, "title", "已删除订单", "state", 3)));
-        when(contentMapper.selectDatingSummaries(anyList()))
-                .thenReturn(List.of(row("id", 28, "title", "已隐藏资料", "text", "不应展示", "state", 0)));
-        // express / topic / photograph 为物理删除，查询无行；social 的目标账号不存在。
-        when(contentMapper.selectExpressSummaries(anyList())).thenReturn(List.of());
-        when(contentMapper.selectTopicSummaries(anyList())).thenReturn(List.of());
-        when(contentMapper.selectPhotographSummaries(anyList())).thenReturn(List.of());
-        when(contentMapper.selectSocialSummaries(anyList())).thenReturn(List.of());
+        FakeProvider secret = fake("secret", Map.of("21",
+                ReportTargetSummary.hidden(null, "不应展示")));
+        FakeProvider express = fake("express", Map.of());
+        FakeProvider marketplace = fake("marketplace", Map.of("23",
+                ReportTargetSummary.hidden("已下架商品", "不应展示")));
+        FakeProvider lostandfound = fake("lostandfound", Map.of("24",
+                ReportTargetSummary.hidden("已删除失物", "不应展示")));
+        FakeProvider topic = fake("topic", Map.of());
+        FakeProvider photograph = fake("photograph", Map.of());
+        FakeProvider delivery = fake("delivery", Map.of("27",
+                ReportTargetSummary.hidden("已删除订单", null)));
+        FakeProvider dating = fake("dating", Map.of("28",
+                ReportTargetSummary.hidden("已隐藏资料", "不应展示")));
+        FakeProvider social = fake("social", Map.of());
 
         List<ContentReportEntity> reports = List.of(
                 report("secret", "21"),
@@ -113,7 +101,8 @@ class AdminReportContentUnitTest {
                 report("social", "deleted_user")
         );
 
-        service.enrich(reports);
+        service(secret, express, marketplace, lostandfound, topic, photograph, delivery, dating, social)
+                .enrich(reports);
 
         for (ContentReportEntity report : reports) {
             assertEquals(Boolean.FALSE, report.getTargetExists(), "module=" + report.getModule());
@@ -123,16 +112,16 @@ class AdminReportContentUnitTest {
 
     @Test
     void soldAndFoundTargetsStillCountAsExisting() {
-        when(contentMapper.selectMarketplaceSummaries(anyList()))
-                .thenReturn(List.of(row("id", 31, "title", "已售教材", "text", "交易完成", "state", 2)));
-        when(contentMapper.selectLostAndFoundSummaries(anyList()))
-                .thenReturn(List.of(row("id", 32, "title", "校园卡", "text", "已找回", "state", 1)));
+        FakeProvider marketplace = fake("marketplace",
+                Map.of("31", ReportTargetSummary.of("已售教材", "交易完成")));
+        FakeProvider lostandfound = fake("lostandfound",
+                Map.of("32", ReportTargetSummary.of("校园卡", "已找回")));
 
         List<ContentReportEntity> reports = List.of(
                 report("marketplace", "31"),
                 report("lostandfound", "32")
         );
-        service.enrich(reports);
+        service(marketplace, lostandfound).enrich(reports);
 
         assertSummary(reports.get(0), "已售教材 交易完成");
         assertSummary(reports.get(1), "校园卡 已找回");
@@ -141,11 +130,10 @@ class AdminReportContentUnitTest {
     @Test
     void longTextIsTruncatedAtTheCodePointBoundary() {
         String longText = "长".repeat(300);
-        when(contentMapper.selectExpressSummaries(anyList()))
-                .thenReturn(List.of(row("id", 41, "text", longText)));
+        FakeProvider express = fake("express", Map.of("41", ReportTargetSummary.of(null, longText)));
 
         ContentReportEntity report = report("express", "41");
-        service.enrich(List.of(report));
+        service(express).enrich(List.of(report));
 
         String summary = report.getTargetSummary();
         assertEquals(Boolean.TRUE, report.getTargetExists());
@@ -154,63 +142,62 @@ class AdminReportContentUnitTest {
         assertTrue(summary.startsWith("长长长"));
 
         String emojiText = "😀".repeat(130);
+        FakeProvider emojiExpress = fake("express", Map.of("41", ReportTargetSummary.of(null, emojiText)));
         report = report("express", "41");
-        when(contentMapper.selectExpressSummaries(anyList()))
-                .thenReturn(List.of(row("id", 41, "text", emojiText)));
-        service.enrich(List.of(report));
+        service(emojiExpress).enrich(List.of(report));
         assertEquals(AdminReportContentService.MAX_SUMMARY_LENGTH,
                 report.getTargetSummary().codePointCount(0, report.getTargetSummary().length()));
         assertFalse(report.getTargetSummary().contains("\uFFFD"));
     }
 
     @Test
-    void mysqlTinyintBooleanStateIsUnderstood() {
-        when(contentMapper.selectSecretSummaries(anyList()))
-                .thenReturn(List.of(
-                        row("id", 55, "text", "仍在展示", "state", false),
-                        row("id", 56, "text", "已下架", "state", true)
-                ));
-
-        List<ContentReportEntity> reports = List.of(
-                report("secret", "55"),
-                report("secret", "56")
-        );
-        service.enrich(reports);
-
-        assertSummary(reports.get(0), "仍在展示");
-        assertEquals(Boolean.FALSE, reports.get(1).getTargetExists());
-    }
-
-    @Test
     void reportsForTheSameModuleAreFetchedInOneBatchAndInvalidIdsStayMissing() {
-        when(contentMapper.selectSecretSummaries(anyList()))
-                .thenReturn(List.of(
-                        row("id", 51, "text", "第一条", "state", 0),
-                        row("id", 52, "text", "第二条", "state", 0)
-                ));
+        FakeProvider secret = fake("secret", Map.of(
+                "51", ReportTargetSummary.of(null, "第一条"),
+                "52", ReportTargetSummary.of(null, "第二条")));
+        FakeProvider express = fake("express", Map.of());
 
         List<ContentReportEntity> reports = List.of(
                 report("secret", "51"),
                 report("secret", "52"),
                 report("secret", "not-a-number")
         );
-        service.enrich(reports);
+        service(secret, express).enrich(reports);
 
         assertSummary(reports.get(0), "第一条");
         assertSummary(reports.get(1), "第二条");
         assertEquals(Boolean.FALSE, reports.get(2).getTargetExists());
         assertNull(reports.get(2).getTargetSummary());
-        verify(contentMapper).selectSecretSummaries(argThatIds(51, 52));
-        verify(contentMapper, never()).selectExpressSummaries(anyList());
+        assertEquals(List.of(List.of("51", "52", "not-a-number")), secret.calls);
+        assertTrue(express.calls.isEmpty());
+    }
+
+    @Test
+    void hiddenSummaryWithTextIsStillReportedAsMissing() {
+        FakeProvider marketplace = fake("marketplace", Map.of("56",
+                ReportTargetSummary.hidden("仍在展示?", "已下架")));
+
+        ContentReportEntity report = report("marketplace", "56");
+        service(marketplace).enrich(List.of(report));
+
+        assertEquals(Boolean.FALSE, report.getTargetExists());
+        assertNull(report.getTargetSummary());
     }
 
     @Test
     void unknownModuleDoesNotClaimTheTargetIsGone() {
+        FakeProvider secret = fake("secret", Map.of("61", ReportTargetSummary.of(null, "不应读取")));
         ContentReportEntity report = report("legacy_module", "61");
-        service.enrich(List.of(report));
+        service(secret).enrich(List.of(report));
         assertNull(report.getTargetSummary());
         assertNull(report.getTargetExists());
-        verify(contentMapper, never()).selectSecretSummaries(anyList());
+        assertTrue(secret.calls.isEmpty());
+    }
+
+    @Test
+    void duplicateProvidersForTheSameModuleAreRejected() {
+        assertThrows(IllegalStateException.class,
+                () -> service(fake("secret", Map.of()), fake("secret", Map.of())));
     }
 
     @Test
@@ -218,13 +205,25 @@ class AdminReportContentUnitTest {
         AdminReportMapper reportMapper = mock(AdminReportMapper.class);
         List<ContentReportEntity> reports = new ArrayList<>(List.of(report("secret", "71")));
         when(reportMapper.selectReportPage(0, 0, 20)).thenReturn(reports);
-        when(contentMapper.selectSecretSummaries(anyList()))
-                .thenReturn(List.of(row("id", 71, "text", "列表摘要", "state", 0)));
+        FakeProvider secret = fake("secret", Map.of("71", ReportTargetSummary.of(null, "列表摘要")));
 
-        AdminReportService reportService = new AdminReportService(reportMapper, service);
+        AdminReportService reportService = new AdminReportService(reportMapper, service(secret));
         List<ContentReportEntity> result = reportService.queryReports(0, 0, 20);
 
         assertSummary(result.get(0), "列表摘要");
+    }
+
+    private static AdminReportContentService service(FakeProvider... providers) {
+        return new AdminReportContentService(List.of(providers));
+    }
+
+    private static FakeProvider fake(String module, Map<String, ReportTargetSummary> summaries) {
+        return new FakeProvider(module, summaries);
+    }
+
+    private static void assertCalledOnce(FakeProvider provider, String... targetIds) {
+        assertEquals(1, provider.calls.size(), "calls for " + provider.module());
+        assertEquals(List.of(targetIds), provider.calls.get(0));
     }
 
     private static void assertSummary(ContentReportEntity report, String expected) {
@@ -239,16 +238,33 @@ class AdminReportContentUnitTest {
         return report;
     }
 
-    private static Map<String, Object> row(Object... keyValues) {
-        Map<String, Object> row = new LinkedHashMap<>();
-        for (int i = 0; i < keyValues.length; i += 2) {
-            row.put(String.valueOf(keyValues[i]), keyValues[i + 1]);
-        }
-        return row;
-    }
+    private static final class FakeProvider implements ReportTargetSummaryProvider {
 
-    private static List<Integer> argThatIds(Integer... ids) {
-        return org.mockito.ArgumentMatchers.argThat(values ->
-                values != null && values.size() == ids.length && values.containsAll(List.of(ids)));
+        private final String module;
+        private final Map<String, ReportTargetSummary> summaries;
+        private final List<List<String>> calls = new ArrayList<>();
+
+        private FakeProvider(String module, Map<String, ReportTargetSummary> summaries) {
+            this.module = module;
+            this.summaries = summaries;
+        }
+
+        @Override
+        public String module() {
+            return module;
+        }
+
+        @Override
+        public Map<String, ReportTargetSummary> loadSummaries(Collection<String> targetIds) {
+            calls.add(List.copyOf(targetIds));
+            Map<String, ReportTargetSummary> result = new LinkedHashMap<>();
+            for (String targetId : targetIds) {
+                ReportTargetSummary summary = summaries.get(targetId);
+                if (summary != null) {
+                    result.put(targetId, summary);
+                }
+            }
+            return result;
+        }
     }
 }

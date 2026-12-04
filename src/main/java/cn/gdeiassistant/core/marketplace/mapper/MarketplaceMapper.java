@@ -7,6 +7,7 @@ import org.apache.ibatis.type.JdbcType;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 二手商品 Mapper。表名、列名均不修改，仅 Java 类型与 property 映射。
@@ -87,4 +88,11 @@ public interface MarketplaceMapper {
     @Select("SELECT id,state FROM ershou WHERE username=#{username} ORDER BY id")
     @ResultMap("MarketplaceItemEntity")
     List<MarketplaceItemEntity> selectOwnerItemStates(@Param("username") String username);
+
+    // Report queue summary: public title/body and state only, never contact fields.
+    @Select("<script>" +
+            "select id, name as title, description as text, state + 0 as state from ershou where id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

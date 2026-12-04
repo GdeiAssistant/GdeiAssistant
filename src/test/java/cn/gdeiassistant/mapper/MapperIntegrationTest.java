@@ -1,7 +1,9 @@
 package cn.gdeiassistant.mapper;
 
+import cn.gdeiassistant.common.spi.ReportTargetSummary;
 import cn.gdeiassistant.core.marketplace.mapper.MarketplaceMapper;
 import cn.gdeiassistant.core.marketplace.pojo.entity.MarketplaceItemEntity;
+import cn.gdeiassistant.core.marketplace.service.MarketplaceReportTargetSummaryProvider;
 import cn.gdeiassistant.core.lostandfound.mapper.LostAndFoundMapper;
 import cn.gdeiassistant.core.lostandfound.pojo.entity.LostAndFoundItemEntity;
 import cn.gdeiassistant.core.express.mapper.ExpressMapper;
@@ -27,6 +29,7 @@ import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -186,5 +189,43 @@ class MapperIntegrationTest {
             assertEquals("synthetic-order-new", items.get(0).getOrderId());
             assertEquals(ChargeOrderStatus.PAYMENT_SESSION_CREATED.name(), items.get(0).getStatus());
         }
+    }
+
+    /**
+     * SQL-level check for one provider's batch query (the repository's H2 + MyBatis mapper test
+     * pattern): the marketplace summary must project only public columns and handle multiple ids.
+     */
+    @Test
+    void marketplaceReportSummaryBatchQueryReadsOnlyPublicColumns() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            MarketplaceMapper mapper = session.getMapper(MarketplaceMapper.class);
+            MarketplaceReportTargetSummaryProvider provider =
+                    new MarketplaceReportTargetSummaryProvider(mapper);
+
+            Map<String, ReportTargetSummary> summaries = provider.loadSummaries(List.of("1", "999"));
+            assertEquals("测试商品", summaries.get("1").title());
+            assertEquals("测试描述", summaries.get("1").text());
+            assertTrue(summaries.get("1").visible());
+            assertFalse(summaries.containsKey("999"));
+
+            List<Map<String, Object>> rows = mapper.selectReportSummaries(List.of(1, 999));
+            assertEquals(1, rows.size());
+            Map<String, Object> row = rows.get(0);
+            assertEquals("测试商品", value(row, "title"));
+            assertEquals("测试描述", value(row, "text"));
+            assertEquals(1, ((Number) value(row, "state")).intValue());
+            assertNull(value(row, "phone"));
+            assertNull(value(row, "qq"));
+            assertNull(value(row, "username"));
+        }
+    }
+
+    private static Object value(Map<String, Object> row, String key) {
+        for (Map.Entry<String, Object> entry : row.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(key)) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 }

@@ -6,6 +6,7 @@ import cn.gdeiassistant.core.photograph.pojo.entity.PhotographEntity;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface PhotographMapper {
 
@@ -131,4 +132,11 @@ public interface PhotographMapper {
 
     @Update("update photograph set username=#{newUsername} where username=#{oldUsername}")
     void anonymizeUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
+    // Report queue summary: public title/body only.
+    @Select("<script>" +
+            "select id, title as title, content as text from photograph where id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

@@ -1,22 +1,22 @@
 package cn.gdeiassistant.core.admin.service;
 
-import cn.gdeiassistant.core.admin.mapper.AdminReportContentMapper;
+import cn.gdeiassistant.common.spi.ReportTargetSummary;
+import cn.gdeiassistant.common.spi.ReportTargetSummaryProvider;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * 为举报列表补充被举报内容的只读摘要。
  *
- * <p>按模块把目标 ID 分组后每类目标只做一次批量查询。只使用审核判断所需的公开字段，
- * 摘要截断到约 120 个字符；目标被删除、下架或找不到时返回 {@code targetExists=false}，
- * 而不是让整个列表接口报错。</p>
+ * <p>摘要由各模块实现的 {@link ReportTargetSummaryProvider} 提供：服务按举报的 {@code module}
+ * 选择对应 provider，同一模块的目标 ID 合并后交给 provider 一次批量查询。只展示 provider 返回的
+ * 公开标题、正文或昵称，摘要截断到约 120 个字符；目标被删除、下架、隐藏或找不到时返回
+ * {@code targetExists=false}，而不是让整个列表接口报错。</p>
  */
 @Service
 public class AdminReportContentService {
@@ -26,10 +26,22 @@ public class AdminReportContentService {
 
     private static final String ELLIPSIS = "…";
 
-    private final AdminReportContentMapper adminReportContentMapper;
+    private final Map<String, ReportTargetSummaryProvider> providers;
 
-    public AdminReportContentService(AdminReportContentMapper adminReportContentMapper) {
-        this.adminReportContentMapper = adminReportContentMapper;
+    public AdminReportContentService(List<ReportTargetSummaryProvider> providers) {
+        Map<String, ReportTargetSummaryProvider> byModule = new LinkedHashMap<>();
+        if (providers != null) {
+            for (ReportTargetSummaryProvider provider : providers) {
+                if (provider == null) {
+                    continue;
+                }
+                String module = normalizeModule(provider.module());
+                if (byModule.putIfAbsent(module, provider) != null) {
+                    throw new IllegalStateException("Duplicate report summary provider for module: " + module);
+                }
+            }
+        }
+        this.providers = Map.copyOf(byModule);
     }
 
     /**
@@ -49,75 +61,16 @@ public class AdminReportContentService {
             byModule.computeIfAbsent(module, key -> new ArrayList<>()).add(report);
         }
         for (Map.Entry<String, List<ContentReportEntity>> entry : byModule.entrySet()) {
-            List<ContentReportEntity> moduleReports = entry.getValue();
-            switch (entry.getKey()) {
-                case "secret" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectSecretSummaries,
-                        row -> new TargetSummary(compose(row, "text"), isSecretVisible(row)));
-                case "express" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectExpressSummaries,
-                        row -> new TargetSummary(compose(row, "text"), true));
-                case "marketplace" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectMarketplaceSummaries,
-                        row -> new TargetSummary(compose(row, "title", "text"), isMarketplaceVisible(row)));
-                case "lostandfound" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectLostAndFoundSummaries,
-                        row -> new TargetSummary(compose(row, "title", "text"), isLostAndFoundVisible(row)));
-                case "topic" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectTopicSummaries,
-                        row -> new TargetSummary(compose(row, "title", "text"), true));
-                case "photograph" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectPhotographSummaries,
-                        row -> new TargetSummary(compose(row, "title", "text"), true));
-                case "delivery" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectDeliverySummaries,
-                        row -> new TargetSummary(compose(row, "title"), isDeliveryVisible(row)));
-                case "dating" -> enrichNumeric(moduleReports,
-                        adminReportContentMapper::selectDatingSummaries,
-                        row -> new TargetSummary(compose(row, "title", "text"), isDatingVisible(row)));
-                case "social" -> enrichSocial(moduleReports);
-                default -> moduleReports.forEach(AdminReportContentService::clear);
-            }
-        }
-    }
-
-    private void enrichNumeric(List<ContentReportEntity> reports,
-                               Function<List<Integer>, List<Map<String, Object>>> batchLoader,
-                               Function<Map<String, Object>, TargetSummary> summaryFactory) {
-        Map<Integer, List<ContentReportEntity>> reportsByTarget = new LinkedHashMap<>();
-        for (ContentReportEntity report : reports) {
-            Integer targetId = parseNumericId(report.getTargetId());
-            if (targetId == null) {
-                apply(report, null);
+            ReportTargetSummaryProvider provider = providers.get(entry.getKey());
+            if (provider == null) {
+                entry.getValue().forEach(AdminReportContentService::clear);
                 continue;
             }
-            reportsByTarget.computeIfAbsent(targetId, key -> new ArrayList<>()).add(report);
-        }
-        if (reportsByTarget.isEmpty()) {
-            return;
-        }
-        List<Map<String, Object>> rows = batchLoader.apply(new ArrayList<>(reportsByTarget.keySet()));
-        Map<Integer, TargetSummary> summaries = new HashMap<>();
-        if (rows != null) {
-            for (Map<String, Object> row : rows) {
-                if (row == null) {
-                    continue;
-                }
-                Integer targetId = numericValue(row.get("id"));
-                if (targetId != null) {
-                    summaries.put(targetId, summaryFactory.apply(row));
-                }
-            }
-        }
-        for (Map.Entry<Integer, List<ContentReportEntity>> entry : reportsByTarget.entrySet()) {
-            TargetSummary summary = summaries.get(entry.getKey());
-            for (ContentReportEntity report : entry.getValue()) {
-                apply(report, summary);
-            }
+            enrichModule(entry.getValue(), provider);
         }
     }
 
-    private void enrichSocial(List<ContentReportEntity> reports) {
+    private void enrichModule(List<ContentReportEntity> reports, ReportTargetSummaryProvider provider) {
         Map<String, List<ContentReportEntity>> reportsByTarget = new LinkedHashMap<>();
         for (ContentReportEntity report : reports) {
             String targetId = trimToNull(report.getTargetId());
@@ -130,32 +83,19 @@ public class AdminReportContentService {
         if (reportsByTarget.isEmpty()) {
             return;
         }
-        List<Map<String, Object>> rows = adminReportContentMapper
-                .selectSocialSummaries(new ArrayList<>(reportsByTarget.keySet()));
-        Map<String, TargetSummary> summaries = new HashMap<>();
-        if (rows != null) {
-            for (Map<String, Object> row : rows) {
-                if (row == null) {
-                    continue;
-                }
-                String targetId = trimToNull(stringValue(row.get("id")));
-                if (targetId != null) {
-                    summaries.put(targetId, new TargetSummary(compose(row, "title"), true));
-                }
-            }
-        }
+        Map<String, ReportTargetSummary> summaries = provider.loadSummaries(reportsByTarget.keySet());
         for (Map.Entry<String, List<ContentReportEntity>> entry : reportsByTarget.entrySet()) {
-            TargetSummary summary = summaries.get(entry.getKey());
+            ReportTargetSummary summary = summaries != null ? summaries.get(entry.getKey()) : null;
             for (ContentReportEntity report : entry.getValue()) {
                 apply(report, summary);
             }
         }
     }
 
-    private void apply(ContentReportEntity report, TargetSummary summary) {
-        boolean exists = summary != null && summary.exists();
+    private void apply(ContentReportEntity report, ReportTargetSummary summary) {
+        boolean exists = summary != null && summary.visible();
         // 已删除/下架的目标不再回传正文，列表只需展示"内容已删除"。
-        report.setTargetSummary(exists ? summary.text() : null);
+        report.setTargetSummary(exists ? compose(summary) : null);
         report.setTargetExists(exists);
     }
 
@@ -164,46 +104,22 @@ public class AdminReportContentService {
         report.setTargetExists(null);
     }
 
-    private static boolean isSecretVisible(Map<String, Object> row) {
-        // secret_content.state: 0 已发布，1 定时删除，2 系统删除
-        return intValue(row.get("state")) == 0;
+    private static String compose(ReportTargetSummary summary) {
+        StringBuilder text = new StringBuilder();
+        append(text, summary.title());
+        append(text, summary.text());
+        return truncate(text.toString());
     }
 
-    private static boolean isMarketplaceVisible(Map<String, Object> row) {
-        // ershou.state: 0 下架，1 待出售，2 已出售，3 系统删除
-        int state = intValue(row.get("state"));
-        return state == 1 || state == 2;
-    }
-
-    private static boolean isLostAndFoundVisible(Map<String, Object> row) {
-        // lostandfound.state: 0 寻主/寻物中，1 确认寻回，2 系统删除
-        return intValue(row.get("state")) != 2;
-    }
-
-    private static boolean isDeliveryVisible(Map<String, Object> row) {
-        // delivery_order.state: 0/1 进行中，2 用户自主删除，3 系统删除
-        int state = intValue(row.get("state"));
-        return state == 0 || state == 1;
-    }
-
-    private static boolean isDatingVisible(Map<String, Object> row) {
-        // dating_profile.state: 0 隐藏/下架，1 可见
-        return intValue(row.get("state")) == 1;
-    }
-
-    private static String compose(Map<String, Object> row, String... columns) {
-        StringBuilder summary = new StringBuilder();
-        for (String column : columns) {
-            String value = trimToNull(stringValue(row.get(column)));
-            if (value == null) {
-                continue;
-            }
-            if (summary.length() > 0) {
-                summary.append(' ');
-            }
-            summary.append(value);
+    private static void append(StringBuilder target, String value) {
+        String normalized = trimToNull(value);
+        if (normalized == null) {
+            return;
         }
-        return truncate(summary.toString());
+        if (target.length() > 0) {
+            target.append(' ');
+        }
+        target.append(normalized);
     }
 
     /**
@@ -223,42 +139,6 @@ public class AdminReportContentService {
         return normalized.substring(0, end) + ELLIPSIS;
     }
 
-    private static Integer parseNumericId(String raw) {
-        String value = trimToNull(raw);
-        if (value == null) {
-            return null;
-        }
-        try {
-            int id = Integer.parseInt(value);
-            return id >= 0 ? id : null;
-        } catch (NumberFormatException ex) {
-            return null;
-        }
-    }
-
-    private static Integer numericValue(Object value) {
-        if (value instanceof Number number) {
-            return number.intValue();
-        }
-        // MySQL Connector/J 默认把 tinyint(1) 映射为 Boolean。
-        if (value instanceof Boolean flag) {
-            return flag ? 1 : 0;
-        }
-        if (value instanceof String text) {
-            return parseNumericId(text);
-        }
-        return null;
-    }
-
-    private static int intValue(Object value) {
-        Integer result = numericValue(value);
-        return result != null ? result : -1;
-    }
-
-    private static String stringValue(Object value) {
-        return value != null ? String.valueOf(value) : null;
-    }
-
     private static String normalizeModule(String module) {
         return module == null ? "" : module.trim().toLowerCase();
     }
@@ -269,8 +149,5 @@ public class AdminReportContentService {
         }
         String trimmed = value.strip();
         return trimmed.isEmpty() ? null : trimmed;
-    }
-
-    private record TargetSummary(String text, boolean exists) {
     }
 }

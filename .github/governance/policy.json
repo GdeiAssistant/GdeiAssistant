@@ -3,7 +3,6 @@
   "mode": "enforce",
   "review_routing": {
     "dispatch_mentions": [
-      "@codex review",
       "@claude review"
     ]
   },

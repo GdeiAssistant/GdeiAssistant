@@ -88,5 +88,5 @@ npm run check:location-names --prefix frontend
 
 - Commit 与 PR 标题遵循 Conventional Commits（`feat`、`fix`、`docs`、`refactor`、`test`、`chore`、`perf`、`ci`，<= 72 字符）。
 - PR 按中文模板填写变更摘要、AI 参与说明与实际验证；仅在用户可见的安装、配置或接口行为改变时更新 README，不把补丁过程写入 README。
-- 高风险路径须取得独立 AI 审查完成证据（`@codex review` 或回退 `@claude review`）并满足 `risk-gate`；所有者使用 `owner-approved`，编码智能体放行仅使用 `agent-approved`。
+- 高风险路径须取得独立 AI 审查完成证据（OpenCode 主审、DeepSeek 备用，PR 更新后自动审查）并满足 `risk-gate`；`owner-approved` 仅由所有者添加，`agent-approved` 由 Coordinator（Autoland）添加，编码智能体两者都不添加。
 - 通过正常检查后经 PR 合并到默认分支，不直推默认分支，不 force-push 已审查分支，不以删测试或管理员绕过通过门禁；交付仅报告实际核实结果。

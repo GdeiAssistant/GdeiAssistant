@@ -13,6 +13,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
+import java.util.Map;
 
 public interface DatingMapper {
 
@@ -136,4 +137,12 @@ public interface DatingMapper {
      */
     @Update("update dating_profile set state=0 where username=#{username} and state=1")
     void hideDatingProfilesByUsername(@Param("username") String username);
+
+    // Report queue summary: public nickname/body and state only, never contact fields.
+    @Select("<script>" +
+            "select profile_id as id, nickname as title, content as text, state + 0 as state from dating_profile " +
+            "where profile_id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

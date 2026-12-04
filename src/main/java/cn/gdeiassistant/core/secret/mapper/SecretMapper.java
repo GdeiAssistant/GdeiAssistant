@@ -158,4 +158,11 @@ public interface SecretMapper {
             "</script>")
     List<Integer> selectLikedSecretContentIds(@Param("username") String username,
                                               @Param("contentIds") List<Integer> contentIds);
+
+    // Report queue summary: public body and state only, never the anonymous author.
+    @Select("<script>" +
+            "select id, content as text, state + 0 as state from secret_content where id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

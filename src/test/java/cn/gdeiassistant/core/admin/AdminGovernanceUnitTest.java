@@ -13,6 +13,7 @@ import cn.gdeiassistant.core.admin.mapper.AdminSanctionMapper;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import cn.gdeiassistant.core.admin.pojo.entity.UserSanctionEntity;
 import cn.gdeiassistant.core.admin.service.AdminAccountContributor;
+import cn.gdeiassistant.core.admin.service.AdminReportContentService;
 import cn.gdeiassistant.core.admin.service.AdminReportService;
 import cn.gdeiassistant.core.admin.service.AdminRoleService;
 import cn.gdeiassistant.core.admin.service.AdminSanctionService;
@@ -81,7 +82,7 @@ class AdminGovernanceUnitTest {
         when(mapper.updateReportStatus(10L, 1, "admin", "removed")).thenReturn(1);
         when(mapper.selectReportPage(0, 0, 20)).thenReturn(List.of(new ContentReportEntity()));
 
-        AdminReportService service = new AdminReportService(mapper);
+        AdminReportService service = new AdminReportService(mapper, mock(AdminReportContentService.class));
         ContentReportEntity created = service.submitReport("stu1", "secret", "42", "spam", "ads");
         assertEquals("secret", created.getModule());
         assertEquals("42", created.getTargetId());

@@ -5,6 +5,7 @@ import cn.gdeiassistant.core.topic.pojo.entity.TopicLikeEntity;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface TopicMapper {
 
@@ -86,4 +87,11 @@ public interface TopicMapper {
     })
     List<TopicLikeEntity> selectReceivedTopicLikePage(@Param("username") String username,
             @Param("start") int start, @Param("size") int size);
+
+    // Report queue summary: public topic/body only.
+    @Select("<script>" +
+            "select id, topic as title, content as text from topic where id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

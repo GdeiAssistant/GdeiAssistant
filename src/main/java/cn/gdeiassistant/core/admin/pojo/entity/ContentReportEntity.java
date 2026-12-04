@@ -16,6 +16,8 @@ public class ContentReportEntity implements Serializable, Entity {
     private Integer status;
     private String handlerUsername;
     private String actionTaken;
+    private String targetSummary;
+    private Boolean targetExists;
     private Date createdAt;
     private Date handledAt;
 
@@ -37,6 +39,10 @@ public class ContentReportEntity implements Serializable, Entity {
     public void setHandlerUsername(String handlerUsername) { this.handlerUsername = handlerUsername; }
     public String getActionTaken() { return actionTaken; }
     public void setActionTaken(String actionTaken) { this.actionTaken = actionTaken; }
+    public String getTargetSummary() { return targetSummary; }
+    public void setTargetSummary(String targetSummary) { this.targetSummary = targetSummary; }
+    public Boolean getTargetExists() { return targetExists; }
+    public void setTargetExists(Boolean targetExists) { this.targetExists = targetExists; }
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
     public Date getHandledAt() { return handledAt; }

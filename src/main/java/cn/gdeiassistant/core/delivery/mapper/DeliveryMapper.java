@@ -5,6 +5,7 @@ import cn.gdeiassistant.core.delivery.pojo.entity.DeliveryTradeEntity;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface DeliveryMapper {
 
@@ -132,4 +133,11 @@ public interface DeliveryMapper {
 
     @Update("update delivery_order set state=2 where order_id=#{orderId} and state!=1")
     int deleteOrder(Integer orderId);
+
+    // Report queue summary: public task title and state only, never phone/pickup code/address.
+    @Select("<script>" +
+            "select order_id as id, name as title, state + 0 as state from delivery_order where order_id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

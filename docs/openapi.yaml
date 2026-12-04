@@ -2391,7 +2391,13 @@
             "format": "int32",
             "type": "integer"
           },
+          "targetExists": {
+            "type": "boolean"
+          },
           "targetId": {
+            "type": "string"
+          },
+          "targetSummary": {
             "type": "string"
           }
         },
@@ -4717,7 +4723,7 @@
   "info": {
     "description": "GdeiAssistant 后端 REST 契约，由 Controller 请求/响应类型生成；接口约定见 docs/api-conventions.md。",
     "title": "GdeiAssistant API",
-    "version": "2026.11.05"
+    "version": "2026.12.04"
   },
   "openapi": "3.0.3",
   "paths": {

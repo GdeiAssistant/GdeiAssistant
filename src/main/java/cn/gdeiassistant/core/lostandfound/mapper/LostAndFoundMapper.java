@@ -8,6 +8,7 @@ import org.apache.ibatis.type.JdbcType;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 public interface LostAndFoundMapper {
 
@@ -87,4 +88,11 @@ public interface LostAndFoundMapper {
     @Select("SELECT id,state FROM lostandfound WHERE username=#{username} ORDER BY id")
     @ResultMap("LostAndFoundItem")
     List<LostAndFoundItemEntity> selectOwnerItemStates(@Param("username") String username);
+
+    // Report queue summary: public title/body and state only, never contact fields.
+    @Select("<script>" +
+            "select id, name as title, description as text, state + 0 as state from lostandfound where id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<Integer> ids);
 }

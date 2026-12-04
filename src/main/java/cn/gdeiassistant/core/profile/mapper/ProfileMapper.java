@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.*;
 import org.apache.ibatis.type.JdbcType;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 
 public interface ProfileMapper {
@@ -116,4 +118,11 @@ public interface ProfileMapper {
     @Insert("insert into introduction(username,introduction) values(#{username},#{content}) " +
             "on duplicate key update introduction=#{content}")
     void saveIntroduction(@Param("username") String username, @Param("content") String content);
+
+    // Report queue summary: the public nickname only.
+    @Select("<script>" +
+            "select username as id, nickname as title from profile where username in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Map<String, Object>> selectReportSummaries(@Param("ids") List<String> ids);
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { moduleLabel } from '../utils/labels'
+import { isReportTargetMissing, reportContentText } from '../utils/reportContent'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -71,6 +72,12 @@ function onDraftInput(event) {
           <span>举报人：{{ item.reporterUsername }}</span>
           <span class="tabular-num">目标 #{{ item.targetId }}</span>
         </p>
+        <p
+          class="queue-row__summary"
+          :class="{ 'queue-row__summary--missing': isReportTargetMissing(item) }"
+        >
+          {{ reportContentText(item) }}
+        </p>
       </button>
     </div>
 
@@ -103,6 +110,16 @@ function onDraftInput(event) {
           <dd class="tabular-num">{{ formatDate(activeItem.createdAt) }}</dd>
         </div>
       </dl>
+
+      <div class="drawer-section">
+        <p class="drawer-label">被举报内容</p>
+        <p
+          class="drawer-content"
+          :class="{ 'drawer-content--missing': isReportTargetMissing(activeItem) }"
+        >
+          {{ reportContentText(activeItem) }}
+        </p>
+      </div>
 
       <div class="drawer-section">
         <p class="drawer-label">举报说明</p>
@@ -238,6 +255,24 @@ function onDraftInput(event) {
   gap: 8px;
   font-size: 12px;
   color: var(--c-text-2);
+}
+
+.queue-row__summary {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.queue-row__summary--missing,
+.drawer-content--missing {
+  color: var(--c-text-3);
+  font-style: italic;
 }
 
 .split-drawer {

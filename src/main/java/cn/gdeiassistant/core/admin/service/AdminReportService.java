@@ -17,9 +17,12 @@ public class AdminReportService {
     );
 
     private final AdminReportMapper adminReportMapper;
+    private final AdminReportContentService adminReportContentService;
 
-    public AdminReportService(AdminReportMapper adminReportMapper) {
+    public AdminReportService(AdminReportMapper adminReportMapper,
+                              AdminReportContentService adminReportContentService) {
         this.adminReportMapper = adminReportMapper;
+        this.adminReportContentService = adminReportContentService;
     }
 
     public ContentReportEntity submitReport(String reporterUsername, String module,
@@ -42,7 +45,9 @@ public class AdminReportService {
     }
 
     public List<ContentReportEntity> queryReports(Integer status, int start, int size) {
-        return adminReportMapper.selectReportPage(status, start, size);
+        List<ContentReportEntity> reports = adminReportMapper.selectReportPage(status, start, size);
+        adminReportContentService.enrich(reports);
+        return reports;
     }
 
     public int countPendingReports() {

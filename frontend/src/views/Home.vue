@@ -2,19 +2,68 @@
 import { RouterLink } from 'vue-router'
 import { onMounted, onActivated, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import {
+  ArrowUpRight, BarChart3, CalendarDays, Camera, ClipboardCheck, CreditCard, Database,
+  Dumbbell, GraduationCap, Heart, HeartHandshake, Languages, Library, MapPin, MessagesSquare,
+  Package, Search, ShoppingBag, Truck, X
+} from 'lucide-vue-next'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
 import { useLatestRequest } from '@/composables/useLatestRequest'
+import { messageUnread, refreshMessageUnread } from '@/composables/useMessageUnread'
 import {
   campusDateLabel, headlineForCourses, sectionLabel, selectTodayCourses, todayColumn,
   roomPlate
 } from './homeToday'
+import { countPendingDelivery, filterEntries, selectChecklistItems } from './homeChecklist'
 
 const STORAGE_KEY = 'user_features_config'
 const MIGRATION_KEY = 'user_features_migrated_v2'
 const WEEK_TOTAL = 20
+
+const FEATURE_CATEGORY = {
+  grade: 'service',
+  schedule: 'service',
+  cet: 'service',
+  kaoyan: 'service',
+  spare: 'service',
+  collection: 'service',
+  card: 'service',
+  pe: 'service',
+  data: 'service',
+  evaluate: 'service',
+  ershou: 'life',
+  delivery: 'life',
+  lostandfound: 'life',
+  secret: 'life',
+  dating: 'life',
+  express: 'life',
+  topic: 'life',
+  photograph: 'life'
+}
+
+const FEATURE_ICONS = {
+  grade: BarChart3,
+  schedule: CalendarDays,
+  cet: Languages,
+  kaoyan: GraduationCap,
+  spare: Search,
+  collection: Library,
+  card: CreditCard,
+  pe: Dumbbell,
+  data: Database,
+  evaluate: ClipboardCheck,
+  ershou: ShoppingBag,
+  delivery: Package,
+  lostandfound: MapPin,
+  secret: Heart,
+  dating: HeartHandshake,
+  express: Truck,
+  topic: MessagesSquare,
+  photograph: Camera
+}
 
 const { t, locale } = useI18n()
 
@@ -111,40 +160,77 @@ async function loadEditorialRailData() {
   } catch (_) {}
 }
 
+// "Still to do" only lists real pending work: unread messages, unread notices
+// and parcel errands that are still open. No data means no section.
+const deliveryPending = ref(0)
+const todoState = ref('loading') // loading | ready
+
+async function loadChecklist() {
+  todoState.value = 'loading'
+  deliveryPending.value = 0
+  try {
+    const results = await Promise.allSettled([
+      refreshMessageUnread(),
+      request.get('/delivery/mine', { skipErrorTip: true })
+    ])
+    const delivery = results[1]
+    if (delivery.status === 'fulfilled' && delivery.value?.success) {
+      deliveryPending.value = countPendingDelivery(delivery.value.data)
+    }
+  } finally {
+    todoState.value = 'ready'
+  }
+}
+
 onMounted(() => {
   loadTodayCourses()
   loadEditorialRailData()
+  loadChecklist()
 })
 onActivated(() => {
   loadTodayCourses()
+  loadChecklist()
 })
 
-const visibleMenuList = computed(() => {
+const visibleFeatures = computed(() => {
   const config = featuresConfig.value
-  return localizedFeatures.value.filter((f) => {
-    if (!config || Object.keys(config).length === 0) return f.defaultVisible !== false
-    return config[f.id] !== false
-  }).map((f) => ({
-    id: f.id,
-    title: f.name,
-    path: f.path,
-    type: f.type,
-    key: f.key,
+  return localizedFeatures.value.filter((feature) => {
+    if (!config || Object.keys(config).length === 0) return feature.defaultVisible !== false
+    return config[feature.id] !== false
+  }).map((feature) => ({
+    id: feature.id,
+    title: feature.name,
+    description: feature.description,
+    path: feature.path,
+    category: FEATURE_CATEGORY[feature.id] || 'service',
+    icon: FEATURE_ICONS[feature.id] || GraduationCap
   }))
 })
 
-const SERVICE_FEATURE_IDS = new Set(['grade', 'schedule', 'cet', 'kaoyan', 'spare', 'collection', 'card', 'pe', 'data', 'evaluate'])
-const LIFE_FEATURE_IDS = new Set(['ershou', 'delivery', 'lostandfound', 'secret', 'dating', 'express', 'topic', 'photograph'])
+const categories = computed(() => [
+  { id: 'all', label: t('home.categoryAll') },
+  { id: 'service', label: t('home.categoryService') },
+  { id: 'life', label: t('home.categoryLife') }
+])
 
-const featureSections = computed(() => {
-  const serviceItems = visibleMenuList.value.filter((item) => SERVICE_FEATURE_IDS.has(item.id))
-  const lifeItems = visibleMenuList.value.filter((item) => LIFE_FEATURE_IDS.has(item.id))
+const activeCategory = ref('all')
+const query = ref('')
+const entries = computed(() => filterEntries(visibleFeatures.value, activeCategory.value, query.value))
 
-  return [
-    { id: 'service', title: t('home.sectionService'), items: serviceItems },
-    { id: 'life', title: t('home.sectionLife'), items: lifeItems }
-  ].filter((section) => section.items.length > 0)
-})
+const entrySections = computed(() => [
+  { id: 'service', title: t('home.sectionService'), items: entries.value.filter((entry) => entry.category === 'service') },
+  { id: 'life', title: t('home.sectionLife'), items: entries.value.filter((entry) => entry.category === 'life') }
+].filter((section) => section.items.length > 0))
+
+const checklist = computed(() => selectChecklistItems({
+  interaction: messageUnread.interaction,
+  service: messageUnread.service,
+  announcement: messageUnread.announcement,
+  deliveryPending: deliveryPending.value,
+  errors: messageUnread.errors
+}, t))
+
+const showChecklist = computed(() => todoState.value === 'loading' || checklist.value.length > 0)
 
 const todayLabel = computed(() => {
   try {
@@ -176,159 +262,441 @@ const cardBalance = computed(() => {
   if (value === undefined || value === null || value === '') return null
   return value
 })
+
+const showAside = computed(() => cardBalance.value !== null || recentNotices.value.length > 0)
 </script>
 
 <template>
-  <div class="home-redesign">
-    <div class="home-redesign__main">
-      <section class="home-today" :aria-busy="todayState === 'loading'">
-        <p v-if="todayLabel || scheduleWeek" class="home-date">
-          <span v-if="todayLabel">{{ todayLabel }}</span>
-          <span v-if="todayLabel && scheduleWeek" class="home-date__dot" aria-hidden="true">·</span>
-          <span v-if="scheduleWeek" class="home-date__week">
-            {{ $t('home.weekPrefix') }}<strong class="tabular-num">{{ scheduleWeek }}</strong>{{ $t('home.weekSuffix', { total: WEEK_TOTAL }) }}
-          </span>
-        </p>
+  <div class="home-page">
+    <header class="home-hero">
+      <div class="home-brand">
+        <img class="home-brand__mark" src="/favicon.svg" alt="" aria-hidden="true" width="44" height="44" />
+        <span class="home-brand__text">
+          <span class="home-brand__name">{{ $t('about.appName') }}</span>
+          <span class="home-brand__line">{{ $t('home.subtitle') }}</span>
+        </span>
+      </div>
 
-        <div
-          v-if="scheduleWeek"
-          class="home-ruler"
-          role="img"
-          :aria-label="$t('home.weekOfTotal', { week: scheduleWeek, total: WEEK_TOTAL })"
+      <form class="home-search" role="search" @submit.prevent>
+        <Search class="home-search__icon" aria-hidden="true" />
+        <input
+          v-model="query"
+          class="home-search__input"
+          type="search"
+          :aria-label="$t('home.searchLabel')"
+          :placeholder="$t('home.searchPlaceholder')"
+        />
+        <button
+          v-if="query"
+          type="button"
+          class="home-search__clear"
+          :aria-label="$t('home.searchClear')"
+          @click="query = ''"
         >
-          <div class="home-ruler__grid">
-            <span
-              v-for="tick in rulerTicks"
-              :key="tick.week"
-              class="home-ruler__col"
-              :class="`home-ruler__col--${tick.state}`"
-            >
-              <span class="home-ruler__tick"></span>
-              <span v-if="tick.label" class="home-ruler__label tabular-num">{{ tick.week }}</span>
-            </span>
-          </div>
+          <X aria-hidden="true" />
+        </button>
+      </form>
+
+      <nav class="home-cats" :aria-label="$t('home.categoryLabel')">
+        <button
+          v-for="category in categories"
+          :key="category.id"
+          type="button"
+          class="home-cat"
+          :class="{ 'home-cat--active': activeCategory === category.id }"
+          :aria-pressed="activeCategory === category.id"
+          @click="activeCategory = category.id"
+        >
+          {{ category.label }}
+        </button>
+      </nav>
+    </header>
+
+    <section class="home-today" :aria-busy="todayState === 'loading'">
+      <div class="home-today__head">
+        <div class="home-today__heading">
+          <p class="home-today__eyebrow">{{ $t('home.nextClassTitle') }}</p>
+          <h1 v-if="todayState === 'ready'" id="home-today-title" class="home-headline">{{ headline }}</h1>
+          <span v-else class="home-headline-skeleton" aria-hidden="true"></span>
         </div>
+        <RouterLink to="/schedule" class="home-week-link">{{ $t('home.openWeek') }}</RouterLink>
+      </div>
 
-        <AppLoadFailed v-if="todayState === 'failed'" @retry="loadTodayCourses" />
+      <p v-if="todayLabel || scheduleWeek" class="home-date">
+        <span v-if="todayLabel">{{ todayLabel }}</span>
+        <span v-if="todayLabel && scheduleWeek" class="home-date__dot" aria-hidden="true">·</span>
+        <span v-if="scheduleWeek" class="home-date__week">
+          {{ $t('home.weekPrefix') }}<strong class="tabular-num">{{ scheduleWeek }}</strong>{{ $t('home.weekSuffix', { total: WEEK_TOTAL }) }}
+        </span>
+      </p>
 
-        <template v-else-if="todayState === 'loading' && todayCourses.length === 0">
-          <span class="home-headline-skeleton" aria-hidden="true"></span>
-          <ul class="home-today__list home-today__list--skeleton" aria-hidden="true">
-            <li v-for="n in 2" :key="n" class="home-today__item home-today__item--skeleton">
-              <span class="home-skeleton home-skeleton--short"></span>
+      <div
+        v-if="scheduleWeek"
+        class="home-ruler"
+        role="img"
+        :aria-label="$t('home.weekOfTotal', { week: scheduleWeek, total: WEEK_TOTAL })"
+      >
+        <div class="home-ruler__grid">
+          <span
+            v-for="tick in rulerTicks"
+            :key="tick.week"
+            class="home-ruler__col"
+            :class="`home-ruler__col--${tick.state}`"
+          >
+            <span class="home-ruler__tick"></span>
+            <span v-if="tick.label" class="home-ruler__label tabular-num">{{ tick.week }}</span>
+          </span>
+        </div>
+      </div>
+
+      <AppLoadFailed v-if="todayState === 'failed'" @retry="loadTodayCourses" />
+
+      <template v-else-if="todayState === 'loading' && todayCourses.length === 0">
+        <ul class="home-today__list home-today__list--skeleton" aria-hidden="true">
+          <li v-for="n in 2" :key="n" class="home-today__item home-today__item--skeleton">
+            <span class="home-skeleton home-skeleton--short"></span>
+            <span class="home-skeleton"></span>
+            <span class="home-skeleton home-skeleton--plate"></span>
+          </li>
+        </ul>
+      </template>
+
+      <p v-else-if="todayState === 'unavailable'" class="home-today__unavailable">
+        {{ $t('home.todayUnavailable') }}
+      </p>
+
+      <template v-else>
+        <ol v-if="todayCourses.length" class="home-today__list">
+          <li
+            v-for="(course, idx) in todayCourses"
+            :key="course.key"
+            class="home-today__item"
+            :class="{ 'home-today__item--first': idx === 0 }"
+          >
+            <span class="home-today__section">
+              <span class="home-today__section-line">
+                <span class="home-today__section-num tabular-num">{{ sectionLabel(course) }}</span>
+                <span class="home-today__section-unit">{{ $t('home.sectionUnit') }}</span>
+              </span>
+              <span v-if="idx === 0" class="home-today__first">{{ $t('home.firstToday') }}</span>
+            </span>
+            <span class="home-today__course">
+              <span class="home-today__name">{{ course.name }}</span>
+              <span v-if="course.teacher" class="home-today__teacher">{{ course.teacher }}</span>
+            </span>
+            <span v-if="roomPlate(course.location)" class="home-today__plate">
+              <span class="home-today__plate-label">{{ roomPlate(course.location).label || $t('home.roomLabel') }}</span>
+              <span class="home-today__plate-code">{{ roomPlate(course.location).code }}</span>
+            </span>
+          </li>
+        </ol>
+      </template>
+    </section>
+
+    <div class="home-layout" :class="{ 'home-layout--single': !showAside }">
+      <div class="home-main">
+        <section v-if="showChecklist" class="home-todo" :aria-busy="todoState === 'loading'">
+          <h2 class="home-todo__title">
+            <span>{{ $t('home.todoTitle') }}</span>
+            <span v-if="todoState === 'ready' && checklist.length" class="home-todo__count">
+              {{ $t('home.todoCount', { count: checklist.length }) }}
+            </span>
+          </h2>
+          <div v-if="todoState === 'loading'" class="home-todo__skeletons" aria-hidden="true">
+            <div v-for="n in 2" :key="n" class="home-todo__row home-todo__row--skeleton">
+              <span class="home-skeleton home-skeleton--dot"></span>
               <span class="home-skeleton"></span>
-              <span class="home-skeleton home-skeleton--plate"></span>
+            </div>
+          </div>
+          <ul v-else class="home-todo__list">
+            <li v-for="item in checklist" :key="item.key" class="home-todo__row">
+              <span class="home-todo__ring" aria-hidden="true"></span>
+              <span class="home-todo__body">
+                <RouterLink :to="item.to" class="home-todo__item-title">{{ item.title }}</RouterLink>
+                <span class="home-todo__meta">
+                  <span class="home-todo__tag">{{ item.tag }}</span>
+                  <span>{{ item.meta }}</span>
+                </span>
+              </span>
+              <RouterLink :to="item.to" class="home-todo__action">{{ $t('home.todoOpen') }}</RouterLink>
             </li>
           </ul>
-        </template>
+        </section>
 
-        <p v-else-if="todayState === 'unavailable'" class="home-today__unavailable">
-          {{ $t('home.todayUnavailable') }}
-        </p>
+      </div>
 
-        <template v-else>
-          <h1 id="home-today-title" class="home-headline">{{ headline }}</h1>
-          <ol v-if="todayCourses.length" class="home-today__list">
-            <li
-              v-for="(course, idx) in todayCourses"
-              :key="course.key"
-              class="home-today__item"
-              :class="{ 'home-today__item--first': idx === 0 }"
+      <aside v-if="showAside" class="home-aside">
+        <section v-if="cardBalance !== null" class="home-aside__block">
+          <h2 class="home-aside__label">{{ $t('home.todayCardTitle') }}</h2>
+          <RouterLink to="/card" class="home-row home-row--balance">
+            <span class="home-row__label">{{ $t('home.balanceLabel') }}</span>
+            <span class="home-row__balance tabular-num">
+              {{ cardBalance }}<span class="home-row__unit">{{ $t('card.amountUnit') }}</span>
+            </span>
+          </RouterLink>
+        </section>
+
+        <section v-if="recentNotices.length" class="home-aside__block">
+          <div class="home-aside__head">
+            <h2 class="home-aside__label">{{ $t('home.railNoticeTitle') }}</h2>
+            <RouterLink to="/info" class="home-aside__more">{{ $t('home.todayMore') }}</RouterLink>
+          </div>
+          <div class="home-links">
+            <RouterLink
+              v-for="notice in recentNotices"
+              :key="notice.id"
+              :to="notice.id ? `/info/announcements/${notice.id}` : '/info'"
+              class="home-row home-notice"
             >
-              <span class="home-today__section">
-                <span class="home-today__section-line">
-                  <span class="home-today__section-num tabular-num">{{ sectionLabel(course) }}</span>
-                  <span class="home-today__section-unit">{{ $t('home.sectionUnit') }}</span>
-                </span>
-                <span v-if="idx === 0" class="home-today__first">{{ $t('home.firstToday') }}</span>
+              <span class="home-notice__body">
+                <span class="home-link__title">{{ notice.title }}</span>
+                <span v-if="notice.publishTime" class="home-notice__time">{{ notice.publishTime }}</span>
               </span>
-              <span class="home-today__course">
-                <span class="home-today__name">{{ course.name }}</span>
-                <span v-if="course.teacher" class="home-today__teacher">{{ course.teacher }}</span>
-              </span>
-              <span v-if="roomPlate(course.location)" class="home-today__plate">
-                <span class="home-today__plate-label">{{ roomPlate(course.location).label || $t('home.roomLabel') }}</span>
-                <span class="home-today__plate-code">{{ roomPlate(course.location).code }}</span>
-              </span>
-            </li>
-          </ol>
-        </template>
-
-        <RouterLink to="/schedule" class="home-week-link">{{ $t('home.openWeek') }}</RouterLink>
-      </section>
+              <span class="home-link__chevron" aria-hidden="true">›</span>
+            </RouterLink>
+          </div>
+        </section>
+      </aside>
     </div>
 
-    <aside class="home-aside">
-      <section class="home-aside__block">
-        <h2 class="home-aside__label">{{ $t('home.todayCardTitle') }}</h2>
-        <RouterLink to="/card" class="home-row home-row--balance">
-          <span class="home-row__label">{{ $t('home.balanceLabel') }}</span>
-          <span class="home-row__balance tabular-num">
-            <template v-if="cardBalance !== null">
-              {{ cardBalance }}<span class="home-row__unit">{{ $t('card.amountUnit') }}</span>
-            </template>
-            <template v-else>—</template>
-          </span>
-        </RouterLink>
-      </section>
-
-      <section v-for="section in featureSections" :key="section.id" class="home-aside__block">
-        <h2 class="home-aside__label">{{ section.title }}</h2>
-        <div class="home-links">
-          <RouterLink
-            v-for="item in section.items"
-            :key="item.id || item.path || item.key"
-            :to="item.path"
-            class="home-row home-link"
-          >
-            <span class="home-row__label home-link__title">{{ item.title }}</span>
-            <span class="home-link__chevron" aria-hidden="true">›</span>
-          </RouterLink>
-        </div>
-      </section>
-
-      <section v-if="recentNotices.length" class="home-aside__block">
-        <div class="home-aside__head">
-          <h2 class="home-aside__label">{{ $t('home.railNoticeTitle') }}</h2>
-          <RouterLink to="/info" class="home-aside__more">{{ $t('home.todayMore') }}</RouterLink>
-        </div>
-        <div class="home-links home-links--one">
-          <RouterLink
-            v-for="notice in recentNotices"
-            :key="notice.id"
-            :to="notice.id ? `/info/announcements/${notice.id}` : '/info'"
-            class="home-row home-notice"
-          >
-            <span class="home-notice__body">
-              <span class="home-link__title">{{ notice.title }}</span>
-              <span v-if="notice.publishTime" class="home-notice__time">{{ notice.publishTime }}</span>
-            </span>
-            <span class="home-link__chevron" aria-hidden="true">›</span>
-          </RouterLink>
-        </div>
-      </section>
-
-      <div v-if="featureSections.length === 0" class="home-empty">
-        {{ $t('home.noFeatures') }}
+    <section class="home-entries" :aria-labelledby="'home-entries-title'">
+      <div class="home-entries__head">
+        <h2 id="home-entries-title" class="home-entries__title">{{ $t('home.entriesTitle') }}</h2>
+        <span class="home-entries__count">{{ $t('home.entriesCount', { count: entries.length }) }}</span>
       </div>
-    </aside>
+      <p v-if="entries.length === 0" class="home-entries__empty">{{ $t('home.entriesEmpty') }}</p>
+      <div v-else class="home-entries__groups">
+        <section v-for="section in entrySections" :key="section.id" class="home-entries__group">
+          <h3 class="home-entries__group-title">{{ section.title }}</h3>
+          <div class="home-entries__grid">
+            <RouterLink
+              v-for="entry in section.items"
+              :key="entry.id"
+              :to="entry.path"
+              class="home-entry home-link"
+            >
+              <span class="home-entry__plate" aria-hidden="true">
+                <component :is="entry.icon" class="home-entry__icon" />
+              </span>
+              <span class="home-entry__body">
+                <span class="home-entry__name">
+                  {{ entry.title }}
+                  <ArrowUpRight class="home-entry__arrow" aria-hidden="true" />
+                </span>
+                <span class="home-entry__desc">{{ entry.description }}</span>
+              </span>
+            </RouterLink>
+          </div>
+        </section>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.home-redesign {
+.home-page {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 56px;
-  align-items: start;
   padding: 8px 0 48px;
 }
 
-.home-redesign__main {
+/* Hero: brand, search and categories */
+.home-hero {
+  margin-bottom: 28px;
+}
+
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.home-brand__mark {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+}
+
+.home-brand__text {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-brand__name {
+  color: var(--c-text-1);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.home-brand__line {
+  color: var(--c-text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.home-search {
+  display: flex;
+  max-width: 760px;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 18px;
+  padding: 0 18px;
+  border: 1px solid var(--c-border);
+  border-radius: 40px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-search__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--c-text-3);
+}
+
+.home-search__input {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--c-text-1);
+  font: inherit;
+  font-size: 16px;
+}
+
+.home-search__input::placeholder {
+  color: var(--c-text-3);
+}
+
+.home-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.home-search__clear {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-surface-sunken);
+  color: var(--c-text-2);
+  cursor: pointer;
+}
+
+.home-search__clear svg {
+  width: 15px;
+  height: 15px;
+}
+
+.home-cats {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+
+.home-cats::-webkit-scrollbar {
+  display: none;
+}
+
+.home-cat {
+  flex: none;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.home-cat:hover {
+  border-color: color-mix(in srgb, var(--c-primary) 40%, var(--c-border));
+  color: var(--c-primary);
+}
+
+.home-cat--active {
+  border-color: var(--c-text-1);
+  background: var(--c-text-1);
+  color: var(--c-surface);
+}
+
+/* Next-class card */
+.home-today {
+  padding: 26px 28px;
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.home-today__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.home-today__heading {
+  min-width: 0;
+}
+
+.home-today__eyebrow {
+  margin: 0 0 4px;
+  color: var(--c-text-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.home-headline {
+  margin: 0;
+  color: var(--c-text-1);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.home-headline-skeleton {
+  display: block;
+  width: min(70%, 420px);
+  height: 32px;
+  margin-top: 4px;
+  border-radius: 6px;
+  background: var(--c-surface-sunken);
+}
+
+.home-week-link {
+  display: inline-flex;
+  min-height: 40px;
+  flex: none;
+  align-items: center;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.home-week-link:hover {
+  color: var(--c-primary-hover);
 }
 
 /* Date line */
@@ -337,7 +705,7 @@ const cardBalance = computed(() => {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 18px;
+  margin: 10px 0 0;
   color: var(--c-text-2);
   font-size: 16px;
   line-height: 1.7;
@@ -349,13 +717,12 @@ const cardBalance = computed(() => {
 
 .home-date__week strong {
   color: var(--c-text-1);
-  font-size: 17px;
   font-weight: 600;
 }
 
 /* Teaching-week ruler */
 .home-ruler {
-  margin: 0 0 40px;
+  margin: 20px 0 8px;
 }
 
 .home-ruler__grid {
@@ -400,35 +767,9 @@ const cardBalance = computed(() => {
   transform: translateX(4px);
 }
 
-/* Headline */
-.home-headline {
-  margin: 0 0 12px;
-  color: var(--c-text-1);
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-
-.home-headline-skeleton {
-  display: block;
-  width: min(70%, 420px);
-  height: 32px;
-  margin: 0 0 20px;
-  border-radius: 6px;
-  background: var(--c-surface-sunken);
-}
-
-.home-today__unavailable {
-  margin: 0;
-  color: var(--c-text-2);
-  font-size: 16px;
-  line-height: 1.7;
-}
-
 /* Today list */
 .home-today__list {
-  margin: 0;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -528,6 +869,13 @@ const cardBalance = computed(() => {
   font-weight: 600;
 }
 
+.home-today__unavailable {
+  margin: 18px 0 0;
+  color: var(--c-text-2);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
 .home-today__item--skeleton {
   grid-template-columns: 88px minmax(0, 1fr) 88px;
 }
@@ -547,28 +895,266 @@ const cardBalance = computed(() => {
   height: 30px;
 }
 
-.home-week-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  margin-top: 26px;
-  color: var(--c-primary);
-  font-size: 16px;
+/* Lower two-column area */
+.home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 40px;
+  align-items: start;
+  margin-top: 36px;
+}
+
+.home-main {
+  min-width: 0;
+}
+
+.home-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Still-to-do checklist */
+.home-todo {
+  margin-bottom: 40px;
+}
+
+.home-todo__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text-1);
+  font-size: 22px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  letter-spacing: -0.01em;
 }
 
-.home-week-link:hover {
-  color: var(--c-primary-hover);
+.home-todo__count {
+  color: var(--c-text-2);
+  font-size: 14px;
+  font-weight: 400;
 }
 
-/* Aside */
-.home-aside {
+.home-todo__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-todo__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.home-todo__row--skeleton {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.home-todo__ring {
+  width: 20px;
+  height: 20px;
+  border: 1.6px solid var(--c-text-3);
+  border-radius: 50%;
+}
+
+.home-skeleton--dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.home-todo__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-todo__item-title {
+  color: var(--c-text-1);
+  font-size: 16px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.home-todo__item-title:hover {
+  color: var(--c-primary);
+}
+
+.home-todo__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-text-2);
+  font-size: 13px;
+}
+
+.home-todo__tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--c-surface-sunken);
+  color: var(--c-text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.home-todo__action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-todo__action:hover {
+  background: var(--c-primary-hover);
+}
+
+/* Campus entry listings */
+.home-entries__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.home-entries__title {
+  margin: 0;
+  color: var(--c-text-1);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.home-entries__count {
+  color: var(--c-text-3);
+  font-size: 14px;
+}
+
+.home-entries__empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--c-text-3);
+  font-size: 15px;
+}
+
+.home-entries__groups {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+}
+
+.home-entries__group-title {
+  margin: 0 0 12px;
+  color: var(--c-text-2);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.home-entries {
+  margin-top: 40px;
+}
+
+.home-entries__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.home-entry {
+  display: flex;
   min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: var(--c-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.home-entry:hover {
+  border-color: color-mix(in srgb, var(--c-primary) 42%, var(--c-border));
+  transform: translateY(-1px);
+}
+
+.home-entry__plate {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.home-entry__icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+.home-entry__body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-entry__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--c-text-1);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.home-entry__arrow {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--c-text-3);
+}
+
+.home-entry__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--c-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Side rail keeps the existing real card balance and notices */
+.home-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 28px;
 }
 
 .home-aside__head {
@@ -579,15 +1165,11 @@ const cardBalance = computed(() => {
 }
 
 .home-aside__label {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--c-text-3);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
-}
-
-.home-aside__head .home-aside__label {
-  margin-bottom: 6px;
 }
 
 .home-aside__more {
@@ -598,13 +1180,8 @@ const cardBalance = computed(() => {
 }
 
 .home-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
-}
-
-.home-links--one {
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
 }
 
 .home-row {
@@ -628,6 +1205,8 @@ const cardBalance = computed(() => {
 
 .home-row__label {
   min-width: 0;
+  color: var(--c-text-2);
+  font-size: 15px;
   transition: color 0.14s ease;
 }
 
@@ -646,11 +1225,6 @@ const cardBalance = computed(() => {
   min-height: 58px;
 }
 
-.home-row--balance .home-row__label {
-  color: var(--c-text-2);
-  font-size: 15px;
-}
-
 .home-row__balance {
   color: var(--c-text-1);
   font-size: 24px;
@@ -660,9 +1234,9 @@ const cardBalance = computed(() => {
 
 .home-row__unit {
   margin-left: 2px;
+  color: var(--c-text-2);
   font-size: 15px;
   font-weight: 400;
-  color: var(--c-text-2);
 }
 
 .home-notice {
@@ -683,24 +1257,73 @@ const cardBalance = computed(() => {
   font-size: 13px;
 }
 
-.home-empty {
-  color: var(--c-text-3);
-  font-size: 15px;
-  padding: 24px 0;
+.home-search:focus-within {
+  border-color: color-mix(in srgb, var(--c-primary) 55%, var(--c-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 14%, transparent);
 }
 
-.home-row:focus-visible,
+.home-search__clear:focus-visible,
+.home-cat:focus-visible,
+.home-entry:focus-visible,
+.home-todo__action:focus-visible,
+.home-todo__item-title:focus-visible,
 .home-week-link:focus-visible,
 .home-aside__more:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
-@media (max-width: 759px) {
-  .home-redesign {
+@media (max-width: 900px) {
+  .home-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 0;
+  }
+
+  .home-aside {
+    padding-top: 28px;
+    border-top: 1px solid var(--c-border);
+  }
+}
+
+@media (max-width: 759px) {
+  .home-page {
     padding-bottom: 40px;
+  }
+
+  .home-brand {
+    margin-bottom: 18px;
+  }
+
+  .home-brand__name {
+    font-size: 20px;
+  }
+
+  .home-brand__line {
+    font-size: 14px;
+  }
+
+  .home-search {
+    margin-bottom: 14px;
+  }
+
+  .home-search__input {
+    min-height: 48px;
+  }
+
+  .home-today {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .home-today__head {
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+  }
+
+  .home-week-link {
+    min-height: 34px;
+    align-self: flex-start;
   }
 
   .home-headline {
@@ -721,19 +1344,53 @@ const cardBalance = computed(() => {
     justify-self: start;
   }
 
-  .home-links {
+  .home-layout {
+    margin-top: 28px;
+  }
+
+  .home-todo {
+    margin-bottom: 32px;
+  }
+
+  .home-todo__title,
+  .home-entries__title {
+    font-size: 20px;
+  }
+
+  .home-todo__row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+
+  .home-entries__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .home-aside {
-    padding-top: 28px;
-    border-top: 1px solid var(--c-border);
+  .home-entry {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .home-entry__plate {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+
+  .home-entry__body {
+    flex: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-cat,
+  .home-entry,
   .home-row__label {
     transition: none;
+  }
+
+  .home-entry:hover {
+    transform: none;
   }
 }
 </style>

@@ -133,7 +133,30 @@
     "roomLabel": "강의실",
     "firstToday": "오늘 첫 수업",
     "openWeek": "주간 시간표 보기",
-    "balanceLabel": "잔액"
+    "balanceLabel": "잔액",
+    "searchLabel": "캠퍼스 기능 검색",
+    "searchPlaceholder": "서비스 또는 캠퍼스 입구 검색",
+    "searchClear": "검색 지우기",
+    "categoryLabel": "캠퍼스 입구 분류",
+    "categoryAll": "전체",
+    "categoryService": "캠퍼스 서비스",
+    "categoryLife": "캠퍼스 생활",
+    "entriesTitle": "캠퍼스 입구",
+    "entriesCount": "총 {count}개",
+    "entriesEmpty": "일치하는 입구가 없습니다",
+    "nextClassTitle": "다음 수업",
+    "todoTitle": "아직 할 일",
+    "todoCount": "{count}개",
+    "todoDelivery": "완료하지 않은 택배 대행",
+    "todoDeliveryMeta": "총 {count}건",
+    "todoInteraction": "읽지 않은 다이렉트 메시지",
+    "todoService": "읽지 않은 서비스 알림",
+    "todoAnnouncements": "읽지 않은 공지",
+    "todoUnread": "{count}개 읽지 않음",
+    "todoTagDelivery": "대행",
+    "todoTagMessage": "메시지",
+    "todoTagNotice": "공지",
+    "todoOpen": "열기"
   },
   "profile": {
     "title": "프로필",
@@ -1510,7 +1533,8 @@
     "weekRange": "{start}주 - {end}주",
     "pageTitleWithWeek": "시간표 · {week}주차",
     "sectionRange": "{start}–{end}교시",
-    "noClassesDay": "이 날은 수업이 없습니다"
+    "noClassesDay": "이 날은 수업이 없습니다",
+    "dayStripLabel": "주간 시간표"
   },
   "settings": {
     "section": {

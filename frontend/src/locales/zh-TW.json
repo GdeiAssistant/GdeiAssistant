@@ -133,7 +133,30 @@
     "roomLabel": "教室",
     "firstToday": "今天第一節",
     "openWeek": "看整週課表",
-    "balanceLabel": "餘額"
+    "balanceLabel": "餘額",
+    "searchLabel": "搜尋校園功能",
+    "searchPlaceholder": "搜尋校園服務或入口",
+    "searchClear": "清除搜尋",
+    "categoryLabel": "校園入口分類",
+    "categoryAll": "全部",
+    "categoryService": "校園服務",
+    "categoryLife": "校園生活",
+    "entriesTitle": "校園入口",
+    "entriesCount": "共 {count} 個入口",
+    "entriesEmpty": "沒有符合的入口",
+    "nextClassTitle": "接下來的課",
+    "todoTitle": "還要做",
+    "todoCount": "{count} 項",
+    "todoDelivery": "待完成的快遞代取",
+    "todoDeliveryMeta": "共 {count} 單",
+    "todoInteraction": "未讀互動訊息",
+    "todoService": "未讀服務通知",
+    "todoAnnouncements": "未讀通知公告",
+    "todoUnread": "{count} 則未讀",
+    "todoTagDelivery": "代取",
+    "todoTagMessage": "訊息",
+    "todoTagNotice": "公告",
+    "todoOpen": "去處理"
   },
   "profile": {
     "title": "個人中心",
@@ -1510,7 +1533,8 @@
     "weekRange": "第 {start} 週 - 第 {end} 週",
     "pageTitleWithWeek": "課表 · 第 {week} 週",
     "sectionRange": "{start}–{end} 節",
-    "noClassesDay": "當天沒有課"
+    "noClassesDay": "當天沒有課",
+    "dayStripLabel": "一週課程"
   },
   "settings": {
     "section": {

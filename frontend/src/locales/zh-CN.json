@@ -207,7 +207,30 @@
     "roomLabel": "教室",
     "firstToday": "今天第一节",
     "openWeek": "看整周课表",
-    "balanceLabel": "余额"
+    "balanceLabel": "余额",
+    "searchLabel": "搜索校园功能",
+    "searchPlaceholder": "搜索校园服务或入口",
+    "searchClear": "清除搜索",
+    "categoryLabel": "校园入口分类",
+    "categoryAll": "全部",
+    "categoryService": "校园服务",
+    "categoryLife": "校园生活",
+    "entriesTitle": "校园入口",
+    "entriesCount": "共 {count} 个入口",
+    "entriesEmpty": "没有匹配的入口",
+    "nextClassTitle": "接下来的课",
+    "todoTitle": "还要做",
+    "todoCount": "{count} 项",
+    "todoDelivery": "待完成的快递代取",
+    "todoDeliveryMeta": "共 {count} 单",
+    "todoInteraction": "未读互动消息",
+    "todoService": "未读服务通知",
+    "todoAnnouncements": "未读通知公告",
+    "todoUnread": "{count} 条未读",
+    "todoTagDelivery": "代取",
+    "todoTagMessage": "消息",
+    "todoTagNotice": "公告",
+    "todoOpen": "去处理"
   },
   "profile": {
     "title": "个人中心",
@@ -853,7 +876,8 @@
     },
     "pageTitleWithWeek": "课表 · 第 {week} 周",
     "sectionRange": "{start}–{end} 节",
-    "noClassesDay": "当天没有课"
+    "noClassesDay": "当天没有课",
+    "dayStripLabel": "一周课程"
   },
   "electricityFees": {
     "title": "电费查询",

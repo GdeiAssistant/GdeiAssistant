@@ -207,7 +207,30 @@
     "roomLabel": "Room",
     "firstToday": "First today",
     "openWeek": "Open the week",
-    "balanceLabel": "Balance"
+    "balanceLabel": "Balance",
+    "searchLabel": "Search campus services",
+    "searchPlaceholder": "Search services or campus entries",
+    "searchClear": "Clear search",
+    "categoryLabel": "Campus entry categories",
+    "categoryAll": "All",
+    "categoryService": "Campus services",
+    "categoryLife": "Campus life",
+    "entriesTitle": "Campus entries",
+    "entriesCount": "{count} entries",
+    "entriesEmpty": "No matching entries",
+    "nextClassTitle": "Your next class",
+    "todoTitle": "Still to do",
+    "todoCount": "{count} items",
+    "todoDelivery": "Parcel errands to finish",
+    "todoDeliveryMeta": "{count} orders",
+    "todoInteraction": "Unread direct messages",
+    "todoService": "Unread service messages",
+    "todoAnnouncements": "Unread notices",
+    "todoUnread": "{count} unread",
+    "todoTagDelivery": "Errands",
+    "todoTagMessage": "Messages",
+    "todoTagNotice": "Notices",
+    "todoOpen": "Open"
   },
   "profile": {
     "title": "Profile",
@@ -853,7 +876,8 @@
     },
     "pageTitleWithWeek": "Timetable · Week {week}",
     "sectionRange": "{start}–{end}",
-    "noClassesDay": "No classes this day"
+    "noClassesDay": "No classes this day",
+    "dayStripLabel": "Week schedule"
   },
   "electricityFees": {
     "title": "Electricity Fees",

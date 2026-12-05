@@ -133,7 +133,30 @@
     "roomLabel": "教室",
     "firstToday": "今日の最初",
     "openWeek": "週間時間割を開く",
-    "balanceLabel": "残高"
+    "balanceLabel": "残高",
+    "searchLabel": "キャンパス機能を検索",
+    "searchPlaceholder": "サービスやキャンパス入口を検索",
+    "searchClear": "検索をクリア",
+    "categoryLabel": "キャンパス入口の分類",
+    "categoryAll": "すべて",
+    "categoryService": "キャンパスサービス",
+    "categoryLife": "キャンパスライフ",
+    "entriesTitle": "キャンパス入口",
+    "entriesCount": "全 {count} 件",
+    "entriesEmpty": "一致する入口がありません",
+    "nextClassTitle": "次の授業",
+    "todoTitle": "まだやること",
+    "todoCount": "{count} 件",
+    "todoDelivery": "未完了の荷物受け取り",
+    "todoDeliveryMeta": "全 {count} 件",
+    "todoInteraction": "未読のダイレクトメッセージ",
+    "todoService": "未読のサービス通知",
+    "todoAnnouncements": "未読のお知らせ",
+    "todoUnread": "未読 {count} 件",
+    "todoTagDelivery": "受け取り",
+    "todoTagMessage": "メッセージ",
+    "todoTagNotice": "お知らせ",
+    "todoOpen": "開く"
   },
   "profile": {
     "title": "マイページ",
@@ -1510,7 +1533,8 @@
     "weekRange": "第 {start} 週〜第 {end} 週",
     "pageTitleWithWeek": "時間割 · 第 {week} 週",
     "sectionRange": "{start}–{end} コマ",
-    "noClassesDay": "この日の授業はありません"
+    "noClassesDay": "この日の授業はありません",
+    "dayStripLabel": "一週間の時間割"
   },
   "settings": {
     "section": {

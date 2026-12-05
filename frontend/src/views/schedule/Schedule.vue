@@ -1,6 +1,5 @@
 <script setup>
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
-import AppLoading from '@/components/ui/AppLoading.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
 import { ChevronDown, ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -353,9 +352,17 @@ onMounted(() => {
       </h1>
     </header>
 
-    <!-- Loading -->
-    <div v-if="loading" class="flex items-center justify-center py-20">
-      <AppLoading :label="t('common.loading')" />
+    <!-- Loading: skeleton grid, no invented times or courses -->
+    <div v-if="loading" class="schedule-loading" role="status" :aria-label="t('common.loading')">
+      <div class="schedule-skeleton" aria-hidden="true">
+        <span v-for="cell in 64" :key="'sk-' + cell" class="schedule-skeleton__cell"></span>
+      </div>
+      <div class="schedule-skeleton-mobile" aria-hidden="true">
+        <div class="schedule-skeleton-mobile__strip">
+          <span v-for="day in 7" :key="'sk-day-' + day" class="schedule-skeleton-mobile__day"></span>
+        </div>
+        <span v-for="row in 3" :key="'sk-row-' + row" class="schedule-skeleton-mobile__row"></span>
+      </div>
     </div>
 
     <AppLoadFailed v-else-if="loadFailed" @retry="fetchSchedule" />
@@ -449,7 +456,7 @@ onMounted(() => {
 
       <!-- Mobile day strip and selected-day list -->
       <div class="schedule-mobile">
-        <div class="schedule-strip" role="group">
+        <div class="schedule-strip" role="group" :aria-label="t('schedule.dayStripLabel')">
           <button
             v-for="(label, idx) in dayLabels"
             :key="'strip-' + label"
@@ -457,6 +464,7 @@ onMounted(() => {
             class="schedule-strip__day"
             :class="{ 'schedule-strip__day--selected': idx === mobileDay }"
             :aria-pressed="idx === mobileDay"
+            :aria-label="`${label} ${dayDateNumbers[idx]}`"
             @click="selectMobileDay(idx)"
           >
             <span class="schedule-strip__weekday">{{ label }}</span>
@@ -721,6 +729,50 @@ onMounted(() => {
 
 .schedule-title__button:hover {
   color: var(--c-primary);
+}
+
+.schedule-loading {
+  padding: 0 0 24px;
+}
+
+.schedule-skeleton {
+  display: grid;
+  grid-template-columns: 64px repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 64px;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+}
+
+.schedule-skeleton__cell {
+  border-right: 1px solid var(--c-divider);
+  border-bottom: 1px solid var(--c-divider);
+  background: var(--c-surface-sunken);
+  opacity: 0.55;
+}
+
+.schedule-skeleton-mobile {
+  display: none;
+}
+
+.schedule-skeleton-mobile__strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.schedule-skeleton-mobile__day {
+  height: 58px;
+  border-radius: 10px;
+  background: var(--c-surface-sunken);
+}
+
+.schedule-skeleton-mobile__row {
+  display: block;
+  height: 58px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: var(--c-surface-sunken);
 }
 
 .schedule-grid-wrap {
@@ -1041,6 +1093,15 @@ onMounted(() => {
 
   .schedule-mobile {
     display: block;
+  }
+
+  .schedule-skeleton {
+    display: none;
+  }
+
+  .schedule-skeleton-mobile {
+    display: block;
+    padding: 4px 20px 24px;
   }
 
   .schedule-head {

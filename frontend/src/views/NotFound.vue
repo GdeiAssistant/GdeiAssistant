@@ -42,7 +42,9 @@ function goBack() {
   place-items: center;
   min-height: 100vh;
   padding: 24px;
-  background: var(--c-bg);
+  background-color: var(--c-bg);
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
 }
 
 .not-found__card {

@@ -14,7 +14,6 @@ import {
   createDeliveryTypeMap
 } from '../community/communityContent'
 import { maskAddress, maskPhone } from '@/utils/mask'
-import { PackageOpen } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -145,7 +144,7 @@ onMounted(loadDetail)
 </script>
 
 <template>
-  <div class="community-delivery-page min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-delivery)">
+  <div class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-delivery)">
     <CommunityHeader :title="t('delivery.detail.title')" moduleColor="var(--c-delivery)" @back="router.back()" backTo="" />
 
     <div v-if="loading" class="community-delivery-detail-state-shell p-4">
@@ -249,17 +248,14 @@ onMounted(loadDetail)
     <div v-else class="community-delivery-detail-state-shell p-4">
       <div class="community-delivery-detail-state-card">
         <AppEmpty
+          :category="errorMessage ? 'error' : 'life'"
           :title="t('common.noData')"
           :description="errorMessage || t('communityCommon.loadFailed')"
           :action-text="t('common.back')"
           accent="var(--c-delivery)"
           action-variant="primary"
           @action="router.back()"
-        >
-          <template #icon>
-            <PackageOpen class="community-delivery-detail-state-icon" aria-hidden="true" />
-          </template>
-        </AppEmpty>
+        />
       </div>
     </div>
 

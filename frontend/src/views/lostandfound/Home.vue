@@ -51,7 +51,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="community-lostandfound-page bg-[var(--c-bg)] min-h-screen">
+  <div class="paper-canvas community-lostandfound-page bg-[var(--c-bg)] min-h-screen">
     <!-- 统一顶部导航栏 -->
     <CommunityHeader :title="t('lostandfound.title')" moduleColor="var(--c-lostandfound)" />
 
@@ -124,17 +124,14 @@ onMounted(() => {
 
       <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-lostandfound-empty-shell mx-[15px] mt-4">
         <AppEmpty
+          category="life"
           :title="activeType === 0 ? t('lostandfound.emptyLost') : t('lostandfound.emptyFound')"
           :description="t('feature.lostandfound.description')"
           :action-text="t('lostandfound.publish.title')"
           accent="var(--c-lostandfound)"
           action-variant="primary"
           @action="router.push('/lostandfound/publish')"
-        >
-          <template #icon>
-            <span class="community-lostandfound-empty-icon" aria-hidden="true">◌</span>
-          </template>
-        </AppEmpty>
+        />
       </div>
 
       <!-- 上拉加载更多 -->

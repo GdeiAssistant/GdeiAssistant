@@ -1,6 +1,7 @@
 <script setup>
 import { getInformationNewsTypePage } from "../../api/informationEndpoints.js"
 
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -70,6 +71,12 @@ function loadNews() {
     })
 }
 
+function retryLoadNews() {
+  finished.value = false
+  loadError.value = false
+  loadNews()
+}
+
 function switchTab(type) {
   if (type === activeType.value) return
   activeType.value = type
@@ -97,7 +104,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="h-screen w-screen overflow-hidden flex flex-col bg-[var(--c-bg)]">
+  <div class="paper-canvas h-screen w-screen overflow-hidden flex flex-col bg-[var(--c-bg)]">
     <!-- Sticky header -->
     <div class="subpage-bar">
       <button type="button" class="subpage-bar__back" @click="goBack">
@@ -129,9 +136,14 @@ onMounted(() => {
         </div>
 
         <!-- Status indicators -->
-        <div v-if="loadError && newsList.length === 0" class="text-center py-6 text-sm text-[var(--c-text-3)]">
-          {{ t('news.loadFailed') }}
-        </div>
+        <AppEmpty
+          v-if="loadError && newsList.length === 0"
+          category="error"
+          role="alert"
+          :title="t('news.loadFailed')"
+          :action-text="t('common.retry')"
+          @action="retryLoadNews"
+        />
         <div v-else-if="isLoading" class="flex items-center justify-center gap-2 py-6 text-sm text-[var(--c-text-2)]">
           <span class="inline-block w-4 h-4 border-2 border-[var(--c-primary)] border-t-transparent rounded-full animate-spin"></span>
           {{ t('common.loading') }}
@@ -139,9 +151,11 @@ onMounted(() => {
         <div v-else-if="finished && newsList.length > 0" class="text-center py-6 text-sm text-[var(--c-text-3)]">
           {{ t('news.noMore') }}
         </div>
-        <div v-else-if="!isLoading && finished && newsList.length === 0 && !loadError" class="text-center py-6 text-sm text-[var(--c-text-3)]">
-          {{ t('news.empty') }}
-        </div>
+        <AppEmpty
+          v-else-if="!isLoading && finished && newsList.length === 0 && !loadError"
+          category="messages"
+          :title="t('news.empty')"
+        />
       </div>
     </div>
 

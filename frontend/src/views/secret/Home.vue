@@ -85,7 +85,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="community-stream-page community-stream-page--secret min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-secret)">
+  <div class="paper-canvas community-stream-page community-stream-page--secret min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-secret)">
     <CommunityHeader :title="t('secret.title')" moduleColor="var(--c-secret)" backTo="/" />
 
     <!-- 顶部操作区 -->
@@ -192,15 +192,12 @@ onMounted(() => {
 
       <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-secret-empty-shell">
         <AppEmpty
+          category="community"
           :title="t('secret.empty')"
           :description="t('feature.secret.description')"
           :action-text="t('secret.publishAction')"
           @action="router.push('/secret/publish')"
-        >
-          <template #icon>
-            <span class="community-secret-empty-icon" aria-hidden="true">✦</span>
-          </template>
-        </AppEmpty>
+        />
       </div>
 
       <!-- 上拉加载更多 -->

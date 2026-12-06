@@ -166,7 +166,7 @@ function isLocaleSelected(code) {
 .appearance-page {
   min-height: 100vh;
   color: var(--c-text-1);
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .appearance-body {

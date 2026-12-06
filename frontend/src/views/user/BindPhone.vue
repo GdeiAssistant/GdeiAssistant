@@ -1,6 +1,7 @@
 <script setup>
 import { postPhoneVerificationcodephone, postPhoneAttachcodephonerandomCode, postPhoneUnattach, getPhoneStatus } from "../../api/phoneEndpoints.js"
 
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -220,37 +221,41 @@ onUnmounted(() => {
         <p class="text-sm text-[var(--c-text-2)] mt-1">{{ t('bindPhonePage.loadingDescription') }}</p>
       </div>
 
-      <div v-else-if="currentPhone && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-8 text-center">
-        <div class="bind-phone-status bind-phone-status--success text-5xl mb-4">&#10003;</div>
-        <h2 class="text-lg font-medium text-[var(--c-text-1)]">{{ t('bindPhonePage.boundTitle') }}</h2>
-        <p class="text-sm text-[var(--c-text-2)] mt-2">
-          {{ t('bindPhonePage.boundDescription', { code: boundCountryCode, phone: currentPhone }) }}
-        </p>
-        <div class="mt-8 space-y-3">
-          <button
-            type="button"
-            class="bind-phone-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
-            @click="startEdit"
-          >{{ t('bindPhonePage.changeAction') }}</button>
-          <button
-            type="button"
-            class="w-full rounded-lg bg-[var(--c-surface)] text-[var(--c-text-1)] font-medium py-2.5 border border-[var(--c-border)] cursor-pointer"
-            @click="openUnbindDialog"
-          >{{ t('bindPhonePage.unbindAction') }}</button>
-        </div>
+      <div v-else-if="currentPhone && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm px-6 pb-8">
+        <AppEmpty
+          category="done"
+          :title="t('bindPhonePage.boundTitle')"
+          :description="t('bindPhonePage.boundDescription', { code: boundCountryCode, phone: currentPhone })"
+        >
+          <div class="mt-6 w-full space-y-3">
+            <button
+              type="button"
+              class="bind-phone-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
+              @click="startEdit"
+            >{{ t('bindPhonePage.changeAction') }}</button>
+            <button
+              type="button"
+              class="w-full rounded-lg bg-[var(--c-surface)] text-[var(--c-text-1)] font-medium py-2.5 border border-[var(--c-border)] cursor-pointer"
+              @click="openUnbindDialog"
+            >{{ t('bindPhonePage.unbindAction') }}</button>
+          </div>
+        </AppEmpty>
       </div>
 
-      <div v-else-if="!currentPhone && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-8 text-center">
-        <div class="bind-phone-status bind-phone-status--info text-5xl mb-4">i</div>
-        <h2 class="text-lg font-medium text-[var(--c-text-1)]">{{ t('bindPhonePage.unboundTitle') }}</h2>
-        <p class="text-sm text-[var(--c-text-2)] mt-2">{{ t('bindPhonePage.unboundDescription') }}</p>
-        <div class="mt-8">
-          <button
-            type="button"
-            class="bind-phone-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
-            @click="startBind"
-          >{{ t('bindPhonePage.bindNowAction') }}</button>
-        </div>
+      <div v-else-if="!currentPhone && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm px-6 pb-8">
+        <AppEmpty
+          category="life"
+          :title="t('bindPhonePage.unboundTitle')"
+          :description="t('bindPhonePage.unboundDescription')"
+        >
+          <div class="mt-6 w-full">
+            <button
+              type="button"
+              class="bind-phone-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
+              @click="startBind"
+            >{{ t('bindPhonePage.bindNowAction') }}</button>
+          </div>
+        </AppEmpty>
       </div>
 
       <div v-else>

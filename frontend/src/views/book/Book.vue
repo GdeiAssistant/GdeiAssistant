@@ -1,4 +1,6 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 import { ref } from 'vue'
@@ -14,6 +16,7 @@ const { t } = useI18n()
 const { error: showError, success: showSuccess, loading: showLoading, hideLoading } = useToast()
 
 const borrowLoading = ref(false)
+const borrowLoadError = ref(false)
 const borrowList = ref([])
 const borrowPassword = ref('')
 const hasQueriedBorrow = ref(false)
@@ -32,15 +35,18 @@ function fetchBorrowed() {
     return
   }
   borrowLoading.value = true
+  borrowLoadError.value = false
   hasQueriedBorrow.value = true
   getBorrowedBooks(password).then((res) => {
     if (res && res.success && Array.isArray(res.data)) {
       borrowList.value = res.data
     } else {
       borrowList.value = []
+      borrowLoadError.value = true
     }
   }).catch(() => {
     borrowList.value = []
+    borrowLoadError.value = true
   }).finally(() => {
     borrowLoading.value = false
   })
@@ -180,9 +186,15 @@ function confirmRenew() {
             </div>
           </div>
 
-          <div v-if="!borrowLoading && borrowList.length === 0" class="flex items-center justify-center py-10 text-sm text-[var(--c-text-3)]">
-            {{ t('libraryPage.borrow.empty') }}
-          </div>
+          <AppLoadFailed
+            v-if="!borrowLoading && borrowLoadError"
+            @retry="fetchBorrowed"
+          />
+          <AppEmpty
+            v-else-if="!borrowLoading && borrowList.length === 0"
+            category="life"
+            :title="t('libraryPage.borrow.empty')"
+          />
         </template>
       </template>
     </div>

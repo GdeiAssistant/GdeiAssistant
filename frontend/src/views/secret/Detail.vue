@@ -1,10 +1,10 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
 import { postSecretByIdLike, postSecretByIdComment, getSecretById, getSecretByIdComments } from "../../api/secretEndpoints.js"
 
-import { Inbox } from 'lucide-vue-next'
 import { ref, onMounted, computed, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="secret-page-root">
-    <div class="min-h-screen bg-[var(--c-bg)] pb-14" style="--module-color: var(--c-secret)">
+    <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-14" style="--module-color: var(--c-secret)">
     <CommunityHeader :title="t('secret.detail.title')" moduleColor="var(--c-secret)" backTo="/secret/home" />
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
@@ -364,10 +364,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-      <Inbox class="mb-3" :size="40" :stroke-width="1.5" aria-hidden="true" />
-      <p class="text-sm">{{ t('secret.detail.notFound') }}</p>
-    </div>
+    <AppEmpty v-else category="no-results" class="mt-4" :title="t('secret.detail.notFound')" />
 
     <!-- 底部固定输入框 -->
     <div class="secret-detail-commentbar border-t border-[var(--c-border)] p-2 bg-[var(--c-surface)] fixed bottom-0 left-0 right-0 w-full flex items-center gap-2.5 box-border">

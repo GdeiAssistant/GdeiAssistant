@@ -12,7 +12,6 @@ import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AuthAvatar from '@/components/social/AuthAvatar.vue'
 import { maskContactHandle, maskPhone } from '@/utils/mask'
-import { SearchX } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -86,7 +85,7 @@ function copyText(text) {
 </script>
 
 <template>
-  <div class="community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
+  <div class="paper-canvas community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
     <!-- 统一顶部导航栏 -->
     <CommunityHeader :title="t('lostandfound.detail.title')" moduleColor="var(--c-lostandfound)" @back="router.back()" backTo="" />
 
@@ -175,17 +174,14 @@ function copyText(text) {
     <div v-else class="community-lostandfound-detail-state-shell px-4 pt-4 pb-6">
       <div class="community-lostandfound-detail-state-card">
         <AppEmpty
+          :category="errorMessage ? 'error' : 'life'"
           :title="t('common.noData')"
           :description="errorMessage || t('communityCommon.loadFailed')"
           :action-text="t('common.back')"
           accent="var(--c-lostandfound)"
           action-variant="primary"
           @action="router.back()"
-        >
-          <template #icon>
-            <SearchX class="community-lostandfound-detail-state-icon" aria-hidden="true" />
-          </template>
-        </AppEmpty>
+        />
       </div>
     </div>
   </div>

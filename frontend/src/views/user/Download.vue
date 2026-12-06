@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useToast } from '@/composables/useToast'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import {
   EXPORT_STATUS,
@@ -121,22 +122,28 @@ onUnmounted(() => {
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <AppLoadFailed v-if="loadFailed" @retry="loadExportState" />
       <div v-if="!loadFailed" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-6 text-center mb-4">
-        <div class="flex justify-center items-center w-20 h-20 mx-auto mb-5">
-          <div v-if="loadingState || exportStatus === EXPORT_STATUS.EXPORTING" class="download-page-loading w-12 h-12 border-3 border-[var(--c-border)] rounded-full animate-spin"></div>
-          <svg v-else-if="exportStatus === EXPORT_STATUS.EXPORTED" class="w-full h-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 6L9 17L4 12" class="download-page-success-stroke" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <svg v-else class="w-full h-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M16 13H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            <path d="M16 17H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            <path d="M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </div>
+        <AppEmpty
+          v-if="!loadingState && exportStatus === EXPORT_STATUS.EXPORTED"
+          category="done"
+          class="download-page-done"
+          :title="statusTitle"
+          :description="statusDescription"
+        />
+        <template v-else>
+          <div class="flex justify-center items-center w-20 h-20 mx-auto mb-5">
+            <div v-if="loadingState || exportStatus === EXPORT_STATUS.EXPORTING" class="download-page-loading w-12 h-12 border-3 border-[var(--c-border)] rounded-full animate-spin"></div>
+            <svg v-else class="w-full h-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M16 13H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M16 17H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
 
-        <h2 class="text-lg font-medium text-[var(--c-text-1)] mb-5">{{ statusTitle }}</h2>
-        <p class="text-sm leading-relaxed text-[var(--c-text-2)] text-left mb-3">{{ statusDescription }}</p>
+          <h2 class="text-lg font-medium text-[var(--c-text-1)] mb-5">{{ statusTitle }}</h2>
+          <p class="text-sm leading-relaxed text-[var(--c-text-2)] text-left mb-3">{{ statusDescription }}</p>
+        </template>
         <p class="text-sm leading-relaxed text-[var(--c-text-1)] font-medium text-left mb-3">{{ t('downloadPage.privacyNotice') }}</p>
         <p class="text-callout leading-relaxed text-[var(--c-text-3)] text-left mt-4 pt-4 border-t border-[var(--c-divider)]">{{ t('downloadPage.frequencyNotice') }}</p>
       </div>
@@ -192,8 +199,9 @@ onUnmounted(() => {
   border-top-color: var(--c-primary);
 }
 
-.download-page-success-stroke {
-  stroke: var(--c-primary);
+.download-page-done {
+  min-height: 0;
+  padding: 12px 0 20px;
 }
 
 .download-page-primary-action {

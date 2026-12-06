@@ -22,12 +22,13 @@
       </button>
     </div>
     <AppLoadFailed v-if="loadFailed && !loading" @retry="load(failedAppend)" />
-    <div v-if="!loading && !loadFailed && !items.length" class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.blocksEmpty') }}</div>
+    <AppEmpty v-if="!loading && !loadFailed && !items.length" category="community" :title="$t('social.blocksEmpty')" />
     <button v-if="hasMore" type="button" :disabled="loading" class="social-text-action text-sm text-[var(--c-primary)]" @click="loadMore">{{ $t('social.loadMore') }}</button>
   </div>
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { ref, onMounted, onUnmounted } from 'vue'

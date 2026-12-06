@@ -272,7 +272,7 @@ async function handleSubmit() {
 
 <style scoped>
 .feedback-page {
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .feedback-header,

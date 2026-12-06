@@ -165,7 +165,7 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--c-bg)] pb-16">
+  <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-16">
     <CommunityHeader :title="t('marketplace.profile.title')" moduleColor="var(--c-ershou)" backTo="/marketplace/home" />
 
     <!-- Profile Header -->
@@ -229,17 +229,14 @@ watch(() => route.fullPath, () => {
           </div>
 <div v-if="doingList.length === 0" class="community-marketplace-empty-shell">
             <AppEmpty
+              :category="loadError ? 'error' : 'life'"
               :title="loadError ? t('common.networkError') : emptyText"
               :description="t('feature.ershou.description')"
               :action-text="loadError ? t('common.retry') : t('marketplace.publish.title')"
               accent="var(--c-ershou)"
               action-variant="primary"
               @action="loadError ? loadItems() : router.push('/marketplace/publish')"
-            >
-              <template #icon>
-                <span class="community-marketplace-empty-icon" aria-hidden="true">▣</span>
-              </template>
-            </AppEmpty>
+            />
           </div>
         </template>
 
@@ -264,16 +261,13 @@ watch(() => route.fullPath, () => {
           </div>
           <div v-if="soldList.length === 0" class="community-marketplace-empty-shell">
             <AppEmpty
+              :category="loadError ? 'error' : 'life'"
               :title="loadError ? t('common.networkError') : emptyText"
               :description="t('feature.ershou.description')"
               :action-text="t('marketplace.profile.tab.doing')"
               accent="var(--c-ershou)"
               @action="setStat('doing')"
-            >
-              <template #icon>
-                <span class="community-marketplace-empty-icon" aria-hidden="true">▣</span>
-              </template>
-            </AppEmpty>
+            />
           </div>
         </template>
 
@@ -299,16 +293,13 @@ watch(() => route.fullPath, () => {
           </div>
           <div v-if="offList.length === 0" class="community-marketplace-empty-shell">
             <AppEmpty
+              :category="loadError ? 'error' : 'life'"
               :title="loadError ? t('common.networkError') : emptyText"
               :description="t('feature.ershou.description')"
               :action-text="t('marketplace.profile.tab.doing')"
               accent="var(--c-ershou)"
               @action="setStat('doing')"
-            >
-              <template #icon>
-                <span class="community-marketplace-empty-icon" aria-hidden="true">▣</span>
-              </template>
-            </AppEmpty>
+            />
           </div>
         </template>
 

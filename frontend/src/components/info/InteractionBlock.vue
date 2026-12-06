@@ -8,12 +8,7 @@
         @click="$emit('mark-all')"
       >{{ $t('info.markAllRead') }}</button>
     </div>
-    <div v-if="!items.length" class="interaction-empty">
-      <div class="interaction-empty__icon">
-        <Inbox class="size-5" />
-      </div>
-      <div class="interaction-empty__text">{{ $t('info.noInteraction') }}</div>
-    </div>
+    <AppEmpty v-if="!items.length" category="messages" :title="$t('info.noInteraction')" />
     <div v-else class="interaction-list" style="margin-top:0">
       <button
         v-for="item in items"
@@ -43,8 +38,8 @@
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { useI18n } from 'vue-i18n'
-import { Inbox } from 'lucide-vue-next'
 
 const { t } = useI18n()
 

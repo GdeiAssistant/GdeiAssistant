@@ -117,7 +117,7 @@ onMounted(() => {
 
 <style scoped>
 .feature-manage-page {
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .feature-manage-back,

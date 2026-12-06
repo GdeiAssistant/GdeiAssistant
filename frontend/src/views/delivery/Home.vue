@@ -7,7 +7,6 @@ import { useScrollLoad } from '../../composables/useScrollLoad'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { Send } from 'lucide-vue-next'
 import { createCommunityPullMessages, createDeliveryStatusMap, createDeliveryTypeMap } from '../community/communityContent'
 import { maskAddress } from '@/utils/mask'
 
@@ -76,7 +75,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="community-delivery-page min-h-screen bg-[var(--c-bg)]"
+    class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)]"
     style="--module-color: var(--c-delivery)"
     @touchstart="handleTouchStart"
     @touchmove="handleTouchMove($event, scrollContainer)"
@@ -139,16 +138,13 @@ onUnmounted(() => {
 
     <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-delivery-empty-shell">
       <AppEmpty
+        category="life"
         :title="t('delivery.empty')"
         :action-text="t('delivery.publish.title')"
         accent="var(--c-delivery)"
         action-variant="primary"
         @action="router.push('/delivery/publish')"
-      >
-        <template #icon>
-          <Send class="community-delivery-empty-icon" aria-hidden="true" />
-        </template>
-      </AppEmpty>
+      />
     </div>
 
     <!-- Loading -->

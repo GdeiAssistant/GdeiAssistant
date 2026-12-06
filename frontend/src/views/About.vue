@@ -286,7 +286,9 @@ onMounted(() => {
   padding-bottom: 56px;
   overflow-x: clip;
   color: var(--c-text-1);
-  background: var(--c-bg);
+  background-color: var(--c-bg);
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
 }
 
 .about-topbar {

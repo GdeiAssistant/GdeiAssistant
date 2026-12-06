@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { createCommunityPullMessages } from '../community/communityContent'
@@ -82,7 +83,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="bg-[var(--c-bg)] min-h-screen pb-16"
+    class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-16"
     @touchstart="handleTouchStart"
     @touchmove="handleTouchMove($event, scrollContainer)"
     @touchend="handleTouchEnd"
@@ -152,10 +153,15 @@ onUnmounted(() => {
     <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
 
     <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-topic-empty">
-      <div class="community-topic-empty__mark" aria-hidden="true">#</div>
-      <h2>{{ t('topic.empty') }}</h2>
-      <p>{{ t('feature.topic.description') }}</p>
-      <button type="button" @click="router.push('/topic/publish')">{{ t('topic.publish.title') }}</button>
+      <AppEmpty
+        category="community"
+        :title="t('topic.empty')"
+        :description="t('feature.topic.description')"
+        :action-text="t('topic.publish.title')"
+        accent="var(--c-topic)"
+        action-variant="primary"
+        @action="router.push('/topic/publish')"
+      />
     </div>
     <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]"><i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-topic)] rounded-full animate-spin"></i> {{ pullMessages.loading }}</div>
     <div v-if="finished && list.length > 0" class="flex items-center justify-center py-4 text-sm text-[var(--c-text-3)]">{{ pullMessages.noMore }}</div>

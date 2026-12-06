@@ -1,5 +1,5 @@
 <script setup>
-import { BellOff } from 'lucide-vue-next'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 
 const props = defineProps({
   notices: {
@@ -21,12 +21,7 @@ const props = defineProps({
       <div class="notice-body">{{ notice.content }}</div>
     </div>
   </div>
-  <div v-else class="notice-empty">
-    <div class="notice-empty__icon">
-      <BellOff class="size-5" />
-    </div>
-    <div class="notice-empty__text">{{ $t('info.noNotice') }}</div>
-  </div>
+  <AppEmpty v-else category="messages" :title="$t('info.noNotice')" />
 </template>
 
 <style scoped>

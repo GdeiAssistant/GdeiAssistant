@@ -1,9 +1,16 @@
 <script setup>
 import AppButton from '@/components/ui/AppButton.vue'
+import AppMotif from '@/components/ui/AppMotif.vue'
+import { EMPTY_CATEGORIES, EMPTY_CATEGORY_MOTIFS } from '@/components/ui/motifs.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
+  category: {
+    type: String,
+    default: '',
+    validator: (value) => value === '' || EMPTY_CATEGORIES.includes(value),
+  },
   icon: {
     type: String,
     default: '',
@@ -34,6 +41,8 @@ const props = defineProps({
 const emit = defineEmits(['action'])
 const { t } = useI18n()
 
+const motifSpec = computed(() => (props.category ? EMPTY_CATEGORY_MOTIFS[props.category] || null : null))
+
 const actionStyle = computed(() => {
   if (props.actionVariant !== 'primary') return null
   return {
@@ -45,7 +54,22 @@ const actionStyle = computed(() => {
 
 <template>
   <div class="app-empty" :style="{ '--empty-accent': props.accent }">
-    <div class="app-empty__icon">
+    <div
+      v-if="motifSpec"
+      class="app-empty__spot"
+      :data-category="props.category"
+      aria-hidden="true"
+    >
+      <svg class="app-empty__arch" viewBox="0 0 200 170" aria-hidden="true">
+        <path d="M20 170V80a80 70 0 01160 0v90z" />
+      </svg>
+      <AppMotif
+        :name="motifSpec.motif"
+        class="app-empty__motif"
+        :style="{ width: motifSpec.width, height: motifSpec.height }"
+      />
+    </div>
+    <div v-else class="app-empty__icon">
       <slot name="icon" />
     </div>
     <p class="app-empty__title">{{ props.title || t('common.noData') }}</p>
@@ -61,6 +85,7 @@ const actionStyle = computed(() => {
     >
       {{ actionText }}
     </AppButton>
+    <slot />
   </div>
 </template>
 
@@ -73,6 +98,32 @@ const actionStyle = computed(() => {
   justify-content: center;
   padding: 48px 24px;
   text-align: center;
+}
+
+.app-empty__spot {
+  position: relative;
+  display: flex;
+  width: 200px;
+  height: 170px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.app-empty__arch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--c-illustration) 13%, var(--c-bg));
+}
+
+.app-empty__motif {
+  position: relative;
+  z-index: 1;
+  color: var(--c-illustration);
+  opacity: 0.85;
 }
 
 .app-empty__icon {

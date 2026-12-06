@@ -136,6 +136,9 @@
   --shadow-md: 0 2px 8px rgb(20 35 31 / 5%);
   --shadow-lg: 0 10px 32px rgb(20 35 31 / 10%);
 
+  /* Faint warm paper grain for light theme canvas only (disabled in dark / reduced-transparency / high-contrast) */
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+
   /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;
@@ -216,6 +219,14 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 32%);
   --shadow-lg: 0 12px 36px rgb(0 0 0 / 48%);
+  --paper-noise: none;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root,
+  [data-theme="light"] {
+    --paper-noise: none;
+  }
 }
 
 /* ── Base Resets ────────────────────────────────────────── */
@@ -253,6 +264,16 @@ body {
   width: 100%;
   overflow-x: hidden;
   background-color: var(--c-bg);
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
+}
+
+.paper-canvas,
+.subpage,
+.community-page,
+.community-route-shell {
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
 }
 
 #app {

@@ -149,7 +149,7 @@ onMounted(() => {
 
 <style scoped>
 .privacy-setting-page {
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .privacy-setting-back,

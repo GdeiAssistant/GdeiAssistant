@@ -272,7 +272,9 @@ async function enterDemo() {
   display: grid;
   min-height: 100vh;
   grid-template-columns: minmax(0, 1fr) minmax(400px, 520px);
-  background: var(--c-bg);
+  background-color: var(--c-bg);
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
 }
 
 /* Brand column: solid deep brand green, quiet line grid, copy anchored bottom-left */
@@ -729,7 +731,9 @@ async function enterDemo() {
     min-height: 100vh;
     padding: 32px 16px calc(32px + env(safe-area-inset-bottom, 0px));
     border-left: 0;
-    background: var(--c-bg);
+    background-color: var(--c-bg);
+    background-image: var(--paper-noise);
+    background-repeat: repeat;
   }
 
   .login-panel__logo {

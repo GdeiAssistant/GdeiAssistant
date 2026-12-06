@@ -99,7 +99,7 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="community-photograph-page min-h-screen bg-[var(--c-bg)]" :style="{ '--module-color': 'var(--c-photograph)' }">
+  <div class="paper-canvas community-photograph-page min-h-screen bg-[var(--c-bg)]" :style="{ '--module-color': 'var(--c-photograph)' }">
     <CommunityHeader :title="t('feature.photograph.name')" moduleColor="var(--c-photograph)" @back="goBack" :backTo="''" :showBack="true" />
 
     <!-- Upload form -->

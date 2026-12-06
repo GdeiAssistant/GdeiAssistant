@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { createCommunityPullMessages, createMarketplaceCategoryNames } from '../community/communityContent'
@@ -73,7 +74,7 @@ watch(
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--c-bg)] pb-5">
+  <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-5">
     <CommunityHeader :title="typeName" moduleColor="var(--c-ershou)" :showBack="true" @back="router.back()" backTo="" />
 
     <!-- 滚动容器 -->
@@ -115,17 +116,15 @@ watch(
       <!-- 空状态 -->
       <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
 
-      <div v-if="!error && !loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-        <div class="text-3xl mb-3">?</div>
-        <p class="text-sm">{{ t('marketplace.emptyByCategory') }}</p>
-        <button
-          type="button"
-          class="mt-4 inline-flex min-h-[40px] items-center rounded-[var(--radius-control)] bg-[var(--c-primary)] px-4 text-sm font-semibold text-[var(--c-on-primary)] transition-colors hover:bg-[var(--c-primary-hover)]"
-          @click="router.push('/marketplace/publish')"
-        >
-          {{ t('marketplace.emptyAction') }}
-        </button>
-      </div>
+      <AppEmpty
+        v-if="!error && !loading && !refreshing && list.length === 0"
+        category="life"
+        :title="t('marketplace.emptyByCategory')"
+        :action-text="t('marketplace.emptyAction')"
+        accent="var(--c-ershou)"
+        action-variant="primary"
+        @action="router.push('/marketplace/publish')"
+      />
 
       <!-- 上拉加载更多 -->
       <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">

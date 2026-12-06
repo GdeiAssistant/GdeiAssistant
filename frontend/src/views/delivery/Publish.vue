@@ -58,7 +58,7 @@ function submit() {
 </script>
 
 <template>
-  <div class="community-delivery-page min-h-screen bg-[var(--c-bg)] pb-20" style="--module-color: var(--c-delivery)">
+  <div class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)] pb-20" style="--module-color: var(--c-delivery)">
     <CommunityHeader :title="t('delivery.publish.title')" moduleColor="var(--c-delivery)" :showBack="false">
       <template #right>
         <button type="button" class="community-delivery-submit-chip px-5 py-1.5 text-white border-none rounded-full text-base cursor-pointer transition-opacity disabled:opacity-60 disabled:cursor-not-allowed" :disabled="submitting" @click="submit">

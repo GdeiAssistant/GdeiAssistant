@@ -74,11 +74,12 @@
       </p>
     </template>
     <AppLoadFailed v-else-if="loadFailed" @retry="load" />
-    <div v-else class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.userNotFound') }}</div>
+    <AppEmpty v-else category="no-results" :title="$t('social.userNotFound')" />
   </div>
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'

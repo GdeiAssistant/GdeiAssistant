@@ -548,8 +548,7 @@
   "sidebar": {
     "settings": "Settings",
     "about": "About",
-    "notLoggedIn": "Not signed in",
-    "accentLabel": "Accent"
+    "notLoggedIn": "Not signed in"
   },
   "commandPalette": {
     "searchPlaceholder": "Search features...",
@@ -1530,13 +1529,6 @@
       "system": "Follow System",
       "light": "Light Mode",
       "dark": "Dark Mode"
-    },
-    "accent": {
-      "label": "Theme Accent",
-      "banyan": "Banyan Emerald",
-      "kapok": "Kapok Terracotta",
-      "haizhu": "Haizhu Blue",
-      "bauhinia": "Bauhinia Violet"
     },
     "font": {
       "label": "Font Size",

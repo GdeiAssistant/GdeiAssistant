@@ -25,6 +25,9 @@
   --color-text-secondary: var(--c-text-2);
   --color-text-muted: var(--c-text-3);
   --color-primary-ink: var(--c-primary-ink);
+  --color-illustration: var(--c-illustration);
+  --color-kapok: var(--c-kapok);
+  --color-kapok-ink: var(--c-kapok-ink);
   --color-danger: var(--c-danger);
   --color-danger-ink: var(--c-danger-ink);
   --color-danger-soft: var(--c-danger-soft);
@@ -90,8 +93,8 @@
   --c-card: var(--c-surface);
   --c-text: var(--c-text-1);
   --c-fill-2: var(--c-surface-sunken);
-  --c-fill-3: #E6E3DC;
-  --c-shadow: rgb(20 35 31 / 6%);
+  --c-fill-3: #E4D8CC;
+  --c-shadow: rgb(30 28 25 / 6%);
   --color-bg-primary: var(--c-surface);
   --color-bg-secondary: var(--c-bg);
   --color-bg-tertiary: var(--c-fill-2);
@@ -100,8 +103,8 @@
   --color-text-tertiary: var(--c-text-3);
   --c-purple: #6D28D9;
   --c-pink: #A8687C;
-  --c-cyan: #0E7C61;
-  --c-orange: #C85A32;
+  --c-cyan: #2F6B4F;
+  --c-orange: #C8553D;
 
   /* Shared scrim behind modal layers (dark in both themes so content above stays readable) */
   --c-scrim: rgb(13 19 17 / 50%);
@@ -174,7 +177,7 @@
   --c-card: var(--c-surface);
   --c-text: var(--c-text-1);
   --c-fill-2: var(--c-surface-sunken);
-  --c-fill-3: #24322D;
+  --c-fill-3: #2E2923;
   --c-shadow: rgb(0 0 0 / 38%);
   --color-bg-primary: var(--c-bg);
   --color-bg-secondary: var(--c-bg);
@@ -184,8 +187,8 @@
   --color-text-tertiary: var(--c-text-3);
   --c-purple: #A78BFA;
   --c-pink: #D39CAD;
-  --c-cyan: #2DD4BF;
-  --c-orange: #FB923C;
+  --c-cyan: #7DBF9E;
+  --c-orange: #E07A5F;
 
   --c-scrim: rgb(5 10 8 / 60%);
 
@@ -215,20 +218,18 @@
   --shadow-lg: 0 12px 36px rgb(0 0 0 / 48%);
 }
 
-/* Campus theme accents (banyan, kapok, haizhu, bauhinia) are generated into design-tokens.generated.css. */
-
 /* ── Base Resets ────────────────────────────────────────── */
 
 /* Fixed samples for theme-preview swatches: they depict both palettes and
    therefore must not flip with the active theme. */
 :root {
-  --c-preview-bg: #F7F6F2;
-  --c-preview-line: #E5E2DC;
-  --c-preview-dark-bg: #0D1311;
-  --c-preview-dark-surface: #1C2724;
-  --c-preview-muted: #8D9B95;
-  --c-preview-brand: #0E7C61;
-  --c-preview-brand-dark: #2DD4BF;
+  --c-preview-bg: #FBF4EC;
+  --c-preview-line: #E4D8CC;
+  --c-preview-dark-bg: #15130F;
+  --c-preview-dark-surface: #211E19;
+  --c-preview-muted: #ADA394;
+  --c-preview-brand: #2F6B4F;
+  --c-preview-brand-dark: #7DBF9E;
 }
 
 :root {

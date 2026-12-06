@@ -548,8 +548,7 @@
   "sidebar": {
     "settings": "设置",
     "about": "关于",
-    "notLoggedIn": "未登录",
-    "accentLabel": "主题色"
+    "notLoggedIn": "未登录"
   },
   "commandPalette": {
     "searchPlaceholder": "搜索功能……",
@@ -1530,13 +1529,6 @@
       "system": "跟随系统",
       "light": "浅色模式",
       "dark": "深色模式"
-    },
-    "accent": {
-      "label": "主题色",
-      "banyan": "榕荫翠",
-      "kapok": "木棉丹",
-      "haizhu": "海珠蓝",
-      "bauhinia": "紫荆紫"
     },
     "font": {
       "label": "字体大小",

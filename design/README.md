@@ -15,4 +15,8 @@ Run `node design/generate-tokens.mjs` from any working directory to regenerate:
 
 Run `node design/generate-tokens.mjs --check` to verify parity without rewriting files. Frontend CI enforces this check on every pull request.
 
-The generated `light` palette models warm Lingnan paper (`#FBF4EC` canvas, `#F1E7DE` card surface, `#FFFDF9` elevated surface, `#2F6B4F` banyan primary, `#C8553D` kapok highlight), while `dark` models nocturnal ink (`#15130F` canvas, `#211E19` card surface, `#2A2620` elevated surface, `#7DBF9E` jade primary, `#E07A5F` kapok highlight). There is one designed palette (light and dark); selectable accent themes are intentionally absent. Clients layer native Dynamic Type / font scaling on top of these shared baseline roles without hand-editing any generated file.
+The generated `light` palette models warm Lingnan paper: `#FBF4EC` canvas, `#F1E7DE` card surface, `#FFFDF9` elevated surface, `#2F6B4F` banyan primary and `#C8553D` kapok highlight.
+
+The `dark` palette models nocturnal ink: `#15130F` canvas, `#211E19` card surface, `#2A2620` elevated surface, `#7DBF9E` jade primary and `#E07A5F` kapok highlight.
+
+There is one designed palette (light and dark); selectable accent themes are intentionally absent. Clients layer native Dynamic Type / font scaling on top of these shared roles without hand-editing any generated file.

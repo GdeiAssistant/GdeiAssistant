@@ -254,8 +254,7 @@
   "sidebar": {
     "settings": "설정",
     "about": "정보",
-    "notLoggedIn": "로그인되지 않음",
-    "accentLabel": "강조색"
+    "notLoggedIn": "로그인되지 않음"
   },
   "about": {
     "appName": "광둥이사 어시스턴트",
@@ -384,13 +383,6 @@
       "system": "시스템 설정 따르기",
       "light": "라이트 모드",
       "dark": "다크 모드"
-    },
-    "accent": {
-      "label": "테마 색상",
-      "banyan": "반얀 에메랄드",
-      "kapok": "카폭 테라코타",
-      "haizhu": "하이주 블루",
-      "bauhinia": "바우히니아 바이올렛"
     },
     "font": {
       "label": "글꼴 크기",

@@ -1,187 +1,122 @@
 /* Generated from design/tokens.json; do not edit. */
 page,
 .theme-light {
-  --c-bg: #F7F6F2;
-  --c-surface: #FFFFFF;
-  --c-surface-sunken: #F0EEE8;
-  --c-surface-elevated: #FFFFFF;
-  --c-border: #E5E2DC;
-  --c-divider: #ECE9E2;
-  --c-text-1: #14231F;
-  --c-text-2: #5C6662;
-  --c-text-3: #646D69;
-  --c-primary: #0E7C61;
-  --c-primary-hover: #0A634E;
-  --c-primary-soft: #E4F3EE;
-  --c-primary-ink: #0A654E;
+  --c-bg: #FBF4EC;
+  --c-surface: #F1E7DE;
+  --c-surface-sunken: #F6EEE5;
+  --c-surface-elevated: #FFFDF9;
+  --c-border: #E4D8CC;
+  --c-divider: #E4D8CC;
+  --c-text-1: #1E1C19;
+  --c-text-2: #6F675D;
+  --c-text-3: #6F675D;
+  --c-primary: #2F6B4F;
+  --c-primary-hover: #24553E;
+  --c-primary-soft: #E3EDE6;
+  --c-primary-ink: #265B42;
   --c-on-primary: #FFFFFF;
-  --c-band: #0E7C61;
+  --c-band: #2F6B4F;
   --c-on-band: #FFFFFF;
-  --c-on-band-muted: #EAF6F2;
-  --c-danger: #BF3B3B;
-  --c-danger-ink: #AE2E2E;
-  --c-danger-soft: #FBE9E9;
-  --c-warning: #B5731B;
-  --c-warning-ink: #8B5712;
-  --c-warning-soft: #F9EFE0;
-  --c-success: #3D7A2A;
-  --c-success-ink: #356B2B;
-  --c-success-soft: #E8F1DE;
-  --c-course-1-bg: #D4E7E3;
-  --c-course-1-ink: #0B644E;
-  --c-course-1-stripe: #0E7C61;
-  --c-course-2-bg: #F5E1DA;
-  --c-course-2-ink: #924225;
-  --c-course-2-stripe: #C85A32;
-  --c-course-3-bg: #D6DFF8;
-  --c-course-3-ink: #1B49CB;
-  --c-course-3-stripe: #1D4ED8;
-  --c-course-4-bg: #E5D8F8;
-  --c-course-4-ink: #6925D4;
-  --c-course-4-stripe: #6D28D9;
-  --c-course-5-bg: #DAEBEF;
-  --c-course-5-ink: #216373;
-  --c-course-5-stripe: #2F8FA6;
-  --c-course-6-bg: #F2E1E7;
-  --c-course-6-ink: #8F3F5C;
-  --c-course-6-stripe: #B5577A;
-  --c-course-7-bg: #F2EBD6;
-  --c-course-7-ink: #735A10;
-  --c-course-7-stripe: #B78F1A;
-  --c-course-8-bg: #E2EBD9;
-  --c-course-8-ink: #436420;
-  --c-course-8-stripe: #5F8F2E;
+  --c-on-band-muted: #E6F0EA;
+  --c-illustration: #2F6B4F;
+  --c-kapok: #C8553D;
+  --c-kapok-ink: #9E3E2A;
+  --c-danger: #B53D32;
+  --c-danger-ink: #962D24;
+  --c-danger-soft: #F6E2DB;
+  --c-warning: #A66A17;
+  --c-warning-ink: #7A4C0C;
+  --c-warning-soft: #F4E7D1;
+  --c-success: #2F6B4F;
+  --c-success-ink: #265B42;
+  --c-success-soft: #E3EDE6;
+  --c-course-1-bg: #E3EDE6;
+  --c-course-1-ink: #21533C;
+  --c-course-1-stripe: #2F6B4F;
+  --c-course-2-bg: #F3E6D2;
+  --c-course-2-ink: #754C11;
+  --c-course-2-stripe: #A66E1E;
+  --c-course-3-bg: #E1E7EE;
+  --c-course-3-ink: #2C4B6E;
+  --c-course-3-stripe: #466F9C;
+  --c-course-4-bg: #EADFE7;
+  --c-course-4-ink: #69395C;
+  --c-course-4-stripe: #8F5680;
+  --c-course-5-bg: #DEECEB;
+  --c-course-5-ink: #1E5656;
+  --c-course-5-stripe: #317A7A;
+  --c-course-6-bg: #F4E2DB;
+  --c-course-6-ink: #8E3924;
+  --c-course-6-stripe: #C8553D;
+  --c-course-7-bg: #E7ECDA;
+  --c-course-7-ink: #45581C;
+  --c-course-7-stripe: #657E2E;
+  --c-course-8-bg: #F1E0E5;
+  --c-course-8-ink: #7F344C;
+  --c-course-8-stripe: #AD4F6E;
   --ds-font-display: 56rpx;
   --ds-font-title: 44rpx;
   --ds-font-headline: 34rpx;
   --ds-font-body: 30rpx;
   --ds-font-callout: 28rpx;
   --ds-font-caption: 24rpx;
+  --font-display: "Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
   --radius-card: 20rpx;
   --space-page: 32rpx;
 }
 
 .theme-dark {
-  --c-bg: #0D1311;
-  --c-surface: #151E1B;
-  --c-surface-sunken: #1C2724;
-  --c-surface-elevated: #1C2724;
-  --c-border: #22302B;
-  --c-divider: #1D2925;
-  --c-text-1: #F1EFEA;
-  --c-text-2: #8D9B95;
-  --c-text-3: #81908B;
-  --c-primary: #2DD4BF;
-  --c-primary-hover: #5EEAD4;
-  --c-primary-soft: #12332A;
-  --c-primary-ink: #2DD4BF;
-  --c-on-primary: #091512;
-  --c-band: #0F3A2E;
-  --c-on-band: #F1EFEA;
-  --c-on-band-muted: #9DC8BA;
-  --c-danger: #F07171;
-  --c-danger-ink: #F07171;
-  --c-danger-soft: #3A1E1E;
-  --c-warning: #E0A54A;
-  --c-warning-ink: #E0A54A;
-  --c-warning-soft: #352915;
-  --c-success: #8FD18A;
-  --c-success-ink: #8FD18A;
-  --c-success-soft: #1C2E1A;
-  --c-course-1-bg: #133A30;
-  --c-course-1-ink: #19DBAB;
-  --c-course-1-stripe: #19DBAB;
-  --c-course-2-bg: #4B3022;
-  --c-course-2-ink: #EABCAB;
-  --c-course-2-stripe: #EABCAB;
-  --c-course-3-bg: #172C54;
-  --c-course-3-ink: #A3B8F3;
-  --c-course-3-stripe: #A3B8F3;
-  --c-course-4-bg: #2F2154;
-  --c-course-4-ink: #C4A9F0;
-  --c-course-4-stripe: #C4A9F0;
-  --c-course-5-bg: #1D4045;
-  --c-course-5-ink: #9DD6E3;
-  --c-course-5-stripe: #9DD6E3;
-  --c-course-6-bg: #452F38;
-  --c-course-6-ink: #E1BAC8;
-  --c-course-6-stripe: #E1BAC8;
-  --c-course-7-bg: #46401B;
-  --c-course-7-ink: #EDD280;
-  --c-course-7-stripe: #EDD280;
-  --c-course-8-bg: #2B4021;
-  --c-course-8-ink: #B0D886;
-  --c-course-8-stripe: #B0D886;
-}
-
-.accent-banyan {
-  --c-primary: #0E7C61;
-  --c-primary-hover: #0A634E;
-  --c-primary-soft: #E4F3EE;
-  --c-primary-ink: #0A654E;
-  --c-on-primary: #FFFFFF;
-  --c-band: #0E7C61;
-}
-
-.accent-kapok {
-  --c-primary: #B54B24;
-  --c-primary-hover: #A94824;
-  --c-primary-soft: #FBECE6;
-  --c-primary-ink: #A84521;
-  --c-on-primary: #FFFFFF;
-  --c-band: #9F4322;
-}
-
-.accent-haizhu {
-  --c-primary: #1D4ED8;
-  --c-primary-hover: #1E40AF;
-  --c-primary-soft: #E8EFFD;
-  --c-primary-ink: #1D4ED8;
-  --c-on-primary: #FFFFFF;
-  --c-band: #1E3A8A;
-}
-
-.accent-bauhinia {
-  --c-primary: #6D28D9;
-  --c-primary-hover: #5B21B6;
-  --c-primary-soft: #F1EAFF;
-  --c-primary-ink: #6D28D9;
-  --c-on-primary: #FFFFFF;
-  --c-band: #4C1D95;
-}
-
-.theme-dark.accent-banyan {
-  --c-primary: #2DD4BF;
-  --c-primary-hover: #5EEAD4;
-  --c-primary-soft: #12332A;
-  --c-primary-ink: #2DD4BF;
-  --c-on-primary: #091512;
-  --c-band: #0F3A2E;
-}
-
-.theme-dark.accent-kapok {
-  --c-primary: #FB923C;
-  --c-primary-hover: #FDBA74;
-  --c-primary-soft: #361F14;
-  --c-primary-ink: #FB923C;
-  --c-on-primary: #1A0D06;
-  --c-band: #3B2014;
-}
-
-.theme-dark.accent-haizhu {
-  --c-primary: #60A5FA;
-  --c-primary-hover: #93C5FD;
-  --c-primary-soft: #142642;
-  --c-primary-ink: #60A5FA;
-  --c-on-primary: #081121;
-  --c-band: #142645;
-}
-
-.theme-dark.accent-bauhinia {
-  --c-primary: #A78BFA;
-  --c-primary-hover: #C4B5FD;
-  --c-primary-soft: #24183D;
-  --c-primary-ink: #A78BFA;
-  --c-on-primary: #120A24;
-  --c-band: #251942;
+  --c-bg: #15130F;
+  --c-surface: #211E19;
+  --c-surface-sunken: #1B1814;
+  --c-surface-elevated: #2A2620;
+  --c-border: #2E2923;
+  --c-divider: #2E2923;
+  --c-text-1: #F1E9DC;
+  --c-text-2: #ADA394;
+  --c-text-3: #A3998A;
+  --c-primary: #7DBF9E;
+  --c-primary-hover: #96CEB2;
+  --c-primary-soft: #22362B;
+  --c-primary-ink: #7DBF9E;
+  --c-on-primary: #12231B;
+  --c-band: #1D3529;
+  --c-on-band: #F1E9DC;
+  --c-on-band-muted: #B6CEBF;
+  --c-illustration: #7DBF9E;
+  --c-kapok: #E07A5F;
+  --c-kapok-ink: #E07A5F;
+  --c-danger: #E98977;
+  --c-danger-ink: #F09788;
+  --c-danger-soft: #3A241D;
+  --c-warning: #E2AE58;
+  --c-warning-ink: #E8B968;
+  --c-warning-soft: #382C19;
+  --c-success: #7DBF9E;
+  --c-success-ink: #7DBF9E;
+  --c-success-soft: #22362B;
+  --c-course-1-bg: #24382D;
+  --c-course-1-ink: #98D1B4;
+  --c-course-1-stripe: #98D1B4;
+  --c-course-2-bg: #3A3122;
+  --c-course-2-ink: #E5C48B;
+  --c-course-2-stripe: #E5C48B;
+  --c-course-3-bg: #262F38;
+  --c-course-3-ink: #A8C3E0;
+  --c-course-3-stripe: #A8C3E0;
+  --c-course-4-bg: #342A31;
+  --c-course-4-ink: #DBB3CF;
+  --c-course-4-stripe: #DBB3CF;
+  --c-course-5-bg: #213636;
+  --c-course-5-ink: #94CFD0;
+  --c-course-5-stripe: #94CFD0;
+  --c-course-6-bg: #3C2822;
+  --c-course-6-ink: #EAB19E;
+  --c-course-6-stripe: #EAB19E;
+  --c-course-7-bg: #2E3521;
+  --c-course-7-ink: #C2D395;
+  --c-course-7-stripe: #C2D395;
+  --c-course-8-bg: #3B282F;
+  --c-course-8-ink: #E5B0C1;
+  --c-course-8-stripe: #E5B0C1;
 }

@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
 import { getCurrentUserProfile } from '@/api/user'
 import { messageBadge } from '@/composables/useMessageUnread'
-import { useThemeAccent } from '@/composables/useThemeAccent'
 import { createFooterItems, createNavItems } from './navigation'
 
 const emit = defineEmits(['navigate'])
@@ -14,14 +13,6 @@ const route = useRoute()
 const { t } = useI18n()
 
 const profile = ref(null)
-const { accent: currentAccent, updateAccent: selectAccent } = useThemeAccent()
-
-const accentSwatches = [
-  { id: 'banyan', lightHex: '#0E7C61', darkHex: '#2DD4BF' },
-  { id: 'kapok', lightHex: '#B54B24', darkHex: '#FB923C' },
-  { id: 'haizhu', lightHex: '#1D4ED8', darkHex: '#60A5FA' },
-  { id: 'bauhinia', lightHex: '#6D28D9', darkHex: '#A78BFA' },
-]
 
 onMounted(async () => {
   try {
@@ -77,29 +68,6 @@ function avatarInitial() {
     </nav>
 
     <div class="campus-sidebar__footer">
-      <div class="campus-sidebar__accents" role="group" :aria-label="t('sidebar.accentLabel')">
-        <span class="campus-sidebar__accents-label">{{ t('sidebar.accentLabel') }}</span>
-        <div class="campus-sidebar__accents-dots">
-          <button
-            v-for="swatch in accentSwatches"
-            :key="swatch.id"
-            type="button"
-            class="campus-sidebar__accent-btn"
-            :class="{ 'campus-sidebar__accent-btn--active': currentAccent === swatch.id }"
-            :aria-label="t(`appearance.accent.${swatch.id}`)"
-            :aria-pressed="currentAccent === swatch.id"
-            :title="t(`appearance.accent.${swatch.id}`)"
-            @click="selectAccent(swatch.id)"
-          >
-            <span
-              class="campus-sidebar__accent-dot"
-              :style="{ backgroundColor: swatch.lightHex, '--swatch-dark': swatch.darkHex }"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      </div>
-
       <ul class="campus-sidebar__list">
         <li v-for="item in footerItems" :key="item.path">
           <button
@@ -252,60 +220,6 @@ function avatarInitial() {
 .campus-sidebar__footer {
   padding: 12px;
   border-top: 1px solid var(--c-divider);
-}
-
-.campus-sidebar__accents {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 10px 10px;
-}
-
-.campus-sidebar__accents-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
-}
-
-.campus-sidebar__accents-dots {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.campus-sidebar__accent-btn {
-  display: inline-flex;
-  width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.campus-sidebar__accent-btn:hover {
-  transform: scale(1.08);
-}
-
-.campus-sidebar__accent-btn--active {
-  border-color: var(--c-text-2);
-}
-
-.campus-sidebar__accent-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-}
-
-[data-theme="dark"] .campus-sidebar__accent-dot {
-  background-color: var(--swatch-dark) !important;
 }
 
 .campus-sidebar__profile {

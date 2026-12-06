@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { setThemeAccent, setThemeMode } from '@/theme'
+import { setThemeMode } from '@/theme'
 import AppearancePage from './AppearancePage.vue'
 
 vi.mock('vue-i18n', () => ({
@@ -15,16 +15,15 @@ vi.mock('@/i18n', () => ({
   setLocale: vi.fn()
 }))
 
-describe('AppearancePage external theme and accent synchronization', () => {
+describe('AppearancePage theme synchronization', () => {
   beforeEach(() => {
     localStorage.clear()
     delete document.documentElement.dataset.theme
-    delete document.documentElement.dataset.accent
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn() })
   })
 
-  it('syncs active accent selection when setThemeAccent runs externally', async () => {
-    setThemeAccent('banyan')
+  it('syncs active theme selection when setThemeMode runs externally and renders no accent picker', async () => {
+    setThemeMode('light')
     const wrapper = mount(AppearancePage, {
       global: {
         mocks: {
@@ -33,25 +32,30 @@ describe('AppearancePage external theme and accent synchronization', () => {
       }
     })
 
-    const accentButtons = () => wrapper.findAll('.accent-option')
-    expect(accentButtons()[0].attributes('aria-checked')).toBe('true')
-    expect(accentButtons()[1].attributes('aria-checked')).toBe('false')
+    expect(wrapper.findAll('.accent-option')).toHaveLength(0)
 
-    setThemeAccent('kapok')
-    await nextTick()
-    await Promise.resolve()
-
-    expect(accentButtons()[0].attributes('aria-checked')).toBe('false')
-    expect(accentButtons()[1].attributes('aria-checked')).toBe('true')
-    expect(accentButtons()[1].classes()).toContain('option-item--active')
+    const themeButtons = () => wrapper.findAll('.theme-option')
+    expect(themeButtons()).toHaveLength(3)
+    expect(themeButtons()[1].attributes('aria-checked')).toBe('true')
+    expect(themeButtons()[2].attributes('aria-checked')).toBe('false')
 
     setThemeMode('dark')
     await nextTick()
     await Promise.resolve()
 
-    const themeButtons = wrapper.findAll('.theme-option')
-    expect(themeButtons[2].attributes('aria-checked')).toBe('true')
+    expect(themeButtons()[1].attributes('aria-checked')).toBe('false')
+    expect(themeButtons()[2].attributes('aria-checked')).toBe('true')
+    expect(themeButtons()[2].classes()).toContain('option-item--active')
 
     wrapper.unmount()
+  })
+})
+
+describe('accent picker removal', () => {
+  it('the community sidebar no longer renders accent buttons', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const source = readFileSync(resolve(process.cwd(), 'src/layout/AppSidebar.vue'), 'utf8')
+    expect(source).not.toMatch(/accent-btn|setThemeAccent|useThemeAccent/)
   })
 })

@@ -254,8 +254,7 @@
   "sidebar": {
     "settings": "設定",
     "about": "このアプリについて",
-    "notLoggedIn": "未ログイン",
-    "accentLabel": "アクセント"
+    "notLoggedIn": "未ログイン"
   },
   "about": {
     "appName": "広東二師アシスタント",
@@ -384,13 +383,6 @@
       "system": "システムに従う",
       "light": "ライトモード",
       "dark": "ダークモード"
-    },
-    "accent": {
-      "label": "テーマカラー",
-      "banyan": "ガジュマル翠",
-      "kapok": "木棉テラコッタ",
-      "haizhu": "海珠ブルー",
-      "bauhinia": "バウヒニア紫"
     },
     "font": {
       "label": "フォントサイズ",

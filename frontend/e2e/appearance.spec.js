@@ -71,21 +71,18 @@ test.describe('Appearance page', () => {
     expect(theme).toBe('dark')
   })
 
-  test('accent selection stays synchronized between external updates, sidebar, and appearance page', async ({ page }) => {
+  test('does not render removed accent picker and clears legacy accent key on load', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('gdei-theme-accent', 'kapok')
+    })
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/appearance')
 
-    // Simulate an external root attribute mutation while AppearancePage is open
-    await page.evaluate(() => {
-      document.documentElement.dataset.accent = 'bauhinia'
-    })
-    const appearanceBauhinia = page.locator('.accent-option').nth(3)
-    await expect(appearanceBauhinia).toHaveAttribute('aria-checked', 'true')
-
-    // Switching back via sidebar on home keeps appearance page synchronized
-    await page.goto('/')
-    await page.locator('.campus-sidebar__accent-btn').nth(1).click()
-    await page.goto('/appearance')
-    await expect(page.locator('.accent-option').nth(1)).toHaveAttribute('aria-checked', 'true')
+    await expect(page.locator('.accent-option')).toHaveCount(0)
+    const legacyAccent = await page.evaluate(() => ({
+      storage: localStorage.getItem('gdei-theme-accent'),
+      attr: document.documentElement.getAttribute('data-accent')
+    }))
+    expect(legacyAccent).toEqual({ storage: null, attr: null })
   })
 })

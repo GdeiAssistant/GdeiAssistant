@@ -11,7 +11,7 @@ function siteStorage() {
 }
 
 // With no saved choice, follow the system setting, as index.html does before the app loads.
-export function readAdminTheme(storage = siteStorage(), media = globalThis.matchMedia) {
+export function readAdminTheme(storage = siteStorage(), media = (query) => globalThis.matchMedia?.(query)) {
   let saved = null
   try {
     saved = storage?.getItem?.(ADMIN_THEME_KEY)
@@ -48,7 +48,7 @@ export function clearLegacyAdminAccent(
 export function initAdminTheme(
   storage = siteStorage(),
   root = globalThis.document?.documentElement,
-  media = globalThis.matchMedia
+  media = (query) => globalThis.matchMedia?.(query)
 ) {
   clearLegacyAdminAccent(storage, root)
   const theme = readAdminTheme(storage, media)

@@ -132,3 +132,18 @@ test('clearLegacyAdminAccent and readAdminTheme survive a blocked localStorage g
     else delete globalThis.localStorage
   }
 })
+
+test('the default media query keeps matchMedia bound to the global object', () => {
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'matchMedia')
+  const original = globalThis.matchMedia
+  globalThis.matchMedia = function (query) {
+    if (this !== globalThis) throw new TypeError('Illegal invocation')
+    return { matches: query === '(prefers-color-scheme: dark)' }
+  }
+  try {
+    assert.equal(readAdminTheme(createMemoryStorage()), 'dark')
+  } finally {
+    if (had) globalThis.matchMedia = original
+    else delete globalThis.matchMedia
+  }
+})

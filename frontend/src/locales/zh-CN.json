@@ -143,6 +143,10 @@
       "manageCache": "管理缓存配置",
       "updateCache": "更新缓存数据",
       "cancel": "取消"
+    },
+    "summary": {
+      "termGpa": "学期绩点",
+      "stats": "{credits} 学分 · {count} 门课程"
     }
   },
   "tab": {
@@ -546,6 +550,9 @@
     "siteTitle": "广东第二师范学院校园助手系统"
   },
   "sidebar": {
+    "schedule": "课表",
+    "grade": "成绩",
+    "community": "社区",
     "settings": "设置",
     "about": "关于",
     "notLoggedIn": "未登录"

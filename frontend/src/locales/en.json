@@ -143,6 +143,10 @@
       "manageCache": "Manage Cache Settings",
       "updateCache": "Refresh Cached Data",
       "cancel": "Cancel"
+    },
+    "summary": {
+      "termGpa": "Term GPA",
+      "stats": "{credits} credits · {count} course | {credits} credits · {count} courses"
     }
   },
   "tab": {
@@ -546,6 +550,9 @@
     "siteTitle": "GdeiAssistant - Guangdong University of Education"
   },
   "sidebar": {
+    "schedule": "Schedule",
+    "grade": "Grades",
+    "community": "Community",
     "settings": "Settings",
     "about": "About",
     "notLoggedIn": "Not signed in"

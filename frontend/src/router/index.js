@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import i18n from '../i18n'
 import { isDemoMockBuild, hasValidDemoMockSession } from '../services/data-source'
+import { COMMUNITY_PREFIXES, isCommunityPath } from '@/constants/communityRoutes'
 
 const layoutModules = import.meta.glob('../layout/**/*.vue')
 const viewModules = import.meta.glob('../views/**/*.vue')
@@ -662,11 +663,7 @@ const router = createRouter({
 // 与后端 SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST 同步：无需登录即可访问的路径前缀
 export const AUTH_WHITELIST = ['/login', '/logout', '/about', '/agreement', '/policy', '/license', '/announcement', '/download', '/covid19']
 
-export const COMMUNITY_PREFIXES = ['/marketplace', '/lostandfound', '/secret', '/express', '/topic', '/delivery', '/dating', '/photograph']
-
-export function isCommunityPath(path = '') {
-  return COMMUNITY_PREFIXES.some(prefix => path === prefix || path.startsWith(prefix + '/'))
-}
+export { COMMUNITY_PREFIXES, isCommunityPath }
 
 export function shouldUseDesktopShell(route) {
   if (!route) return false

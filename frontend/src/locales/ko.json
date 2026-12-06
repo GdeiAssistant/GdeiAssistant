@@ -69,6 +69,10 @@
       "manageCache": "캐시 설정 관리",
       "updateCache": "캐시 데이터 갱신",
       "cancel": "취소"
+    },
+    "summary": {
+      "termGpa": "학기 평점",
+      "stats": "{credits}학점 · {count}과목"
     }
   },
   "tab": {
@@ -252,6 +256,9 @@
     "siteTitle": "광둥제2사범대학교 캠퍼스 어시스턴트"
   },
   "sidebar": {
+    "schedule": "시간표",
+    "grade": "성적",
+    "community": "커뮤니티",
     "settings": "설정",
     "about": "정보",
     "notLoggedIn": "로그인되지 않음"

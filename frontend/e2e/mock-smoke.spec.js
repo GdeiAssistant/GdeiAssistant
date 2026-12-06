@@ -98,7 +98,7 @@ test.describe('mock 模式 UI smoke', () => {
     await expect(page.getByText('请至少选择一张图片')).not.toBeVisible()
   })
 
-  test('独立功能页在 1440px 显示桌面侧栏且在 390px 隐藏侧栏', async ({ page }) => {
+  test('独立功能页在 1440px 显示桌面侧栏与成绩双栏布局，在 390px 恢复移动端布局', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await loginAsMockUser(page)
 
@@ -109,8 +109,27 @@ test.describe('mock 模式 UI smoke', () => {
     const sidebar = page.locator('.campus-sidebar')
     await expect(sidebar).toHaveCount(1)
     await expect(sidebar).toBeVisible()
-    await expect(sidebar.locator('.campus-sidebar__item--active')).toHaveCount(0)
+    await expect(sidebar.getByRole('button', { name: '成绩', exact: true })).toBeVisible()
+    await expect(sidebar.locator('.campus-sidebar__item--active')).toHaveCount(1)
+    await expect(sidebar.locator('.campus-sidebar__item--active')).toContainText('成绩')
     await expect(sidebar.locator('.campus-sidebar__badge')).toBeVisible()
+
+    const summaryCard = page.locator('.grade-summary-card')
+    const tableCard = page.locator('.grade-table-card')
+    await expect(summaryCard).toBeVisible()
+    await expect(summaryCard).toContainText('学期绩点')
+    await expect(summaryCard).toContainText('3.72')
+    await expect(summaryCard).toContainText('10 学分 · 3 门课程')
+    await expect(tableCard).toBeVisible()
+
+    const summaryBox = await summaryCard.boundingBox()
+    const tableBox = await tableCard.boundingBox()
+    expect(summaryBox.x + summaryBox.width).toBeLessThanOrEqual(tableBox.x + 1)
+    expect(summaryBox.width).toBeLessThan(tableBox.width)
+
+    await page.getByRole('tab', { name: '第二学期', exact: true }).click()
+    await expect(summaryCard).toContainText('3.65')
+    await expect(page.getByText('数据结构')).toBeVisible()
 
     const sidebarBox = await sidebar.boundingBox()
     const subpageBarBox = await page.locator('.subpage-bar').boundingBox()
@@ -120,6 +139,11 @@ test.describe('mock 模式 UI smoke', () => {
 
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(sidebar).toHaveCount(0)
+    await expect(summaryCard).toHaveCount(0)
+    await expect(page.getByText('第一学期')).toBeVisible()
+    await expect(page.getByText('第二学期')).toBeVisible()
+    await expect(page.getByText('高等数学')).toBeVisible()
+    await expect(page.getByText('数据结构')).toBeVisible()
     const mobileBarBox = await page.locator('.subpage-bar').boundingBox()
     expect(mobileBarBox.x).toBe(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

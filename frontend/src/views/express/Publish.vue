@@ -71,7 +71,7 @@ function submit() {
 </script>
 
 <template>
-  <div class="community-express-page bg-[var(--c-bg)] pb-20">
+  <div class="paper-canvas community-express-page bg-[var(--c-bg)] pb-20">
     <CommunityHeader :title="t('express.publish.title')" moduleColor="var(--c-express)" backTo="/express/home" />
 
     <!-- 浅粉色粗体标题 -->

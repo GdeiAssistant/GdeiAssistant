@@ -9,7 +9,6 @@ import { useScrollLoad } from '../../composables/useScrollLoad'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { Sparkles } from 'lucide-vue-next'
 import { createCommunityPullMessages } from '../community/communityContent'
 import { getDatingGradeText, getDatingHomeCopy } from './datingContent'
 
@@ -74,7 +73,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="community-stream-page community-stream-page--dating community-dating-page min-h-screen bg-[var(--c-bg)] pb-20"
+    class="paper-canvas community-stream-page community-stream-page--dating community-dating-page min-h-screen bg-[var(--c-bg)] pb-20"
     @touchstart="handleTouchStart"
     @touchmove="handleTouchMove($event, scrollContainer)"
     @touchend="handleTouchEnd"
@@ -136,17 +135,14 @@ onUnmounted(() => {
 
     <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-dating-empty-shell">
       <AppEmpty
+        category="community"
         :title="copy.empty"
         :description="t('feature.dating.description')"
         :action-text="copy.publishAction"
         accent="var(--c-dating)"
         action-variant="primary"
         @action="router.push('/dating/publish')"
-      >
-        <template #icon>
-          <Sparkles class="dating-empty-state__icon-mark" aria-hidden="true" />
-        </template>
-      </AppEmpty>
+      />
     </div>
 
     <!-- Loading -->

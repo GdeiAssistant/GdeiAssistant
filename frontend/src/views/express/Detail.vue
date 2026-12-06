@@ -168,7 +168,7 @@ onMounted(loadAll)
 </script>
 
 <template>
-  <div class="community-express-page bg-[var(--c-bg)] pb-[60px]">
+  <div class="paper-canvas community-express-page bg-[var(--c-bg)] pb-[60px]">
     <CommunityHeader :title="t('express.detail.title')" moduleColor="var(--c-express)" backTo="/express/home" />
 
     <!-- 主体容器 -->

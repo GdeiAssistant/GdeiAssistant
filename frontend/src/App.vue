@@ -42,13 +42,14 @@ const transitionName = computed(() => {
 
 .community-route-shell {
   min-height: 100vh;
+  background-color: var(--c-bg);
 }
 
 @media (min-width: 1024px) {
   .community-route-shell {
     min-height: 100vh;
     padding-left: 232px;
-    background: var(--c-bg);
+    background-color: var(--c-bg);
   }
 
   .community-route-shell__content {

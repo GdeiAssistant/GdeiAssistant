@@ -131,7 +131,7 @@ async function handleConfirmDelete() {
 
 <style scoped>
 .delete-account-page {
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .delete-account-card {

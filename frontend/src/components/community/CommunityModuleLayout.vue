@@ -131,7 +131,9 @@ onMounted(async () => {
   margin: 0 auto;
   padding: 28px 40px 64px;
   color: var(--c-text-1);
-  background: var(--c-bg);
+  background-color: var(--c-bg);
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
 }
 
 .community-module-layout__hero {

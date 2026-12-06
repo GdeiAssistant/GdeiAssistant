@@ -10,7 +10,6 @@ import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
-import { SearchX } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -130,7 +129,7 @@ onMounted(loadDetail)
 </script>
 
 <template>
-  <div class="community-dating-page community-dating-detail-page min-h-screen bg-[var(--c-bg)] pb-10">
+  <div class="paper-canvas community-dating-page community-dating-detail-page min-h-screen bg-[var(--c-bg)] pb-10">
     <CommunityHeader :title="t('feature.dating.name')" moduleColor="var(--c-dating)" backTo="/dating/home" />
 
     <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="mt-4" />
@@ -164,15 +163,14 @@ onMounted(loadDetail)
 
     <AppEmpty
       v-else
+      category="no-results"
       class="mt-4"
       :title="t('dating.detail.notFound')"
       :action-text="t('common.back')"
       accent="var(--c-dating)"
       action-variant="primary"
       @action="router.push('/dating/home')"
-    >
-      <template #icon><SearchX :size="26" aria-hidden="true" /></template>
-    </AppEmpty>
+    />
 
     <!-- Success toast -->
     <div v-if="pickSuccessVisible" class="fixed inset-0 z-[1002]"></div>

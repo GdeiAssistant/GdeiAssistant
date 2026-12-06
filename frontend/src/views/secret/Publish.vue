@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="secret-page-root">
-    <div class="min-h-screen bg-[var(--c-bg)] relative" style="--module-color: var(--c-secret)">
+    <div class="paper-canvas min-h-screen bg-[var(--c-bg)] relative" style="--module-color: var(--c-secret)">
     <CommunityHeader :title="t('secret.publish.title')" moduleColor="var(--c-secret)" backTo="/secret/home" />
 
     <div

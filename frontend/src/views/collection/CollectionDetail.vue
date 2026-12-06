@@ -7,7 +7,7 @@ import { useToast } from '@/composables/useToast'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
-import { BookOpenText, ChevronLeft } from 'lucide-vue-next'
+import { ChevronLeft } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
@@ -78,13 +78,10 @@ onMounted(loadDetail)
       <AppLoadFailed v-else-if="!loading && loadFailed" @retry="loadDetail" />
       <div v-else-if="!loading" class="collection-empty-shell">
         <AppEmpty
+          category="no-results"
           :title="t('libraryPage.detail.empty')"
           :description="t('libraryPage.detail.emptyDescription')"
-        >
-          <template #icon>
-            <BookOpenText :size="30" />
-          </template>
-        </AppEmpty>
+        />
       </div>
     </div>
   </div>

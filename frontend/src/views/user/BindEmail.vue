@@ -1,6 +1,7 @@
 <script setup>
 import { postEmailVerificationemail, postEmailBindemailrandomCode, postEmailUnbind, getEmailStatus } from "../../api/emailEndpoints.js"
 
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -170,36 +171,42 @@ onUnmounted(() => {
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <!-- Bound status -->
-      <div v-if="currentEmail && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-8 text-center">
-        <div class="bind-email-status bind-email-status--success text-5xl mb-4">&#10003;</div>
-        <h2 class="text-lg font-medium text-[var(--c-text-1)]">{{ t('bindEmail.boundTitle') }}</h2>
-        <p class="text-sm text-[var(--c-text-2)] mt-2">{{ t('bindEmail.boundDescription', { email: currentEmail }) }}</p>
-        <div class="mt-8 space-y-3">
-          <button
-            type="button"
-            class="bind-email-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
-            @click="startEdit"
-          >{{ t('bindEmail.edit') }}</button>
-          <button
-            type="button"
-            class="w-full rounded-lg bg-[var(--c-surface)] text-[var(--c-text-1)] font-medium py-2.5 border border-[var(--c-border)] cursor-pointer"
-            @click="openUnbindDialog"
-          >{{ t('bindEmail.unbind') }}</button>
-        </div>
+      <div v-if="currentEmail && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm px-6 pb-8">
+        <AppEmpty
+          category="done"
+          :title="t('bindEmail.boundTitle')"
+          :description="t('bindEmail.boundDescription', { email: currentEmail })"
+        >
+          <div class="mt-6 w-full space-y-3">
+            <button
+              type="button"
+              class="bind-email-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
+              @click="startEdit"
+            >{{ t('bindEmail.edit') }}</button>
+            <button
+              type="button"
+              class="w-full rounded-lg bg-[var(--c-surface)] text-[var(--c-text-1)] font-medium py-2.5 border border-[var(--c-border)] cursor-pointer"
+              @click="openUnbindDialog"
+            >{{ t('bindEmail.unbind') }}</button>
+          </div>
+        </AppEmpty>
       </div>
 
       <!-- Unbound status -->
-      <div v-else-if="!currentEmail && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-8 text-center">
-        <div class="bind-email-status bind-email-status--info text-5xl mb-4">i</div>
-        <h2 class="text-lg font-medium text-[var(--c-text-1)]">{{ t('bindEmail.unboundTitle') }}</h2>
-        <p class="text-sm text-[var(--c-text-2)] mt-2">{{ t('bindEmail.unboundDescription') }}</p>
-        <div class="mt-8">
-          <button
-            type="button"
-            class="bind-email-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
-            @click="startBind"
-          >{{ t('bindEmail.bindNow') }}</button>
-        </div>
+      <div v-else-if="!currentEmail && !isEditing" class="bg-[var(--c-surface)] rounded-xl shadow-sm px-6 pb-8">
+        <AppEmpty
+          category="life"
+          :title="t('bindEmail.unboundTitle')"
+          :description="t('bindEmail.unboundDescription')"
+        >
+          <div class="mt-6 w-full">
+            <button
+              type="button"
+              class="bind-email-primary-action w-full rounded-lg text-white font-medium py-2.5 cursor-pointer"
+              @click="startBind"
+            >{{ t('bindEmail.bindNow') }}</button>
+          </div>
+        </AppEmpty>
       </div>
 
       <!-- Edit/Bind form -->

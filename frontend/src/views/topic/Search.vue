@@ -1,4 +1,6 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { postTopicByIdLike, getTopicKeywordPage050 } from "../../api/topicEndpoints.js"
 
@@ -15,6 +17,8 @@ const { t } = useI18n()
 const keyword = ref('')
 const searchResults = ref([])
 const searching = ref(false)
+const hasSearched = ref(false)
+const searchError = ref(false)
 
 function handleLike(item) {
   if (item.isLiked) return
@@ -32,8 +36,15 @@ function doSearch() {
     return
   }
   searching.value = true
+  searchError.value = false
+  hasSearched.value = true
   getTopicKeywordPage050(trimmedKeyword)
     .then((res) => {
+      if (res && res.success === false) {
+        searchResults.value = []
+        searchError.value = true
+        return
+      }
       const rawList = res?.data || []
       searchResults.value = Array.isArray(rawList) ? rawList.map((item) => ({
         id: item.id,
@@ -46,9 +57,12 @@ function doSearch() {
         likeCount: item.likeCount ?? 0,
         isLiked: item.liked === true
       })) : []
-      searching.value = false
     })
     .catch(() => {
+      searchResults.value = []
+      searchError.value = true
+    })
+    .finally(() => {
       searching.value = false
     })
 }
@@ -61,7 +75,7 @@ function getImageGridCols(count) {
 </script>
 
 <template>
-  <div class="bg-[var(--c-bg)] min-h-screen pb-16">
+  <div class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-16">
     <CommunityHeader :title="t('topic.searchTitle')" moduleColor="var(--c-topic)" @back="router.back()" backTo="" showBack />
 
     <div class="flex gap-2.5 p-4 bg-[var(--c-surface)] border-b border-[var(--c-border)]">
@@ -80,10 +94,13 @@ function getImageGridCols(count) {
     </div>
 
     <AppLoading v-if="searching" :label="t('topic.searching')" class="py-4" />
-    <div v-else-if="searchResults.length === 0 && keyword" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-      <p class="text-sm">{{ t('topic.searchEmpty') }}</p>
-    </div>
-    <div v-else class="p-4 flex flex-col gap-4">
+    <AppLoadFailed v-else-if="searchError" @retry="doSearch" />
+    <AppEmpty
+      v-else-if="hasSearched && searchResults.length === 0"
+      category="no-results"
+      :title="t('topic.searchEmpty')"
+    />
+    <div v-else-if="searchResults.length > 0" class="p-4 flex flex-col gap-4">
       <div
         v-for="(item, index) in searchResults"
         :key="item.id"

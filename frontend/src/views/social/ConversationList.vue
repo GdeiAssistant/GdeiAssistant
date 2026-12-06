@@ -5,14 +5,21 @@
       <RouterLink to="/social/search" class="social-text-action text-sm text-[var(--c-primary)]">{{ $t('social.searchAction') }}</RouterLink>
     </div>
     <AppLoading v-if="loading" :label="$t('common.loading')" />
-    <div v-else-if="error" class="text-sm text-[var(--c-text-tertiary)]">
-      {{ $t('common.networkError') }}
-      <button type="button" class="social-text-action text-sm text-[var(--c-primary)]" @click="load(loadEpoch)">{{ $t('common.retry') }}</button>
-    </div>
-    <div v-else-if="!items.length" class="text-sm text-[var(--c-text-tertiary)]">
-      {{ $t('social.chatsEmpty') }}
-      <RouterLink to="/social/search" class="social-text-action text-sm text-[var(--c-primary)]">{{ $t('social.searchAction') }}</RouterLink>
-    </div>
+    <AppEmpty
+      v-else-if="error"
+      category="error"
+      role="alert"
+      :title="$t('common.networkError')"
+      :action-text="$t('common.retry')"
+      @action="load(loadEpoch)"
+    />
+    <AppEmpty
+      v-else-if="!items.length"
+      category="messages"
+      :title="$t('social.chatsEmpty')"
+    >
+      <RouterLink to="/social/search" class="social-text-action mt-2 text-sm text-[var(--c-primary)]">{{ $t('social.searchAction') }}</RouterLink>
+    </AppEmpty>
     <div v-if="items.length" class="social-inbox-list">
       <button v-for="item in items" :key="item.id" type="button" class="social-person-row w-full text-left" :aria-label="`${item.peer?.nickname || $t('social.unknownUser')}${item.unreadCount > 0 ? ' (' + item.unreadCount + ')' : ''}`" @click="router.push(`/social/chat/${item.id}`)">
         <AuthAvatar :url="item.peer?.avatarUrl" :alt="''" :placeholder="item.peer?.nickname?.slice(0, 1) || '?'" img-class="w-12 h-12 shrink-0 rounded-full" />
@@ -27,6 +34,7 @@
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AuthAvatar from '../../components/social/AuthAvatar.vue'
 import { useI18n } from 'vue-i18n'

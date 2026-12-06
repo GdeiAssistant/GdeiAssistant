@@ -155,7 +155,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="community-dating-page community-dating-publish-page min-h-screen bg-[var(--c-bg)] pb-10">
+  <div class="paper-canvas community-dating-page community-dating-publish-page min-h-screen bg-[var(--c-bg)] pb-10">
     <CommunityHeader :title="copy.title" moduleColor="var(--c-dating)" backTo="/dating/home" />
 
     <div class="community-dating-shell w-[90%] mx-auto mt-4 p-6 rounded-xl shadow-sm overflow-hidden animate-[slide-up_0.4s_ease_both]">

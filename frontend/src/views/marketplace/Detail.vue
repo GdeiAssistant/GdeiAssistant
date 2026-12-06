@@ -12,7 +12,6 @@ import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AuthAvatar from '@/components/social/AuthAvatar.vue'
 import { maskContactHandle, maskPhone } from '@/utils/mask'
-import { PackageSearch } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -118,7 +117,7 @@ onMounted(loadDetail)
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--c-bg)] pb-5">
+  <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-5">
     <!-- 统一顶部导航栏 -->
     <CommunityHeader :title="t('marketplace.detail.title')" moduleColor="var(--c-ershou)" :showBack="true" @back="router.back()" backTo="" />
 
@@ -208,17 +207,14 @@ onMounted(loadDetail)
     <div v-else class="marketplace-detail-state-shell px-4 pt-4">
       <div class="marketplace-detail-state-card">
         <AppEmpty
+          :category="errorMessage ? 'error' : 'life'"
           :title="t('marketplace.detail.loadFailedOrMissing')"
           :description="errorMessage || t('marketplace.detail.loadFailed')"
           :action-text="t('common.back')"
           accent="var(--c-ershou)"
           action-variant="primary"
           @action="router.back()"
-        >
-          <template #icon>
-            <PackageSearch class="marketplace-detail-state-icon" aria-hidden="true" />
-          </template>
-        </AppEmpty>
+        />
       </div>
     </div>
 

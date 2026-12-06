@@ -1,4 +1,5 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getDatingPickMyReceived, getDatingPickMySent, getDatingProfileMy, postDatingPickById, postDatingProfileByIdState } from "../../api/datingEndpoints.js"
@@ -6,7 +7,6 @@ import { getDatingPickMyReceived, getDatingPickMySent, getDatingProfileMy, postD
 import { computed, ref, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Sparkles } from 'lucide-vue-next'
 
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { getDatingCenterCopy } from './datingContent'
@@ -204,7 +204,7 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="community-dating-page min-h-screen bg-[var(--c-bg)] pb-6">
+  <div class="paper-canvas community-dating-page min-h-screen bg-[var(--c-bg)] pb-6">
     <CommunityHeader :title="copy.title" moduleColor="var(--c-dating)" backTo="/dating/home" />
 
     <!-- Tabs -->
@@ -225,12 +225,7 @@ watch(() => route.fullPath, () => {
     <div v-if="activeTab === 0" class="p-4">
       <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="py-4" />
       <AppLoadFailed v-else-if="loadFailed && receivedList.length === 0" @retry="loadData" />
-      <div v-else-if="receivedList.length === 0" class="dating-empty-state">
-        <div class="dating-empty-state__icon">
-          <Sparkles class="size-7" />
-        </div>
-        <div class="text-sm">{{ copy.emptyReceived }}</div>
-      </div>
+      <AppEmpty v-else-if="receivedList.length === 0" category="community" :title="copy.emptyReceived" />
       <div v-else class="flex flex-col gap-3">
         <div
           v-for="(item, index) in receivedList"
@@ -260,12 +255,7 @@ watch(() => route.fullPath, () => {
     <div v-if="activeTab === 1" class="p-4">
       <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="py-4" />
       <AppLoadFailed v-else-if="loadFailed && sentList.length === 0" @retry="loadData" />
-      <div v-else-if="sentList.length === 0" class="dating-empty-state">
-        <div class="dating-empty-state__icon">
-          <Sparkles class="size-7" />
-        </div>
-        <div class="text-sm">{{ copy.emptySent }}</div>
-      </div>
+      <AppEmpty v-else-if="sentList.length === 0" category="community" :title="copy.emptySent" />
       <div v-else class="flex flex-col gap-3">
         <div
           v-for="(item, index) in sentList"
@@ -298,12 +288,7 @@ watch(() => route.fullPath, () => {
     <div v-if="activeTab === 2" class="p-4">
       <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="py-4" />
       <AppLoadFailed v-else-if="loadFailed && postsList.length === 0" @retry="loadData" />
-      <div v-else-if="postsList.length === 0" class="dating-empty-state">
-        <div class="dating-empty-state__icon">
-          <Sparkles class="size-7" />
-        </div>
-        <div class="text-sm">{{ copy.emptyPosts }}</div>
-      </div>
+      <AppEmpty v-else-if="postsList.length === 0" category="community" :title="copy.emptyPosts" />
       <div v-else class="flex flex-col gap-3">
         <div
           v-for="(item, index) in postsList"

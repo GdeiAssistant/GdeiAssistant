@@ -81,7 +81,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="community-stream-page community-stream-page--photograph min-h-screen bg-[var(--c-bg)]" :style="{ '--module-color': 'var(--c-photograph)' }">
+  <div class="paper-canvas community-stream-page community-stream-page--photograph min-h-screen bg-[var(--c-bg)]" :style="{ '--module-color': 'var(--c-photograph)' }">
     <CommunityHeader :title="t('feature.photograph.name')" moduleColor="var(--c-photograph)" backTo="/" />
 
     <!-- Scrollable container -->
@@ -177,17 +177,14 @@ onMounted(() => {
 
       <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-photograph-empty-shell">
         <AppEmpty
+          category="community"
           :title="copy.empty"
           :description="t('feature.photograph.description')"
           :action-text="copy.publishAction"
           accent="var(--c-photograph)"
           action-variant="primary"
           @action="router.push('/photograph/publish')"
-        >
-          <template #icon>
-            <span class="community-photograph-empty-icon" aria-hidden="true">◌</span>
-          </template>
-        </AppEmpty>
+        />
       </div>
 
       <!-- Loading -->

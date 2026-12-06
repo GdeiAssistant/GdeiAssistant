@@ -214,7 +214,7 @@ onMounted(async () => {
 
 <style scoped>
 .avatar-edit-page {
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .avatar-edit-back,

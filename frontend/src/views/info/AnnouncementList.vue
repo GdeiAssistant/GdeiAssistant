@@ -18,7 +18,7 @@
         <p class="mt-1.5 text-callout text-[var(--c-text-2)] line-clamp-2">{{ item.content }}</p>
       </div>
 
-      <div v-if="!list.length" class="py-16 text-center text-sm text-[var(--c-text-3)]">{{ t('info.noNotice') }}</div>
+      <AppEmpty v-if="!list.length" category="messages" :title="t('info.noNotice')" />
 
       <button
         v-if="hasMore"
@@ -34,6 +34,7 @@
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getInformationAnnouncementPage } from "../../api/informationEndpoints.js"

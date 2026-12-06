@@ -1,4 +1,5 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
 import { ChevronDown, ChevronLeft } from 'lucide-vue-next'
@@ -427,15 +428,7 @@ onMounted(() => {
             style="grid-column: 2 / -1; grid-row: 2 / -1;"
             aria-live="polite"
           >
-            <svg class="shrink-0" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: var(--c-border)">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-              <path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>
-              <path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path>
-            </svg>
-            <p class="schedule-empty__text">{{ t('schedule.empty') }}</p>
+            <AppEmpty category="study" :title="t('schedule.empty')" />
           </div>
 
           <!-- Course blocks -->
@@ -495,6 +488,9 @@ onMounted(() => {
             </button>
           </li>
         </ol>
+        <div v-else-if="showEmptyState" class="schedule-mobile-week-empty" aria-live="polite">
+          <AppEmpty category="study" :title="t('schedule.empty')" />
+        </div>
         <p v-else class="schedule-mobile-empty">{{ t('schedule.noClassesDay') }}</p>
       </div>
     </template>

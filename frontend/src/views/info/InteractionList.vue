@@ -2,9 +2,16 @@
   <div class="space-y-3">
     <AppLoading v-if="loading" class="py-12" />
 
-    <div v-else-if="loadError" role="alert" class="p-4">{{ t('common.networkError') }}<button type="button" @click="reload">{{ t('common.retry') }}</button></div>
+    <AppEmpty
+      v-else-if="loadError"
+      category="error"
+      role="alert"
+      :title="t('common.networkError')"
+      :action-text="t('common.retry')"
+      @action="reload"
+    />
     <template v-else>
-      <div v-if="!items.length" class="py-16 text-center text-sm text-[var(--c-text-3)]">{{ t('info.noInteraction') }}</div>
+      <AppEmpty v-if="!items.length" category="messages" :title="t('info.noInteraction')" />
 
       <button
         v-for="item in items"
@@ -51,6 +58,7 @@
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { postInformationMessageByIdRead } from "../../api/informationEndpoints.js"
 

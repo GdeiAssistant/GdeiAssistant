@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { getGrade, updateGradeCache } from '@/api/grade'
 import { useToast } from '@/composables/useToast'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
@@ -249,12 +250,7 @@ onMounted(() => {
     </template>
 
     <!-- Empty state (not loading, no data) -->
-    <div v-else class="flex flex-col items-center justify-center py-24 text-[var(--c-text-3)]">
-      <svg class="w-16 h-16 mb-4 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-      <p class="text-sm">{{ t('gradePage.empty') }}</p>
-    </div>
+    <AppEmpty v-else category="study" :title="t('gradePage.empty')" />
 
     <!-- Action Sheet (bottom drawer) -->
     <Teleport to="body">

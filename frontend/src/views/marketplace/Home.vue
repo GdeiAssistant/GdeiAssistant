@@ -86,7 +86,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="bg-[var(--c-bg)] min-h-screen pb-5">
+  <div class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-5">
     <!-- 统一顶部导航栏 -->
     <CommunityHeader :title="t('marketplace.title')" moduleColor="var(--c-ershou)" />
 

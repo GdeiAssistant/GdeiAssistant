@@ -2,10 +2,14 @@
   <div class="social-page space-y-3">
     <h1 class="text-lg font-semibold">{{ title }}</h1>
     <AppLoading v-if="loading" :label="$t('common.loading')" />
-    <div v-else-if="error" class="text-sm text-[var(--c-text-tertiary)]">
-      {{ $t('common.networkError') }}
-      <button type="button" class="social-text-action text-sm text-[var(--c-primary)]" @click="load()">{{ $t('common.retry') }}</button>
-    </div>
+    <AppEmpty
+      v-else-if="error"
+      category="error"
+      role="alert"
+      :title="$t('common.networkError')"
+      :action-text="$t('common.retry')"
+      @action="load()"
+    />
     <button
       v-for="user in items"
       :key="user.id"
@@ -19,12 +23,13 @@
       <div v-if="user.introduction" class="text-xs text-[var(--c-text-tertiary)] mt-1">{{ user.introduction }}</div>
       </div>
     </button>
-    <div v-if="!loading && !error && !items.length" class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.relationshipsEmpty') }}</div>
+    <AppEmpty v-if="!loading && !error && !items.length" category="community" :title="$t('social.relationshipsEmpty')" />
     <button v-if="hasMore" type="button" :disabled="loading" class="social-text-action text-sm text-[var(--c-primary)]" @click="loadMore">{{ $t('social.loadMore') }}</button>
   </div>
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AuthAvatar from '../../components/social/AuthAvatar.vue'
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'

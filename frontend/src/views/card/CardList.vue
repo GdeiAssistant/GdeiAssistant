@@ -7,6 +7,7 @@ import { queryCardRecord } from '@/api/card'
 import { useToast } from '@/composables/useToast'
 import { formatCardAmount } from './cardContent'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 
 const router = useRouter()
@@ -115,9 +116,7 @@ onMounted(() => {
 
         <!-- Empty state -->
         <AppLoadFailed v-if="loadFailed" @retry="fetchList" />
-        <div v-else-if="!loading && list.length === 0" class="text-center py-12 text-sm text-[var(--c-text-3)]">
-          {{ t('card.list.empty') }}
-        </div>
+        <AppEmpty v-else-if="!loading && list.length === 0" category="life" :title="t('card.list.empty')" />
 
         <!-- Transaction ledger -->
         <div v-if="list.length > 0" class="ui-panel bg-[var(--c-surface)] border border-[var(--c-border)]">

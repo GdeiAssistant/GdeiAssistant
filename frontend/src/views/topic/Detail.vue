@@ -1,4 +1,5 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
@@ -63,7 +64,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--c-bg)]">
+  <div class="paper-canvas min-h-screen bg-[var(--c-bg)]">
     <CommunityHeader :title="t('topic.detail.title')" moduleColor="var(--c-topic)" @back="router.back()" backTo="" />
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-4" />
@@ -104,8 +105,6 @@ onMounted(async () => {
     </div>
 
     <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />
-    <div v-else class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-      <p class="text-sm">{{ t('topic.detail.notFound') }}</p>
-    </div>
+    <AppEmpty v-else category="no-results" class="mt-4" :title="t('topic.detail.notFound')" />
   </div>
 </template>

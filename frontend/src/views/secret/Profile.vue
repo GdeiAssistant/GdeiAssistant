@@ -62,7 +62,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-secret)">
+  <div class="paper-canvas min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-secret)">
     <CommunityHeader :title="t('secret.profile.title')" moduleColor="var(--c-secret)" backTo="/secret/home" />
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
@@ -83,19 +83,14 @@ onMounted(() => {
       </div>
       <div v-if="secretList.length === 0" class="community-secret-profile-empty-shell">
         <AppEmpty
+          category="community"
           :title="t('secret.profile.empty')"
           :description="t('feature.secret.description')"
           :action-text="t('secret.publishAction')"
           accent="var(--c-secret)"
           action-variant="primary"
           @action="router.push('/secret/publish')"
-        >
-          <template #icon>
-            <span class="community-secret-profile-empty-icon" aria-hidden="true">✦</span>
-          </template>
-
-
-        </AppEmpty>
+        />
       </div>
 
       <div v-if="secretList.length > 0 && hasMore" class="flex justify-center py-3">

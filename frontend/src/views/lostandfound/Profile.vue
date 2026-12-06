@@ -97,6 +97,7 @@ async function loadItems(append = false) {
   try {
     const res = await getLostFoundProfile({ params: { start: append ? nextStart : 0 } })
     if (generation !== pageGeneration) return
+    if (res && res.success === false) throw new Error(res.message || 'load failed')
     const data = res?.data || {}
     if (data.hasMore === true && (!Number.isInteger(data.nextStart) || data.nextStart <= (append ? nextStart : 0))) throw new Error("Invalid pagination cursor")
     const lost = Array.isArray(data.lost) ? data.lost.map(mapItem) : []
@@ -157,7 +158,7 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
+  <div class="paper-canvas community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
     <CommunityHeader :title="t('lostandfound.profile.title')" moduleColor="var(--c-lostandfound)" backTo="/lostandfound/home" />
 
     <!-- Profile Header -->
@@ -209,17 +210,15 @@ watch(() => route.fullPath, () => {
           <template v-else>
             <div v-if="lostList.length === 0" class="community-lostandfound-profile-empty-shell">
               <AppEmpty
-                :title="t('lostandfound.profile.empty.lost')"
-                :description="t('feature.lostandfound.description')"
+                :category="loadError ? 'error' : 'life'"
+                :role="loadError ? 'alert' : undefined"
+                :title="loadError ? t('common.loadFailed') : t('lostandfound.profile.empty.lost')"
+                :description="loadError ? t('common.loadFailedHint') : t('feature.lostandfound.description')"
                 :action-text="loadError ? t('common.retry') : t('lostandfound.publish.title')"
                 accent="var(--c-lostandfound)"
                 action-variant="primary"
                 @action="loadError ? loadItems() : router.push('/lostandfound/publish')"
-              >
-                <template #icon>
-                  <span class="community-lostandfound-profile-empty-icon" aria-hidden="true">⌕</span>
-                </template>
-              </AppEmpty>
+              />
             </div>
             <div v-for="item in lostList" :key="item.id" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm transition-transform duration-[0.12s] active:scale-[0.98] mb-2">
               <div class="relative pl-[75px] p-2 min-h-[60px] border-b border-[var(--c-border)] cursor-pointer" @click="goDetail(item.id)">
@@ -245,17 +244,15 @@ watch(() => route.fullPath, () => {
           <template v-else>
             <div v-if="foundList.length === 0" class="community-lostandfound-profile-empty-shell">
               <AppEmpty
-                :title="t('lostandfound.profile.empty.found')"
-                :description="t('feature.lostandfound.description')"
+                :category="loadError ? 'error' : 'life'"
+                :role="loadError ? 'alert' : undefined"
+                :title="loadError ? t('common.loadFailed') : t('lostandfound.profile.empty.found')"
+                :description="loadError ? t('common.loadFailedHint') : t('feature.lostandfound.description')"
                 :action-text="loadError ? t('common.retry') : t('lostandfound.publish.title')"
                 accent="var(--c-lostandfound)"
                 action-variant="primary"
                 @action="loadError ? loadItems() : router.push('/lostandfound/publish')"
-              >
-                <template #icon>
-                  <span class="community-lostandfound-profile-empty-icon" aria-hidden="true">◎</span>
-                </template>
-              </AppEmpty>
+              />
             </div>
             <div v-for="item in foundList" :key="item.id" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm transition-transform duration-[0.12s] active:scale-[0.98] mb-2">
               <div class="relative pl-[75px] p-2 min-h-[60px] border-b border-[var(--c-border)] cursor-pointer" @click="goDetail(item.id)">
@@ -281,16 +278,15 @@ watch(() => route.fullPath, () => {
           <template v-else>
             <div v-if="didFoundList.length === 0" class="community-lostandfound-profile-empty-shell">
               <AppEmpty
-                :title="t('lostandfound.profile.empty.didFound')"
-                :description="t('feature.lostandfound.description')"
-                :action-text="t('lostandfound.profile.tab.lost')"
+                :category="loadError ? 'error' : 'life'"
+                :role="loadError ? 'alert' : undefined"
+                :title="loadError ? t('common.loadFailed') : t('lostandfound.profile.empty.didFound')"
+                :description="loadError ? t('common.loadFailedHint') : t('feature.lostandfound.description')"
+                :action-text="loadError ? t('common.retry') : t('lostandfound.profile.tab.lost')"
                 accent="var(--c-lostandfound)"
-                @action="switchStat('lost')"
-              >
-                <template #icon>
-                  <span class="community-lostandfound-profile-empty-icon" aria-hidden="true">✓</span>
-                </template>
-              </AppEmpty>
+                :action-variant="loadError ? 'primary' : 'secondary'"
+                @action="loadError ? loadItems() : switchStat('lost')"
+              />
             </div>
             <div v-for="item in didFoundList" :key="item.id" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm transition-transform duration-[0.12s] active:scale-[0.98] mb-2">
               <div class="relative pl-[75px] p-2 min-h-[60px] border-b border-[var(--c-border)]">

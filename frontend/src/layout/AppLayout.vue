@@ -119,7 +119,9 @@ onUnmounted(() => {
   --rail-width: 232px;
   position: relative;
   min-height: 100vh;
-  background: var(--c-bg);
+  background-color: var(--c-bg);
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
 }
 
 .campus-main {

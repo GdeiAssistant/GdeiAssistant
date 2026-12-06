@@ -1,12 +1,13 @@
 <script setup>
 import { getExpressKeywordPage, postExpressByIdLike } from "../../api/expressEndpoints.js"
 
-import { Heart, Star, MessageCircle, Search as SearchIcon } from 'lucide-vue-next'
+import { Heart, Star, MessageCircle } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import { createCommunityPullMessages } from '../community/communityContent'
@@ -106,7 +107,7 @@ watch(
 </script>
 
 <template>
-  <div class="community-express-page min-h-screen bg-[var(--c-bg)]">
+  <div class="paper-canvas community-express-page min-h-screen bg-[var(--c-bg)]">
     <CommunityHeader :title="t('express.searchTitle')" moduleColor="var(--c-express)" backTo="/express/home" />
 
     <!-- 搜索栏 -->
@@ -185,10 +186,11 @@ watch(
 
       <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
 
-      <div v-if="!error && !loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-        <SearchIcon class="mb-3" :size="40" :stroke-width="1.5" aria-hidden="true" />
-        <p class="text-sm">{{ keyword ? t('express.searchEmpty') : t('express.searchPrompt') }}</p>
-      </div>
+      <AppEmpty
+        v-if="!error && !loading && !refreshing && list.length === 0"
+        :category="keyword ? 'no-results' : 'community'"
+        :title="keyword ? t('express.searchEmpty') : t('express.searchPrompt')"
+      />
 
       <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
         <i class="w-5 h-5 border-2 border-[var(--c-border)] express-spinner-accent rounded-full animate-spin"></i>

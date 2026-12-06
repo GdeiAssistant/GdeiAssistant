@@ -1,4 +1,5 @@
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
@@ -227,9 +228,7 @@ const isEmpty = computed(() => !loading.value && spareList.value.length === 0)
             </div>
           </div>
 
-          <div v-if="isEmpty" class="text-center py-16 text-sm text-[var(--c-text-secondary)]">
-            {{ t('spare.empty') }}
-          </div>
+          <AppEmpty v-if="isEmpty" category="no-results" :title="t('spare.empty')" />
         </template>
       </div>
     </template>

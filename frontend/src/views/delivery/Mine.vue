@@ -119,7 +119,7 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="community-delivery-page min-h-screen bg-[var(--c-bg)] pb-16" style="--module-color: var(--c-delivery)">
+  <div class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)] pb-16" style="--module-color: var(--c-delivery)">
     <CommunityHeader :title="t('delivery.mine.title')" moduleColor="var(--c-delivery)" backTo="/" />
 
     <!-- Tabs -->
@@ -148,19 +148,14 @@ watch(() => route.fullPath, () => {
       <AppLoadFailed v-else-if="loadFailed && publishedList.length === 0" @retry="loadData" />
       <div v-else-if="publishedList.length === 0" class="community-delivery-empty-shell">
         <AppEmpty
+          category="life"
           :title="t('delivery.mine.emptyPublished')"
           :description="t('feature.delivery.description')"
           :action-text="t('delivery.publish.title')"
           accent="var(--c-delivery)"
           action-variant="primary"
           @action="router.push('/delivery/publish')"
-        >
-          <template #icon>
-            <span class="community-delivery-empty-icon" aria-hidden="true">↗</span>
-          </template>
-
-
-        </AppEmpty>
+        />
       </div>
       <div v-else class="flex flex-col gap-4">
         <div
@@ -206,18 +201,13 @@ watch(() => route.fullPath, () => {
       <AppLoadFailed v-else-if="loadFailed && acceptedList.length === 0" @retry="loadData" />
       <div v-else-if="acceptedList.length === 0" class="community-delivery-empty-shell">
         <AppEmpty
+          category="life"
           :title="t('delivery.mine.emptyAccepted')"
           :description="t('feature.delivery.description')"
           :action-text="t('tab.home')"
           accent="var(--c-delivery)"
           @action="router.push('/delivery/home')"
-        >
-          <template #icon>
-            <span class="community-delivery-empty-icon" aria-hidden="true">◎</span>
-          </template>
-
-
-        </AppEmpty>
+        />
       </div>
       <div v-else class="flex flex-col gap-4">
         <div

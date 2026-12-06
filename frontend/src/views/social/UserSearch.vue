@@ -18,11 +18,15 @@
       </button>
     </div>
     <AppLoading v-if="loading" :label="$t('common.loading')" />
-    <div v-else-if="error" class="text-sm text-[var(--c-text-tertiary)]">
-      {{ $t('common.networkError') }}
-      <button type="button" class="social-text-action text-sm text-[var(--c-primary)]" @click="search()">{{ $t('common.retry') }}</button>
-    </div>
-    <div v-else-if="!items.length" class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.searchEmpty') }}</div>
+    <AppEmpty
+      v-else-if="error"
+      category="error"
+      role="alert"
+      :title="$t('common.networkError')"
+      :action-text="$t('common.retry')"
+      @action="search()"
+    />
+    <AppEmpty v-else-if="!items.length" category="no-results" :title="$t('social.searchEmpty')" />
     <button
       v-for="user in items"
       :key="user.id"
@@ -41,6 +45,7 @@
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AuthAvatar from '../../components/social/AuthAvatar.vue'
 import { ref, onUnmounted } from 'vue'

@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { queryKaoyanScore } from '@/api/graduateExam'
 import { useToast } from '@/composables/useToast'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { GraduationCap, ChevronLeft } from 'lucide-vue-next'
+import { ChevronLeft } from 'lucide-vue-next'
 import AppButton from '@/components/ui/AppButton.vue'
 
 const router = useRouter()
@@ -133,15 +133,12 @@ onMounted(loadScore)
       <AppLoadFailed v-if="!isLoading && loadFailed" @retry="loadScore" />
       <div v-if="!isLoading && !hasData && !loadFailed" class="graduate-empty-shell">
         <AppEmpty
+          category="study"
           :title="t('graduateExam.emptyTitle')"
           :description="t('graduateExam.emptyDescription')"
           :action-text="t('graduateExam.emptyAction')"
           @action="reQuery"
-        >
-          <template #icon>
-            <GraduationCap :size="30" />
-          </template>
-        </AppEmpty>
+        />
       </div>
     </div>
   </div>

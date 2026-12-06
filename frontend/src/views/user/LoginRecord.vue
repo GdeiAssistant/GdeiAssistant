@@ -18,9 +18,7 @@
       <AppLoadFailed v-else-if="loadFailed" @retry="loadRecords" />
 
       <!-- Empty -->
-      <div v-else-if="records.length === 0" class="flex items-center justify-center py-16">
-        <p class="login-record-muted text-sm">{{ t('loginRecord.empty') }}</p>
-      </div>
+      <AppEmpty v-else-if="records.length === 0" category="life" :title="t('loginRecord.empty')" />
 
       <!-- Records -->
       <div v-else class="login-record-card rounded-xl shadow-sm">
@@ -42,6 +40,7 @@
 </template>
 
 <script setup>
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getIpPage020 } from "../../api/ipEndpoints.js"
@@ -117,7 +116,7 @@ onMounted(() => {
 
 <style scoped>
 .login-record-page {
-  background: var(--c-bg);
+  background-color: var(--c-bg);
 }
 
 .login-record-back,

@@ -88,7 +88,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="bg-[var(--c-bg)] min-h-screen pb-16">
+  <div class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-16">
     <CommunityHeader :title="t('topic.publish.title')" moduleColor="var(--c-topic)" @back="router.back()" backTo="">
       <template #right>
         <button

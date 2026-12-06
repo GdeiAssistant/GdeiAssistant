@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useToast } from '../../composables/useToast'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
@@ -82,7 +83,7 @@ watch(
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--c-bg)] pb-5">
+  <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-5">
     <CommunityHeader :title="t('marketplace.searchTitle')" moduleColor="var(--c-ershou)" :showBack="true" @back="router.back()" backTo="" />
 
     <!-- 搜索栏 -->
@@ -134,10 +135,11 @@ watch(
       <!-- 空状态 -->
       <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
 
-      <div v-if="!error && !loading && !refreshing && list.length === 0" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-        <div class="text-3xl mb-3">?</div>
-        <p class="text-sm">{{ t('marketplace.searchEmpty') }}</p>
-      </div>
+      <AppEmpty
+        v-if="!error && !loading && !refreshing && list.length === 0"
+        category="no-results"
+        :title="t('marketplace.searchEmpty')"
+      />
 
       <!-- 上拉加载更多 -->
       <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
@@ -150,9 +152,7 @@ watch(
     </div>
 
     <!-- 未输入关键词提示 -->
-    <div v-if="!keyword" class="ui-empty-state flex flex-col items-center py-16 text-[var(--c-text-3)]">
-      <p class="text-sm">{{ t('marketplace.searchPrompt') }}</p>
-    </div>
+    <AppEmpty v-if="!keyword" category="life" :title="t('marketplace.searchPrompt')" />
   </div>
 </template>
 

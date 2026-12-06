@@ -6,6 +6,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { searchBooks } from '@/api/collection'
 import { useToast } from '@/composables/useToast'
+import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 
 const router = useRouter()
@@ -127,9 +128,7 @@ onMounted(() => {
 
         <AppLoadFailed v-if="!loading && loadFailed" @retry="fetchList" />
 
-        <div v-if="showNoResult" class="flex items-center justify-center min-h-[120px] py-10 text-sm text-[var(--c-text-3)]">
-          {{ t('libraryPage.list.empty') }}
-        </div>
+        <AppEmpty v-if="showNoResult" category="no-results" :title="t('libraryPage.list.empty')" />
       </div>
     </template>
   </div>

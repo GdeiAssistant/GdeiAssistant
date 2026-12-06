@@ -53,15 +53,6 @@ async function handleSubmit() {
           统一承载内容举报处置、用户反馈回复、全站公告发布与管理员操作审计。
         </p>
       </div>
-
-      <svg class="admin-visual__grid" viewBox="0 0 400 400" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <pattern id="admin-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-width="1" />
-          </pattern>
-        </defs>
-        <rect width="400" height="400" fill="url(#admin-grid)" />
-      </svg>
     </section>
 
     <section class="admin-panel" aria-labelledby="admin-login-title">
@@ -186,15 +177,6 @@ async function handleSubmit() {
   color: var(--c-on-band-muted);
   line-height: 1.7;
   text-wrap: balance;
-}
-
-.admin-visual__grid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: rgb(255 255 255 / 8%);
-  pointer-events: none;
 }
 
 .admin-panel {

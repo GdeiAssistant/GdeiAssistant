@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { getNewsSourceLabel, getNewsAttachmentTitle } from './newsContent'
+import {
+  NEWS_TABS,
+  getNewsAttachmentTitle,
+  getNewsSourceLabel,
+} from './newsContent'
 
 describe('news localized content', () => {
   const messages = {
@@ -21,5 +25,9 @@ describe('news localized content', () => {
 
   it('falls back to translated attachment title', () => {
     expect(getNewsAttachmentTitle('：', t)).toBe('Open Attachment')
+  })
+
+  it('exposes the four news category tabs in order', () => {
+    expect(NEWS_TABS.map((tab) => tab.type)).toEqual([1, 2, 3, 4])
   })
 })

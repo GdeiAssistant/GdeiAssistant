@@ -21,3 +21,13 @@ export function resolveRouteTitle(route, t) {
   }
   return route.meta?.title || route.name?.toString() || ''
 }
+
+export function isSidebarItemActive(route, itemPath) {
+  if (!route || !itemPath) return false
+  const explicitActive = route.meta?.sidebarActive
+  if (explicitActive) {
+    return explicitActive === itemPath
+  }
+  const routePath = route.path || ''
+  return routePath === itemPath || routePath.startsWith(itemPath + '/')
+}

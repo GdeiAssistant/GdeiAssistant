@@ -97,4 +97,80 @@ test.describe('mock 模式 UI smoke', () => {
     await page.getByRole('button', { name: '确定' }).click()
     await expect(page.getByText('请至少选择一张图片')).not.toBeVisible()
   })
+
+  test('独立功能页在 1440px 显示桌面侧栏且在 390px 隐藏侧栏', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await loginAsMockUser(page)
+
+    await page.goto('/grade')
+    await expect(page).toHaveURL(/\/grade$/)
+    await expect(page.getByText('高等数学')).toBeVisible()
+
+    const sidebar = page.locator('.campus-sidebar')
+    await expect(sidebar).toHaveCount(1)
+    await expect(sidebar).toBeVisible()
+    await expect(sidebar.locator('.campus-sidebar__item--active')).toHaveCount(0)
+    await expect(sidebar.locator('.campus-sidebar__badge')).toBeVisible()
+
+    const sidebarBox = await sidebar.boundingBox()
+    const subpageBarBox = await page.locator('.subpage-bar').boundingBox()
+    expect(sidebarBox.width).toBeGreaterThanOrEqual(220)
+    expect(subpageBarBox.x).toBeGreaterThanOrEqual(sidebarBox.width - 1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(sidebar).toHaveCount(0)
+    const mobileBarBox = await page.locator('.subpage-bar').boundingBox()
+    expect(mobileBarBox.x).toBe(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+
+  test('社区详情页在 1440px 将底部操作栏收进内容列而不覆盖侧栏', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await loginAsMockUser(page)
+
+    await page.goto('/express/detail/401')
+    await expect(page).toHaveURL(/\/express\/detail\/401$/)
+
+    const sidebar = page.locator('.campus-sidebar')
+    const commentBar = page.locator('.express-detail-commentbar')
+    await expect(sidebar).toBeVisible()
+    await expect(commentBar).toBeVisible()
+
+    const sidebarBox = await sidebar.boundingBox()
+    const commentBarBox = await commentBar.boundingBox()
+    expect(commentBarBox.x).toBeGreaterThanOrEqual(sidebarBox.x + sidebarBox.width)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+
+  test('校园新闻页在 1440px 显示顶部标签栏与消息侧栏高亮，在 390px 保留底部标签栏', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await loginAsMockUser(page)
+
+    await page.goto('/news')
+    await expect(page).toHaveURL(/\/news$/)
+
+    const sidebar = page.locator('.campus-sidebar')
+    await expect(sidebar).toBeVisible()
+    await expect(sidebar.locator('.campus-sidebar__item--active')).toContainText('消息')
+
+    const headerBox = await page.locator('.subpage-bar').boundingBox()
+    const tabsLocator = page.locator('.news-tabs')
+    const scrollLocator = page.locator('.news-page__scroll')
+    const desktopTabsBox = await tabsLocator.boundingBox()
+    const desktopScrollBox = await scrollLocator.boundingBox()
+
+    await expect(tabsLocator.locator('img')).toHaveCount(0)
+    await expect(tabsLocator.locator('button[role="tab"]')).toHaveCount(4)
+    expect(desktopTabsBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1)
+    expect(desktopTabsBox.y + desktopTabsBox.height).toBeLessThanOrEqual(desktopScrollBox.y + 1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(sidebar).toBeHidden()
+    const mobileTabsBox = await tabsLocator.boundingBox()
+    const mobileScrollBox = await scrollLocator.boundingBox()
+    expect(mobileTabsBox.y).toBeGreaterThanOrEqual(mobileScrollBox.y + mobileScrollBox.height - 1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
 })

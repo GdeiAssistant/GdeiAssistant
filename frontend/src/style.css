@@ -271,7 +271,7 @@ body {
 .paper-canvas,
 .subpage,
 .community-page,
-.community-route-shell {
+.desktop-route-shell {
   background-image: var(--paper-noise);
   background-repeat: repeat;
 }
@@ -578,6 +578,11 @@ select {
 }
 
 @media (min-width: 1024px) {
+  .desktop-route-shell .subpage-bar {
+    height: 64px;
+    padding: 0 32px;
+  }
+
   .subpage > :not(.subpage-bar):not(.fixed) {
     max-width: 960px;
     margin-left: auto;

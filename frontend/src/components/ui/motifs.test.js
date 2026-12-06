@@ -21,6 +21,15 @@ const repoRoot = resolve(here, '../../../..')
 const designIllustrationsDir = resolve(repoRoot, 'design/illustrations')
 const webIllustrationsDir = resolve(repoRoot, 'frontend/src/assets/illustrations')
 
+// The scope attribute Vue stamped on a mounted component's root element.
+function scopeIdOf(component, props) {
+  const wrapper = mount(component, { props })
+  const id = wrapper.element.getAttributeNames().find((name) => name.startsWith('data-v-'))
+  wrapper.unmount()
+  if (!id) throw new Error('component is not scoped')
+  return id
+}
+
 function compileSfcStyles(filename, scopeId) {
   const source = readFileSync(resolve(here, filename), 'utf8')
   const { descriptor } = parseSfc(source, { filename })
@@ -108,12 +117,18 @@ describe('AppMotif', () => {
   })
 
   it('validates motif names strictly', () => {
-    const validator = AppMotif.props.name.validator
-    for (const name of MOTIF_NAMES) {
-      expect(validator(name)).toBe(true)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      for (const name of MOTIF_NAMES) mount(AppMotif, { props: { name } })
+      expect(warn).not.toHaveBeenCalled()
+      for (const name of ['unknown-motif', '']) {
+        warn.mockClear()
+        mount(AppMotif, { props: { name } })
+        expect(warn.mock.calls.some((c) => String(c[0]).includes('Invalid prop'))).toBe(true)
+      }
+    } finally {
+      warn.mockRestore()
     }
-    expect(validator('unknown-motif')).toBe(false)
-    expect(validator('')).toBe(false)
   })
 })
 
@@ -223,7 +238,7 @@ describe('SeasonalAccent', () => {
   })
 
   it('scopes the dark-theme opacity rule to .seasonal-accent and never targets [data-theme="dark"] alone', () => {
-    const scopeId = SeasonalAccent.__scopeId || 'data-v-seasonal-test'
+    const scopeId = scopeIdOf(SeasonalAccent, { now: '2026-03-01' })
     const compiledCss = compileSfcStyles('SeasonalAccent.vue', scopeId)
 
     expect(compiledCss).not.toMatch(/(?:^|[},])\s*\[data-theme="dark"\]\s*\{/)
@@ -266,7 +281,7 @@ describe('LoginSkyline', () => {
   })
 
   it('applies light and dark skyline palettes directly to .login-skyline under data-theme="dark"', () => {
-    const scopeId = LoginSkyline.__scopeId || 'data-v-skyline-test'
+    const scopeId = scopeIdOf(LoginSkyline)
     const compiledCss = compileSfcStyles('LoginSkyline.vue', scopeId)
 
     expect(compiledCss).not.toMatch(/(?:^|[},])\s*\[data-theme="dark"\]\s*\{/)

@@ -32,6 +32,9 @@ function handleLike(item) {
 function doSearch() {
   const trimmedKeyword = keyword.value && keyword.value.trim()
   if (!trimmedKeyword) {
+    hasSearched.value = false
+    searchError.value = false
+    searchResults.value = []
     showErrorTopTips(t('topic.searchRequired'))
     return
   }

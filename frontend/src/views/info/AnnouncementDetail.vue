@@ -47,14 +47,22 @@ async function loadAnnouncement() {
     }
     if (res?.success && res.data) {
       item.value = res.data
-      const receipt = await request.post(`/information/announcement/${route.params.id}/read`)
-      if (!receipt?.success) throw new Error()
-      await refreshMessageUnread()
     }
   } catch (_) {
     loadError.value = true
   } finally {
     loading.value = false
+  }
+  if (item.value) markRead()
+}
+
+// A failed read receipt only leaves the unread badge as it was; the announcement stays visible.
+async function markRead() {
+  try {
+    const receipt = await request.post(`/information/announcement/${route.params.id}/read`)
+    if (receipt?.success) await refreshMessageUnread()
+  } catch (_) {
+    // ignore
   }
 }
 

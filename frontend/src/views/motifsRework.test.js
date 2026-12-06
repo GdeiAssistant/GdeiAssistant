@@ -173,6 +173,12 @@ describe('topic/Search.vue pre-submit, empty, and error states', () => {
 
     expect(wrapper.find('[data-category="error"]').exists()).toBe(false)
     expect(wrapper.find('[data-category="no-results"]').exists()).toBe(true)
+
+    await wrapper.find('input[type="text"]').setValue('  ')
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-category="no-results"]').exists()).toBe(false)
+    expect(wrapper.find('[data-category="error"]').exists()).toBe(false)
   })
 })
 
@@ -193,6 +199,19 @@ describe('info/AnnouncementDetail.vue error vs not-found states', () => {
 
     expect(wrapper.find('[data-category="error"]').exists()).toBe(false)
     expect(wrapper.find('[data-category="no-results"]').exists()).toBe(true)
+  })
+
+  it('keeps the announcement visible when marking it read fails', async () => {
+    mocks.getInformationAnnouncementById.mockResolvedValueOnce({
+      success: true,
+      data: { title: 'Kapok season notice', content: 'body' },
+    })
+    mocks.requestPost.mockRejectedValueOnce(new Error('read receipt failed'))
+    const wrapper = mount(AnnouncementDetailView)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Kapok season notice')
+    expect(wrapper.find('[data-category="error"]').exists()).toBe(false)
   })
 })
 

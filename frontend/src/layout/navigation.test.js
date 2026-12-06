@@ -203,9 +203,16 @@ describe('legacy feature visibility', () => {
 
   it('migrates an unmigrated stored config and leaves a migrated one alone', () => {
     const stored = JSON.stringify({ book: false })
-    expect(readFeatureVisibilityConfig(memory({ [USER_FEATURES_STORAGE_KEY]: stored }))).toEqual({ collection: true })
+    expect(readFeatureVisibilityConfig(memory({ [USER_FEATURES_STORAGE_KEY]: stored }))).toEqual({ collection: false })
     expect(
       readFeatureVisibilityConfig(memory({ [USER_FEATURES_STORAGE_KEY]: stored, [USER_FEATURES_MIGRATION_KEY]: '1' }))
     ).toEqual({ book: false })
+  })
+
+  it('keeps new-id settings as they are when no legacy id is present', () => {
+    expect(migrateLegacyFeatureConfig({ collection: false, card: false })).toEqual({ collection: false, card: false })
+    const paths = createNavItems(t, migrateLegacyFeatureConfig({ collection: false, card: false })).map((item) => item.path)
+    expect(paths).not.toContain('/library')
+    expect(paths).not.toContain('/card')
   })
 })

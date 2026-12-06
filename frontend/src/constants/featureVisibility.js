@@ -1,6 +1,7 @@
 export const USER_FEATURES_MIGRATION_KEY = 'user_features_migrated_v2'
 
-// Folds the pre-v2 ids (book, cardInfo) into collection/card. Home stores the
+// Folds the pre-v2 ids (book, cardInfo) into collection/card; an entry stays
+// visible if any of its ids that are actually set is not false. Home stores the
 // result once; the sidebar applies the same rule to an unmigrated config so both agree.
 export function migrateLegacyFeatureConfig(config) {
   if (!config || typeof config !== 'object') return config
@@ -10,8 +11,9 @@ export function migrateLegacyFeatureConfig(config) {
     ['card', ['cardInfo', 'card'], 'cardInfo']
   ]
   for (const [target, ids, legacy] of groups) {
-    if (ids.some((k) => k in next)) {
-      next[target] = ids.some((k) => next[k] !== false)
+    const present = ids.filter((k) => k in next)
+    if (present.length > 0) {
+      next[target] = present.some((k) => next[k] !== false)
       delete next[legacy]
     }
   }

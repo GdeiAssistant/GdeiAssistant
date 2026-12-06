@@ -37,6 +37,7 @@ import {
 import ReportsSplitPanel from '../components/ReportsSplitPanel.vue'
 import FeedbackSplitPanel from '../components/FeedbackSplitPanel.vue'
 import { actionLabel, auditNote, moduleLabel, roleLabel, sanctionLabel } from '../utils/labels'
+import { initAdminTheme, readAdminTheme, toggleAdminTheme } from '../utils/theme'
 
 const router = useRouter()
 const activeTab = ref('dashboard')
@@ -64,18 +65,8 @@ const sanctionForm = ref({ username: '', sanctionType: 'BAN', reason: '' })
 const replyDrafts = ref({})
 const reportActions = ref({})
 
-// 与主站四端一致的主题色与亮暗模式
-const THEME_KEY = 'gdei_admin_theme'
-const ACCENT_KEY = 'gdei_admin_accent'
-const theme = ref(localStorage.getItem(THEME_KEY) || 'light')
-const accent = ref(localStorage.getItem(ACCENT_KEY) || 'banyan')
-
-const accents = [
-  { id: 'banyan', label: '榕荫绿', hex: '#0E7C61' },
-  { id: 'kapok', label: '木棉红', hex: '#B54B24' },
-  { id: 'haizhu', label: '海珠蓝', hex: '#1D4ED8' },
-  { id: 'bauhinia', label: '紫荆紫', hex: '#6D28D9' }
-]
+// 与主站一致的亮暗模式
+const theme = ref(readAdminTheme())
 
 const tabs = [
   { id: 'dashboard', label: '运营概览', icon: LayoutDashboard },
@@ -99,21 +90,8 @@ let refreshSeq = 0
 let identityLoading = false
 let tabLoading = false
 
-function applyThemeAttrs() {
-  document.documentElement.setAttribute('data-theme', theme.value)
-  document.documentElement.setAttribute('data-accent', accent.value)
-}
-
 function toggleTheme() {
-  theme.value = theme.value === 'light' ? 'dark' : 'light'
-  localStorage.setItem(THEME_KEY, theme.value)
-  applyThemeAttrs()
-}
-
-function selectAccent(id) {
-  accent.value = id
-  localStorage.setItem(ACCENT_KEY, id)
-  applyThemeAttrs()
+  theme.value = toggleAdminTheme(theme.value)
 }
 
 function showToast(text, type = 'success') {
@@ -226,7 +204,7 @@ async function loadInitial() {
   identityLoading = true
   loading.value = true
   loadError.value = ''
-  applyThemeAttrs()
+  theme.value = initAdminTheme()
   try {
     const me = await fetchAdminMe()
     profile.value = me.data || { username: '', roles: [] }
@@ -401,19 +379,6 @@ onMounted(loadInitial)
 
       <div class="sidebar__footer">
         <div class="theme-bar">
-          <div class="accent-dots" role="group" aria-label="校园主题色">
-            <button
-              v-for="a in accents"
-              :key="a.id"
-              type="button"
-              class="accent-dot"
-              :class="{ 'accent-dot--active': accent === a.id }"
-              :title="a.label"
-              :aria-label="a.label"
-              :style="{ backgroundColor: a.hex }"
-              @click="selectAccent(a.id)"
-            />
-          </div>
           <button
             type="button"
             class="theme-toggle"
@@ -788,27 +753,8 @@ onMounted(loadInitial)
 .theme-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 0 6px;
-}
-
-.accent-dots {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.accent-dot {
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.accent-dot--active {
-  box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3.5px var(--c-text-1);
 }
 
 .theme-toggle {
@@ -833,15 +779,20 @@ onMounted(loadInitial)
   background: var(--c-surface-sunken);
 }
 
+.user-card__info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .user-card__info strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--c-text-1);
 }
 
 .user-card__info span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--c-text-3);
 }
 
@@ -1020,7 +971,7 @@ onMounted(loadInitial)
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--c-text-2);
 }
 
@@ -1045,7 +996,7 @@ onMounted(loadInitial)
 
 .ledger-row__sub {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--c-text-3);
 }
 
@@ -1054,7 +1005,7 @@ onMounted(loadInitial)
   padding: 8px 12px;
   border-radius: 8px;
   background: var(--c-surface-sunken);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--c-primary-ink);
 }
 
@@ -1114,6 +1065,7 @@ onMounted(loadInitial)
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
   color: var(--c-text-3);
@@ -1142,6 +1094,7 @@ onMounted(loadInitial)
   align-items: center;
   justify-content: center;
   gap: 6px;
+  flex-shrink: 0;
   height: 36px;
   padding: 0 16px;
   border: 0;
@@ -1150,6 +1103,7 @@ onMounted(loadInitial)
   color: var(--c-on-primary);
   font-size: var(--ds-font-callout);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1162,6 +1116,7 @@ onMounted(loadInitial)
   align-items: center;
   justify-content: center;
   gap: 6px;
+  flex-shrink: 0;
   height: 36px;
   padding: 0 14px;
   border: 1px solid var(--c-border);
@@ -1169,6 +1124,7 @@ onMounted(loadInitial)
   background: var(--c-surface);
   color: var(--c-text-2);
   font-size: var(--ds-font-callout);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1202,7 +1158,7 @@ onMounted(loadInitial)
 }
 
 .pager__info {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--c-text-2);
 }
 

@@ -8,6 +8,7 @@ import {
   Package, Search, ShoppingBag, Truck, X
 } from 'lucide-vue-next'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
+import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
@@ -313,6 +314,7 @@ const showAside = computed(() => cardBalance.value !== null || recentNotices.val
     </header>
 
     <section class="home-today" :aria-busy="todayState === 'loading'">
+      <SeasonalAccent />
       <div class="home-today__head">
         <div class="home-today__heading">
           <p class="home-today__eyebrow">{{ $t('home.nextClassTitle') }}</p>
@@ -639,11 +641,29 @@ const showAside = computed(() => cardBalance.value !== null || recentNotices.val
 
 /* Next-class card */
 .home-today {
+  position: relative;
+  overflow: hidden;
   padding: 26px 28px;
   border: 1px solid var(--c-border);
   border-radius: 20px;
   background: var(--c-surface);
   box-shadow: var(--shadow-md);
+}
+
+.home-today > :not(.seasonal-accent) {
+  position: relative;
+  z-index: 1;
+}
+
+.home-today :deep(.seasonal-accent) {
+  z-index: 0;
+}
+
+.home-today :deep(.seasonal-accent__motif) {
+  top: -40px;
+  right: -46px;
+  width: 190px;
+  height: 192px;
 }
 
 .home-today__head {

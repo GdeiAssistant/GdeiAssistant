@@ -25,6 +25,9 @@ export default defineConfig({
     restoreMocks: true,
     setupFiles: ['./test/setup.js'],
     exclude: ['e2e/**', 'node_modules/**'],
+    alias: {
+      '/favicon.svg': path.resolve(import.meta.dirname, 'public/favicon.svg'),
+    },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,vue}'],

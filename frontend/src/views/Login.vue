@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff } from 'lucide-vue-next'
+import LoginSkyline from '@/components/ui/LoginSkyline.vue'
 import { login } from '../api/user.js'
 import { useToast } from '@/composables/useToast'
 import { isDemoMockBuild, isMockMode, toggleDataSourceMode } from '@/services/data-source.js'
@@ -109,6 +110,7 @@ async function enterDemo() {
 <template>
   <main class="login-page">
     <section class="login-visual" aria-hidden="true">
+      <LoginSkyline class="login-visual__skyline" />
       <div class="login-visual__top">
         <img class="login-visual__mark" src="/favicon.svg" alt="" width="40" height="40" />
         <span class="login-visual__edition">{{ t('loginPage.editionLabel') }}</span>
@@ -117,14 +119,6 @@ async function enterDemo() {
         <p class="login-visual__eyebrow editorial-eyebrow">{{ t('loginPage.subtitle') }}</p>
         <h2 class="editorial-serif">{{ t('loginPage.title') }}</h2>
       </div>
-      <svg class="login-visual__grid" viewBox="0 0 400 400" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <pattern id="login-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-width="1" />
-          </pattern>
-        </defs>
-        <rect width="400" height="400" fill="url(#login-grid)" />
-      </svg>
     </section>
 
     <section class="login-panel" aria-labelledby="login-title">
@@ -269,6 +263,7 @@ async function enterDemo() {
 
 <style scoped>
 .login-page {
+  position: relative;
   display: grid;
   min-height: 100vh;
   grid-template-columns: minmax(0, 1fr) minmax(400px, 520px);
@@ -277,7 +272,7 @@ async function enterDemo() {
   background-repeat: repeat;
 }
 
-/* Brand column: solid deep brand green, quiet line grid, copy anchored bottom-left */
+/* Brand column: solid deep brand green, faint Lingnan skyline anchored at the bottom */
 .login-visual {
   position: sticky;
   top: 0;
@@ -286,18 +281,18 @@ async function enterDemo() {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: 40px 48px;
+  padding: 40px 48px clamp(176px, 25vh, 240px);
   background: var(--c-brand-deep);
   color: var(--c-on-brand-deep);
 }
 
-.login-visual__grid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: color-mix(in srgb, var(--c-on-brand-deep) 7%, transparent);
-  pointer-events: none;
+.login-visual__skyline {
+  z-index: 0;
+  opacity: 0.24;
+}
+
+[data-theme="dark"] .login-visual__skyline {
+  opacity: 0.55;
 }
 
 .login-visual__top,
@@ -720,20 +715,41 @@ async function enterDemo() {
 @media (max-width: 900px) {
   .login-page {
     grid-template-columns: minmax(0, 1fr);
+    overflow-x: hidden;
   }
 
   .login-visual {
+    position: absolute;
+    inset: 0;
+    top: 0;
+    height: auto;
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .login-visual__top,
+  .login-visual__card {
     display: none;
   }
 
+  .login-visual__skyline {
+    opacity: 0.9;
+  }
+
+  [data-theme="dark"] .login-visual__skyline {
+    opacity: 0.9;
+  }
+
   .login-panel {
+    position: relative;
+    z-index: 1;
     justify-content: flex-start;
     min-height: 100vh;
-    padding: 32px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+    padding: 32px 16px calc(clamp(132px, 28.4vw + 24px, 256px) + env(safe-area-inset-bottom, 0px));
     border-left: 0;
-    background-color: var(--c-bg);
-    background-image: var(--paper-noise);
-    background-repeat: repeat;
+    background: transparent;
   }
 
   .login-panel__logo {

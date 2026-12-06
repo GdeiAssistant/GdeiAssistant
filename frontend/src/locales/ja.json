@@ -69,6 +69,10 @@
       "manageCache": "キャッシュ設定を管理",
       "updateCache": "キャッシュデータを更新",
       "cancel": "キャンセル"
+    },
+    "summary": {
+      "termGpa": "学期GPA",
+      "stats": "{credits} 単位 · {count} 科目"
     }
   },
   "tab": {
@@ -252,6 +256,9 @@
     "siteTitle": "広東第二師範学院キャンパスアシスタント"
   },
   "sidebar": {
+    "schedule": "時間割",
+    "grade": "成績",
+    "community": "コミュニティ",
     "settings": "設定",
     "about": "このアプリについて",
     "notLoggedIn": "未ログイン"

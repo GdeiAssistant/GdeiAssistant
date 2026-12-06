@@ -1,11 +1,83 @@
-import { Home, Bell, UserRound, Settings, Info } from 'lucide-vue-next'
+import {
+  BarChart3,
+  Bell,
+  CalendarDays,
+  CreditCard,
+  Home,
+  Info,
+  Library,
+  MessagesSquare,
+  Settings,
+  UserRound
+} from 'lucide-vue-next'
+import { isCommunityPath } from '@/router'
+import { USER_FEATURES_MIGRATION_KEY, migrateLegacyFeatureConfig } from '@/constants/featureVisibility'
 
-export function createNavItems(t) {
-  return [
+export { USER_FEATURES_MIGRATION_KEY, migrateLegacyFeatureConfig }
+
+export const USER_FEATURES_STORAGE_KEY = 'user_features_config'
+export const USER_FEATURES_CHANGED_EVENT = 'user-features-changed'
+
+const COMMUNITY_NAV_CANDIDATES = [
+  { featureId: 'topic', path: '/topic/home' },
+  { featureId: 'ershou', path: '/marketplace/home' },
+  { featureId: 'delivery', path: '/delivery/home' },
+  { featureId: 'lostandfound', path: '/lostandfound/home' },
+  { featureId: 'secret', path: '/secret/home' },
+  { featureId: 'dating', path: '/dating/home' },
+  { featureId: 'express', path: '/express/home' },
+  { featureId: 'photograph', path: '/photograph/home' }
+]
+
+export function readFeatureVisibilityConfig(storage = globalThis?.localStorage) {
+  try {
+    const raw = storage?.getItem?.(USER_FEATURES_STORAGE_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    return storage?.getItem?.(USER_FEATURES_MIGRATION_KEY) ? parsed : migrateLegacyFeatureConfig(parsed)
+  } catch (_) {
+    return {}
+  }
+}
+
+export function isFeatureVisible(featureId, featureConfig = null) {
+  if (!featureConfig || typeof featureConfig !== 'object') return true
+  return featureConfig[featureId] !== false
+}
+
+function resolveCommunityPath(featureConfig) {
+  const visible = COMMUNITY_NAV_CANDIDATES.find((candidate) =>
+    isFeatureVisible(candidate.featureId, featureConfig)
+  )
+  return visible ? visible.path : null
+}
+
+export function createNavItems(t, featureConfig = null) {
+  const items = [
     { label: t('tab.home'), icon: Home, path: '/home' },
+    { label: t('sidebar.schedule'), icon: CalendarDays, path: '/schedule', featureId: 'schedule', desktopOnly: true },
+    { label: t('sidebar.grade'), icon: BarChart3, path: '/grade', featureId: 'grade', desktopOnly: true },
+    { label: t('feature.collection.name'), icon: Library, path: '/library', featureId: 'collection', desktopOnly: true },
+    { label: t('feature.card.name'), icon: CreditCard, path: '/card', featureId: 'card', desktopOnly: true }
+  ]
+
+  const communityPath = resolveCommunityPath(featureConfig)
+  if (communityPath) {
+    items.push({
+      label: t('sidebar.community'),
+      icon: MessagesSquare,
+      path: communityPath,
+      desktopOnly: true
+    })
+  }
+
+  items.push(
     { label: t('tab.info'), icon: Bell, path: '/info', showBadge: true, desktopOnly: true },
     { label: t('tab.profile'), icon: UserRound, path: '/profile', desktopOnly: true }
-  ]
+  )
+
+  return items.filter((item) => !item.featureId || isFeatureVisible(item.featureId, featureConfig))
 }
 
 export function createFooterItems(t) {
@@ -29,5 +101,8 @@ export function isSidebarItemActive(route, itemPath) {
     return explicitActive === itemPath
   }
   const routePath = route.path || ''
+  if (isCommunityPath(itemPath)) {
+    return isCommunityPath(routePath)
+  }
   return routePath === itemPath || routePath.startsWith(itemPath + '/')
 }

@@ -65,6 +65,7 @@ describe('App desktop shell sidebar mounting', () => {
 
   beforeEach(() => {
     localStorage.setItem('token', 'test-token')
+    localStorage.removeItem('user_features_config')
     i18n.global.locale.value = 'zh-CN'
     window.scrollTo = vi.fn()
     mocks.getCurrentUserProfile.mockReset()
@@ -149,5 +150,22 @@ describe('App desktop shell sidebar mounting', () => {
     await flushPromises()
     expect(wrapper.find('.campus-sidebar').exists()).toBe(false)
     expect(mocks.refreshMessageUnread).not.toHaveBeenCalled()
+  })
+
+  it('highlights the active feature entry and updates immediately when feature visibility changes', async () => {
+    installMatchMedia(true)
+
+    const wrapper = await mountAt('/grade')
+    const activeItems = wrapper.findAll('.campus-sidebar__item--active')
+    expect(activeItems).toHaveLength(1)
+    expect(activeItems[0].text()).toContain('成绩')
+
+    localStorage.setItem('user_features_config', JSON.stringify({ grade: false }))
+    window.dispatchEvent(new Event('user-features-changed'))
+    await flushPromises()
+
+    const labels = wrapper.findAll('.campus-sidebar__nav .campus-sidebar__label').map((node) => node.text())
+    expect(labels).not.toContain('成绩')
+    expect(labels).toContain('课表')
   })
 })

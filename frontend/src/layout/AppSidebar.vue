@@ -1,11 +1,18 @@
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
 import { getCurrentUserProfile } from '@/api/user'
 import { messageBadge } from '@/composables/useMessageUnread'
-import { createFooterItems, createNavItems, isSidebarItemActive } from './navigation'
+import {
+  USER_FEATURES_CHANGED_EVENT,
+  USER_FEATURES_STORAGE_KEY,
+  createFooterItems,
+  createNavItems,
+  isSidebarItemActive,
+  readFeatureVisibilityConfig
+} from './navigation'
 
 const emit = defineEmits(['navigate'])
 const router = useRouter()
@@ -13,15 +20,34 @@ const route = useRoute()
 const { t } = useI18n()
 
 const profile = ref(null)
+const featureConfig = ref(readFeatureVisibilityConfig())
+
+function syncFeatureConfig() {
+  featureConfig.value = readFeatureVisibilityConfig()
+}
+
+function handleStorage(event) {
+  if (!event || event.key === null || event.key === USER_FEATURES_STORAGE_KEY) {
+    syncFeatureConfig()
+  }
+}
 
 onMounted(async () => {
+  syncFeatureConfig()
+  window.addEventListener(USER_FEATURES_CHANGED_EVENT, syncFeatureConfig)
+  window.addEventListener('storage', handleStorage)
   try {
     const res = await getCurrentUserProfile({ skipErrorTip: true })
     profile.value = res?.data || null
   } catch (_) {}
 })
 
-const navItems = computed(() => createNavItems(t))
+onUnmounted(() => {
+  window.removeEventListener(USER_FEATURES_CHANGED_EVENT, syncFeatureConfig)
+  window.removeEventListener('storage', handleStorage)
+})
+
+const navItems = computed(() => createNavItems(t, featureConfig.value))
 const footerItems = computed(() => createFooterItems(t))
 
 function isActive(path) {

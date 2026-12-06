@@ -55,8 +55,9 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
+import { USER_FEATURES_CHANGED_EVENT, USER_FEATURES_STORAGE_KEY } from '@/layout/navigation'
 
-const STORAGE_KEY = 'user_features_config'
+const STORAGE_KEY = USER_FEATURES_STORAGE_KEY
 
 const router = useRouter()
 const { t } = useI18n()
@@ -99,6 +100,7 @@ function handleToggle() {
     config[item.id] = item.visible
   })
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
+  window.dispatchEvent(new Event(USER_FEATURES_CHANGED_EVENT))
   toastMessage.value = t('featureManage.saved')
   showToast.value = true
   setTimeout(() => {

@@ -10,6 +10,7 @@ import {
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
+import { migrateLegacyFeatureConfig, USER_FEATURES_MIGRATION_KEY } from '@/constants/featureVisibility'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
 import { useLatestRequest } from '@/composables/useLatestRequest'
@@ -21,7 +22,7 @@ import {
 import { countPendingDelivery, filterEntries, selectChecklistItems } from './homeChecklist'
 
 const STORAGE_KEY = 'user_features_config'
-const MIGRATION_KEY = 'user_features_migrated_v2'
+const MIGRATION_KEY = USER_FEATURES_MIGRATION_KEY
 const WEEK_TOTAL = 20
 
 const FEATURE_CATEGORY = {
@@ -73,26 +74,10 @@ const localizedFeatures = computed(() => getLocalizedFeatures(ALL_FEATURES, t))
 function migrateFeatureConfig(config) {
   if (!config || typeof config !== 'object') return config
   if (localStorage.getItem(MIGRATION_KEY)) return config
-
-  const oldLibraryIds = ['book', 'collection']
-  const oldCardIds = ['cardInfo', 'card']
-  const hasOldLibrary = oldLibraryIds.some((k) => k in config)
-  const hasOldCard = oldCardIds.some((k) => k in config)
-
-  if (hasOldLibrary) {
-    const anyVisible = oldLibraryIds.some((k) => config[k] !== false)
-    config['collection'] = anyVisible
-    delete config['book']
-  }
-  if (hasOldCard) {
-    const anyVisible = oldCardIds.some((k) => config[k] !== false)
-    config['card'] = anyVisible
-    delete config['cardInfo']
-  }
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
+  const migrated = migrateLegacyFeatureConfig(config)
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated))
   localStorage.setItem(MIGRATION_KEY, '1')
-  return config
+  return migrated
 }
 
 const featuresConfig = ref(null)

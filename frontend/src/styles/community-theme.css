@@ -587,7 +587,7 @@
 
 /* 桌面端：移动端底部固定操作栏收进内容列，避免横跨侧边栏 */
 @media (min-width: 768px) {
-  .community-route-shell__content .fixed.left-0.right-0:is(.bottom-0, .bottom-14):not(.ui-modal) {
+  .desktop-route-shell__content .fixed:is(.left-0.right-0, .inset-x-0):is(.bottom-0, .bottom-14):not(.ui-modal) {
     position: sticky;
     left: auto;
     right: auto;

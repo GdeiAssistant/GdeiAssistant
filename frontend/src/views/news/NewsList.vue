@@ -2,21 +2,27 @@
 import { getInformationNewsTypePage } from "../../api/informationEndpoints.js"
 
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { ChevronLeft } from 'lucide-vue-next'
+import { Building2, ChevronLeft, GraduationCap, Megaphone, Newspaper } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { NEWS_TABS } from './newsContent'
 
 
 const router = useRouter()
 const { t } = useI18n()
 
-const tabs = [
-  { type: 1, labelKey: 'news.tab.school', icon: '/img/news/school.png' },
-  { type: 2, labelKey: 'news.tab.department', icon: '/img/news/admin.png' },
-  { type: 3, labelKey: 'news.tab.notice', icon: '/img/news/course.png' },
-  { type: 4, labelKey: 'news.tab.academic', icon: '/img/news/study.png' }
-]
+const TAB_ICONS = {
+  school: Newspaper,
+  department: Building2,
+  notice: Megaphone,
+  academic: GraduationCap
+}
+
+const tabs = NEWS_TABS.map((tab) => ({
+  ...tab,
+  icon: TAB_ICONS[tab.iconKey]
+}))
 
 const PAGE_SIZE = 15
 const activeType = ref(1)
@@ -104,9 +110,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="paper-canvas h-screen w-screen overflow-hidden flex flex-col bg-[var(--c-bg)]">
+  <div class="news-page paper-canvas h-screen w-full overflow-hidden flex flex-col bg-[var(--c-bg)]">
     <!-- Sticky header -->
-    <div class="subpage-bar">
+    <div class="subpage-bar news-page__header">
       <button type="button" class="subpage-bar__back" @click="goBack">
         <ChevronLeft :size="18" aria-hidden="true" />
         <span>{{ t('common.back') }}</span>
@@ -115,9 +121,26 @@ onMounted(() => {
       <span aria-hidden="true"></span>
     </div>
 
+    <!-- Category tabs: under page header at >= 1024px, bottom bar on phones -->
+    <nav class="news-tabs" role="tablist" :aria-label="t('info.news')">
+      <button
+        v-for="tab in tabs"
+        :key="tab.type"
+        type="button"
+        role="tab"
+        class="news-tabs__item"
+        :class="{ 'news-tabs__item--active': activeType === tab.type }"
+        :aria-selected="activeType === tab.type"
+        @click="switchTab(tab.type)"
+      >
+        <component :is="tab.icon" class="news-tabs__icon" aria-hidden="true" />
+        <span class="news-tabs__label">{{ t(tab.labelKey) }}</span>
+      </button>
+    </nav>
+
     <!-- Scrollable content area -->
     <div
-      class="flex-1 overflow-y-auto"
+      class="news-page__scroll flex-1 overflow-y-auto"
       style="-webkit-overflow-scrolling: touch;"
       @scroll="handleScroll"
     >
@@ -158,25 +181,138 @@ onMounted(() => {
         />
       </div>
     </div>
-
-    <!-- Bottom tab bar -->
-    <div class="shrink-0 flex border-t border-[var(--c-border)] bg-[var(--c-surface)]">
-      <button
-        v-for="tab in tabs"
-        :key="tab.type"
-        type="button"
-        class="flex-1 flex flex-col items-center py-2 transition-colors"
-        :class="activeType === tab.type ? 'text-[var(--c-primary)]' : 'text-[var(--c-text-3)]'"
-        @click="switchTab(tab.type)"
-      >
-        <img
-          :src="tab.icon"
-          alt=""
-          class="w-[27px] h-[27px] mb-0.5"
-          :class="{ 'brightness-0 saturate-100 invert-[48%] sepia-[79%] saturate-[2476%] hue-rotate-[86deg]': activeType === tab.type }"
-        />
-        <span class="text-xs">{{ t(tab.labelKey) }}</span>
-      </button>
-    </div>
   </div>
 </template>
+
+<style scoped>
+.news-page__header {
+  order: 1;
+}
+
+.news-page__scroll {
+  order: 2;
+}
+
+.news-tabs {
+  order: 3;
+  display: flex;
+  flex-shrink: 0;
+  padding: 0 8px env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--c-border);
+  background: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.news-tabs__item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-3);
+  cursor: pointer;
+  font: inherit;
+  transition: color 0.15s ease;
+}
+
+.news-tabs__item--active {
+  color: var(--c-primary);
+}
+
+.news-tabs__item--active::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 24px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--c-primary);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.news-tabs__item:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: -4px;
+  border-radius: var(--radius-control);
+}
+
+.news-tabs__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 1.75;
+}
+
+.news-tabs__label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .news-tabs {
+    order: 2;
+    justify-content: center;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 0 32px;
+    border-top: 0;
+    border-bottom: 1px solid var(--c-border);
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .news-page__scroll {
+    order: 3;
+  }
+
+  .news-tabs__item {
+    flex: 0 0 auto;
+    min-height: 48px;
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .news-tabs__item:hover {
+    color: var(--c-text-1);
+  }
+
+  .news-tabs__item--active,
+  .news-tabs__item--active:hover {
+    color: var(--c-primary);
+  }
+
+  .news-tabs__item--active::before {
+    top: auto;
+    bottom: 0;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    border-radius: 2px 2px 0 0;
+    transform: none;
+  }
+
+  .news-tabs__icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .news-tabs__label {
+    font-size: var(--ds-font-callout);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-tabs__item {
+    transition: none;
+  }
+}
+</style>

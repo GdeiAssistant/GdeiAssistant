@@ -140,27 +140,31 @@ const routes = [
     path: '/appearance',
     name: 'Appearance',
     component: () => import('../views/AppearancePage.vue'),
-    meta: { titleKey: 'appearance.title' }
+    meta: { titleKey: 'appearance.title', desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/grade',
     name: 'Grade',
-    component: Grade
+    component: Grade,
+    meta: { desktopShell: true }
   },
   {
     path: '/schedule',
     name: 'Schedule',
-    component: Schedule
+    component: Schedule,
+    meta: { desktopShell: true }
   },
   {
     path: '/cet',
     name: 'Cet',
-    component: Cet
+    component: Cet,
+    meta: { desktopShell: true }
   },
   {
     path: '/cet/save',
     name: 'CetSave',
-    component: CetSave
+    component: CetSave,
+    meta: { desktopShell: true }
   },
   // 旧路由兼容重定向：/collection/* → /library/*, /book → /library/borrow
   { path: '/collection', redirect: '/library' },
@@ -171,57 +175,68 @@ const routes = [
   {
     path: '/library',
     name: 'Collection',
-    component: Collection
+    component: Collection,
+    meta: { desktopShell: true }
   },
   {
     path: '/library/search',
     name: 'CollectionSearch',
-    component: CollectionSearch
+    component: CollectionSearch,
+    meta: { desktopShell: true }
   },
   {
     path: '/library/list',
     name: 'CollectionList',
-    component: CollectionList
+    component: CollectionList,
+    meta: { desktopShell: true }
   },
   {
     path: '/library/detail',
     name: 'CollectionDetail',
-    component: CollectionDetail
+    component: CollectionDetail,
+    meta: { desktopShell: true }
   },
   {
     path: '/library/borrow',
     name: 'Book',
-    component: Book
+    component: Book,
+    meta: { desktopShell: true }
   },
   {
     path: '/card',
     name: 'CardHub',
-    component: CardHub
+    component: CardHub,
+    meta: { desktopShell: true }
   },
   {
     path: '/card/records',
     name: 'CardSearch',
-    component: CardSearch
+    component: CardSearch,
+    meta: { desktopShell: true }
   },
   {
     path: '/card/list',
     name: 'CardList',
-    component: CardList
+    component: CardList,
+    meta: { desktopShell: true }
   },
   {
     path: '/card/info',
     name: 'CardInfo',
-    component: CardInfo
+    component: CardInfo,
+    meta: { desktopShell: true }
   },
   {
     path: '/evaluate',
     name: 'Evaluate',
-    component: Evaluate
+    component: Evaluate,
+    meta: { desktopShell: true }
   },
   {
     path: '/spare',
     name: 'Spare',
-    component: Spare
+    component: Spare,
+    meta: { desktopShell: true }
   },
   {
     path: '/spare/list',
@@ -230,100 +245,118 @@ const routes = [
   {
     path: '/kaoyan',
     name: 'KaoyanSearch',
-    component: KaoyanSearch
+    component: KaoyanSearch,
+    meta: { desktopShell: true }
   },
   {
     path: '/kaoyan/result',
     name: 'KaoyanResult',
-    component: KaoyanResult
+    component: KaoyanResult,
+    meta: { desktopShell: true }
   },
   {
     path: '/pe',
     name: 'PeIndex',
-    component: PeIndex
+    component: PeIndex,
+    meta: { desktopShell: true }
   },
   {
     path: '/news',
     name: 'NewsList',
-    component: NewsList
+    component: NewsList,
+    meta: { desktopShell: true, sidebarActive: '/info' }
   },
   {
     path: '/news/id/:id',
     name: 'NewsDetail',
-    component: NewsDetail
+    component: NewsDetail,
+    meta: { desktopShell: true, sidebarActive: '/info' }
   },
   // 用户相关页面
   {
     path: '/user/privacy-setting',
     name: 'UserPrivacySetting',
-    component: UserPrivacySetting
+    component: UserPrivacySetting,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/feature-manage',
     name: 'UserFeatureManage',
-    component: UserFeatureManage
+    component: UserFeatureManage,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/password',
     name: 'UserPassword',
-    component: UserPassword
+    component: UserPassword,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/login-record',
     name: 'UserLoginRecord',
-    component: UserLoginRecord
+    component: UserLoginRecord,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/realname',
     name: 'UserRealname',
-    component: UserRealname
+    component: UserRealname,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/bind-phone',
     name: 'UserBindPhone',
-    component: UserBindPhone
+    component: UserBindPhone,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/bind-email',
     name: 'UserBindEmail',
-    component: UserBindEmail
+    component: UserBindEmail,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/delete',
     name: 'UserDelete',
-    component: UserDelete
+    component: UserDelete,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/feedback',
     name: 'UserFeedback',
-    component: UserFeedback
+    component: UserFeedback,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/download',
     name: 'UserDownload',
-    component: UserDownload
+    component: UserDownload,
+    meta: { desktopShell: true, sidebarActive: '/settings' }
   },
   {
     path: '/user/avatar-edit',
     name: 'AvatarEdit',
     component: () => import('../views/user/AvatarEdit.vue'),
-    meta: { titleKey: 'profile.avatar' }
+    meta: { titleKey: 'profile.avatar', desktopShell: true, sidebarActive: '/profile' }
   },
   // 数据查询模块（对应后端 Data 模块）
   {
     path: '/data',
     name: 'DataIndex',
-    component: DataIndex
+    component: DataIndex,
+    meta: { desktopShell: true }
   },
   {
     path: '/data/electricity',
     name: 'ElectricityFees',
-    component: ElectricityFees
+    component: ElectricityFees,
+    meta: { desktopShell: true }
   },
   {
     path: '/data/yellowpage',
     name: 'YellowPage',
-    component: YellowPage
+    component: YellowPage,
+    meta: { desktopShell: true }
   },
   // About 相关静态页面
   {
@@ -516,6 +549,7 @@ const routes = [
     path: '/',
     component: AppLayout,
     redirect: '/home',
+    meta: { usesAppLayout: true },
     children: [
       {
         path: 'home',
@@ -627,6 +661,34 @@ const router = createRouter({
 
 // 与后端 SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST 同步：无需登录即可访问的路径前缀
 export const AUTH_WHITELIST = ['/login', '/logout', '/about', '/agreement', '/policy', '/license', '/announcement', '/download', '/covid19']
+
+export const COMMUNITY_PREFIXES = ['/marketplace', '/lostandfound', '/secret', '/express', '/topic', '/delivery', '/dating', '/photograph']
+
+export function isCommunityPath(path = '') {
+  return COMMUNITY_PREFIXES.some(prefix => path === prefix || path.startsWith(prefix + '/'))
+}
+
+export function shouldUseDesktopShell(route) {
+  if (!route) return false
+  const path = route.path || ''
+  if (isWhitelisted(path)) return false
+  if (isCommunityPath(path)) return true
+  if (Array.isArray(route.matched) && route.matched.length > 0) {
+    return route.matched.some(record => record.meta?.desktopShell === true)
+  }
+  return route.meta?.desktopShell === true
+}
+
+export function hasDesktopSidebar(route) {
+  if (!route) return false
+  if (shouldUseDesktopShell(route)) return true
+  const path = route.path || ''
+  if (isWhitelisted(path)) return false
+  if (Array.isArray(route.matched) && route.matched.length > 0) {
+    return route.matched.some(record => record.meta?.usesAppLayout === true)
+  }
+  return route.meta?.usesAppLayout === true
+}
 
 export function hasToken(storage = globalThis?.localStorage) {
   const token = storage?.getItem?.('token')

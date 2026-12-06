@@ -21,8 +21,8 @@ export function login(username, password, consentMetadata = {}) {
  * GET /api/user/profile
  * @returns {Promise<{ code, message, success, data }>} data: { username, nickname, avatar, faculty, major, enrollment, location, hometown, introduction, birthday, ipArea, age }
  */
-export function getCurrentUserProfile() {
-  return request.get('/user/profile')
+export function getCurrentUserProfile(config) {
+  return request.get('/user/profile', config)
 }
 
 /**

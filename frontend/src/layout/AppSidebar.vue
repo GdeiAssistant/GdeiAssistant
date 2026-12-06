@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
 import { getCurrentUserProfile } from '@/api/user'
 import { messageBadge } from '@/composables/useMessageUnread'
-import { createFooterItems, createNavItems } from './navigation'
+import { createFooterItems, createNavItems, isSidebarItemActive } from './navigation'
 
 const emit = defineEmits(['navigate'])
 const router = useRouter()
@@ -16,7 +16,7 @@ const profile = ref(null)
 
 onMounted(async () => {
   try {
-    const res = await getCurrentUserProfile()
+    const res = await getCurrentUserProfile({ skipErrorTip: true })
     profile.value = res?.data || null
   } catch (_) {}
 })
@@ -25,7 +25,7 @@ const navItems = computed(() => createNavItems(t))
 const footerItems = computed(() => createFooterItems(t))
 
 function isActive(path) {
-  return route.path === path || route.path.startsWith(path + '/')
+  return isSidebarItemActive(route, path)
 }
 
 function navigate(path) {

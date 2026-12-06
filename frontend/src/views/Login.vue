@@ -725,6 +725,9 @@ async function enterDemo() {
     height: auto;
     padding: 0;
     background: transparent;
+    /* The brand column's light foreground does not apply on the page background.
+       LoginSkyline sets its own light/dark palette either way. */
+    color: var(--c-text-1);
     pointer-events: none;
     z-index: 0;
   }

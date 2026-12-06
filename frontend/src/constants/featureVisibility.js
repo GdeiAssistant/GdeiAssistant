@@ -1,3 +1,5 @@
+export const USER_FEATURES_STORAGE_KEY = 'user_features_config'
+export const USER_FEATURES_CHANGED_EVENT = 'user-features-changed'
 export const USER_FEATURES_MIGRATION_KEY = 'user_features_migrated_v2'
 
 // Folds the pre-v2 ids (book, cardInfo) into collection/card; an entry stays

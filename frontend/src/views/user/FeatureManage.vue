@@ -55,7 +55,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
-import { USER_FEATURES_CHANGED_EVENT, USER_FEATURES_STORAGE_KEY } from '@/layout/navigation'
+import { USER_FEATURES_CHANGED_EVENT, USER_FEATURES_STORAGE_KEY } from '@/constants/featureVisibility'
 
 const STORAGE_KEY = USER_FEATURES_STORAGE_KEY
 

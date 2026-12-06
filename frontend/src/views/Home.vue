@@ -10,7 +10,7 @@ import {
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
-import { migrateLegacyFeatureConfig, USER_FEATURES_MIGRATION_KEY } from '@/constants/featureVisibility'
+import { migrateLegacyFeatureConfig, USER_FEATURES_MIGRATION_KEY, USER_FEATURES_STORAGE_KEY } from '@/constants/featureVisibility'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
 import { useLatestRequest } from '@/composables/useLatestRequest'
@@ -21,7 +21,7 @@ import {
 } from './homeToday'
 import { countPendingDelivery, filterEntries, selectChecklistItems } from './homeChecklist'
 
-const STORAGE_KEY = 'user_features_config'
+const STORAGE_KEY = USER_FEATURES_STORAGE_KEY
 const MIGRATION_KEY = USER_FEATURES_MIGRATION_KEY
 const WEEK_TOTAL = 20
 

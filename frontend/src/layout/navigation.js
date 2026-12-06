@@ -10,13 +10,16 @@ import {
   Settings,
   UserRound
 } from 'lucide-vue-next'
-import { isCommunityPath } from '@/router'
-import { USER_FEATURES_MIGRATION_KEY, migrateLegacyFeatureConfig } from '@/constants/featureVisibility'
+import { isCommunityPath } from '@/constants/communityRoutes'
+import {
+  USER_FEATURES_CHANGED_EVENT,
+  USER_FEATURES_MIGRATION_KEY,
+  USER_FEATURES_STORAGE_KEY,
+  migrateLegacyFeatureConfig
+} from '@/constants/featureVisibility'
 
-export { USER_FEATURES_MIGRATION_KEY, migrateLegacyFeatureConfig }
+export { USER_FEATURES_CHANGED_EVENT, USER_FEATURES_MIGRATION_KEY, USER_FEATURES_STORAGE_KEY, migrateLegacyFeatureConfig }
 
-export const USER_FEATURES_STORAGE_KEY = 'user_features_config'
-export const USER_FEATURES_CHANGED_EVENT = 'user-features-changed'
 
 const COMMUNITY_NAV_CANDIDATES = [
   { featureId: 'topic', path: '/topic/home' },

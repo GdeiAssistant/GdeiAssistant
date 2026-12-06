@@ -113,7 +113,7 @@ afterEach(() => {
 
 describe('Home.vue seasonal kapok accent', () => {
   it('renders SeasonalAccent inside .home-today during 1 Feb – 31 Mar without overriding its date prop', async () => {
-    vi.useFakeTimers()
+    vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 2, 15, 10, 0, 0))
 
     const wrapper = mountHome()
@@ -140,7 +140,7 @@ describe('Home.vue seasonal kapok accent', () => {
   })
 
   it('hides SeasonalAccent inside .home-today outside 1 Feb – 31 Mar', async () => {
-    vi.useFakeTimers()
+    vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 12, 10, 0, 0))
 
     const wrapper = mountHome()

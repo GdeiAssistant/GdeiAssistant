@@ -221,6 +221,7 @@ function onDraftInput(event) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -259,7 +260,7 @@ function onDraftInput(event) {
 
 .queue-row__summary {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--c-text-2);
   display: -webkit-box;
@@ -298,7 +299,7 @@ function onDraftInput(event) {
 
 .drawer-eyebrow {
   margin: 0 0 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--c-primary-ink);
@@ -326,13 +327,13 @@ function onDraftInput(event) {
 }
 
 .drawer-meta dt {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--c-text-3);
 }
 
 .drawer-meta dd {
   margin: 3px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--c-text-1);
   word-break: break-word;
@@ -420,10 +421,12 @@ function onDraftInput(event) {
 .badge {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .badge--warn {

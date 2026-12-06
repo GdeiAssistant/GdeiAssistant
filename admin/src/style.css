@@ -24,9 +24,12 @@ body {
   background: var(--c-bg);
   color: var(--c-text-1);
   font-family: var(--font-sans);
-  font-size: var(--ds-font-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: var(--ds-font-body);
 }
 
 .editorial-serif {

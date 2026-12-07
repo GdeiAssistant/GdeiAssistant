@@ -52,7 +52,7 @@ describe('countPendingDelivery', () => {
 
 describe('filterEntries', () => {
   const entries = [
-    { title: '课表查询', description: '查看本周课程', category: 'service' },
+    { title: '课表查询', description: '查看本周课程', category: 'study' },
     { title: '二手交易', description: '校园闲置', category: 'life' }
   ]
 
@@ -60,6 +60,6 @@ describe('filterEntries', () => {
     expect(filterEntries(entries, 'life', '').map((entry) => entry.title)).toEqual(['二手交易'])
     expect(filterEntries(entries, 'all', '课程').map((entry) => entry.title)).toEqual(['课表查询'])
     expect(filterEntries(entries, 'all', '  ')).toHaveLength(2)
-    expect(filterEntries(entries, 'service', '闲置')).toEqual([])
+    expect(filterEntries(entries, 'study', '闲置')).toEqual([])
   })
 })

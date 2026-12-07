@@ -26,24 +26,24 @@ const MIGRATION_KEY = USER_FEATURES_MIGRATION_KEY
 const WEEK_TOTAL = 20
 
 const FEATURE_CATEGORY = {
-  grade: 'service',
-  schedule: 'service',
-  cet: 'service',
-  kaoyan: 'service',
-  spare: 'service',
-  collection: 'service',
-  card: 'service',
-  pe: 'service',
-  data: 'service',
-  evaluate: 'service',
+  grade: 'study',
+  schedule: 'study',
+  cet: 'study',
+  kaoyan: 'study',
+  spare: 'study',
+  collection: 'study',
+  card: 'life',
+  pe: 'study',
+  data: 'life',
+  evaluate: 'study',
   ershou: 'life',
   delivery: 'life',
   lostandfound: 'life',
-  secret: 'life',
-  dating: 'life',
-  express: 'life',
-  topic: 'life',
-  photograph: 'life'
+  secret: 'social',
+  dating: 'social',
+  express: 'social',
+  topic: 'social',
+  photograph: 'social'
 }
 
 const FEATURE_ICONS = {
@@ -188,15 +188,16 @@ const visibleFeatures = computed(() => {
     title: feature.name,
     description: feature.description,
     path: feature.path,
-    category: FEATURE_CATEGORY[feature.id] || 'service',
+    category: FEATURE_CATEGORY[feature.id] || 'study',
     icon: FEATURE_ICONS[feature.id] || GraduationCap
   }))
 })
 
 const categories = computed(() => [
   { id: 'all', label: t('home.categoryAll') },
-  { id: 'service', label: t('home.categoryService') },
-  { id: 'life', label: t('home.categoryLife') }
+  { id: 'study', label: t('home.categoryStudy') },
+  { id: 'life', label: t('home.categoryLife') },
+  { id: 'social', label: t('home.categorySocial') }
 ])
 
 const activeCategory = ref('all')
@@ -204,8 +205,9 @@ const query = ref('')
 const entries = computed(() => filterEntries(visibleFeatures.value, activeCategory.value, query.value))
 
 const entrySections = computed(() => [
-  { id: 'service', title: t('home.sectionService'), items: entries.value.filter((entry) => entry.category === 'service') },
-  { id: 'life', title: t('home.sectionLife'), items: entries.value.filter((entry) => entry.category === 'life') }
+  { id: 'study', title: t('home.sectionStudy'), items: entries.value.filter((entry) => entry.category === 'study') },
+  { id: 'life', title: t('home.sectionLife'), items: entries.value.filter((entry) => entry.category === 'life') },
+  { id: 'social', title: t('home.sectionSocial'), items: entries.value.filter((entry) => entry.category === 'social') }
 ].filter((section) => section.items.length > 0))
 
 const checklist = computed(() => selectChecklistItems({

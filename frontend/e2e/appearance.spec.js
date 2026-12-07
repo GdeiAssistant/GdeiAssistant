@@ -57,8 +57,8 @@ test.describe('Appearance page', () => {
     await page.goto('/appearance')
 
     const languageSection = page.locator('.appearance-section').filter({ hasText: '语言' }).first()
-    await expect(languageSection.getByText('繁體中文（香港）')).toBeVisible()
-    await expect(languageSection.getByText('繁體中文（港澳）')).toHaveCount(0)
+    await expect(languageSection.getByText('繁體中文（港澳）')).toBeVisible()
+    await expect(languageSection.getByText('繁體中文（香港）')).toHaveCount(0)
   })
 
   test('no FOUC — data-theme is set before page renders', async ({ page }) => {

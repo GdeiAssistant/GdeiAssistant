@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Class period timetable served by GET /api/schedule/section-times.
+  The times below are REFERENCE values taken from a Guangzhou university calendar.
+  They must be replaced with the official GDEI calendar; only this file needs to change.
+  Periods that are not listed have no known time and clients must treat them as unknown.
+  Rules checked at startup: HH:mm times, start < end, periods strictly increasing and
+  not overlapping, defaultCampus must match a Campus id.
+-->
+<SectionTimes version="2026.12.07" effectiveFrom="2026-09-01" reference="true" defaultCampus="haizhu">
+    <Campus id="haizhu" name="海珠校区">
+        <Period number="1" start="08:30" end="09:10"/>
+        <Period number="2" start="09:20" end="10:00"/>
+        <Period number="3" start="10:20" end="11:00"/>
+        <Period number="4" start="11:10" end="11:50"/>
+        <Period number="5" start="14:30" end="15:10"/>
+        <Period number="6" start="15:20" end="16:00"/>
+        <Period number="7" start="16:10" end="16:50"/>
+        <Period number="8" start="17:00" end="17:40"/>
+        <Period number="9" start="19:00" end="19:40"/>
+        <Period number="10" start="19:50" end="20:30"/>
+    </Campus>
+    <Campus id="huadu" name="花都校区">
+        <Period number="1" start="08:30" end="09:10"/>
+        <Period number="2" start="09:20" end="10:00"/>
+        <Period number="3" start="10:20" end="11:00"/>
+        <Period number="4" start="11:10" end="11:50"/>
+        <Period number="5" start="14:00" end="14:40"/>
+        <Period number="6" start="14:50" end="15:30"/>
+        <Period number="7" start="15:40" end="16:20"/>
+        <Period number="8" start="16:30" end="17:10"/>
+        <Period number="9" start="19:00" end="19:40"/>
+        <Period number="10" start="19:50" end="20:30"/>
+    </Campus>
+</SectionTimes>

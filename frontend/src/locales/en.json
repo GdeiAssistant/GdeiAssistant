@@ -214,6 +214,7 @@
     "sectionUnit": "sec.",
     "roomLabel": "Room",
     "firstToday": "First today",
+    "firstTodayWithTime": "First today · {time}",
     "openWeek": "Open the week",
     "balanceLabel": "Balance",
     "searchLabel": "Search campus services",

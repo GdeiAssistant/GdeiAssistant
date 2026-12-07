@@ -329,11 +329,14 @@ const todayEyebrow = computed(() => {
   return t('home.nextClassTitle')
 })
 
-const firstCourseBadge = computed(() => (
-  nextClassSelection.value.status === 'next-class'
-    ? t('home.nextClassBadge')
-    : t('home.firstToday')
-))
+const firstCourseBadge = computed(() => {
+  if (nextClassSelection.value.status === 'next-class') return t('home.nextClassBadge')
+  // Fallback still knows the first course's start time when that period has one.
+  if (nextClassSelection.value.status === 'fallback' && nextClassSelection.value.startTime) {
+    return t('home.firstTodayWithTime', { time: nextClassSelection.value.startTime })
+  }
+  return t('home.firstToday')
+})
 
 const headline = computed(() => (
   todayState.value === 'ready'

@@ -26,6 +26,7 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params) => {
       if (key === 'home.nextClassWithTime') return `下一节课 · ${params?.time ?? ''}`
+      if (key === 'home.firstTodayWithTime') return `今天第一节 · ${params?.time ?? ''}`
       if (key === 'home.headlineNextOneClassIn') return `今天 1 节课，下一节在${params?.room ?? ''}`
       if (key === 'home.headlineNextClassesIn') return `今天 ${params?.count ?? ''} 节课，下一节在${params?.room ?? ''}`
       if (key === 'home.headlineOneClassIn') return `今天 1 节课，第一节在${params?.room ?? ''}`
@@ -263,6 +264,27 @@ describe('Home.vue next-class presentation and re-evaluation', () => {
     // Unmounting clears the timer.
     wrapper.unmount()
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('shows the known first-course start time on the fallback badge', async () => {
+    // Periods 5-6 have no time, so the whole card falls back to the first course,
+    // whose start time (period 1, 08:30) is still known.
+    const partialTimes = {
+      ...SECTION_TIMES,
+      campuses: SECTION_TIMES.campuses.map((campus) => ({
+        ...campus,
+        periods: campus.periods.filter((period) => period.number !== 5 && period.number !== 6),
+      })),
+    }
+    mocks.getSectionTimes.mockResolvedValueOnce({ success: true, data: partialTimes })
+
+    vi.setSystemTime(beijingMonday(7, 0))
+    const wrapper = mountHome()
+    await flushPromises()
+
+    expect(wrapper.find('.home-today__eyebrow').text()).toBe('home.nextClassTitle')
+    expect(wrapper.find('.home-today__first').text()).toBe('今天第一节 · 08:30')
+    wrapper.unmount()
   })
 
   it('retries a failed section-times fetch on the next show and upgrades out of fallback', async () => {

@@ -140,6 +140,7 @@
     "sectionUnit": "コマ",
     "roomLabel": "教室",
     "firstToday": "今日の最初",
+    "firstTodayWithTime": "今日の最初 · {time}",
     "openWeek": "週間時間割を開く",
     "balanceLabel": "残高",
     "searchLabel": "キャンパス機能を検索",

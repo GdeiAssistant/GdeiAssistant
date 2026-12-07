@@ -214,6 +214,7 @@
     "sectionUnit": "节",
     "roomLabel": "教室",
     "firstToday": "今天第一节",
+    "firstTodayWithTime": "今天第一节 · {time}",
     "openWeek": "看整周课表",
     "balanceLabel": "余额",
     "searchLabel": "搜索校园功能",

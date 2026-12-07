@@ -140,6 +140,7 @@
     "sectionUnit": "교시",
     "roomLabel": "강의실",
     "firstToday": "오늘 첫 수업",
+    "firstTodayWithTime": "오늘 첫 수업 · {time}",
     "openWeek": "주간 시간표 보기",
     "balanceLabel": "잔액",
     "searchLabel": "캠퍼스 기능 검색",

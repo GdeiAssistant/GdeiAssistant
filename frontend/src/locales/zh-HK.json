@@ -140,6 +140,7 @@
     "sectionUnit": "節",
     "roomLabel": "教室",
     "firstToday": "今日第一堂",
+    "firstTodayWithTime": "今日第一堂 · {time}",
     "openWeek": "睇成個星期嘅課表",
     "balanceLabel": "餘額",
     "searchLabel": "搜尋校園功能",

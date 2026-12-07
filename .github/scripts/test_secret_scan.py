@@ -20,8 +20,22 @@ SPEC.loader.exec_module(SCANNER)
 BINARY = os.environ.get('GITLEAKS_BIN', 'gitleaks')
 
 
+_FAKE_ALPHABET = ''.join(
+    c.upper() if i % 3 == 0 else c
+    for i, c in enumerate(string.digits + string.ascii_lowercase)
+)
+_FAKE_COUNTER = 0
+
+
 def fake_value(length=32):
-    return ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(length))
+    """Return a deterministic high-entropy alphanumeric fixture value."""
+    global _FAKE_COUNTER
+    offset = _FAKE_COUNTER
+    _FAKE_COUNTER += 1
+    return ''.join(
+        _FAKE_ALPHABET[(i * 7 + offset * 5 + 3) % len(_FAKE_ALPHABET)]
+        for i in range(length)
+    )
 
 
 class SecretScanTests(unittest.TestCase):

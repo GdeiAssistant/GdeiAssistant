@@ -4,6 +4,7 @@ import { ref } from 'vue'
 
 const mocks = vi.hoisted(() => ({
   getSchedule: vi.fn(),
+  getSectionTimes: vi.fn(),
   requestGet: vi.fn(),
   refreshMessageUnread: vi.fn(),
   login: vi.fn(),
@@ -36,6 +37,7 @@ vi.mock('vue-i18n', () => ({
 
 vi.mock('@/api/schedule', () => ({
   getSchedule: mocks.getSchedule,
+  getSectionTimes: mocks.getSectionTimes,
 }))
 
 vi.mock('@/utils/request', () => ({
@@ -102,6 +104,10 @@ beforeEach(() => {
   mocks.getSchedule.mockResolvedValue({
     success: true,
     data: { week: 8, scheduleList: [] },
+  })
+  mocks.getSectionTimes.mockResolvedValue({
+    success: true,
+    data: null,
   })
   mocks.requestGet.mockResolvedValue({ success: true, data: [] })
   mocks.refreshMessageUnread.mockResolvedValue()

@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { onMounted, onActivated, ref, computed } from 'vue'
+import { onMounted, onActivated, onDeactivated, onUnmounted, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   ArrowUpRight, BarChart3, CalendarDays, Camera, ClipboardCheck, CreditCard, Database,
@@ -12,13 +12,14 @@ import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
 import { featureGroupOf } from '@/constants/featureGroups'
 import { migrateLegacyFeatureConfig, USER_FEATURES_MIGRATION_KEY, USER_FEATURES_STORAGE_KEY } from '@/constants/featureVisibility'
-import { getSchedule } from '@/api/schedule'
+import { getSchedule, getSectionTimes } from '@/api/schedule'
 import request from '@/utils/request'
 import { useLatestRequest } from '@/composables/useLatestRequest'
 import { messageUnread, refreshMessageUnread } from '@/composables/useMessageUnread'
 import {
-  campusDateLabel, headlineForCourses, sectionLabel, selectTodayCourses, todayColumn,
-  roomPlate
+  campusDateLabel, campusDayKey, delayUntilCampusTimeMs, getCachedSectionTimes,
+  headlineForNextClass, loadSectionTimes, roomPlate, sectionLabel, selectNextTodayClass,
+  selectTodayCourses, todayColumn
 } from './homeToday'
 import { countPendingDelivery, filterEntries, selectChecklistItems } from './homeChecklist'
 
@@ -80,7 +81,90 @@ const todayState = ref('loading') // loading | ready | unavailable | failed
 const todayCourses = ref([])
 const scheduleWeek = ref(null)
 const todayDate = ref(new Date())
+const sectionTimes = ref(getCachedSectionTimes())
 const todayRequest = useLatestRequest()
+
+let courseEndTimer = null
+let isComponentActive = false
+
+function isPageVisible() {
+  if (typeof document === 'undefined') return true
+  return document.visibilityState !== 'hidden' && !document.hidden
+}
+
+function clearCourseEndTimer() {
+  if (courseEndTimer !== null) {
+    clearTimeout(courseEndTimer)
+    courseEndTimer = null
+  }
+}
+
+const nextClassSelection = computed(() =>
+  selectNextTodayClass(todayCourses.value, sectionTimes.value, todayDate.value)
+)
+
+const displayedCourses = computed(() => {
+  const selection = nextClassSelection.value
+  if (selection.status === 'next-class' || selection.status === 'fallback') {
+    return [selection.course, ...selection.remainingCourses]
+  }
+  return []
+})
+
+const NEXT_CAMPUS_MIDNIGHT_MS = 24 * 60 * 60 * 1000
+
+// One timer: the earlier of the next course end and the next Beijing midnight.
+function scheduleCourseEndTimer(referenceDate = todayDate.value) {
+  clearCourseEndTimer()
+  if (!isComponentActive || !isPageVisible() || todayState.value !== 'ready') return
+  const selection = nextClassSelection.value
+  const targets = [NEXT_CAMPUS_MIDNIGHT_MS]
+  if (selection.status === 'next-class' && selection.nextReevaluationMs != null) {
+    targets.push(selection.nextReevaluationMs)
+  }
+  const delays = targets
+    .map((target) => delayUntilCampusTimeMs(target, referenceDate))
+    .filter((delay) => delay != null)
+  if (delays.length === 0) return
+  courseEndTimer = setTimeout(() => {
+    courseEndTimer = null
+    reevaluateTodaySchedule()
+  }, Math.min(...delays))
+}
+
+async function reevaluateTodaySchedule() {
+  if (!isComponentActive || !isPageVisible()) return
+  const now = new Date()
+  if (campusDayKey(now) !== campusDayKey(todayDate.value)) {
+    await loadTodayCourses()
+    return
+  }
+  todayDate.value = now
+  if (!getCachedSectionTimes()) {
+    // Retry even while the schedule is still loading; loadTodayCourses keeps a newer value.
+    const times = await loadSectionTimes(getSectionTimes)
+    if (!isComponentActive) return
+    if (times) {
+      sectionTimes.value = times
+      const after = new Date()
+      if (campusDayKey(after) !== campusDayKey(todayDate.value)) {
+        // The campus day changed meanwhile: today's courses are stale.
+        await loadTodayCourses()
+        return
+      }
+      todayDate.value = after
+    }
+  }
+  scheduleCourseEndTimer(todayDate.value)
+}
+
+function handleVisibilityChange() {
+  if (!isPageVisible()) {
+    clearCourseEndTimer()
+    return
+  }
+  reevaluateTodaySchedule()
+}
 
 const cardSummary = ref(null)
 const recentNotices = ref([])
@@ -89,10 +173,14 @@ async function loadTodayCourses() {
   const task = todayRequest.begin()
   if (todayCourses.value.length === 0) todayState.value = 'loading'
   try {
-    const res = await getSchedule(undefined, { signal: task.signal, skipErrorTip: true })
+    const [res, timesData] = await Promise.all([
+      getSchedule(undefined, { signal: task.signal, skipErrorTip: true }),
+      loadSectionTimes(getSectionTimes)
+    ])
     if (!task.isCurrent()) return
     const date = new Date()
     todayDate.value = date
+    sectionTimes.value = timesData ?? sectionTimes.value
     const week = res?.data?.week
     scheduleWeek.value = Number.isInteger(week) ? week : null
     const courses = res?.success && res.data
@@ -101,11 +189,16 @@ async function loadTodayCourses() {
     if (courses !== null) {
       todayCourses.value = courses
       todayState.value = 'ready'
+      scheduleCourseEndTimer(date)
     } else {
       todayState.value = 'unavailable'
+      clearCourseEndTimer()
     }
   } catch (error) {
-    if (task.isCurrent() && !error?.cancelled) todayState.value = 'failed'
+    if (task.isCurrent() && !error?.cancelled) {
+      todayState.value = 'failed'
+      clearCourseEndTimer()
+    }
   }
 }
 
@@ -150,13 +243,29 @@ async function loadChecklist() {
 }
 
 onMounted(() => {
+  isComponentActive = true
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+  }
   loadTodayCourses()
   loadEditorialRailData()
   loadChecklist()
 })
 onActivated(() => {
+  isComponentActive = true
   loadTodayCourses()
   loadChecklist()
+})
+onDeactivated(() => {
+  isComponentActive = false
+  clearCourseEndTimer()
+})
+onUnmounted(() => {
+  isComponentActive = false
+  clearCourseEndTimer()
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }
 })
 
 const visibleFeatures = computed(() => {
@@ -209,8 +318,27 @@ const todayLabel = computed(() => {
   }
 })
 
+const todayEyebrow = computed(() => {
+  if (
+    todayState.value === 'ready'
+    && nextClassSelection.value.status === 'next-class'
+    && nextClassSelection.value.startTime
+  ) {
+    return t('home.nextClassWithTime', { time: nextClassSelection.value.startTime })
+  }
+  return t('home.nextClassTitle')
+})
+
+const firstCourseBadge = computed(() => (
+  nextClassSelection.value.status === 'next-class'
+    ? t('home.nextClassBadge')
+    : t('home.firstToday')
+))
+
 const headline = computed(() => (
-  todayState.value === 'ready' ? headlineForCourses(todayCourses.value, t) : ''
+  todayState.value === 'ready'
+    ? headlineForNextClass(todayCourses.value, nextClassSelection.value, t)
+    : ''
 ))
 
 const rulerTicks = computed(() => {
@@ -285,7 +413,7 @@ const showAside = computed(() => cardBalance.value !== null || recentNotices.val
       <SeasonalAccent />
       <div class="home-today__head">
         <div class="home-today__heading">
-          <p class="home-today__eyebrow">{{ $t('home.nextClassTitle') }}</p>
+          <p class="home-today__eyebrow">{{ todayEyebrow }}</p>
           <h1 v-if="todayState === 'ready'" id="home-today-title" class="home-headline">{{ headline }}</h1>
           <span v-else class="home-headline-skeleton" aria-hidden="true"></span>
         </div>
@@ -336,9 +464,12 @@ const showAside = computed(() => cardBalance.value !== null || recentNotices.val
       </p>
 
       <template v-else>
-        <ol v-if="todayCourses.length" class="home-today__list">
+        <p v-if="nextClassSelection.status === 'all-ended'" class="home-today__ended">
+          {{ $t('home.todayAllEndedDesc') }}
+        </p>
+        <ol v-else-if="displayedCourses.length" class="home-today__list">
           <li
-            v-for="(course, idx) in todayCourses"
+            v-for="(course, idx) in displayedCourses"
             :key="course.key"
             class="home-today__item"
             :class="{ 'home-today__item--first': idx === 0 }"
@@ -348,7 +479,7 @@ const showAside = computed(() => cardBalance.value !== null || recentNotices.val
                 <span class="home-today__section-num tabular-num">{{ sectionLabel(course) }}</span>
                 <span class="home-today__section-unit">{{ $t('home.sectionUnit') }}</span>
               </span>
-              <span v-if="idx === 0" class="home-today__first">{{ $t('home.firstToday') }}</span>
+              <span v-if="idx === 0" class="home-today__first">{{ firstCourseBadge }}</span>
             </span>
             <span class="home-today__course">
               <span class="home-today__name">{{ course.name }}</span>
@@ -857,7 +988,8 @@ const showAside = computed(() => cardBalance.value !== null || recentNotices.val
   font-weight: 600;
 }
 
-.home-today__unavailable {
+.home-today__unavailable,
+.home-today__ended {
   margin: 18px 0 0;
   color: var(--c-text-2);
   font-size: 16px;

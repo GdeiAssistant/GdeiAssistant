@@ -10,7 +10,9 @@ import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
 import cn.gdeiassistant.core.schedulequery.pojo.ScheduleQueryResult;
+import cn.gdeiassistant.core.schedulequery.pojo.vo.SectionTimesVO;
 import cn.gdeiassistant.core.schedulequery.service.ScheduleService;
+import cn.gdeiassistant.core.schedulequery.service.SectionTimesService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +24,20 @@ public class ScheduleQueryController {
 
     private final ScheduleService scheduleService;
 
-    public ScheduleQueryController(ScheduleService scheduleService) {
+    private final SectionTimesService sectionTimesService;
+
+    public ScheduleQueryController(ScheduleService scheduleService, SectionTimesService sectionTimesService) {
         this.scheduleService = scheduleService;
+        this.sectionTimesService = sectionTimesService;
+    }
+
+    /**
+     * 作息时间：每个校区各节课的起止时间（参考值，以教务官方校历为准）
+     * GET /api/schedule/section-times
+     */
+    @RequestMapping(value = "/api/schedule/section-times", method = RequestMethod.GET)
+    public DataJsonResult<SectionTimesVO> getSectionTimes() {
+        return new DataJsonResult<>(true, sectionTimesService.getSectionTimes());
     }
 
     @RequestMapping(value = "/api/schedule", method = RequestMethod.GET)

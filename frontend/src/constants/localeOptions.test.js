@@ -4,8 +4,8 @@ import { LOCALE_OPTIONS, getLocaleDisplayName, resolveSupportedLocale } from './
 describe('localeOptions', () => {
   it('keeps zh-HK display name aligned with Hong Kong wording', () => {
     const zhHk = LOCALE_OPTIONS.find((item) => item.code === 'zh-HK')
-    expect(zhHk?.label).toBe('繁體中文（香港）')
-    expect(getLocaleDisplayName('zh-HK')).toBe('繁體中文（香港）')
+    expect(zhHk?.label).toBe('繁體中文（港澳）')
+    expect(getLocaleDisplayName('zh-HK')).toBe('繁體中文（港澳）')
   })
 
   it('normalizes aliases, case, underscores and Accept-Language first tag', () => {
@@ -21,7 +21,7 @@ describe('localeOptions', () => {
     expect(resolveSupportedLocale('ko-KR')).toBe('ko')
     expect(resolveSupportedLocale('zh-HK,zh;q=0.9,en;q=0.8')).toBe('zh-HK')
     expect(resolveSupportedLocale('fr-FR')).toBe('zh-CN')
-    expect(getLocaleDisplayName('zh-Hant-HK')).toBe('繁體中文（香港）')
+    expect(getLocaleDisplayName('zh-Hant-HK')).toBe('繁體中文（港澳）')
   })
 
   it('does not expand the supported language list', () => {

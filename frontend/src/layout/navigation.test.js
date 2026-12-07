@@ -18,7 +18,7 @@ describe('layout navigation i18n', () => {
     'sidebar.grade': 'Grades',
     'feature.collection.name': 'Library',
     'feature.card.name': 'Campus Card',
-    'sidebar.community': 'Community',
+    'sidebar.social': 'Social',
     'tab.info': 'Info',
     'tab.profile': 'Profile',
     'sidebar.settings': 'Settings',
@@ -37,7 +37,7 @@ describe('layout navigation i18n', () => {
       'Grades',
       'Library',
       'Campus Card',
-      'Community',
+      'Social',
       'Info',
       'Profile'
     ])
@@ -83,8 +83,18 @@ describe('layout navigation i18n', () => {
     expect(legacyHidden.map((item) => item.path)).not.toContain('/card')
 
     const topicHiddenOnly = createNavItems(t, { topic: false })
-    expect(topicHiddenOnly.map((item) => item.path)).toContain('/marketplace/home')
+    expect(topicHiddenOnly.map((item) => item.path)).toContain('/express/home')
     expect(topicHiddenOnly.map((item) => item.path)).not.toContain('/topic/home')
+
+    const socialHiddenLifeVisible = createNavItems(t, {
+      topic: false,
+      express: false,
+      secret: false,
+      dating: false,
+      photograph: false
+    })
+    expect(socialHiddenLifeVisible.map((item) => item.label)).not.toContain('Social')
+    expect(socialHiddenLifeVisible.map((item) => item.path)).not.toContain('/marketplace/home')
 
     const allCommunityHidden = createNavItems(t, {
       topic: false,
@@ -96,7 +106,7 @@ describe('layout navigation i18n', () => {
       express: false,
       photograph: false
     })
-    expect(allCommunityHidden.map((item) => item.label)).not.toContain('Community')
+    expect(allCommunityHidden.map((item) => item.label)).not.toContain('Social')
     expect(allCommunityHidden.map((item) => item.path)).toEqual([
       '/home',
       '/schedule',
@@ -150,21 +160,20 @@ describe('layout navigation i18n', () => {
     expect(activeFor('/card/records')).toEqual(['/card'])
     expect(activeFor('/card/list')).toEqual(['/card'])
     expect(activeFor('/card/info')).toEqual(['/card'])
-    for (const communityPath of [
+    for (const socialPath of [
       '/topic/home',
       '/topic/detail/1',
-      '/marketplace/home',
-      '/marketplace/detail/101',
-      '/lostandfound/home',
       '/secret/home',
       '/express/detail/401',
-      '/delivery/home',
       '/dating/home',
       '/photograph/home'
     ]) {
-      expect(activeFor(communityPath), communityPath).toEqual(['/topic/home'])
+      expect(activeFor(socialPath), socialPath).toEqual(['/topic/home'])
     }
-    expect(isSidebarItemActive(router.resolve('/secret/home'), '/marketplace/home')).toBe(true)
+    expect(isSidebarItemActive(router.resolve('/secret/home'), '/express/home')).toBe(true)
+    for (const lifePath of ['/marketplace/home', '/marketplace/detail/101', '/lostandfound/home', '/delivery/home']) {
+      expect(activeFor(lifePath), lifePath).toEqual([])
+    }
 
     expect(activeFor('/info')).toEqual(['/info'])
     expect(activeFor('/info/announcements')).toEqual(['/info'])

@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js'
 import { readFileSync } from 'node:fs'
 
 const codes = ['zh-CN', 'zh-HK', 'zh-TW', 'en', 'ja', 'ko']
-const labels = ['简体中文', '繁體中文（香港）', '繁體中文（台灣）', 'English', '日本語', '한국어']
+const labels = ['简体中文', '繁體中文（港澳）', '繁體中文（台灣）', 'English', '日本語', '한국어']
 const table = (code) => JSON.parse(readFileSync(new URL(`../src/locales/${code}.json`, import.meta.url), 'utf8'))
 const regions = {
   'zh-CN': ['中国 广东 广州', '中国 广东 汕头', '中国', '广东', '广州'],

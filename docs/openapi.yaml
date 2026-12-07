@@ -1227,6 +1227,27 @@
         },
         "type": "object"
       },
+      "common_pojo_result_DataJsonResult_core_schedulequery_pojo_vo_SectionTimesVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/core_schedulequery_pojo_vo_SectionTimesVO"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "common_pojo_result_DataJsonResult_core_secret_pojo_vo_SecretVO": {
         "properties": {
           "code": {
@@ -3906,6 +3927,64 @@
         },
         "type": "object"
       },
+      "core_schedulequery_pojo_vo_SectionTimesVO": {
+        "properties": {
+          "campuses": {
+            "items": {
+              "$ref": "#/components/schemas/core_schedulequery_pojo_vo_SectionTimesVO_Campus"
+            },
+            "type": "array"
+          },
+          "defaultCampus": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "boolean"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "core_schedulequery_pojo_vo_SectionTimesVO_Campus": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/core_schedulequery_pojo_vo_SectionTimesVO_Period"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "core_schedulequery_pojo_vo_SectionTimesVO_Period": {
+        "properties": {
+          "end": {
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "start": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "core_secret_pojo_dto_SecretPublishDTO": {
         "properties": {
           "content": {
@@ -4723,7 +4802,7 @@
   "info": {
     "description": "GdeiAssistant 后端 REST 契约，由 Controller 请求/响应类型生成；接口约定见 docs/api-conventions.md。",
     "title": "GdeiAssistant API",
-    "version": "2026.12.04"
+    "version": "2026.12.07"
   },
   "openapi": "3.0.3",
   "paths": {
@@ -19388,6 +19467,82 @@
           }
         ],
         "summary": "添加自定义课程（REST JSON）",
+        "tags": [
+          "Schedule"
+        ]
+      }
+    },
+    "/api/schedule/section-times": {
+      "get": {
+        "operationId": "ScheduleQueryController_getSectionTimes_get__api_schedule_section_times",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_core_schedulequery_pojo_vo_SectionTimesVO"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "作息时间：每个校区各节课的起止时间（参考值，以教务官方校历为准）",
         "tags": [
           "Schedule"
         ]

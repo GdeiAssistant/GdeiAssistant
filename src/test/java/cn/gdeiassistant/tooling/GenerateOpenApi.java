@@ -15,7 +15,7 @@ import java.util.*;
 /** Generate the checked contract from compiled controller signatures, not a second route list. */
 public final class GenerateOpenApi {
     /** Contract revision date; bump when the generated API surface changes. */
-    private static final String CONTRACT_VERSION="2026.12.04";
+    private static final String CONTRACT_VERSION="2026.12.07";
     private static final String CONVENTIONS_PATH="docs/api-conventions.md";
     private final Map<String,Object> schemas=new TreeMap<>();
     private final Map<String,Object> paths=new TreeMap<>();

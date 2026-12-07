@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.1.1'
+    id 'org.springframework.boot' version '4.1.3'
     id 'io.spring.dependency-management' version '1.1.7'
     // GraalVM Native Image：nativeCompile 需 JDK 17+
     id 'org.graalvm.buildtools.native' version '1.1.11'
@@ -53,8 +53,14 @@ dependencies {
 
     // Jackson 2.x（Jackson 2.18 兼容层，与 Spring Boot 4 自带的 Jackson 3.x 共存，
     // 用于业务代码中已有的 com.fasterxml.jackson 包引用，后续可逐步迁移到 tools.jackson）
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.2'
-    implementation 'com.fasterxml.jackson.core:jackson-core:2.22.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.22.4'
+
+    constraints {
+        implementation('org.bouncycastle:bcprov-jdk18on:1.85') {
+            because 'Resolve Critical/High Dependabot security alerts (>=1.85)'
+        }
+    }
 
     // MapStruct 映射框架
     implementation 'org.mapstruct:mapstruct:1.6.3'

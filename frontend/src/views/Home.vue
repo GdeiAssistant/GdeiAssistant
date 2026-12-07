@@ -10,6 +10,7 @@ import {
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
+import { featureGroupOf } from '@/constants/featureGroups'
 import { migrateLegacyFeatureConfig, USER_FEATURES_MIGRATION_KEY, USER_FEATURES_STORAGE_KEY } from '@/constants/featureVisibility'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
@@ -25,26 +26,6 @@ const STORAGE_KEY = USER_FEATURES_STORAGE_KEY
 const MIGRATION_KEY = USER_FEATURES_MIGRATION_KEY
 const WEEK_TOTAL = 20
 
-const FEATURE_CATEGORY = {
-  grade: 'study',
-  schedule: 'study',
-  cet: 'study',
-  kaoyan: 'study',
-  spare: 'study',
-  collection: 'study',
-  card: 'life',
-  pe: 'study',
-  data: 'life',
-  evaluate: 'study',
-  ershou: 'life',
-  delivery: 'life',
-  lostandfound: 'life',
-  secret: 'social',
-  dating: 'social',
-  express: 'social',
-  topic: 'social',
-  photograph: 'social'
-}
 
 const FEATURE_ICONS = {
   grade: BarChart3,
@@ -188,7 +169,7 @@ const visibleFeatures = computed(() => {
     title: feature.name,
     description: feature.description,
     path: feature.path,
-    category: FEATURE_CATEGORY[feature.id] || 'study',
+    category: featureGroupOf(feature.id),
     icon: FEATURE_ICONS[feature.id] || GraduationCap
   }))
 })

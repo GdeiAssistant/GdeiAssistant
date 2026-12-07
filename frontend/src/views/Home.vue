@@ -10,6 +10,7 @@ import {
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
+import { featureGroupOf } from '@/constants/featureGroups'
 import { migrateLegacyFeatureConfig, USER_FEATURES_MIGRATION_KEY, USER_FEATURES_STORAGE_KEY } from '@/constants/featureVisibility'
 import { getSchedule } from '@/api/schedule'
 import request from '@/utils/request'
@@ -25,26 +26,6 @@ const STORAGE_KEY = USER_FEATURES_STORAGE_KEY
 const MIGRATION_KEY = USER_FEATURES_MIGRATION_KEY
 const WEEK_TOTAL = 20
 
-const FEATURE_CATEGORY = {
-  grade: 'service',
-  schedule: 'service',
-  cet: 'service',
-  kaoyan: 'service',
-  spare: 'service',
-  collection: 'service',
-  card: 'service',
-  pe: 'service',
-  data: 'service',
-  evaluate: 'service',
-  ershou: 'life',
-  delivery: 'life',
-  lostandfound: 'life',
-  secret: 'life',
-  dating: 'life',
-  express: 'life',
-  topic: 'life',
-  photograph: 'life'
-}
 
 const FEATURE_ICONS = {
   grade: BarChart3,
@@ -188,15 +169,16 @@ const visibleFeatures = computed(() => {
     title: feature.name,
     description: feature.description,
     path: feature.path,
-    category: FEATURE_CATEGORY[feature.id] || 'service',
+    category: featureGroupOf(feature.id),
     icon: FEATURE_ICONS[feature.id] || GraduationCap
   }))
 })
 
 const categories = computed(() => [
   { id: 'all', label: t('home.categoryAll') },
-  { id: 'service', label: t('home.categoryService') },
-  { id: 'life', label: t('home.categoryLife') }
+  { id: 'study', label: t('home.categoryStudy') },
+  { id: 'life', label: t('home.categoryLife') },
+  { id: 'social', label: t('home.categorySocial') }
 ])
 
 const activeCategory = ref('all')
@@ -204,8 +186,9 @@ const query = ref('')
 const entries = computed(() => filterEntries(visibleFeatures.value, activeCategory.value, query.value))
 
 const entrySections = computed(() => [
-  { id: 'service', title: t('home.sectionService'), items: entries.value.filter((entry) => entry.category === 'service') },
-  { id: 'life', title: t('home.sectionLife'), items: entries.value.filter((entry) => entry.category === 'life') }
+  { id: 'study', title: t('home.sectionStudy'), items: entries.value.filter((entry) => entry.category === 'study') },
+  { id: 'life', title: t('home.sectionLife'), items: entries.value.filter((entry) => entry.category === 'life') },
+  { id: 'social', title: t('home.sectionSocial'), items: entries.value.filter((entry) => entry.category === 'social') }
 ].filter((section) => section.items.length > 0))
 
 const checklist = computed(() => selectChecklistItems({

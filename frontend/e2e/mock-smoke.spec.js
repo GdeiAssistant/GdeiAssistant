@@ -27,14 +27,15 @@ async function loginAsMockUser(page) {
   await page.locator('input[type="checkbox"]').first().check()
   await page.getByRole('button', { name: '登录' }).click()
   await expect(page).toHaveURL(/\/home$/)
-  await expect(page.getByRole('heading', { name: '校园服务' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '学业', exact: true })).toBeVisible()
 }
 
 test.describe('mock 模式 UI smoke', () => {
   test('mock 登录后可以进入首页并看到主入口', async ({ page }) => {
     await loginAsMockUser(page)
 
-    await expect(page.getByRole('heading', { name: '校园生活' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '生活服务', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '校园社交', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: '成绩查询' })).toBeVisible()
     await expect(page.getByRole('link', { name: '二手交易' })).toBeVisible()
   })

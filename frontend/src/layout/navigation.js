@@ -10,7 +10,6 @@ import {
   Settings,
   UserRound
 } from 'lucide-vue-next'
-import { isCommunityPath } from '@/constants/communityRoutes'
 import {
   USER_FEATURES_CHANGED_EVENT,
   USER_FEATURES_MIGRATION_KEY,
@@ -21,16 +20,19 @@ import {
 export { USER_FEATURES_CHANGED_EVENT, USER_FEATURES_MIGRATION_KEY, USER_FEATURES_STORAGE_KEY, migrateLegacyFeatureConfig }
 
 
-const COMMUNITY_NAV_CANDIDATES = [
+const SOCIAL_NAV_CANDIDATES = [
   { featureId: 'topic', path: '/topic/home' },
-  { featureId: 'ershou', path: '/marketplace/home' },
-  { featureId: 'delivery', path: '/delivery/home' },
-  { featureId: 'lostandfound', path: '/lostandfound/home' },
+  { featureId: 'express', path: '/express/home' },
   { featureId: 'secret', path: '/secret/home' },
   { featureId: 'dating', path: '/dating/home' },
-  { featureId: 'express', path: '/express/home' },
   { featureId: 'photograph', path: '/photograph/home' }
 ]
+
+const SOCIAL_PREFIXES = SOCIAL_NAV_CANDIDATES.map((candidate) => candidate.path.replace(/\/home$/, ''))
+
+function isSocialPath(path = '') {
+  return SOCIAL_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + '/'))
+}
 
 export function readFeatureVisibilityConfig(storage = globalThis?.localStorage) {
   try {
@@ -49,8 +51,8 @@ export function isFeatureVisible(featureId, featureConfig = null) {
   return featureConfig[featureId] !== false
 }
 
-function resolveCommunityPath(featureConfig) {
-  const visible = COMMUNITY_NAV_CANDIDATES.find((candidate) =>
+function resolveSocialPath(featureConfig) {
+  const visible = SOCIAL_NAV_CANDIDATES.find((candidate) =>
     isFeatureVisible(candidate.featureId, featureConfig)
   )
   return visible ? visible.path : null
@@ -65,12 +67,12 @@ export function createNavItems(t, featureConfig = null) {
     { label: t('feature.card.name'), icon: CreditCard, path: '/card', featureId: 'card', desktopOnly: true }
   ]
 
-  const communityPath = resolveCommunityPath(featureConfig)
-  if (communityPath) {
+  const socialPath = resolveSocialPath(featureConfig)
+  if (socialPath) {
     items.push({
-      label: t('sidebar.community'),
+      label: t('sidebar.social'),
       icon: MessagesSquare,
-      path: communityPath,
+      path: socialPath,
       desktopOnly: true
     })
   }
@@ -104,8 +106,8 @@ export function isSidebarItemActive(route, itemPath) {
     return explicitActive === itemPath
   }
   const routePath = route.path || ''
-  if (isCommunityPath(itemPath)) {
-    return isCommunityPath(routePath)
+  if (isSocialPath(itemPath)) {
+    return isSocialPath(routePath)
   }
   return routePath === itemPath || routePath.startsWith(itemPath + '/')
 }

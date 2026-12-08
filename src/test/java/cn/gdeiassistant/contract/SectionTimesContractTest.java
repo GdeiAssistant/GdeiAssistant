@@ -34,7 +34,7 @@ class SectionTimesContractTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.version").isString())
                 .andExpect(jsonPath("$.data.effectiveFrom").isString())
-                .andExpect(jsonPath("$.data.reference").value(true))
+                .andExpect(jsonPath("$.data.reference").value(false))
                 .andExpect(jsonPath("$.data.timeZone").value("Asia/Shanghai"))
                 .andExpect(jsonPath("$.data.defaultCampus").value("haizhu"))
                 .andExpect(jsonPath("$.data.campuses.length()").value(2))
@@ -43,7 +43,9 @@ class SectionTimesContractTest {
                 .andExpect(jsonPath("$.data.campuses[0].periods[0].number").value(1))
                 .andExpect(jsonPath("$.data.campuses[0].periods[0].start").value("08:30"))
                 .andExpect(jsonPath("$.data.campuses[0].periods[0].end").value("09:10"))
+                .andExpect(jsonPath("$.data.campuses[0].periods[4].start").value("14:00"))
                 .andExpect(jsonPath("$.data.campuses[1].id").value("huadu"))
-                .andExpect(jsonPath("$.data.campuses[1].periods[4].start").value("14:00"));
+                .andExpect(jsonPath("$.data.campuses[1].periods[4].start").value("13:50"))
+                .andExpect(jsonPath("$.data.campuses[1].periods[9].end").value("20:00"));
     }
 }

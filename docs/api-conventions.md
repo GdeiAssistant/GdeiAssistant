@@ -66,9 +66,9 @@
 {
   "success": true,
   "data": {
-    "version": "2026.12.07",
+    "version": "2026.12.09",
     "effectiveFrom": "2026-09-01",
-    "reference": true,
+    "reference": false,
     "timeZone": "Asia/Shanghai",
     "defaultCampus": "haizhu",
     "campuses": [
@@ -79,7 +79,7 @@
 ```
 
 - 数据来自 `src/main/resources/section-times.xml`，启动时校验（时间格式、起止先后、节次递增且不重叠、默认校区存在），无效则启动失败。
-- `reference: true` 表示当前是参考值（取自广州某高校校历），待替换为学校官方校历；替换只需改该文件。
+- `reference: false` 表示已按广东第二师范学院教务部官方上课时间表（`https://www.gdei.edu.cn/jwc/145/list.htm`）核对配置；如遇后续调整只需改该文件。
 - 未列出的节次没有已知时间，客户端按未知处理。`name` 为简体中文，客户端按 `id` 本地化。
 - 校区不按用户存储，由客户端选择，缺省用 `defaultCampus`。
 

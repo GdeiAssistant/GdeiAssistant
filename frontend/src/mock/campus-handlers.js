@@ -56,9 +56,9 @@ export function handleSectionTimes(token, utils) {
   }
 
   return utils.resolveWithDelay(utils.buildSuccess({
-    version: '2026.12.07',
+    version: '2026.12.09',
     effectiveFrom: '2026-09-01',
-    reference: true,
+    reference: false,
     timeZone: 'Asia/Shanghai',
     defaultCampus: 'haizhu',
     campuses: [
@@ -70,12 +70,12 @@ export function handleSectionTimes(token, utils) {
           { number: 2, start: '09:20', end: '10:00' },
           { number: 3, start: '10:20', end: '11:00' },
           { number: 4, start: '11:10', end: '11:50' },
-          { number: 5, start: '14:30', end: '15:10' },
-          { number: 6, start: '15:20', end: '16:00' },
-          { number: 7, start: '16:10', end: '16:50' },
-          { number: 8, start: '17:00', end: '17:40' },
-          { number: 9, start: '19:00', end: '19:40' },
-          { number: 10, start: '19:50', end: '20:30' }
+          { number: 5, start: '14:00', end: '14:40' },
+          { number: 6, start: '14:50', end: '15:30' },
+          { number: 7, start: '15:40', end: '16:20' },
+          { number: 8, start: '16:30', end: '17:10' },
+          { number: 9, start: '18:30', end: '19:10' },
+          { number: 10, start: '19:20', end: '20:00' }
         ]
       },
       {
@@ -86,12 +86,12 @@ export function handleSectionTimes(token, utils) {
           { number: 2, start: '09:20', end: '10:00' },
           { number: 3, start: '10:20', end: '11:00' },
           { number: 4, start: '11:10', end: '11:50' },
-          { number: 5, start: '14:00', end: '14:40' },
-          { number: 6, start: '14:50', end: '15:30' },
-          { number: 7, start: '15:40', end: '16:20' },
-          { number: 8, start: '16:30', end: '17:10' },
-          { number: 9, start: '19:00', end: '19:40' },
-          { number: 10, start: '19:50', end: '20:30' }
+          { number: 5, start: '13:50', end: '14:30' },
+          { number: 6, start: '14:35', end: '15:15' },
+          { number: 7, start: '15:30', end: '16:10' },
+          { number: 8, start: '16:15', end: '16:55' },
+          { number: 9, start: '18:30', end: '19:10' },
+          { number: 10, start: '19:20', end: '20:00' }
         ]
       }
     ]

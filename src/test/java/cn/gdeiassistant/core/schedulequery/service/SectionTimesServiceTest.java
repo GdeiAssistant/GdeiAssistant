@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,16 +31,17 @@ class SectionTimesServiceTest {
     @Test
     void seedFileIsLoadedAtStartup() {
         SectionTimesVO vo = new SectionTimesService().getSectionTimes();
-        assertTrue(vo.isReference());
+        assertFalse(vo.isReference());
         assertEquals("Asia/Shanghai", vo.getTimeZone());
         assertEquals("haizhu", vo.getDefaultCampus());
         assertEquals(2, vo.getCampuses().size());
         SectionTimesVO.Campus haizhu = vo.getCampuses().get(0);
         assertEquals("海珠校区", haizhu.getName());
         assertEquals(10, haizhu.getPeriods().size());
-        assertEquals("14:30", haizhu.getPeriods().get(4).getStart());
-        assertEquals("14:00", vo.getCampuses().get(1).getPeriods().get(4).getStart());
-        assertEquals("20:30", vo.getCampuses().get(1).getPeriods().get(9).getEnd());
+        assertEquals("14:00", haizhu.getPeriods().get(4).getStart());
+        assertEquals("13:50", vo.getCampuses().get(1).getPeriods().get(4).getStart());
+        assertEquals("16:55", vo.getCampuses().get(1).getPeriods().get(7).getEnd());
+        assertEquals("20:00", vo.getCampuses().get(1).getPeriods().get(9).getEnd());
     }
 
     @Test

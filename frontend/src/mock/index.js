@@ -318,6 +318,10 @@ export function handleRequest(options) {
     return campusHandlers.handleSchedule(token, query, localizedUtils)
   }
 
+  if (path === '/api/schedule/section-times' && method === 'GET') {
+    return campusHandlers.handleSectionTimes(token, localizedUtils)
+  }
+
   if (path === '/api/card/info' && method === 'GET') {
     return campusHandlers.handleCardInfo(token, localizedUtils)
   }

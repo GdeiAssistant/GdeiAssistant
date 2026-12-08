@@ -11,6 +11,14 @@ export function getSchedule(week, options = {}) {
 }
 
 /**
+ * 作息时间查询（GET /schedule/section-times）
+ * @returns {Promise<{ success: boolean, data: { version: string, effectiveFrom: string, reference: boolean, timeZone: string, defaultCampus: string, campuses: Array<{ id: string, name: string, periods: Array<{ number: number, start: string, end: string }> }> } }>}
+ */
+export function getSectionTimes(options = {}) {
+  return request.get('/schedule/section-times', { ...options })
+}
+
+/**
  * 强制刷新当前用户的课表缓存（POST /schedule/update）
  * 后端会根据是否为测试账号返回不同结果，错误提示由全局拦截器处理。
  */

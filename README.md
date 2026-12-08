@@ -193,18 +193,21 @@ npm run test:e2e
 
 ## 界面预览
 
-以下为 Web 端基于《岭南书院人文风》（Lingnan Editorial）设计系统的 6 张统一尺寸移动端矢量界面预览，展示不同校园功能视图、浅色「岭南晨纸」与深色「珠江夜读」模式，以及四套校园主题色（榕荫翠、木棉丹、海珠蓝、紫荆紫）；Android、iOS 与微信小程序各自在对应仓库展示本端预览图：
+Web 端在演示数据模式下的实际页面截图（桌面宽度 1440px），按 v4 岭南设计系统：首页「接下来的课」与待办、课表、成绩、二手交易和登录页，含浅色与深色。Android、iOS 与微信小程序的界面预览见各自仓库。
 
 <p align="center">
-  <img src="assets/screenshots/web-home-light.svg" alt="Web 今日总览浅色预览（榕荫翠）" width="260" />
-  <img src="assets/screenshots/web-home-dark.svg" alt="Web 今日总览深色预览（榕荫翠）" width="260" />
-  <img src="assets/screenshots/web-schedule-light.svg" alt="Web 我的课表浅色预览（木棉丹）" width="260" />
+  <img src="assets/screenshots/web-home-light.png" alt="Web 首页浅色" width="420" />
+  <img src="assets/screenshots/web-home-dark.png" alt="Web 首页深色" width="420" />
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/web-grade-dark.svg" alt="Web 成绩查询深色预览（海珠蓝）" width="260" />
-  <img src="assets/screenshots/web-marketplace-light.svg" alt="Web 二手市场浅色预览（紫荆紫）" width="260" />
-  <img src="assets/screenshots/web-appearance-dark.svg" alt="Web 外观设置深色预览（木棉丹）" width="260" />
+  <img src="assets/screenshots/web-schedule-light.png" alt="Web 课表" width="420" />
+  <img src="assets/screenshots/web-grade-light.png" alt="Web 成绩查询" width="420" />
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/web-marketplace-light.png" alt="Web 二手交易" width="420" />
+  <img src="assets/screenshots/web-login-light.png" alt="Web 登录页" width="420" />
 </p>
 
 ## 客户端与官网

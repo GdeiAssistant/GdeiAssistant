@@ -33,7 +33,6 @@ permissions:
   pull-requests: read
   issues: read
   statuses: write
-  actions: write
 
 jobs:
   # The labeled payload is the only authenticated record of which head a
@@ -50,7 +49,7 @@ jobs:
       statuses: write
     steps:
       - name: Record label head
-        uses: CodeGovernanceLab/PrGovernance/pr-governance@bb871e2b8ca11781190354e6783a047344ef7d7c # v3.4.0
+        uses: CodeGovernanceLab/PrGovernance/pr-governance@8a2c30f36b41f0778d7f23f5fcf019c0cd53a7e4 # v3.6.0
         env:
           GOVERNANCE_OWNER_ID: ${{ vars.RISK_GATE_OWNER_ID }}
           GOVERNANCE_OWNER_LOGIN: ${{ vars.RISK_GATE_OWNER }}
@@ -76,7 +75,6 @@ jobs:
       pull-requests: read
       issues: read
       statuses: write
-      actions: write
     # Job-level, so an irrelevant comment skips the job without cancelling an
     # evaluation already running. Label evidence no longer rides on this run.
     concurrency:
@@ -84,7 +82,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - name: Evaluate
-        uses: CodeGovernanceLab/PrGovernance/pr-governance@bb871e2b8ca11781190354e6783a047344ef7d7c # v3.4.0
+        uses: CodeGovernanceLab/PrGovernance/pr-governance@8a2c30f36b41f0778d7f23f5fcf019c0cd53a7e4 # v3.6.0
         env:
           GOVERNANCE_OWNER_ID: ${{ vars.RISK_GATE_OWNER_ID }}
           GOVERNANCE_OWNER_LOGIN: ${{ vars.RISK_GATE_OWNER }}

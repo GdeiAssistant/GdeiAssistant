@@ -5,7 +5,7 @@ updates:
   schedule:
     interval: weekly
     day: monday
-    time: 09:00
+    time: "09:00"
     timezone: Asia/Shanghai
   open-pull-requests-limit: 5
   commit-message:
@@ -26,12 +26,60 @@ updates:
       update-types:
       - minor
       - patch
+    dev-dependencies:
+      dependency-type: development
+      update-types:
+      - minor
+      - patch
+  ignore:
+  - dependency-name: '@biomejs/biome'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: '@playwright/test'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: '@tailwindcss/postcss'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: '@tailwindcss/vite'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: '@vitejs/plugin-vue'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: '@vitest/coverage-v8'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: '@vue/test-utils'
+    update-types:
+    - version-update:semver-major
+  - dependency-name: autoprefixer
+    update-types:
+    - version-update:semver-major
+  - dependency-name: fast-xml-parser
+    update-types:
+    - version-update:semver-major
+  - dependency-name: jsdom
+    update-types:
+    - version-update:semver-major
+  - dependency-name: postcss
+    update-types:
+    - version-update:semver-major
+  - dependency-name: tailwindcss
+    update-types:
+    - version-update:semver-major
+  - dependency-name: vite
+    update-types:
+    - version-update:semver-major
+  - dependency-name: vitest
+    update-types:
+    - version-update:semver-major
 - package-ecosystem: gradle
   directory: /
   schedule:
     interval: weekly
     day: monday
-    time: 09:30
+    time: "09:30"
     timezone: Asia/Shanghai
   open-pull-requests-limit: 5
   commit-message:
@@ -57,9 +105,6 @@ updates:
     github-actions-minor-and-patch:
       patterns:
       - '*'
-      update-types:
-      - minor
-      - patch
 - package-ecosystem: docker
   directory: /frontend
   schedule:

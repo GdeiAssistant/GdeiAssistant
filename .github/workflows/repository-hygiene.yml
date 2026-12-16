@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: GdeiAssistant/.github/actions/repository-hygiene@6d342d39a5a3c8aa74120c51911d0461aa8fc747
+      - uses: GdeiAssistant/.github/actions/repository-hygiene@2ba0307aac280a5f5226657800228ca61e06e6d6
       - name: Verify dependency policy regressions
         run: node --test .github/scripts/test-dependabot-policy.cjs
       - name: Verify frontend scope and failure handling

@@ -29,6 +29,7 @@ export function handleLogin(payload, utils) {
 
   const nextState = utils.readState()
   nextState.token = 'mock-session-token'
+  nextState.schoolId = payload.schoolId || 'gdei'
   applyLoginCampusCredentialState(nextState, username, payload)
   utils.writeState(nextState)
   return utils.resolveWithDelay(utils.buildSuccess({ token: nextState.token }))

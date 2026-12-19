@@ -850,6 +850,10 @@
     "sectionLabel": "Section {section}",
     "lengthLabel": "{count} section(s)",
     "weekRange": "Week {start} - Week {end}",
+    "weekRangeShort": "Weeks {start}–{end}",
+    "allWeeks": "All weeks",
+    "pageTitleAllWeeks": "Timetable · All weeks",
+    "emptyAllWeeks": "No classes scheduled",
     "day": {
       "monday": "Mon",
       "tuesday": "Tue",

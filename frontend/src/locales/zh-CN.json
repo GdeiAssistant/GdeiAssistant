@@ -850,6 +850,10 @@
     "sectionLabel": "第 {section} 节",
     "lengthLabel": "{count} 节",
     "weekRange": "第 {start} 周 - 第 {end} 周",
+    "weekRangeShort": "{start}–{end} 周",
+    "allWeeks": "全部周次",
+    "pageTitleAllWeeks": "课表 · 全部周次",
+    "emptyAllWeeks": "暂无课程安排",
     "day": {
       "monday": "周一",
       "tuesday": "周二",

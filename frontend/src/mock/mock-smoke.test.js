@@ -359,3 +359,22 @@ it('persists announcement reads and keeps message categories disjoint', async ()
  await request('/api/information/message/service/readall', { token, method: 'POST' })
  expect((await request('/api/information/message/categories/unread', { token })).data).toEqual({ interaction: categories.interaction, service: 0 })
 })
+
+describe('mock school without a term calendar', () => {
+  it('answers week 0 with every course, and an explicit week with that week only', async () => {
+    const token = await login({ schoolId: 'example' })
+    const all = (await request('/api/schedule', { token })).data
+    expect(all.week).toBe(0)
+    expect(all.scheduleList.filter(course => course.position === 0).map(course => [course.minScheduleWeek, course.maxScheduleWeek]))
+      .toEqual([[1, 8], [9, 16]])
+    const week9 = (await request('/api/schedule?week=9', { token })).data
+    expect(week9.week).toBe(9)
+    expect(week9.scheduleList.every(course => course.minScheduleWeek <= 9 && course.maxScheduleWeek >= 9)).toBe(true)
+    expect(week9.scheduleList.length).toBeLessThan(all.scheduleList.length)
+  })
+
+  it('keeps the default school on its current week', async () => {
+    const token = await login()
+    expect((await request('/api/schedule', { token })).data.week).toBe(5)
+  })
+})

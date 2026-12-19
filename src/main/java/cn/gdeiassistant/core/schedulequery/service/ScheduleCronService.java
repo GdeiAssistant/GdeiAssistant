@@ -138,7 +138,7 @@ public class ScheduleCronService {
             semaphore.acquire();
             acquired = true;
             String sessionId = UUID.randomUUID().toString().replace("-", "");
-            userLoginService.userLogin(sessionId, user.getUsername(), user.getPassword());
+            userLoginService.loginWithStoredPrincipal(sessionId, user.getUsername(), user.getPassword());
             ScheduleQueryResult result = scheduleService.querySchedule(sessionId, 0);
             ScheduleQueryVO vo = result != null ? new ScheduleQueryVO(result.getScheduleList(), result.getWeek() != null ? result.getWeek() : 0) : null;
             return CompletableFuture.completedFuture(vo);

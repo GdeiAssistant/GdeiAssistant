@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import cn.gdeiassistant.common.spi.SessionCertificateProvider;
+import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
@@ -117,10 +118,16 @@ public class UserCertificateService implements SessionCertificateProvider {
         return user != null && demoAccount.matches(user.getUsername());
     }
 
+    private void requireGdeiAccount(String username) {
+        if (SchoolPrincipal.parse(username).namespace() != null || isDemoAccount(username)) {
+            throw new FeatureNotEnabledException();
+        }
+    }
+
     /** A fresh isolated CAS exchange. Existing cookies and cached passwords cannot authorize sensitive actions. */
     public void verifyCurrentPassword(String username, String password) throws Exception {
         if (username == null || password == null || password.isBlank()) throw new PasswordIncorrectException(Messages.get("deletion.campusPasswordRequired"));
-        if (isDemoAccount(username)) throw new FeatureNotEnabledException();
+        requireGdeiAccount(username);
         HttpClientSession isolated = httpClientUtils.getHttpClient(null, false, 15);
         try (CloseableHttpClient client = isolated.getCloseableHttpClient()) {
             try (CloseableHttpResponse page = client.execute(new HttpGet(casLoginUrl))) {
@@ -279,7 +286,7 @@ public class UserCertificateService implements SessionCertificateProvider {
      * @return
      */
     private void updateSessionCertificate(String sessionId, String username, String password) throws PasswordIncorrectException, NetWorkTimeoutException, ServerErrorException {
-        if (isDemoAccount(username)) throw new FeatureNotEnabledException();
+        requireGdeiAccount(username);
         UserCertificateEntity userCertificate = userCertificateDao.queryUserSessionCertificate(sessionId);
         if (userCertificate == null) {
             CloseableHttpClient httpClient = null;

@@ -17,6 +17,8 @@ public class UserLoginDTO implements Serializable {
     @Size(min = 1, max = 20, message = "用户名长度超过限制", groups = {UserLoginValidGroup.class})
     private String username;
 
+    private String schoolId;
+
     @NotBlank(message = "密码不能为空", groups = {UserLoginValidGroup.class})
     @Size(min = 1, max = 35, message = "密码长度超过限制", groups = {UserLoginValidGroup.class})
     private String password;
@@ -31,6 +33,8 @@ public class UserLoginDTO implements Serializable {
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
+    public String getSchoolId() { return schoolId; }
+    public void setSchoolId(String schoolId) { this.schoolId = schoolId; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public Boolean getCampusCredentialConsent() { return campusCredentialConsent; }

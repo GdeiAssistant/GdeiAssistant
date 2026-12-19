@@ -14,8 +14,10 @@ import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.core.user.pojo.dto.UserLoginDTO;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.service.LoginThrottle;
+import cn.gdeiassistant.core.userlogin.service.SchoolCatalog.SchoolNotAvailableException;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
+import cn.gdeiassistant.core.userlogin.service.UserLoginService.ResolvedLogin;
 import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
 import cn.gdeiassistant.common.validgroup.user.UserLoginValidGroup;
 import org.slf4j.Logger;
@@ -71,7 +73,7 @@ public class AuthController {
 
     /**
      * 用户登录（JWT）
-     * 账号密码校验通过后签发 JWT，载荷包含用户唯一标识（学号 username）。
+     * 账号密码校验通过后签发 JWT，载荷包含应用内身份 username 和实际登录学校 school。
      * 返回格式：{ "code": 200, "message": "success", "data": { "token": "eyJhb..." } }
      */
     @PostMapping("/login")
@@ -81,8 +83,21 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse response) {
         String language = request != null ? request.getHeader("Accept-Language") : null;
-        String username = dto.getUsername();
-        long retry = loginThrottle.retryAfterSeconds(username);
+        ResolvedLogin login;
+        try {
+            login = userLoginService.resolveClientLogin(dto.getSchoolId(), dto.getUsername());
+        } catch (SchoolNotAvailableException e) {
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
+            err.setCode(HttpStatus.BAD_REQUEST.value());
+            err.setErrorCode(ErrorConstantUtils.SCHOOL_NOT_AVAILABLE);
+            err.setMessage(Messages.forLanguage("userlogin.schoolNotAvailable", language));
+            return err;
+        } catch (PasswordIncorrectException e) {
+            return incorrectCredentials(response, language, e);
+        }
+        String principal = login.principal();
+        long retry = loginThrottle.retryAfterSeconds(principal);
         if (retry > 0) {
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setHeader("Retry-After", Long.toString(retry));
@@ -97,7 +112,7 @@ public class AuthController {
         boolean persistCredential = Boolean.TRUE.equals(dto.getCampusCredentialConsent());
         boolean consentPersisted = !persistCredential;
         try {
-            userLoginService.userLogin(sessionId, username, password, false);
+            userLoginService.userLogin(sessionId, login, password, false);
         } catch (AccountCleanupPendingException e) {
             response.setStatus(HttpStatus.CONFLICT.value());
             DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
@@ -105,14 +120,8 @@ public class AuthController {
             err.setMessage(MessageCatalog.localizeMessage(e.getMessage(), language));
             return err;
         } catch (PasswordIncorrectException e) {
-            loginThrottle.passwordRejected(username);
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
-            err.setCode(ErrorConstantUtils.PASSWORD_INCORRECT);
-            err.setMessage(MessageCatalog.localizeMessage(
-                    e.getMessage() != null ? e.getMessage() : "账号或密码错误",
-                    language));
-            return err;
+            loginThrottle.passwordRejected(principal);
+            return incorrectCredentials(response, language, e);
         } catch (Exception e) {
             logger.error("登录过程发生异常", e);
             response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
@@ -121,24 +130,24 @@ public class AuthController {
             err.setMessage(Messages.forLanguage("system.busy.loginFailed", language));
             return err;
         }
-        loginThrottle.loginSucceeded(username);
+        loginThrottle.loginSucceeded(principal);
         if (persistCredential) {
             try {
                 CampusCredentialConsentDTO consentDTO = new CampusCredentialConsentDTO();
                 consentDTO.setScene(CampusCredentialService.SCENE_LOGIN);
                 consentDTO.setPolicyDate(CampusCredentialService.DEFAULT_POLICY_DATE);
                 consentDTO.setEffectiveDate(CampusCredentialService.DEFAULT_EFFECTIVE_DATE);
-                campusCredentialService.recordConsentByUsername(username, consentDTO);
-                userDataService.syncUserData(new User(username, password), true);
+                campusCredentialService.recordConsentByUsername(principal, consentDTO);
+                userDataService.syncUserData(new User(principal, password), true);
                 consentPersisted = true;
             } catch (Exception e) {
-                String maskedUsername = String.valueOf(AnonymizeUtils.maskUsername(username))
+                String maskedUsername = String.valueOf(AnonymizeUtils.maskUsername(principal))
                         .replace('\n', '_')
                         .replace('\r', '_');
                 logger.warn("登录成功后记录校园凭证授权失败，username={}", maskedUsername, e);
             }
         }
-        String jwt = jwtUtil.createToken(sessionId, username);
+        String jwt = jwtUtil.createToken(sessionId, principal, login.effectiveSchool());
         Map<String, String> data = new HashMap<>();
         data.put("token", jwt);
         if (persistCredential) {
@@ -148,6 +157,16 @@ public class AuthController {
         result.setCode(200);
         result.setMessage("success");
         return result;
+    }
+
+    private DataJsonResult<Map<String, String>> incorrectCredentials(HttpServletResponse response, String language,
+                                                                     PasswordIncorrectException e) {
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
+        err.setCode(ErrorConstantUtils.PASSWORD_INCORRECT);
+        err.setMessage(MessageCatalog.localizeMessage(
+                e.getMessage() != null ? e.getMessage() : "账号或密码错误", language));
+        return err;
     }
 
     /**

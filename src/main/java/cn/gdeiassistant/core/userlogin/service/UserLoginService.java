@@ -1,68 +1,84 @@
 package cn.gdeiassistant.core.userlogin.service;
 
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
-import cn.gdeiassistant.common.i18n.Messages;
-import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.spi.campus.AuthProvider;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.core.demo.DemoAccount;
-import cn.gdeiassistant.core.userdata.service.UserDataService;
-import org.springframework.beans.factory.annotation.Autowired;
+import cn.gdeiassistant.core.userlogin.service.SchoolCatalog.SchoolNotAvailableException;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserLoginService {
 
-    private final cn.gdeiassistant.core.userlogin.service.UserCertificateService userCertificateService;
+    /** Only this service can bind a validated identity to its authentication provider. */
+    public static final class ResolvedLogin {
+        private final String requestedSchool;
+        private final String effectiveSchool;
+        private final SchoolPrincipal identity;
+        private final AuthProvider provider;
 
-    private final UserDataService userDataService;
+        private ResolvedLogin(String requestedSchool, String effectiveSchool, SchoolPrincipal identity,
+                              AuthProvider provider) {
+            this.requestedSchool = requestedSchool;
+            this.effectiveSchool = effectiveSchool;
+            this.identity = identity;
+            this.provider = provider;
+        }
 
-    private DemoAccount demoAccount;
-
-    public UserLoginService(cn.gdeiassistant.core.userlogin.service.UserCertificateService userCertificateService, UserDataService userDataService) {
-        this.userCertificateService = userCertificateService;
-        this.userDataService = userDataService;
+        public String requestedSchool() { return requestedSchool; }
+        public String effectiveSchool() { return effectiveSchool; }
+        public String rawUsername() { return identity.rawUsername(); }
+        public String principal() { return identity.value(); }
     }
 
-    @Autowired
-    void configureDemoAccount(DemoAccount demoAccount) {
+    private final SchoolCatalog catalog;
+    private final DemoAccount demoAccount;
+
+    public UserLoginService(SchoolCatalog catalog, DemoAccount demoAccount) {
+        this.catalog = catalog;
         this.demoAccount = demoAccount;
     }
 
-    /**
-     * 用户登录验证
-     *
-     * @param sessionId
-     * @param username
-     * @param password
-     * @return
-     */
-    public void userLogin(String sessionId, String username, String password) throws Exception {
-        userLogin(sessionId, username, password, true);
-    }
-
-    /**
-     * 用户登录验证
-     *
-     * @param sessionId
-     * @param username
-     * @param password
-     * @param persistCredential 是否允许更新长期保存的校园凭证
-     */
-    public void userLogin(String sessionId, String username, String password, boolean persistCredential) throws Exception {
-        if (demoAccount != null && demoAccount.matches(username)) {
-            if (!demoAccount.passwordMatches(username, password)) {
-                throw new PasswordIncorrectException(Messages.get("userlogin.loginCredentialsIncorrect"));
-            }
-            userDataService.syncUserData(new User(username, password), persistCredential);
-            userCertificateService.saveUserLoginCertificate(sessionId, username, password);
-            return;
+    /** Resolve client input before checking the account throttle. */
+    public ResolvedLogin resolveClientLogin(String requestedSchool, String username)
+            throws PasswordIncorrectException, SchoolNotAvailableException {
+        try {
+            return resolve(requestedSchool, username, null);
+        } catch (IllegalArgumentException invalid) {
+            throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
         }
-        completeRemoteSchoolLogin(sessionId, username, password, persistCredential);
     }
 
-    private void completeRemoteSchoolLogin(String sessionId, String username, String password, boolean persistCredential) throws Exception {
-        userCertificateService.syncUpdateSessionCertificate(sessionId, username, password);
-        userDataService.syncUserData(new User(username, password), persistCredential);
-        userCertificateService.saveUserLoginCertificate(sessionId, username, password);
+    public void loginWithStoredPrincipal(String sessionId, String principal, String password) throws Exception {
+        SchoolPrincipal stored = SchoolPrincipal.parse(principal);
+        ResolvedLogin login = resolve(stored.namespace(), stored.rawUsername(), stored);
+        userLogin(sessionId, login, password, true);
     }
 
+    private ResolvedLogin resolve(String requested, String username, SchoolPrincipal stored)
+            throws SchoolNotAvailableException, PasswordIncorrectException {
+        String school = requested == null ? SchoolId.GDEI : requested;
+        AuthProvider provider = catalog.provider(school);
+        SchoolPrincipal identity = stored == null ? SchoolPrincipal.compose(school, username) : stored;
+        if (demoAccount.matches(identity.rawUsername())) {
+            if (SchoolId.GDEI.equals(school)) {
+                school = SchoolId.DEMO;
+                provider = catalog.provider(school);
+            } else if (!SchoolId.DEMO.equals(school)) {
+                throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
+            }
+        } else if (SchoolId.DEMO.equals(school)) {
+            throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
+        }
+        return new ResolvedLogin(requested, school, identity, provider);
+    }
+
+    public void userLogin(String sessionId, ResolvedLogin login, String password, boolean persistCredential) throws Exception {
+        String canonical = login.provider.authenticate(sessionId, login.principal(), login.rawUsername(),
+                password, persistCredential);
+        if (!login.rawUsername().equals(canonical)) {
+            throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
+        }
+    }
 }

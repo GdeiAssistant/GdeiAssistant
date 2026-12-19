@@ -12,8 +12,8 @@ import java.io.Serializable;
 public class User implements Serializable, Entity {
 
     @NotBlank(message = "用户名不能为空", groups = {UserLoginValidGroup.class})
-    @Size(min = 1, max = 20, message = "用户名长度超过限制", groups = {UserLoginValidGroup.class})
-    //校园网络账号用户名
+    @Size(min = 1, max = 24, message = "用户名长度超过限制", groups = {UserLoginValidGroup.class})
+    //应用内身份，含非默认学校的前缀
     private String username;
 
     @NotBlank(message = "密码不能为空", groups = {UserLoginValidGroup.class})

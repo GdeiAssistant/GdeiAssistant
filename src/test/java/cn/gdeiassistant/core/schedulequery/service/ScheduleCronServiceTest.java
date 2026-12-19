@@ -95,7 +95,7 @@ class ScheduleCronServiceTest {
     @Test void failedLoginAndInterruptedAcquireCannotSaveOrLeakPermits() throws Exception {
         var semaphore = new java.util.concurrent.Semaphore(1);
         org.mockito.Mockito.doThrow(new cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException("synthetic"))
-                .when(userLoginService).userLogin(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+                .when(userLoginService).loginWithStoredPrincipal(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
         org.junit.jupiter.api.Assertions.assertNull(scheduleCronService.asyncQuerySchedule(semaphore, new User("owner", "synthetic")).join());
         org.junit.jupiter.api.Assertions.assertEquals(1, semaphore.availablePermits());
         Thread.currentThread().interrupt();

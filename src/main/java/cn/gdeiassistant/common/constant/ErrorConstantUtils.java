@@ -99,6 +99,7 @@ public class ErrorConstantUtils {
     public static final int ACCOUNT_CLEANUP_PENDING = 40901;
 
     //登录失败次数达到限制
+    public static final String SCHOOL_NOT_AVAILABLE = "SCHOOL_NOT_AVAILABLE";
     public static final String LOGIN_THROTTLED = "LOGIN_THROTTLED";
 
     //服务器内部异常

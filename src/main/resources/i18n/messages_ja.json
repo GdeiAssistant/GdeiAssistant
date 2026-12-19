@@ -316,6 +316,7 @@
   "userlogin.eduStudentIdMissing": "教務システムの応答から学籍番号を取得できません",
   "userlogin.loginCredentialsIncorrect": "ユーザー名またはパスワードが正しくありません",
   "userlogin.loginSystemError": "ログインシステムでエラーが発生しました",
+  "userlogin.schoolNotAvailable": "選択した学校は現在利用できません。",
   "userlogin.loginThrottled": "ログインの失敗回数が上限に達しました。しばらくしてからもう一度お試しください。",
   "userlogin.passwordIncorrect": "ユーザー名またはパスワードが正しくありません",
   "userlogin.teacherHomeFailed": "教員ポータルのホームページを開けませんでした"

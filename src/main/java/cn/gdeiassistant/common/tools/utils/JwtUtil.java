@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * 无状态 JWT 工具类，用于前后端分离场景下的登录鉴权。
- * Token 载荷包含 sessionId、username（学号）、过期时间等。
+ * Token 载荷包含 sessionId、username（应用内身份）、school（仅供展示）、过期时间等。
  */
 @Component
 public class JwtUtil {
@@ -30,13 +30,6 @@ public class JwtUtil {
         this.jwtConfig = jwtConfig;
     }
 
-    /**
-     * 为指定用户签发 JWT（载荷含 sessionId，供移动端或兼容场景使用）
-     *
-     * @param sessionId 会话标识（与 Redis 中用户凭证对应）
-     * @param username  用户唯一标识（学号/校园网账号）
-     * @return JWT 字符串
-     */
     private void ensureSecretConfigured() {
         String secret = jwtConfig.getSecret();
         if (secret == null || secret.isEmpty()) {
@@ -44,11 +37,20 @@ public class JwtUtil {
         }
     }
 
-    public String createToken(String sessionId, String username) {
+    /**
+     * 为指定用户签发 JWT（载荷含 sessionId，供移动端或兼容场景使用）
+     *
+     * @param sessionId 会话标识（与 Redis 中用户凭证对应）
+     * @param username  应用内身份
+     * @param school    登录时的实际学校，仅供客户端展示
+     * @return JWT 字符串
+     */
+    public String createToken(String sessionId, String username, String school) {
         ensureSecretConfigured();
         return JWT.create()
                 .withIssuer(ISSUER)
                 .withClaim("username", username)
+                .withClaim("school", school)
                 .withClaim("sessionId", sessionId)
                 .withExpiresAt(Date.from(LocalDateTime.now().plusDays(EXPIRE_DAYS).atZone(ZoneId.systemDefault()).toInstant()))
                 .sign(Algorithm.HMAC256(jwtConfig.getSecret()));

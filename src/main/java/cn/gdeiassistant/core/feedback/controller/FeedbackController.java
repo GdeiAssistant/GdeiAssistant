@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.feedback.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
@@ -43,23 +44,21 @@ public class FeedbackController {
      * 帮助与反馈 - 提交反馈（JSON  body，写入 MySQL）
      * POST /api/feedback
      *
-     * @param request HTTP 请求（取 session）
+     * @param request HTTP 请求（取语言）
      * @param body    content 必填，contact、type 选填
      * @return JsonResult(true, "感谢您的反馈")
      */
     @RequestMapping(value = "/api/feedback", method = RequestMethod.POST)
-    public JsonResult postFeedback(HttpServletRequest request, @RequestBody @Validated FeedbackSubmitDTO body) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult postFeedback(HttpServletRequest request, @SessionId String sessionId, @RequestBody @Validated FeedbackSubmitDTO body) {
         feedbackService.submitFeedback(sessionId, body);
         return new JsonResult(true, Messages.forLanguage("feedback.received", request.getHeader("Accept-Language")));
     }
 
     @RequestMapping(value = "/api/feedback/my", method = RequestMethod.GET)
     public DataJsonResult<java.util.List<FeedbackEntity>> getMyFeedback(
-            HttpServletRequest request,
+            @SessionId String sessionId,
             @org.springframework.web.bind.annotation.RequestParam(value = "start", defaultValue = "0") int start,
             @org.springframework.web.bind.annotation.RequestParam(value = "size", defaultValue = "20") int size) {
-        String sessionId = (String) request.getAttribute("sessionId");
         int safeStart = PageUtils.requireNonNegativeStart(start);
         int safeSize = PageUtils.normalizePageSize(safeStart, size);
         return new DataJsonResult<>(true, feedbackService.queryMyFeedback(sessionId, safeStart, safeSize));
@@ -73,12 +72,11 @@ public class FeedbackController {
      * @return
      */
     @RequestMapping(value = "/api/feedback/function", method = RequestMethod.POST)
-    public JsonResult postFunctionalFeedback(HttpServletRequest request, @Validated Feedback feedback, MultipartFile[] images) throws IOException, SendEmailException {
+    public JsonResult postFunctionalFeedback(HttpServletRequest request, @SessionId String sessionId, @Validated Feedback feedback, MultipartFile[] images) throws IOException, SendEmailException {
         byte[][] attachments = readAttachments(images);
         if (attachments == null) {
             return new JsonResult(false, Messages.forLanguage("upload.invalidImage", request.getHeader("Accept-Language")));
         }
-        String sessionId = (String) request.getAttribute("sessionId");
         feedbackService.sendFeedbackEmail(sessionId, feedback.getContent(), attachments);
         return new JsonResult(true);
     }
@@ -94,12 +92,11 @@ public class FeedbackController {
      * @throws SendEmailException
      */
     @RequestMapping(value = "/api/feedback/ticket", method = RequestMethod.POST)
-    public JsonResult postTicketFeedback(HttpServletRequest request, @Validated ClassifiedFeedback feedback, MultipartFile[] images) throws IOException, SendEmailException {
+    public JsonResult postTicketFeedback(HttpServletRequest request, @SessionId String sessionId, @Validated ClassifiedFeedback feedback, MultipartFile[] images) throws IOException, SendEmailException {
         byte[][] attachments = readAttachments(images);
         if (attachments == null) {
             return new JsonResult(false, Messages.forLanguage("upload.invalidImage", request.getHeader("Accept-Language")));
         }
-        String sessionId = (String) request.getAttribute("sessionId");
         feedbackService.sendTicketEmail(sessionId, feedback.getContent(), feedback.getType()
                 , attachments);
         return new JsonResult(true);

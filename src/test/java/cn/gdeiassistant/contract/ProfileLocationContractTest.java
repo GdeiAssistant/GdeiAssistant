@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.profile.service.ProfileLocationValidator;
 import cn.gdeiassistant.core.profile.service.UserProfileService;
@@ -32,6 +33,7 @@ class ProfileLocationContractTest {
         ProfileController controller = new ProfileController(userProfileService, null, null, new ProfileLocationValidator(), new ProfileLocalizationService());
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

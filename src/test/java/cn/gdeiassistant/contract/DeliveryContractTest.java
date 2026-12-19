@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.delivery.controller.DeliveryController;
 import cn.gdeiassistant.core.delivery.pojo.dto.DeliveryPublishDTO;
@@ -38,6 +39,7 @@ class DeliveryContractTest {
         DeliveryController controller = new DeliveryController(deliveryService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

@@ -1,6 +1,6 @@
 package cn.gdeiassistant.core.graduateexam.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
 import cn.gdeiassistant.common.exception.queryexception.ErrorQueryConditionException;
@@ -24,11 +24,11 @@ public class GraduateExamController {
     }
 
     @PostMapping("/api/graduate-exam/query")
-    public DataJsonResult<Postgraduate> queryPostgraduateScore(HttpServletRequest request,
+    public DataJsonResult<Postgraduate> queryPostgraduateScore(@SessionId String sessionId,
             @Validated @RequestBody GraduateExamQuery graduateExamQuery)
             throws NetWorkTimeoutException, ServerErrorException, ErrorQueryConditionException, RecognitionException {
         Postgraduate postgraduate = graduateExamService.queryPostgraduateScore(
-                (String) request.getAttribute("sessionId"), graduateExamQuery.getName(),
+                sessionId, graduateExamQuery.getName(),
                 graduateExamQuery.getExamNumber(),
                 graduateExamQuery.getIdNumber()
         );

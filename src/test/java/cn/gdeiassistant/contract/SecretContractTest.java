@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.secret.controller.SecretController;
 import cn.gdeiassistant.core.secret.pojo.vo.SecretCommentVO;
@@ -39,6 +40,7 @@ class SecretContractTest {
         SecretController controller = new SecretController(secretService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

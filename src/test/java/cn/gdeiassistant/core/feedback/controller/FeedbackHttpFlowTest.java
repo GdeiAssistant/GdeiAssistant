@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.feedback.controller;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.tools.springutils.EmailUtils;
@@ -30,7 +31,8 @@ class FeedbackHttpFlowTest {
         var certificate=mock(UserCertificateService.class);when(certificate.getUserLoginCertificate("synthetic-session")).thenReturn(new User("synthetic-owner"));
         service=new FeedbackService(email, certificate, database, "sender@example.invalid", "feedback@example.invalid", "ticket@example.invalid");
         var controller=new FeedbackController(service);
-        http=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        http=MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
     }
     @Test void jsonFeedbackTrimsContentAndNeverSendsEmail() throws Exception {
         http.perform(post("/api/feedback").requestAttr("sessionId","synthetic-session").contentType("application/json").content("{\"content\":\"  合成反馈  \",\"contact\":\" synthetic \",\"type\":\" data \"}"))
@@ -58,7 +60,8 @@ class FeedbackHttpFlowTest {
         http.perform(multipart("/api/feedback/function").file(empty).requestAttr("sessionId","synthetic-session").param("content","synthetic"))
             .andExpect(jsonPath("$.success").value(false));verifyNoInteractions(email);
         service=new FeedbackService(email, mock(UserCertificateService.class), database, "sender@example.invalid", "feedback@example.invalid", "");
-        http=MockMvcBuilders.standaloneSetup(new FeedbackController(service)).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        http=MockMvcBuilders.standaloneSetup(new FeedbackController(service))
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
         http.perform(multipart("/api/feedback/ticket").requestAttr("sessionId","synthetic-session").param("content","synthetic").param("type","network"))
             .andExpect(jsonPath("$.success").value(false));verifyNoInteractions(email);verifyNoInteractions(database);
     }
@@ -103,9 +106,9 @@ class FeedbackHttpFlowTest {
             }
         };
         var controller=new FeedbackController();
-        var request=new org.springframework.mock.web.MockHttpServletRequest();request.setAttribute("sessionId","synthetic-session");
+        var request=new org.springframework.mock.web.MockHttpServletRequest();
         var feedback=new cn.gdeiassistant.common.pojo.entity.Feedback();feedback.setContent("synthetic");
-        assertThrows(IOException.class,()->controller.postFunctionalFeedback(request,feedback,new org.springframework.web.multipart.MultipartFile[]{file}));
+        assertThrows(IOException.class,()->controller.postFunctionalFeedback(request,"synthetic-session",feedback,new org.springframework.web.multipart.MultipartFile[]{file}));
         assertTrue(closed.get());verifyNoInteractions(email);
     }
 }

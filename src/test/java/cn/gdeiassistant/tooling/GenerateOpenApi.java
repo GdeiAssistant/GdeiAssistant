@@ -1,5 +1,6 @@
 package cn.gdeiassistant.tooling;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import com.google.gson.GsonBuilder;
 import jakarta.validation.constraints.*;
@@ -88,6 +89,7 @@ public final class GenerateOpenApi {
         Object body=null;boolean multipart=false;
         for(Parameter parameter:method.getParameters()) {
             Class<?> raw=parameter.getType();
+            if(parameter.isAnnotationPresent(SessionId.class))continue;
             if(raw.getName().startsWith("jakarta.servlet.") || raw.getName().startsWith("java.security."))continue;
             RequestBody requestBody=parameter.getAnnotation(RequestBody.class);
             if(requestBody!=null){body=Map.of("required",requestBody.required(),"content",Map.of("application/json",Map.of("schema",schema(parameter.getParameterizedType(),Map.of()))));continue;}

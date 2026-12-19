@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.userprofile.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.pojo.entity.Introduction;
 import cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException;
 import cn.gdeiassistant.core.profile.pojo.vo.ProfileVO;
@@ -74,13 +75,13 @@ public class ProfileController {
     /**
      * 获取头像URL信息
      *
-     * @param request
+     * @param sessionId
      * @return
      */
     @RequestMapping(value = "/api/profile/avatar", method = RequestMethod.GET)
-    public DataJsonResult<String> getUserAvatar(HttpServletRequest request) throws Exception {
+    public DataJsonResult<String> getUserAvatar(@SessionId String sessionId) throws Exception {
         DataJsonResult<String> jsonResult = new DataJsonResult<>();
-        String url = userProfileService.getSelfUserAvatar((String) request.getAttribute("sessionId"));
+        String url = userProfileService.getSelfUserAvatar(sessionId);
         if (StringUtils.isBlank(url)) {
             //未上传自定义头像
             jsonResult.setSuccess(true);
@@ -96,12 +97,12 @@ public class ProfileController {
     /**
      * 删除用户头像图片
      *
-     * @param request
+     * @param sessionId
      * @return
      */
     @RequestMapping(value = "/api/profile/avatar", method = RequestMethod.DELETE)
-    public JsonResult deleteUserAvatar(HttpServletRequest request) throws Exception {
-        userProfileService.deleteAvatar((String) request.getAttribute("sessionId"));
+    public JsonResult deleteUserAvatar(@SessionId String sessionId) throws Exception {
+        userProfileService.deleteAvatar(sessionId);
         return new JsonResult(true);
     }
 
@@ -115,7 +116,7 @@ public class ProfileController {
      * @throws IOException
      */
     @RequestMapping(value = "/api/profile/avatar", method = RequestMethod.POST)
-    public JsonResult updateUserAvatar(HttpServletRequest request
+    public JsonResult updateUserAvatar(HttpServletRequest request, @SessionId String sessionId
             , @RequestParam(value = "avatar", required = false) MultipartFile avatar
             , @RequestParam(value = "avatar_hd", required = false) MultipartFile avatarHD
             , @RequestParam(value = "avatarKey", required = false) String avatarKey
@@ -129,7 +130,6 @@ public class ProfileController {
             jsonResult.setMessage(localize(request, "上传的图片文件不合法"));
         } else {
             try {
-                String sessionId = (String) request.getAttribute("sessionId");
                 if (uploadedByFile) {
                     userProfileService.updateAvatar(sessionId, avatar.getInputStream());
                     userProfileService.updateHighDefinitionAvatar(sessionId, avatarHD.getInputStream());
@@ -151,8 +151,7 @@ public class ProfileController {
      * GET /api/user/profile，返回标准格式 { "code": 200, "message": "success", "data": {...} }，需 JWT 鉴权。
      */
     @RequestMapping(value = "/api/user/profile", method = RequestMethod.GET)
-    public DataJsonResult<UserProfileVO> getCurrentUserProfile(HttpServletRequest request) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<UserProfileVO> getCurrentUserProfile(HttpServletRequest request, @SessionId String sessionId) throws Exception {
         String language = profileLocalizationService.normalizeLanguage(request.getHeader("Accept-Language"));
         ProfileVO profile = userProfileService.getSelfUserProfile(sessionId);
         if (profile == null) {
@@ -168,9 +167,9 @@ public class ProfileController {
         return result;
     }
 
-    private JsonResult saveViaPatch(HttpServletRequest request, ProfilePatchRequest patch, String fallbackMessage) throws Exception {
+    private JsonResult saveViaPatch(HttpServletRequest request, String sessionId, ProfilePatchRequest patch, String fallbackMessage) throws Exception {
         try {
-            profilePatchService.save((String) request.getAttribute("sessionId"), patch);
+            profilePatchService.save(sessionId, patch);
             return new JsonResult(true);
         } catch (ProfilePatchService.InvalidPatch e) {
             String message = e.getErrors().values().stream().findFirst().orElse(fallbackMessage);
@@ -178,7 +177,7 @@ public class ProfileController {
         }
     }
 
-    private JsonResult saveLocationViaPatch(HttpServletRequest request, String field, String region, String state, String city) throws Exception {
+    private JsonResult saveLocationViaPatch(HttpServletRequest request, String sessionId, String field, String region, String state, String city) throws Exception {
         ProfilePatchRequest.LocationPatch location = new ProfilePatchRequest.LocationPatch();
         location.setRegion(region);
         location.setState(state);
@@ -190,7 +189,7 @@ public class ProfileController {
             patch.setHometown(location);
         }
         try {
-            profilePatchService.save((String) request.getAttribute("sessionId"), patch);
+            profilePatchService.save(sessionId, patch);
             return new JsonResult(true);
         } catch (ProfilePatchService.InvalidPatch e) {
             String message = e.getErrors().getOrDefault(field, "不合法的国家/地区代码");
@@ -207,7 +206,7 @@ public class ProfileController {
      * @throws UnsupportedEncodingException
      */
     @RequestMapping(value = "/api/introduction", method = RequestMethod.POST)
-    public JsonResult updateIntroduction(HttpServletRequest request, @RequestBody IntroductionUpdateRequest body) throws Exception {
+    public JsonResult updateIntroduction(HttpServletRequest request, @SessionId String sessionId, @RequestBody IntroductionUpdateRequest body) throws Exception {
         String raw = body != null ? body.getIntroduction() : null;
         if (raw == null) {
             return failure(request, "个人简介长度不合法");
@@ -220,22 +219,22 @@ public class ProfileController {
         if (profilePatchService != null) {
             ProfilePatchRequest patch = new ProfilePatchRequest();
             patch.setIntroduction(raw);
-            return saveViaPatch(request, patch, "个人简介长度不合法");
+            return saveViaPatch(request, sessionId, patch, "个人简介长度不合法");
         }
         String introduction = validation.escaped().isEmpty() ? null : validation.escaped();
-        userProfileService.updateIntroduction((String) request.getAttribute("sessionId"), introduction);
+        userProfileService.updateIntroduction(sessionId, introduction);
         return new JsonResult(true);
     }
 
     /**
      * 获取用户个人简介
      *
-     * @param request
+     * @param sessionId
      * @return
      */
     @RequestMapping(value = "/api/introduction", method = RequestMethod.GET)
-    public DataJsonResult<String> getUserIntroduction(HttpServletRequest request) throws Exception {
-        Introduction introduction = userProfileService.getSelfUserIntroduction((String) request.getAttribute("sessionId"));
+    public DataJsonResult<String> getUserIntroduction(@SessionId String sessionId) throws Exception {
+        Introduction introduction = userProfileService.getSelfUserIntroduction(sessionId);
         return new DataJsonResult<>(true, StringUtils.isBlank(introduction.getIntroductionContent()) ? "" : introduction.getIntroductionContent());
     }
 
@@ -268,7 +267,7 @@ public class ProfileController {
      * @return
      */
     @RequestMapping(value = "/api/profile/birthday", method = RequestMethod.POST)
-    public JsonResult updateBirthday(HttpServletRequest request, @RequestBody BirthdayUpdateRequest body) throws Exception {
+    public JsonResult updateBirthday(HttpServletRequest request, @SessionId String sessionId, @RequestBody BirthdayUpdateRequest body) throws Exception {
         Integer year = body != null ? body.getYear() : null;
         Integer month = body != null ? body.getMonth() : null;
         Integer date = body != null ? body.getDate() : null;
@@ -276,9 +275,9 @@ public class ProfileController {
             if (profilePatchService != null) {
                 ProfilePatchRequest patch = new ProfilePatchRequest();
                 patch.setBirthday(null);
-                return saveViaPatch(request, patch, "请求参数不合法");
+                return saveViaPatch(request, sessionId, patch, "请求参数不合法");
             }
-            userProfileService.resetBirthday((String) request.getAttribute("sessionId"));
+            userProfileService.resetBirthday(sessionId);
             return new JsonResult(true);
         }
         if (ProfilePatchService.parseValidBirthday(year, month, date) == null) {
@@ -291,9 +290,9 @@ public class ProfileController {
             birthday.setDate(date);
             ProfilePatchRequest patch = new ProfilePatchRequest();
             patch.setBirthday(birthday);
-            return saveViaPatch(request, patch, "请求参数不合法");
+            return saveViaPatch(request, sessionId, patch, "请求参数不合法");
         }
-        userProfileService.updateBirthday((String) request.getAttribute("sessionId"), year, month, date);
+        userProfileService.updateBirthday(sessionId, year, month, date);
         return new JsonResult(true);
     }
 
@@ -305,7 +304,7 @@ public class ProfileController {
      * @return
      */
     @RequestMapping(value = "/api/profile/faculty", method = RequestMethod.POST)
-    public JsonResult updateFaculty(HttpServletRequest request, @RequestBody FacultyUpdateRequest body) throws Exception {
+    public JsonResult updateFaculty(HttpServletRequest request, @SessionId String sessionId, @RequestBody FacultyUpdateRequest body) throws Exception {
         Integer faculty = body != null ? body.getFaculty() : null;
         if (!ProfilePatchService.isValidFaculty(faculty)) {
             return failure(request, "请求参数异常");
@@ -313,9 +312,8 @@ public class ProfileController {
         if (profilePatchService != null) {
             ProfilePatchRequest patch = new ProfilePatchRequest();
             patch.setFaculty(faculty);
-            return saveViaPatch(request, patch, "请求参数异常");
+            return saveViaPatch(request, sessionId, patch, "请求参数异常");
         }
-        String sessionId = (String) request.getAttribute("sessionId");
         userProfileService.updateFaculty(sessionId, faculty);
         userProfileService.updateMajor(sessionId, null);
         return new JsonResult(true);
@@ -330,12 +328,12 @@ public class ProfileController {
      * @throws Exception
      */
     @RequestMapping(value = "/api/profile/location", method = RequestMethod.POST)
-    public JsonResult updateLocation(HttpServletRequest request, @RequestBody LocationUpdateRequest body) throws Exception {
+    public JsonResult updateLocation(HttpServletRequest request, @SessionId String sessionId, @RequestBody LocationUpdateRequest body) throws Exception {
         if (body == null || StringUtils.isBlank(body.getRegion())) {
             return failure(request, "不合法的国家/地区代码");
         }
         if (profilePatchService != null) {
-            return saveLocationViaPatch(request, "location", body.getRegion(), body.getState(), body.getCity());
+            return saveLocationViaPatch(request, sessionId, "location", body.getRegion(), body.getState(), body.getCity());
         }
         ProfileLocationValidator.ValidationResult vr = profileLocationValidator.validate(
                 body.getRegion(), body.getState(), body.getCity());
@@ -343,7 +341,7 @@ public class ProfileController {
             return failure(request, vr.getErrorMessage());
         }
         userProfileService.updateLocation(
-                (String) request.getAttribute("sessionId"), vr.getRegion(), vr.getState(), vr.getCity());
+                sessionId, vr.getRegion(), vr.getState(), vr.getCity());
         return new JsonResult(true);
     }
 
@@ -356,12 +354,12 @@ public class ProfileController {
      * @throws Exception
      */
     @RequestMapping(value = "/api/profile/hometown", method = RequestMethod.POST)
-    public JsonResult updateHometown(HttpServletRequest request, @RequestBody HometownUpdateRequest body) throws Exception {
+    public JsonResult updateHometown(HttpServletRequest request, @SessionId String sessionId, @RequestBody HometownUpdateRequest body) throws Exception {
         if (body == null || StringUtils.isBlank(body.getRegion())) {
             return failure(request, "不合法的国家/地区代码");
         }
         if (profilePatchService != null) {
-            return saveLocationViaPatch(request, "hometown", body.getRegion(), body.getState(), body.getCity());
+            return saveLocationViaPatch(request, sessionId, "hometown", body.getRegion(), body.getState(), body.getCity());
         }
         ProfileLocationValidator.ValidationResult vr = profileLocationValidator.validate(
                 body.getRegion(), body.getState(), body.getCity());
@@ -369,7 +367,7 @@ public class ProfileController {
             return failure(request, vr.getErrorMessage());
         }
         userProfileService.updateHometown(
-                (String) request.getAttribute("sessionId"), vr.getRegion(), vr.getState(), vr.getCity());
+                sessionId, vr.getRegion(), vr.getState(), vr.getCity());
         return new JsonResult(true);
     }
 
@@ -382,7 +380,7 @@ public class ProfileController {
      * @throws UnsupportedEncodingException
      */
     @RequestMapping(value = "/api/profile/major", method = RequestMethod.POST)
-    public JsonResult updateMajor(HttpServletRequest request, @RequestBody MajorUpdateRequest body) throws Exception {
+    public JsonResult updateMajor(HttpServletRequest request, @SessionId String sessionId, @RequestBody MajorUpdateRequest body) throws Exception {
         String major = body != null ? body.getMajor() : null;
         if (major == null || major.isEmpty() || major.length() > 64) {
             return failure(request, "请求参数异常");
@@ -390,9 +388,8 @@ public class ProfileController {
         if (profilePatchService != null) {
             ProfilePatchRequest patch = new ProfilePatchRequest();
             patch.setMajor(major);
-            return saveViaPatch(request, patch, "请求参数异常");
+            return saveViaPatch(request, sessionId, patch, "请求参数异常");
         }
-        String sessionId = (String) request.getAttribute("sessionId");
         ProfileVO profile = userProfileService.getSelfUserProfile(sessionId);
         if (profile == null || profile.getFaculty() == null || !ProfileMajorCatalog.isValidForFaculty(profile.getFaculty(), major)) {
             return failure(request, "请求参数异常");
@@ -411,7 +408,7 @@ public class ProfileController {
      * @throws Exception
      */
     @RequestMapping(value = "/api/profile/enrollment", method = RequestMethod.POST)
-    public JsonResult updateEnrollment(HttpServletRequest request, @RequestBody EnrollmentUpdateRequest body) throws Exception {
+    public JsonResult updateEnrollment(HttpServletRequest request, @SessionId String sessionId, @RequestBody EnrollmentUpdateRequest body) throws Exception {
         Integer enrollment = body != null ? body.getYear() : null;
         if (!ProfilePatchService.isValidEnrollment(enrollment)) {
             return failure(request, "请求参数不合法");
@@ -419,12 +416,12 @@ public class ProfileController {
         if (profilePatchService != null) {
             ProfilePatchRequest patch = new ProfilePatchRequest();
             patch.setEnrollment(enrollment);
-            return saveViaPatch(request, patch, "请求参数不合法");
+            return saveViaPatch(request, sessionId, patch, "请求参数不合法");
         }
         if (enrollment != null) {
-            userProfileService.updateEnrollment((String) request.getAttribute("sessionId"), enrollment);
+            userProfileService.updateEnrollment(sessionId, enrollment);
         } else {
-            userProfileService.resetEnrollment((String) request.getAttribute("sessionId"));
+            userProfileService.resetEnrollment(sessionId);
         }
         return new JsonResult(true);
     }
@@ -438,7 +435,7 @@ public class ProfileController {
      * @throws UnsupportedEncodingException
      */
     @RequestMapping(value = "/api/profile/nickname", method = RequestMethod.POST)
-    public JsonResult updateNickname(HttpServletRequest request, @RequestBody NicknameUpdateRequest body) throws Exception {
+    public JsonResult updateNickname(HttpServletRequest request, @SessionId String sessionId, @RequestBody NicknameUpdateRequest body) throws Exception {
         String raw = body != null ? body.getNickname() : null;
         ProfilePatchService.TextValidation validation = ProfilePatchService.validateAndEscapeText(
                 raw, ProfilePatchService.NICKNAME_MAX_LENGTH, false, false);
@@ -448,22 +445,21 @@ public class ProfileController {
         if (profilePatchService != null) {
             ProfilePatchRequest patch = new ProfilePatchRequest();
             patch.setNickname(raw);
-            return saveViaPatch(request, patch, "昵称长度不合法");
+            return saveViaPatch(request, sessionId, patch, "昵称长度不合法");
         }
-        userProfileService.updateNickname((String) request.getAttribute("sessionId"), validation.escaped());
+        userProfileService.updateNickname(sessionId, validation.escaped());
         return new JsonResult(true);
     }
 
     /**
      * 获取昵称信息接口
      *
-     * @param request
+     * @param sessionId
      * @return
      * @throws Exception
      */
     @RequestMapping(value = "/api/profile/nickname", method = RequestMethod.GET)
-    public DataJsonResult<String> getUserNickname(HttpServletRequest request) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<String> getUserNickname(@SessionId String sessionId) throws Exception {
         ProfileVO profile = userProfileService.getSelfUserProfile(sessionId);
         String nickname = profile.getNickname();
         return new DataJsonResult<>(true, nickname);

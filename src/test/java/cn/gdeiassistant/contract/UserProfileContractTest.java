@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.pojo.entity.Introduction;
 import cn.gdeiassistant.common.pojo.entity.IPAddressRecord;
 import cn.gdeiassistant.core.i18n.I18nTranslationService;
@@ -82,7 +83,8 @@ class UserProfileContractTest {
             return text + "-" + language;
         });
 
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).build();
     }
 
     @Test

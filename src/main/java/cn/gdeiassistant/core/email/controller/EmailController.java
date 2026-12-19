@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.email.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.exception.verificationexception.SendEmailException;
 import cn.gdeiassistant.common.exception.verificationexception.VerificationCodeInvalidException;
 import cn.gdeiassistant.common.pojo.entity.Email;
@@ -52,16 +53,15 @@ public class EmailController {
     /**
      * 绑定电子邮件
      *
-     * @param request
+     * @param sessionId
      * @param email
      * @return
      */
     @RequestMapping(value = "/api/email/bind", method = RequestMethod.POST)
-    public JsonResult bindEmail(HttpServletRequest request
+    public JsonResult bindEmail(@SessionId String sessionId
             , @Validated @NotBlank @Length(min = 5, max = 50) @Pattern(regexp = "^\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$") String email
             , @Validated @NotNull @Min(10000) @Max(999999) Integer randomCode) throws VerificationCodeInvalidException {
         emailService.checkVerificationCode(email, randomCode);
-        String sessionId = (String) request.getAttribute("sessionId");
         emailService.bindUserEmail(sessionId, email);
         return new JsonResult(true);
     }
@@ -73,8 +73,7 @@ public class EmailController {
      * @return
      */
     @RequestMapping(value = "/api/email/unbind", method = RequestMethod.POST)
-    public JsonResult unBindEmail(HttpServletRequest request)  {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult unBindEmail(HttpServletRequest request, @SessionId String sessionId)  {
         Email email = emailService.queryUserEmail(sessionId);
         if (email != null) {
             emailService.unBindUserEmail(sessionId);
@@ -88,8 +87,7 @@ public class EmailController {
      * GET /api/email/status
      */
     @RequestMapping(value = "/api/email/status", method = RequestMethod.GET)
-    public DataJsonResult<String> queryEmailStatus(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<String> queryEmailStatus(@SessionId String sessionId) {
         Email email = emailService.queryUserEmail(sessionId);
         return new DataJsonResult<>(true, email != null ? email.getEmail() : null);
     }

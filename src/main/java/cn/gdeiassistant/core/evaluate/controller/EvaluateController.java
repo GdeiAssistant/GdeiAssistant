@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.evaluate.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.core.evaluate.pojo.dto.EvaluateSubmitDTO;
 import cn.gdeiassistant.core.evaluate.service.EvaluateService;
@@ -27,9 +28,8 @@ public class EvaluateController {
      * 执行教学评价提交。
      */
     @RequestMapping(value = "/api/evaluate/submit", method = RequestMethod.POST)
-    public JsonResult submit(HttpServletRequest request,
+    public JsonResult submit(HttpServletRequest request, @SessionId String sessionId,
                              @RequestBody(required = false) EvaluateSubmitDTO body) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
         if (StringUtils.isBlank(sessionId)) {
             return new JsonResult(false, Messages.forLanguage("token.missing", request.getHeader("Accept-Language")));
         }

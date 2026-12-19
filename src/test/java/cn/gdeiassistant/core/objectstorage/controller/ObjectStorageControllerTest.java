@@ -32,7 +32,6 @@ class ObjectStorageControllerTest {
     @BeforeEach
     void setUp() {
         request = new MockHttpServletRequest();
-        request.setAttribute("sessionId", "test-session");
     }
 
     @Test
@@ -40,7 +39,7 @@ class ObjectStorageControllerTest {
         when(uploadService.createPresignedUpload("test-session", "photo.jpg", "image/jpeg"))
                 .thenReturn(Map.of("url", "https://r2.example.com/signed", "objectKey", "upload/photo.jpg"));
 
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "photo.jpg", "image/jpeg");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "photo.jpg", "image/jpeg");
 
         assertTrue(result.isSuccess());
         assertNotNull(result.getData());
@@ -52,7 +51,7 @@ class ObjectStorageControllerTest {
         when(uploadService.createPresignedUpload("test-session", "voice.mp3", "audio/mpeg"))
                 .thenReturn(Map.of("url", "https://r2.example.com/signed", "objectKey", "upload/voice.mp3"));
 
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "voice.mp3", "audio/mpeg");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "voice.mp3", "audio/mpeg");
 
         assertTrue(result.isSuccess());
     }
@@ -61,13 +60,13 @@ class ObjectStorageControllerTest {
     void recordedWebmParametersAreNormalizedBeforeSigning() {
         when(uploadService.createPresignedUpload("test-session","voice.webm","audio/webm"))
                 .thenReturn(Map.of("url","https://synthetic.invalid/put","objectKey","upload/owner/voice.webm"));
-        assertTrue(controller.getPresignedUploadUrl(request,"voice.webm","audio/webm;codecs=opus").isSuccess());
+        assertTrue(controller.getPresignedUploadUrl(request, "test-session", "voice.webm","audio/webm;codecs=opus").isSuccess());
         verify(uploadService).createPresignedUpload("test-session","voice.webm","audio/webm");
     }
 
     @Test
     void shouldRejectDisallowedMimeType() {
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "exploit.exe", "application/octet-stream");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "exploit.exe", "application/octet-stream");
 
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("不支持的文件类型"));
@@ -76,7 +75,7 @@ class ObjectStorageControllerTest {
 
     @Test
     void shouldRejectHtmlMimeType() {
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "page.html", "text/html");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "page.html", "text/html");
 
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("不支持的文件类型"));
@@ -85,7 +84,7 @@ class ObjectStorageControllerTest {
     @Test
     void shouldRejectMismatchedExtensionAndMimeType() {
         // .png 扩展名但声明 image/jpeg → 不匹配
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "image.png", "image/jpeg");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "image.png", "image/jpeg");
 
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("扩展名与 contentType 不匹配"));
@@ -96,14 +95,14 @@ class ObjectStorageControllerTest {
         when(uploadService.createPresignedUpload("test-session", "image.png", "image/png"))
                 .thenReturn(Map.of("url", "https://r2.example.com/signed", "objectKey", "upload/image.png"));
 
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "image.png", "image/png");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "image.png", "image/png");
 
         assertTrue(result.isSuccess());
     }
 
     @Test
     void shouldRejectBlankFileName() {
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "", "image/png");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "", "image/png");
 
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("fileName 不能为空"));
@@ -111,7 +110,7 @@ class ObjectStorageControllerTest {
 
     @Test
     void shouldRejectBlankContentType() {
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "photo.jpg", "");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "photo.jpg", "");
 
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("contentType 不合法"));
@@ -119,7 +118,7 @@ class ObjectStorageControllerTest {
 
     @Test
     void shouldRejectContentTypeWithoutSlash() {
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "photo.jpg", "jpeg");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "photo.jpg", "jpeg");
 
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("contentType 不合法"));
@@ -130,7 +129,7 @@ class ObjectStorageControllerTest {
         when(uploadService.createPresignedUpload("test-session", "photo.jpg", "image/jpeg"))
                 .thenReturn(Map.of("url", "https://r2.example.com/signed", "objectKey", "upload/photo.jpg"));
 
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "photo.jpg", "image/jpeg");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "photo.jpg", "image/jpeg");
 
         assertTrue(result.isSuccess());
     }
@@ -141,7 +140,7 @@ class ObjectStorageControllerTest {
         when(uploadService.createPresignedUpload("test-session", "noext", "image/png"))
                 .thenReturn(Map.of("url", "https://r2.example.com/signed", "objectKey", "upload/noext"));
 
-        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "noext", "image/png");
+        DataJsonResult<Map<String, String>> result = controller.getPresignedUploadUrl(request, "test-session", "noext", "image/png");
 
         assertTrue(result.isSuccess());
     }

@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.feedback.controller;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.tools.springutils.EmailUtils;
@@ -56,7 +57,8 @@ class FeedbackSpringFlowTest {
                 "email.from","sender@example.invalid","email.feedback","feedback@example.invalid","email.ticket","ticket@example.invalid")));
         context.register(TestConfig.class);context.refresh();transport=context.getBean(JavaMailSender.class);
         when(transport.createMimeMessage()).thenAnswer(call->new MimeMessage(Session.getInstance(new Properties())));
-        http=MockMvcBuilders.standaloneSetup(context.getBean(FeedbackController.class)).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        http=MockMvcBuilders.standaloneSetup(context.getBean(FeedbackController.class))
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
     }
     @AfterEach void close(){context.close();}
     @Test void smtpFailureCannotReturnSuccessOrAutomaticallyResend() throws Exception {
@@ -81,7 +83,8 @@ class FeedbackSpringFlowTest {
         var certificates=context.getBean(UserCertificateService.class);
         var disabled=new FeedbackService(context.getBean(EmailUtils.class), certificates, context.getBean(FeedbackMapper.class),
                 "sender@example.invalid", "feedback@example.invalid", "");
-        http=MockMvcBuilders.standaloneSetup(new FeedbackController(disabled)).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        http=MockMvcBuilders.standaloneSetup(new FeedbackController(disabled))
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
         http.perform(multipart("/api/feedback/ticket").requestAttr("sessionId","synthetic-session").param("content","synthetic").param("type","network"))
                 .andExpect(jsonPath("$.success").value(false));verifyNoInteractions(transport);
     }

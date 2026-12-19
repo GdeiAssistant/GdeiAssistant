@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.dating.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
@@ -56,9 +57,8 @@ public class DatingController {
     }
 
     @RequestMapping(value = {"/api/dating/profile/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<Map<String, Object>> getRoommateProfileDetail(HttpServletRequest request, @PathVariable("id") Integer id) throws DataNotExistException {
+    public DataJsonResult<Map<String, Object>> getRoommateProfileDetail(@SessionId String sessionId, @PathVariable("id") Integer id) throws DataNotExistException {
         id = requirePositiveId(id);
-        String sessionId = (String) request.getAttribute("sessionId");
         DatingProfileVO profile = datingService.queryDatingProfile(id);
         String pictureURL = datingService.getRoommateProfilePictureURL(id);
         DatingPickVO pick = datingService.queryRoommatePick(id, sessionId);
@@ -100,20 +100,17 @@ public class DatingController {
     }
 
     @RequestMapping(value = "/api/dating/profile/my", method = RequestMethod.GET)
-    public DataJsonResult<List<DatingProfileVO>> getMyRoommateProfiles(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<List<DatingProfileVO>> getMyRoommateProfiles(@SessionId String sessionId) {
         return new DataJsonResult<>(true, datingService.queryMyRoommateProfiles(sessionId));
     }
 
     @RequestMapping(value = "/api/dating/pick/my/sent", method = RequestMethod.GET)
-    public DataJsonResult<List<DatingPickVO>> getMySentPicks(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<List<DatingPickVO>> getMySentPicks(@SessionId String sessionId) {
         return new DataJsonResult<>(true, datingService.queryMySentPicks(sessionId));
     }
 
     @RequestMapping(value = "/api/dating/pick/my/received", method = RequestMethod.GET)
-    public DataJsonResult<List<DatingPickVO>> getMyReceivedPicks(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<List<DatingPickVO>> getMyReceivedPicks(@SessionId String sessionId) {
         return new DataJsonResult<>(true, datingService.queryMyReceivedPicks(sessionId));
     }
 
@@ -133,18 +130,17 @@ public class DatingController {
     }
 
     @RequestMapping(value = {"/api/dating/pick/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<DatingPickVO> getRoommatePickDetail(HttpServletRequest request, @PathVariable("id") Integer id) throws DataNotExistException, NoAccessException {
+    public DataJsonResult<DatingPickVO> getRoommatePickDetail(@SessionId String sessionId, @PathVariable("id") Integer id) throws DataNotExistException, NoAccessException {
         id = requirePositiveId(id);
-        datingService.verifyRoommatePickViewAccess((String) request.getAttribute("sessionId"), id);
+        datingService.verifyRoommatePickViewAccess(sessionId, id);
         DatingPickVO vo = datingService.getRoommatePickDetailVo(id);
         return new DataJsonResult<>(true, vo);
     }
 
     @RequestMapping(value = {"/api/dating/pick/{id}"}, method = RequestMethod.POST)
-    public JsonResult updateRoommatePickState(HttpServletRequest request, @PathVariable("id") Integer id, Integer state) throws DataNotExistException, NoAccessException {
+    public JsonResult updateRoommatePickState(HttpServletRequest request, @SessionId String sessionId, @PathVariable("id") Integer id, Integer state) throws DataNotExistException, NoAccessException {
         id = requirePositiveId(id);
         if (state == null || (!state.equals(-1) && !state.equals(1))) return failure(request, "请求参数不合法");
-        String sessionId = (String) request.getAttribute("sessionId");
         datingService.verifyRoommatePickViewAccess(sessionId, id);
         datingService.updateRoommatePickState(id, state);
         return new JsonResult(true);
@@ -163,10 +159,9 @@ public class DatingController {
     }
 
     @RequestMapping(value = {"/api/dating/profile/{id}/state"}, method = RequestMethod.POST)
-    public JsonResult updateMyRoommateProfileState(HttpServletRequest request, @PathVariable("id") Integer id, Integer state) throws DataNotExistException, NoAccessException {
+    public JsonResult updateMyRoommateProfileState(HttpServletRequest request, @SessionId String sessionId, @PathVariable("id") Integer id, Integer state) throws DataNotExistException, NoAccessException {
         id = requirePositiveId(id);
         if (state == null || (!state.equals(0) && !state.equals(1))) return failure(request, "请求参数不合法");
-        String sessionId = (String) request.getAttribute("sessionId");
         datingService.verifyRoommateProfileOwner(sessionId, id);
         datingService.updateRoommateProfileState(id, state);
         return new JsonResult(true);

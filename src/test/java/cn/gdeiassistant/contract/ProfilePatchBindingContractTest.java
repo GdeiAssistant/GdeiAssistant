@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.profile.service.ProfilePatchService;
 import cn.gdeiassistant.core.userprofile.controller.ProfilePatchController;
@@ -38,6 +39,7 @@ class ProfilePatchBindingContractTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(new ProfilePatchController(service))
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

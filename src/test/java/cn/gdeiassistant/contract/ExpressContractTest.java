@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.express.pojo.vo.ExpressCommentVO;
 import cn.gdeiassistant.core.express.controller.ExpressController;
@@ -33,6 +34,7 @@ class ExpressContractTest {
         ExpressController controller = new ExpressController(expressService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

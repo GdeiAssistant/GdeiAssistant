@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.topic.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
@@ -50,36 +51,32 @@ public class TopicController {
     }
 
     @RequestMapping(value = "/api/topic/profile/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<TopicVO>> getMyTopicList(HttpServletRequest request
+    public DataJsonResult<List<TopicVO>> getMyTopicList(@SessionId String sessionId
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         List<TopicVO> list = topicService.queryMyTopicList(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = {"/api/topic/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<TopicVO> getTopicDetail(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
+    public DataJsonResult<TopicVO> getTopicDetail(@SessionId String sessionId, @PathVariable("id") int id) throws DataNotExistException {
         id = requirePositiveId(id);
-        String sessionId = (String) request.getAttribute("sessionId");
         TopicVO vo = topicService.queryTopicById(id, sessionId);
         return new DataJsonResult<>(true, vo);
     }
 
     @RequestMapping(value = "/api/topic/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<TopicVO>> queryTopic(HttpServletRequest request, @PathVariable("start") int start
+    public DataJsonResult<List<TopicVO>> queryTopic(@SessionId String sessionId, @PathVariable("start") int start
             , @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         List<TopicVO> list = topicService.queryTopic(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = "/api/topic/keyword/{keyword}/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<TopicVO>> queryTopicByKeyword(HttpServletRequest request, @PathVariable("start") int start
+    public DataJsonResult<List<TopicVO>> queryTopicByKeyword(@SessionId String sessionId, @PathVariable("start") int start
             , @PathVariable("size") int size, @PathVariable("keyword") String keyword) {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         List<TopicVO> list = topicService.queryTopicByKeyword(sessionId, start, size, keyword);
         return new DataJsonResult<>(true, list);
     }
@@ -119,9 +116,8 @@ public class TopicController {
     }
 
     @RequestMapping(value = {"/api/topic/{id}/like"}, method = RequestMethod.POST)
-    public JsonResult likeTopic(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
+    public JsonResult likeTopic(@SessionId String sessionId, @PathVariable("id") int id) throws DataNotExistException {
         id = requirePositiveId(id);
-        String sessionId = (String) request.getAttribute("sessionId");
         topicService.likeTopic(id, sessionId);
         return new JsonResult(true);
     }

@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.delivery.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.enums.ipaddress.IPAddressEnum;
@@ -42,9 +43,8 @@ public class DeliveryController {
      * 订单详情（含 detailType；已接单时含 trade）。GET /api/delivery/order/{id}
      */
     @RequestMapping(value = {"/api/delivery/order/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<DeliveryDetailResponse> getDeliveryOrderDetail(HttpServletRequest request, @PathVariable("id") @Min(1) Integer id) throws DataNotExistException {
+    public DataJsonResult<DeliveryDetailResponse> getDeliveryOrderDetail(@SessionId String sessionId, @PathVariable("id") @Min(1) Integer id) throws DataNotExistException {
         id = requirePositiveId(id);
-        String sessionId = (String) request.getAttribute("sessionId");
         int detailType = deliveryService.queryDeliveryOrderDetailType(sessionId, id);
         if (detailType == 2) {
             throw new DataNotExistException(Messages.get("delivery.orderNoAccess"));
@@ -66,8 +66,7 @@ public class DeliveryController {
      * 我的跑腿：我发布的 + 我接的单。GET /api/delivery/mine
      */
     @RequestMapping(value = "/api/delivery/mine", method = RequestMethod.GET)
-    public DataJsonResult<DeliveryMineResponse> getMyDelivery(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<DeliveryMineResponse> getMyDelivery(@SessionId String sessionId) {
         List<DeliveryOrderVO> published = deliveryService.queryPersonalDeliveryOrder(sessionId);
         List<DeliveryOrderVO> accepted = deliveryService.queryPersonalAcceptedDeliveryOrder(sessionId);
         return new DataJsonResult<>(true, new DeliveryMineResponse(published, accepted));
@@ -91,15 +90,14 @@ public class DeliveryController {
     /**
      * 用户接单
      *
-     * @param request
+     * @param sessionId
      * @param orderId
      * @return
      * @throws Exception
      */
     @RequestMapping(value = "/api/delivery/acceptorder", method = RequestMethod.POST)
-    public JsonResult acceptOrder(HttpServletRequest request, @RequestParam @Min(1) Integer orderId) throws Exception {
+    public JsonResult acceptOrder(@SessionId String sessionId, @RequestParam @Min(1) Integer orderId) throws Exception {
         orderId = requirePositiveId(orderId);
-        String sessionId = (String) request.getAttribute("sessionId");
         deliveryService.acceptOrder(orderId, sessionId);
         return new JsonResult(true);
     }
@@ -107,7 +105,7 @@ public class DeliveryController {
     /**
      * 删除订单
      *
-     * @param request
+     * @param sessionId
      * @param orderId
      * @return
      * @throws NoAccessUpdatingException
@@ -115,9 +113,8 @@ public class DeliveryController {
      * @throws DeliveryOrderStateUpdatedException
      */
     @RequestMapping(value = {"/api/delivery/order/{id}"}, method = RequestMethod.DELETE)
-    public JsonResult deleteOrder(HttpServletRequest request, @PathVariable("id") @Min(1) Integer orderId) throws NoAccessUpdatingException, DataNotExistException, DeliveryOrderStateUpdatedException {
+    public JsonResult deleteOrder(@SessionId String sessionId, @PathVariable("id") @Min(1) Integer orderId) throws NoAccessUpdatingException, DataNotExistException, DeliveryOrderStateUpdatedException {
         orderId = requirePositiveId(orderId);
-        String sessionId = (String) request.getAttribute("sessionId");
         deliveryService.deleteOrder(orderId, sessionId);
         return new JsonResult(true);
     }
@@ -125,16 +122,15 @@ public class DeliveryController {
     /**
      * 更新订单状态，确认已交付快递
      *
-     * @param request
+     * @param sessionId
      * @param tradeId
      * @return
      * @throws DataNotExistException
      * @throws NoAccessUpdatingException
      */
     @RequestMapping(value = {"/api/delivery/trade/{id}/finishtrade"}, method = RequestMethod.POST)
-    public JsonResult finishTrade(HttpServletRequest request, @PathVariable("id") @Min(1) Integer tradeId) throws DataNotExistException, NoAccessUpdatingException {
+    public JsonResult finishTrade(@SessionId String sessionId, @PathVariable("id") @Min(1) Integer tradeId) throws DataNotExistException, NoAccessUpdatingException {
         tradeId = requirePositiveId(tradeId);
-        String sessionId = (String) request.getAttribute("sessionId");
         deliveryService.finishTrade(tradeId, sessionId);
         return new JsonResult(true);
     }

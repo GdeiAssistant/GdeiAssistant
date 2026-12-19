@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.message.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.pojo.result.*;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
 import cn.gdeiassistant.core.message.service.InteractionNotificationService;
@@ -16,20 +17,20 @@ public class MessageCategoryController {
     private final InteractionNotificationService service;
     public MessageCategoryController(InteractionNotificationService service) { this.service = service; }
     @GetMapping("/categories/unread")
-    public DataJsonResult<Map<String, Integer>> unread(HttpServletRequest request) throws Exception {
-        return new DataJsonResult<>(true, service.categoryUnread((String) request.getAttribute("sessionId")));
+    public DataJsonResult<Map<String, Integer>> unread(@SessionId String sessionId) throws Exception {
+        return new DataJsonResult<>(true, service.categoryUnread(sessionId));
     }
     @GetMapping({"/service/start/{start}/size/{size}", "/community/start/{start}/size/{size}"})
-    public DataJsonResult<List<InteractionMessageVO>> list(HttpServletRequest request, @PathVariable int start, @PathVariable int size) throws Exception {
+    public DataJsonResult<List<InteractionMessageVO>> list(HttpServletRequest request, @SessionId String sessionId, @PathVariable int start, @PathVariable int size) throws Exception {
         size = PageUtils.normalizePageSize(start, size);
         boolean delivery = request.getRequestURI().contains("/message/service/");
         String language = ApiLanguageResolver.normalizeLanguage(request.getHeader("Accept-Language"));
-        List<InteractionMessageVO> messages = service.queryCategory((String) request.getAttribute("sessionId"), delivery, start, size);
+        List<InteractionMessageVO> messages = service.queryCategory(sessionId, delivery, start, size);
         return new DataJsonResult<>(true, messages.stream().map(item -> InteractionMessageLocalizer.localize(item, language)).toList());
     }
     @PostMapping({"/service/readall", "/community/readall"})
-    public JsonResult readAll(HttpServletRequest request) throws Exception {
-        service.markCategoryRead((String) request.getAttribute("sessionId"), request.getRequestURI().contains("/message/service/"));
+    public JsonResult readAll(HttpServletRequest request, @SessionId String sessionId) throws Exception {
+        service.markCategoryRead(sessionId, request.getRequestURI().contains("/message/service/"));
         return new JsonResult(true);
     }
 }

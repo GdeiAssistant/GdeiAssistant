@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.announcement.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.result.*;
 import cn.gdeiassistant.core.announcement.mapper.AnnouncementMapper;
@@ -15,18 +16,18 @@ public class AnnouncementReadController {
     public AnnouncementReadController(AnnouncementMapper announcements, UserCertificateService certificates) {
         this.announcements = announcements; this.certificates = certificates;
     }
-    private String username(HttpServletRequest request) throws Exception {
-        var user = certificates.getUserLoginCertificate((String) request.getAttribute("sessionId"));
+    private String username(String sessionId) throws Exception {
+        var user = certificates.getUserLoginCertificate(sessionId);
         if (user == null) throw new cn.gdeiassistant.common.exception.tokenvalidexception.TokenExpiredException(Messages.get("token.expired"));
         return user.getUsername();
     }
     @GetMapping("/unread")
-    public DataJsonResult<Integer> unread(HttpServletRequest request) throws Exception {
-        return new DataJsonResult<>(true, announcements.countUnread(username(request)));
+    public DataJsonResult<Integer> unread(@SessionId String sessionId) throws Exception {
+        return new DataJsonResult<>(true, announcements.countUnread(username(sessionId)));
     }
     @PostMapping({"/{id}/read"})
-    public JsonResult read(HttpServletRequest request, @PathVariable int id) throws Exception {
-        String username = username(request);
+    public JsonResult read(HttpServletRequest request, @SessionId String sessionId, @PathVariable int id) throws Exception {
+        String username = username(sessionId);
         if (announcements.queryAnnouncementById(id) == null) return new JsonResult(false, Messages.forLanguage("announcement.notFound", request.getHeader("Accept-Language")));
         announcements.markRead(username, id);
         return new JsonResult(true);

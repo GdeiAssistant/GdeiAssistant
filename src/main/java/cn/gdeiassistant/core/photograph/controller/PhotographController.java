@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.photograph.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
@@ -64,20 +65,19 @@ public class PhotographController {
     }
 
     @RequestMapping(value = "/api/photograph/type/{type}/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<PhotographVO>> queryPhotographList(HttpServletRequest request
+    public DataJsonResult<List<PhotographVO>> queryPhotographList(@SessionId String sessionId
             , @Validated @NotNull @Min(0) @Max(3) @PathVariable("type") int type
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         if (type < 0 || type > 3) {
             throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         size = PageUtils.normalizePageSize(start, size);
-        List<PhotographVO> list = photographService.queryPhotographList(start, size, type, (String) request.getAttribute("sessionId"));
+        List<PhotographVO> list = photographService.queryPhotographList(start, size, type, sessionId);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = {"/api/photograph/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<PhotographVO> getPhotographDetail(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<PhotographVO> getPhotographDetail(@SessionId String sessionId, @PathVariable("id") int id) throws DataNotExistException {
         PhotographVO vo = photographService.getPhotographById(id, sessionId);
         return new DataJsonResult<>(true, vo);
     }
@@ -106,10 +106,9 @@ public class PhotographController {
     }
 
     @RequestMapping(value = "/api/photograph/profile/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<PhotographVO>> getMyPhotographs(HttpServletRequest request
+    public DataJsonResult<List<PhotographVO>> getMyPhotographs(@SessionId String sessionId
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         List<PhotographVO> list = photographService.queryMyPhotographList(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }
@@ -170,8 +169,8 @@ public class PhotographController {
 
     @RateLimit(maxRequests = 20, windowSeconds = 60)
     @RequestMapping(value = {"/api/photograph/{id}/like"}, method = RequestMethod.POST)
-    public JsonResult likePhotograph(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
-        photographService.likePhotograph(id, (String) request.getAttribute("sessionId"));
+    public JsonResult likePhotograph(@SessionId String sessionId, @PathVariable("id") int id) throws DataNotExistException {
+        photographService.likePhotograph(id, sessionId);
         return new JsonResult(true);
     }
 }

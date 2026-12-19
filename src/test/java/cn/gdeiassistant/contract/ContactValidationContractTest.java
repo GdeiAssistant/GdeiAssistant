@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.pojo.entity.Email;
 import cn.gdeiassistant.core.email.controller.EmailController;
@@ -36,6 +37,7 @@ class ContactValidationContractTest {
         PhoneController phoneController = new PhoneController(phoneService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(emailController, phoneController)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

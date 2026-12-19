@@ -28,7 +28,6 @@ class EmailBindingFlowTest {
     private static final String EMAIL = "synthetic@example.invalid";
 
     @BeforeEach void setup() {
-        request.setAttribute("sessionId", "session");
         when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
     }
 
@@ -39,9 +38,9 @@ class EmailBindingFlowTest {
         assertTrue(code.getValue() >= 100000 && code.getValue() <= 999999);
         verify(sender).sendVerificationCode(EMAIL, code.getValue());
         when(codes.consumeEmailVerificationCode(EMAIL, code.getValue())).thenReturn(true, false);
-        assertTrue(controller.bindEmail(request, EMAIL, code.getValue()).isSuccess());
+        assertTrue(controller.bindEmail("session", EMAIL, code.getValue()).isSuccess());
         assertThrows(VerificationCodeInvalidException.class,
-                () -> controller.bindEmail(request, EMAIL, code.getValue()));
+                () -> controller.bindEmail("session", EMAIL, code.getValue()));
         verify(mapper, times(1)).insertEmail("owner", EMAIL);
     }
 
@@ -55,7 +54,7 @@ class EmailBindingFlowTest {
     }
 
     @Test void incorrectCodeCannotQueryOrModifyBinding() {
-        assertThrows(VerificationCodeInvalidException.class, () -> controller.bindEmail(request, EMAIL, 123456));
+        assertThrows(VerificationCodeInvalidException.class, () -> controller.bindEmail("session", EMAIL, 123456));
         verifyNoInteractions(mapper, certificates);
     }
 
@@ -63,16 +62,16 @@ class EmailBindingFlowTest {
         Email existing = new Email(); existing.setEmail("old@example.invalid");
         when(mapper.selectEmail("owner")).thenReturn(existing);
         when(codes.consumeEmailVerificationCode(EMAIL, 123456)).thenReturn(true);
-        controller.bindEmail(request, EMAIL, 123456);
+        controller.bindEmail("session", EMAIL, 123456);
         verify(mapper).updateEmail(existing); assertEquals(EMAIL, existing.getEmail());
-        assertEquals(EMAIL, controller.queryEmailStatus(request).getData());
-        assertTrue(controller.unBindEmail(request).isSuccess());
+        assertEquals(EMAIL, controller.queryEmailStatus("session").getData());
+        assertTrue(controller.unBindEmail(request, "session").isSuccess());
         verify(mapper).deleteEmail("owner"); verify(mapper, never()).insertEmail(anyString(), anyString());
     }
 
     @Test void absentBindingReturnsEmptyStatusAndDoesNotDelete() {
-        assertNull(controller.queryEmailStatus(request).getData());
-        assertFalse(controller.unBindEmail(request).isSuccess());
+        assertNull(controller.queryEmailStatus("session").getData());
+        assertFalse(controller.unBindEmail(request, "session").isSuccess());
         service.unBindUserEmail("session");
         verify(mapper, never()).deleteEmail(anyString());
     }

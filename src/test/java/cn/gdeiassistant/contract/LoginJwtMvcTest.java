@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.constant.ObservabilityConstants;
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.filter.JwtSessionIdFilter;
@@ -86,6 +87,7 @@ class LoginJwtMvcTest {
 
         mvc = MockMvcBuilders.standaloneSetup(context.getBean(ChargeRequestController.class),
                         context.getBean(ChargeOrderController.class), context.getBean(ObjectStorageController.class))
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .addFilters(new JwtSessionIdFilter(jwt, sessions))
                 .addInterceptors(new ApiAuthInterceptor(List.of(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST)))
                 .build();
@@ -164,6 +166,13 @@ class LoginJwtMvcTest {
     void loginJwtReachesOrderList() throws Exception {
         assertSuccess(get("/api/card/charge/orders"));
         verify(orders).queryRecentOrders(USER, null, null, null);
+    }
+
+    @Test
+    void uploadUsesFilteredSessionDespiteQueryParameter() throws Exception {
+        assertSuccess(upload().queryParam("sessionId", "query-session"));
+        verify(uploads).createPresignedUpload(SESSION, "sample.png", "image/png");
+        verifyNoMoreInteractions(uploads);
     }
 
     @Test

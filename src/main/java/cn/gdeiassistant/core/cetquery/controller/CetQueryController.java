@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.cetquery.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.pojo.entity.Cet;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
@@ -24,15 +25,13 @@ public class CetQueryController {
     }
 
     @RequestMapping(value = "/api/cet/number", method = RequestMethod.GET)
-    public DataJsonResult<CetNumberVO> getCetNumber(HttpServletRequest request) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<CetNumberVO> getCetNumber(@SessionId String sessionId) throws Exception {
         CetNumberVO vo = cetQueryService.getCetNumber(sessionId);
         return new DataJsonResult<>(true, vo);
     }
 
     @RequestMapping(value = "/api/cet/number", method = RequestMethod.POST)
-    public JsonResult saveCetNumber(HttpServletRequest request, @RequestBody CetNumberSaveDTO body) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult saveCetNumber(HttpServletRequest request, @SessionId String sessionId, @RequestBody CetNumberSaveDTO body) throws Exception {
         if (body == null || body.getNumber() == null || body.getNumber().trim().isEmpty()) {
             return new JsonResult(false, Messages.forLanguage("cet.ticket.required", request.getHeader("Accept-Language")));
         }
@@ -52,18 +51,16 @@ public class CetQueryController {
     }
 
     @RequestMapping(value = "/api/cet/query", method = RequestMethod.GET)
-    public DataJsonResult<Cet> cetQuery(HttpServletRequest request,
+    public DataJsonResult<Cet> cetQuery(@SessionId String sessionId,
                                         @RequestParam("ticketNumber") String ticketNumber,
                                         @RequestParam("name") String name,
                                         @RequestParam(value = "checkcode", required = false) String checkcode) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
         Cet cet = cetQueryService.queryCetScore(sessionId, ticketNumber, name, checkcode != null ? checkcode : "");
         return new DataJsonResult<>(true, cet);
     }
 
     @RequestMapping(value = "/api/cet/checkcode", method = RequestMethod.GET)
-    public DataJsonResult<String> getCheckCodeImage(HttpServletRequest request) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<String> getCheckCodeImage(@SessionId String sessionId) throws Exception {
         String checkCode = cetQueryService.cetIndex(sessionId);
         return new DataJsonResult<>(true, checkCode);
     }

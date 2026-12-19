@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.userdata.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.enums.userdata.ExportStateEnum;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
@@ -28,12 +29,11 @@ public class UserDataController {
     /**
      * 检查用户数据导出状态
      *
-     * @param request
+     * @param sessionId
      * @return
      */
     @RequestMapping(value = "/api/userdata/state", method = RequestMethod.GET)
-    public DataJsonResult<Integer> checkExportState(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<Integer> checkExportState(@SessionId String sessionId) {
         if (userDataService.checkAlreadyExportUserData(sessionId)) {
             return new DataJsonResult<>(true, ExportStateEnum.EXPORTED.getValue());
         }
@@ -51,8 +51,7 @@ public class UserDataController {
      * @throws IOException
      */
     @RequestMapping(value = "/api/userdata/export", method = RequestMethod.POST)
-    public JsonResult exportUserData(HttpServletRequest request) throws IOException {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult exportUserData(HttpServletRequest request, @SessionId String sessionId) throws IOException {
         if (userDataService.checkAlreadyExportUserData(sessionId)) {
             return failure(request, "24小时内已导出过用户数据，请勿重复提交请求");
         }
@@ -70,8 +69,7 @@ public class UserDataController {
      * @return
      */
     @RequestMapping(value = "/api/userdata/download", method = RequestMethod.POST)
-    public DataJsonResult<String> downloadUserData(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<String> downloadUserData(HttpServletRequest request, @SessionId String sessionId) {
         if (userDataService.checkAlreadyExportUserData(sessionId)) {
             String url = userDataService.downloadUserData(sessionId);
             return new DataJsonResult<>(true, url);

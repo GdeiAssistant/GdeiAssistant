@@ -7,11 +7,13 @@ import cn.gdeiassistant.common.interceptor.RateLimitInterceptor;
 import cn.gdeiassistant.common.ratelimit.SlidingWindowRateLimiter;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
 import cn.gdeiassistant.common.spi.UserSanctionProvider;
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -89,6 +91,11 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
     @Bean
     public RateLimitInterceptor rateLimitInterceptor() {
         return new RateLimitInterceptor(limiter);
+    }
+
+    @Override
+    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+        resolvers.add(new SessionIdArgumentResolver());
     }
 
     @Override

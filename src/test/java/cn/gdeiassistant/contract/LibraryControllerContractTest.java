@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.pojo.entity.Book;
 import cn.gdeiassistant.common.pojo.entity.Collection;
 import cn.gdeiassistant.common.pojo.entity.CollectionDetail;
@@ -36,7 +37,8 @@ class LibraryControllerContractTest {
         bookQueryService = mock(BookQueryService.class);
         collectionQueryService = mock(CollectionQueryService.class);
         LibraryController controller = new LibraryController(collectionQueryService, bookQueryService);
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).build();
     }
 
     @Test

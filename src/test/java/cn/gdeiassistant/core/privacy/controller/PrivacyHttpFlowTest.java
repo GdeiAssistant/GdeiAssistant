@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.privacy.controller;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.core.privacy.converter.PrivacyConverter;
@@ -27,7 +28,8 @@ class PrivacyHttpFlowTest {
         var service=new PrivacyService(certificate, database, Mappers.getMapper(PrivacyConverter.class), grades, schedules);
 
         var controller=new PrivacyController(service);
-        http=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        http=MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
     }
     @Test void booleanDefaultsClosePrivacyAndSaveExplicitChoices() throws Exception {
         http.perform(post("/api/privacy").requestAttr("sessionId","synthetic-session").contentType("application/json").content("{\"facultyOpen\":true,\"majorOpen\":true,\"locationOpen\":true,\"hometownOpen\":true,\"introductionOpen\":true,\"enrollmentOpen\":true,\"ageOpen\":true,\"cacheAllow\":true,\"robotsIndexAllow\":true}"))

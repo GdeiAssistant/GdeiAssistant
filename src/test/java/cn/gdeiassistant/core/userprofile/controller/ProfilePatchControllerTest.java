@@ -9,7 +9,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mock.web.MockHttpServletRequest;
 
 import java.util.Map;
 
@@ -23,12 +22,10 @@ class ProfilePatchControllerTest {
     private ProfilePatchService service;
 
     private ProfilePatchController controller;
-    private final MockHttpServletRequest request = new MockHttpServletRequest();
 
     @BeforeEach
     void setUp() {
         controller = new ProfilePatchController(service);
-        request.setAttribute("sessionId", "synthetic-session");
     }
 
     @Test
@@ -36,7 +33,7 @@ class ProfilePatchControllerTest {
         ProfilePatchRequest body = new ProfilePatchRequest();
         body.setNickname("合成昵称");
 
-        ResponseEntity<? extends JsonResult> response = controller.save(request, body);
+        ResponseEntity<? extends JsonResult> response = controller.save("synthetic-session", body);
 
         assertEquals(200, response.getStatusCode().value());
         assertTrue(response.getBody() != null && response.getBody().isSuccess());
@@ -48,7 +45,7 @@ class ProfilePatchControllerTest {
         doThrow(new ProfilePatchService.InvalidPatch(Map.of("profile", "请求参数不合法")))
                 .when(service).save("synthetic-session", null);
 
-        ResponseEntity<? extends JsonResult> response = controller.save(request, null);
+        ResponseEntity<? extends JsonResult> response = controller.save("synthetic-session", null);
 
         assertEquals(400, response.getStatusCode().value());
         assertInstanceOf(ProfilePatchController.ValidationResult.class, response.getBody());

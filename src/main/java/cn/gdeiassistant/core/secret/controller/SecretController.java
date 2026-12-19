@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.secret.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
@@ -40,8 +41,7 @@ public class SecretController {
     }
 
     @RequestMapping(value = {"/api/secret/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<SecretVO> getSecretDetail(HttpServletRequest request, @PathVariable("id") int id) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<SecretVO> getSecretDetail(@SessionId String sessionId, @PathVariable("id") int id) throws Exception {
         SecretVO vo = secretService.getSecretDetailInfo(id, sessionId);
         return new DataJsonResult<>(true, vo);
     }
@@ -56,26 +56,23 @@ public class SecretController {
     }
 
     @RequestMapping(value = "/api/secret/info/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<SecretVO>> getMoreSecret(HttpServletRequest request
+    public DataJsonResult<List<SecretVO>> getMoreSecret(@SessionId String sessionId
             , @PathVariable("start") int start, @PathVariable("size") int size) throws Exception {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         List<SecretVO> list = secretService.getSecretInfo(start, size, sessionId);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = "/api/secret/profile", method = RequestMethod.GET)
-    public DataJsonResult<List<SecretVO>> getMySecrets(HttpServletRequest request) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<List<SecretVO>> getMySecrets(@SessionId String sessionId) throws Exception {
         List<SecretVO> list = secretService.getSecretInfo(sessionId);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = "/api/secret/profile/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<SecretVO>> getMySecrets(HttpServletRequest request
+    public DataJsonResult<List<SecretVO>> getMySecrets(@SessionId String sessionId
             , @PathVariable("start") int start, @PathVariable("size") int size) throws Exception {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         List<SecretVO> list = secretService.getSecretInfo(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }
@@ -126,9 +123,8 @@ public class SecretController {
 
     @RateLimit(maxRequests = 20, windowSeconds = 60)
     @RequestMapping(value = {"/api/secret/{id}/like"}, method = RequestMethod.POST)
-    public JsonResult updateSecretLikeState(HttpServletRequest request
+    public JsonResult updateSecretLikeState(HttpServletRequest request, @SessionId String sessionId
             , @PathVariable("id") int id, @Validated @Range(min = 0, max = 1) int like) throws Exception {
-        String sessionId = (String) request.getAttribute("sessionId");
         if (secretService.checkSecretInfoExist(id)) {
             switch (like) {
                 case 0:

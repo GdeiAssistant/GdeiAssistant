@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.authentication.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.exception.authenticationexception.*;
 import cn.gdeiassistant.common.pojo.entity.Authentication;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
@@ -12,8 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class AuthenticationController {
@@ -31,12 +30,11 @@ public class AuthenticationController {
     /**
      * 查询实名认证状态
      *
-     * @param request
+     * @param sessionId
      * @return
      */
     @RequestMapping(value = "/api/authentication/status", method = RequestMethod.GET)
-    public DataJsonResult<Boolean> getAuthenticationStatus(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<Boolean> getAuthenticationStatus(@SessionId String sessionId) {
         Authentication authentication = authenticationService.queryAuthentication(sessionId);
         return new DataJsonResult<>(true, authentication != null);
     }
@@ -44,7 +42,7 @@ public class AuthenticationController {
     /**
      * 更新实名认证信息
      *
-     * @param request
+     * @param sessionId
      * @param authentication
      * @param images
      * @return
@@ -55,13 +53,12 @@ public class AuthenticationController {
      * @throws IDPhotoSizeLimitationException
      */
     @RequestMapping(value = "/api/authentication/update", method = RequestMethod.POST)
-    public JsonResult updateAuthentication(HttpServletRequest request
+    public JsonResult updateAuthentication(@SessionId String sessionId
             , @Validated Authentication authentication
             , @Nullable MultipartFile[] images) throws NullIDPhotoException, InconsistentAuthenticationException, AuthenticationRecordExistException, IDPhotoCountLimitationException, IDPhotoSizeLimitationException {
         if (!authenticationEnabled) {
             return new JsonResult(false, "实名认证功能暂未开放");
         }
-        String sessionId = (String) request.getAttribute("sessionId");
         authenticationService.updateAuthentication(sessionId, authentication, images);
         return new JsonResult(true);
     }
@@ -69,12 +66,11 @@ public class AuthenticationController {
     /**
      * 取消实名认证
      *
-     * @param request
+     * @param sessionId
      * @return
      */
     @RequestMapping(value = "/api/authentication/delete", method = RequestMethod.POST)
-    public JsonResult deleteAuthentication(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult deleteAuthentication(@SessionId String sessionId) {
         authenticationService.deleteAuthentication(sessionId);
         return new JsonResult(true);
     }

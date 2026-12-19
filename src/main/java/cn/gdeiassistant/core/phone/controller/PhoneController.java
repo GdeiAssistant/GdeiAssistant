@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.phone.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.exception.verificationexception.SendSMSException;
 import cn.gdeiassistant.common.exception.verificationexception.VerificationCodeInvalidException;
@@ -82,14 +83,13 @@ public class PhoneController {
      * @return
      */
     @RequestMapping(value = "/api/phone/attach", method = RequestMethod.POST)
-    public JsonResult attachPhoneNumber(HttpServletRequest request, @Validated @NotNull @Min(0) @Max(999) Integer code
+    public JsonResult attachPhoneNumber(HttpServletRequest request, @SessionId String sessionId, @Validated @NotNull @Min(0) @Max(999) Integer code
             , @Validated @NotBlank @Length(min = 7, max = 11) @Pattern(regexp = "^[0-9]*$") String phone
             , @Validated @NotNull @Min(10000) @Max(999999) Integer randomCode) throws VerificationCodeInvalidException {
         if (LocationUtils.getAttributionMap().get(code) == null) {
             return failure(request, "不受支持的国际手机区号");
         }
         phoneService.checkVerificationCode(code, phone, randomCode);
-        String sessionId = (String) request.getAttribute("sessionId");
         PhoneBindDTO dto = new PhoneBindDTO();
         dto.setCode(code);
         dto.setPhone(phone);
@@ -104,8 +104,7 @@ public class PhoneController {
      * @return
      */
     @RequestMapping(value = "/api/phone/unattach", method = RequestMethod.POST)
-    public JsonResult unAttachPhoneNumber(HttpServletRequest request)  {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult unAttachPhoneNumber(HttpServletRequest request, @SessionId String sessionId)  {
         PhoneVO phone = phoneService.queryUserPhone(sessionId);
         if (phone != null) {
             phoneService.unAttachUserPhone(sessionId);
@@ -119,8 +118,7 @@ public class PhoneController {
      * GET /api/phone/status
      */
     @RequestMapping(value = "/api/phone/status", method = RequestMethod.GET)
-    public DataJsonResult<PhoneVO> queryPhoneStatus(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<PhoneVO> queryPhoneStatus(@SessionId String sessionId) {
         PhoneVO phone = phoneService.queryUserPhone(sessionId);
         return new DataJsonResult<>(true, phone);
     }

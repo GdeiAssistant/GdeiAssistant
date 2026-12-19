@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.message.controller;
 
+import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
@@ -27,11 +28,10 @@ public class MessageController {
     }
 
     @RequestMapping(value = "/interaction/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<InteractionMessageVO>> getInteractionMessages(HttpServletRequest request,
+    public DataJsonResult<List<InteractionMessageVO>> getInteractionMessages(HttpServletRequest request, @SessionId String sessionId,
             @PathVariable("start") Integer start,
             @PathVariable("size") Integer size) {
         size = PageUtils.normalizePageSize(start, size);
-        String sessionId = (String) request.getAttribute("sessionId");
         String language = ApiLanguageResolver.normalizeLanguage(request.getHeader("Accept-Language"));
         List<InteractionMessageVO> messages = interactionNotificationService.queryInteractionMessages(sessionId, start, size);
         if (messages == null || messages.isEmpty() || ApiLanguageResolver.isSimplifiedChinese(language)) {
@@ -45,21 +45,18 @@ public class MessageController {
     }
 
     @RequestMapping(value = "/unread", method = RequestMethod.GET)
-    public DataJsonResult<Integer> getInteractionUnreadCount(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public DataJsonResult<Integer> getInteractionUnreadCount(@SessionId String sessionId) {
         return new DataJsonResult<>(true, interactionNotificationService.queryInteractionUnreadCount(sessionId));
     }
 
     @RequestMapping(value = {"/{id}/read"}, method = RequestMethod.POST)
-    public JsonResult readInteractionMessage(HttpServletRequest request, @PathVariable("id") String id) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult readInteractionMessage(@SessionId String sessionId, @PathVariable("id") String id) {
         interactionNotificationService.markInteractionNotificationRead(sessionId, id);
         return new JsonResult(true);
     }
 
     @RequestMapping(value = "/readall", method = RequestMethod.POST)
-    public JsonResult readAllInteractionMessages(HttpServletRequest request) {
-        String sessionId = (String) request.getAttribute("sessionId");
+    public JsonResult readAllInteractionMessages(@SessionId String sessionId) {
         interactionNotificationService.markAllInteractionNotificationsRead(sessionId);
         return new JsonResult(true);
     }

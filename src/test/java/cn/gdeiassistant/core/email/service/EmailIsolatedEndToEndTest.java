@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.email.service;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.config.redis.RedisConfig;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.filter.JwtSessionIdFilter;
@@ -97,7 +98,8 @@ class EmailIsolatedEndToEndTest {
         when(jwt.verifyAndParse("synthetic-token")).thenReturn(Map.of("sessionId",claim));
         var filter=new JwtSessionIdFilter(jwt, certificates);
 
-        http=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalRestExceptionHandler())
+        http=MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler())
                 .addFilters(filter).addInterceptors(new ApiAuthInterceptor(List.of())).build();
     }
     @AfterEach void cleanup() throws Exception {

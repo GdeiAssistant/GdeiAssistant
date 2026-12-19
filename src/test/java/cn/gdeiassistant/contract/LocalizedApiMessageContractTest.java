@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exception.queryexception.NotAvailableConditionException;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
@@ -54,7 +55,8 @@ class LocalizedApiMessageContractTest {
 
         MessageController messageController = new MessageController(interactionNotificationService);
 
-        messageMockMvc = MockMvcBuilders.standaloneSetup(messageController).build();
+        messageMockMvc = MockMvcBuilders.standaloneSetup(messageController)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).build();
     }
 
     @Test
@@ -106,7 +108,8 @@ class LocalizedApiMessageContractTest {
     })
     void manualValidationResponsesRespectAllSupportedLocales(String locale, String ticket, String library) throws Exception {
         MockMvc validationMockMvc = MockMvcBuilders
-                .standaloneSetup(new CetQueryController(null), new LibraryController(null, null)).build();
+                .standaloneSetup(new CetQueryController(null), new LibraryController(null, null))
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).build();
         validationMockMvc.perform(post("/api/cet/number")
                         .header("Accept-Language", locale)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"number\":\"\"}"))

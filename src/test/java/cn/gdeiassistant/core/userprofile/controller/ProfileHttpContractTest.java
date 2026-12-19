@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.userprofile.controller;
 
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.pojo.entity.Introduction;
 import cn.gdeiassistant.common.tools.utils.LocationUtils;
@@ -35,7 +36,8 @@ class ProfileHttpContractTest {
 
         var controller=new ProfileController(service, mapper, mock(ProfileOptionsFacade.class), new ProfileLocationValidator(), localization);
 
-        http=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        http=MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
     }
     @AfterEach void restoreFaculty(){new UserProfileService().setFacultyMap(originalFaculty);}
     private void update(String path,String body,boolean success) throws Exception {
@@ -111,7 +113,8 @@ class ProfileHttpContractTest {
         var localization = new ProfileLocalizationService();
         var mapper = new ProfileResponseMapper(service, ip, localization);
         var delegated = new ProfileController(service, mapper, mock(ProfileOptionsFacade.class), new ProfileLocationValidator(), localization, patchService);
-        var delegatedMvc = MockMvcBuilders.standaloneSetup(delegated).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        var delegatedMvc = MockMvcBuilders.standaloneSetup(delegated)
+                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
 
         delegatedMvc.perform(post("/api/profile/nickname").requestAttr("sessionId", "synthetic-session")
                         .contentType("application/json").content("{\"nickname\":\"合成昵称\"}"))

@@ -8,6 +8,10 @@ import cn.gdeiassistant.common.enums.recognition.CheckCodeTypeEnum;
 import cn.gdeiassistant.common.exception.commonexception.*;
 import cn.gdeiassistant.common.exception.recognitionexception.RecognitionException;
 import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.spi.campus.CardProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.core.campus.DefaultSchoolResolver;
+import cn.gdeiassistant.core.campus.GdeiCardProvider;
 import cn.gdeiassistant.core.cardquery.pojo.CardQuery;
 import cn.gdeiassistant.core.imagerecognition.service.ImageRecognitionService;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
@@ -47,11 +51,14 @@ class CardQueryServiceTest {
                 "http://ecard.gdei.edu.cn",
                 "https://security.gdei.edu.cn/cas/login",
                 "http://ecard.gdei.edu.cn:8050/LoginCas.aspx"));
+        var providers = new CardProviderRegistry(new DefaultSchoolResolver(certificates, SchoolId.GDEI),
+                List.of(new GdeiCardProvider(clients, certificates, cards)));
         service = new CardQueryService(
                 clients,
                 recognition,
                 certificates,
-                cards);
+                cards,
+                providers);
         User u = new User("owner");
         u.setPassword("synthetic-password");
         UserCertificateEntity e = new UserCertificateEntity();
@@ -135,7 +142,11 @@ class CardQueryServiceTest {
         doReturn(Jsoup.parse(trades(true, false)))
                 .when(cards)
                 .fetchCardTrjnListDocument(eq("session"), eq(0), anyInt());
-        var r = service.cardQuery("session", date(true));
+        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
+        CardQuery query = date(true);
+        var r = service.cardQuery("session", query);
+        assertSame(query, r.getCardQuery());
+        assertEquals("20.50", r.getCardInfo().getCardBalance());
         assertEquals(2, r.getCardList().size());
         assertEquals("Shop", r.getCardList().get(0).getMerchantName());
         assertEquals("2.50", r.getCardList().get(0).getTradePrice());

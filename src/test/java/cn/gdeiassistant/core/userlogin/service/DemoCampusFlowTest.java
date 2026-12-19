@@ -8,11 +8,13 @@ import cn.gdeiassistant.common.redis.usercertificate.UserCertificateDao;
 import cn.gdeiassistant.core.cardquery.pojo.CardQuery;
 import cn.gdeiassistant.core.cardquery.service.CardQueryService;
 import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.CardProviderRegistry;
 import cn.gdeiassistant.common.spi.campus.SchoolId;
 import cn.gdeiassistant.core.campus.DefaultSchoolResolver;
 import cn.gdeiassistant.core.campus.GdeiAcademicProvider;
 import cn.gdeiassistant.core.demo.DemoAcademicProvider;
 import cn.gdeiassistant.core.demo.DemoAccount;
+import cn.gdeiassistant.core.demo.DemoCardProvider;
 import cn.gdeiassistant.core.grade.repository.GradeDao;
 import cn.gdeiassistant.core.gradequery.service.GradeService;
 import cn.gdeiassistant.core.schedule.repository.ScheduleDao;
@@ -69,7 +71,9 @@ class DemoCampusFlowTest {
 
     @Test
     void demoCardReadsWorkAndCardLossCannotReachTheCampusSystem() throws Exception {
-        CardQueryService cardService = new CardQueryService(httpClients, null, certificates, null);
+        var providers = new CardProviderRegistry(new DefaultSchoolResolver(certificates, SchoolId.GDEI),
+                java.util.List.of(new DemoCardProvider()));
+        CardQueryService cardService = new CardQueryService(httpClients, null, certificates, null, providers);
         CardQuery date = new CardQuery();
         date.setYear(2026);
         date.setMonth(11);
@@ -77,6 +81,8 @@ class DemoCampusFlowTest {
 
         assertThat(cardService.cardInfoQuery("demo-session").getCardBalance()).isEqualTo("84.50");
         var card = cardService.cardQuery("demo-session", date);
+        assertThat(card.getCardQuery()).isSameAs(date);
+        assertThat(card.getCardInfo().getCardBalance()).isEqualTo("84.50");
         assertThat(card.getCardList()).hasSize(2).allSatisfy(transaction ->
                 assertThat(transaction.getTradeTime()).startsWith("2026-11-16"));
         assertThrows(FeatureNotEnabledException.class, () -> cardService.cardLost("demo-session", "123456"));

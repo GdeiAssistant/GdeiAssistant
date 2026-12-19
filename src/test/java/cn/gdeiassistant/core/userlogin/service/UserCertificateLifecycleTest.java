@@ -104,6 +104,7 @@ class UserCertificateLifecycleTest {
     @Test
     void existingSessionAvoidsUpstreamAuthentication() throws Exception {
         UserCertificateEntity e = new UserCertificateEntity();
+        when(dao.queryUserLoginCertificate("session")).thenReturn(new User("owner"));
         when(dao.queryUserSessionCertificate("session")).thenReturn(e);
         assertSame(e, service.getUserSessionCertificate("session"));
         service.syncUpdateSessionCertificate("session", "owner", "synthetic");

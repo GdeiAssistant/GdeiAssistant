@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.cardquery.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.enums.recognition.CheckCodeTypeEnum;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
@@ -80,7 +81,7 @@ public class CardQueryService {
     }
 
     private CardProvider providerForSession(String sessionId) {
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
+        User user = LegacyCampus.sessionUser(userCertificateService, sessionId);
         return providers.forUser(user == null ? null : user.getUsername());
     }
 
@@ -88,6 +89,7 @@ public class CardQueryService {
      * 校园卡挂失
      */
     public void cardLost(String sessionId, String cardPassword) throws Exception {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         UserCertificateEntity userCertificate = userCertificateService.getUserSessionCertificate(sessionId);
         CloseableHttpClient httpClient = null;
         CookieStore cookieStore = null;

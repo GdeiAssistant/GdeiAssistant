@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.gradequery.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
@@ -80,74 +81,79 @@ public class GradeCronService {
             //设置线程信号量，限制最大同时查询的线程数为5
             Semaphore semaphore = new Semaphore(5);
             for (User user : userList) {
-                if (!providers.forUser(user.getUsername()).usesCache()) continue;
-                GradeDocument gradeDocument = gradeDao.queryGrade(user.getUsername());
-                //如果最后更新日期距今已超过7天，则进行更新
-                if (gradeDocument == null || Duration.between(gradeDocument.getUpdateDateTime()
-                                .toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
-                        , LocalDateTime.now()).toDays() >= 7) {
-                    CompletableFuture<GradeCacheResult> future = CompletableFuture.supplyAsync(() -> asyncQueryGrade(semaphore, user).join(), campusSyncExecutor);
-                    User finalUser = user;
-                    CompletableFuture<Void> completion = future.handle((result, throwable) -> {
-                        if (throwable != null) {
-                            logger.error("定时查询保存成绩信息异常：", throwable);
-                            return null;
-                        }
-                        try {
-                            if (result != null) {
-                                GradeDocument document = new GradeDocument();
-                                List<Double> firstTermGPAList = new ArrayList<>();
-                                List<Double> secondTermGPAList = new ArrayList<>();
-                                List<Double> firstTermIGPList = new ArrayList<>();
-                                List<Double> secondTermIGPList = new ArrayList<>();
-                                List<List<Grade>> gradeLists = new ArrayList<>();
-                                for (Double firstTermGPA : result.getFirstTermGPAArray()) {
-                                    if (firstTermGPA != null) {
-                                        firstTermGPAList.add(firstTermGPA);
-                                    }
-                                }
-                                for (Double secondTermGPA : result.getSecondTermGPAArray()) {
-                                    if (secondTermGPA != null) {
-                                        secondTermGPAList.add(secondTermGPA);
-                                    }
-                                }
-                                for (Double firstTermIGP : result.getFirstTermIGPArray()) {
-                                    if (firstTermIGP != null) {
-                                        firstTermIGPList.add(firstTermIGP);
-                                    }
-                                }
-                                for (Double secondTermIGP : result.getSecondTermIGPArray()) {
-                                    if (secondTermIGP != null) {
-                                        secondTermIGPList.add(secondTermIGP);
-                                    }
-                                }
-                                for (List<Grade> gradeList : result.getGradeListArray()) {
-                                    if (gradeList != null) {
-                                        gradeLists.add(gradeList);
-                                    }
-                                }
-                                if (gradeDocument != null && gradeDocument.getId() != null) {
-                                    document.setId(gradeDocument.getId());
-                                }
-                                document.setUsername(finalUser.getUsername());
-                                document.setFirstTermGPAList(firstTermGPAList);
-                                document.setFirstTermIGPList(firstTermIGPList);
-                                document.setSecondTermGPAList(secondTermGPAList);
-                                document.setSecondTermIGPList(secondTermIGPList);
-                                document.setGradeList(gradeLists);
-                                document.setUpdateDateTime(new Date());
-                                gradeDao.saveGrade(document);
+                if (user == null || !LegacyCampus.allowsLogin(user.getUsername())) continue;
+                try {
+                    if (!providers.forUser(user.getUsername()).usesCache()) continue;
+                    GradeDocument gradeDocument = gradeDao.queryGrade(user.getUsername());
+                    //如果最后更新日期距今已超过7天，则进行更新
+                    if (gradeDocument == null || Duration.between(gradeDocument.getUpdateDateTime()
+                                    .toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
+                            , LocalDateTime.now()).toDays() >= 7) {
+                        CompletableFuture<GradeCacheResult> future = CompletableFuture.supplyAsync(() -> asyncQueryGrade(semaphore, user).join(), campusSyncExecutor);
+                        User finalUser = user;
+                        CompletableFuture<Void> completion = future.handle((result, throwable) -> {
+                            if (throwable != null) {
+                                logger.error("定时查询保存成绩信息异常：", throwable);
+                                return null;
                             }
-                        } catch (Exception e) {
-                            logger.error("定时查询保存成绩信息异常：", e);
+                            try {
+                                if (result != null) {
+                                    GradeDocument document = new GradeDocument();
+                                    List<Double> firstTermGPAList = new ArrayList<>();
+                                    List<Double> secondTermGPAList = new ArrayList<>();
+                                    List<Double> firstTermIGPList = new ArrayList<>();
+                                    List<Double> secondTermIGPList = new ArrayList<>();
+                                    List<List<Grade>> gradeLists = new ArrayList<>();
+                                    for (Double firstTermGPA : result.getFirstTermGPAArray()) {
+                                        if (firstTermGPA != null) {
+                                            firstTermGPAList.add(firstTermGPA);
+                                        }
+                                    }
+                                    for (Double secondTermGPA : result.getSecondTermGPAArray()) {
+                                        if (secondTermGPA != null) {
+                                            secondTermGPAList.add(secondTermGPA);
+                                        }
+                                    }
+                                    for (Double firstTermIGP : result.getFirstTermIGPArray()) {
+                                        if (firstTermIGP != null) {
+                                            firstTermIGPList.add(firstTermIGP);
+                                        }
+                                    }
+                                    for (Double secondTermIGP : result.getSecondTermIGPArray()) {
+                                        if (secondTermIGP != null) {
+                                            secondTermIGPList.add(secondTermIGP);
+                                        }
+                                    }
+                                    for (List<Grade> gradeList : result.getGradeListArray()) {
+                                        if (gradeList != null) {
+                                            gradeLists.add(gradeList);
+                                        }
+                                    }
+                                    if (gradeDocument != null && gradeDocument.getId() != null) {
+                                        document.setId(gradeDocument.getId());
+                                    }
+                                    document.setUsername(finalUser.getUsername());
+                                    document.setFirstTermGPAList(firstTermGPAList);
+                                    document.setFirstTermIGPList(firstTermIGPList);
+                                    document.setSecondTermGPAList(secondTermGPAList);
+                                    document.setSecondTermIGPList(secondTermIGPList);
+                                    document.setGradeList(gradeLists);
+                                    document.setUpdateDateTime(new Date());
+                                    gradeDao.saveGrade(document);
+                                }
+                            } catch (Exception e) {
+                                logger.error("定时查询保存成绩信息异常：", e);
+                            }
+                            return null;
+                        });
+                        pendingTasks.add(completion);
+                        if (pendingTasks.size() == 5) {
+                            CompletableFuture.allOf(pendingTasks.toArray(new CompletableFuture[0])).join();
+                            pendingTasks.clear();
                         }
-                        return null;
-                    });
-                    pendingTasks.add(completion);
-                    if (pendingTasks.size() == 5) {
-                        CompletableFuture.allOf(pendingTasks.toArray(new CompletableFuture[0])).join();
-                        pendingTasks.clear();
                     }
+                } catch (Exception e) {
+                    logger.error("定时查询保存成绩信息异常：", e);
                 }
             }
         } catch (Exception e) {
@@ -171,6 +177,7 @@ public class GradeCronService {
      * @return
      */
     public CompletableFuture<GradeCacheResult> asyncQueryGrade(Semaphore semaphore, User user) {
+        if (user == null || !LegacyCampus.allowsLogin(user.getUsername())) return CompletableFuture.completedFuture(null);
         boolean acquired = false;
         try {
             semaphore.acquire();

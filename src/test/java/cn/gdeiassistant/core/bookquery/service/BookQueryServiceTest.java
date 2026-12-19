@@ -4,6 +4,7 @@ import cn.gdeiassistant.common.exception.bookrenewexception.BookRenewOvertimeExc
 import cn.gdeiassistant.common.exception.commonexception.*;
 import cn.gdeiassistant.core.collectionquery.pojo.CollectionQueryResult;
 import cn.gdeiassistant.core.collectionquery.service.CollectionQueryService;
+import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import cn.gdeiassistant.integration.library.LibraryClient;
@@ -22,15 +23,22 @@ class BookQueryServiceTest {
     private final BookQueryService service = new BookQueryService(certificates, collections, client);
     @BeforeEach void setup() throws Exception {
         var certificate = new UserCertificateEntity(); certificate.setNumber("synthetic-card");
+        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
         when(certificates.getUserSessionCertificate("session")).thenReturn(certificate);
+    }
+    @Test void scopedCallerCannotDelegateSearchOrDetail() {
+        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("west:Student01"));
+        assertThrows(FeatureNotEnabledException.class, () -> service.searchCollections("session", 1, "keyword"));
+        assertThrows(FeatureNotEnabledException.class, () -> service.getCollectionDetail("session", "detail"));
+        verifyNoInteractions(collections, client);
     }
     @Test void emptySearchIsExplicitAndExistingSearchIsPreserved() throws Exception {
         var empty = service.searchCollections("session", 1, "keyword");
         assertEquals(0, empty.getSumPage()); assertTrue(empty.getCollectionList().isEmpty());
-        var found = new CollectionQueryResult(); when(collections.collectionQuery(2, "keyword")).thenReturn(found);
+        var found = new CollectionQueryResult(); when(collections.collectionQuery("session", 2, "keyword")).thenReturn(found);
         assertSame(found, service.searchCollections("session", 2, "keyword"));
         service.getCollectionDetail("session", "synthetic-detail");
-        verify(collections).getCollectionDetailByDetailURL("synthetic-detail");
+        verify(collections).getCollectionDetailByDetailURL("session", "synthetic-detail");
     }
     @Test void borrowedBooksParseIndependentFieldsAndRenewalArguments() throws Exception {
         when(client.fetchBorrowedBooksPage("session", "synthetic-card", "synthetic-password")).thenReturn(Jsoup.parse("""

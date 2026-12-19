@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.campus;
 
+import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
 import cn.gdeiassistant.common.spi.campus.AcademicProvider;
 import cn.gdeiassistant.common.spi.campus.AcademicProviderContractTest;
@@ -20,6 +21,7 @@ class GdeiAcademicProviderTest extends AcademicProviderContractTest {
 
     @BeforeEach
     void fixture() throws Exception {
+        when(certificates.getUserLoginCertificate(sessionId())).thenReturn(new User("owner"));
         when(certificates.getUserSessionCertificate(sessionId())).thenReturn(new UserCertificateEntity());
         when(client.fetchGradeListPage(eq(sessionId()), any())).thenReturn(Jsoup.parse("""
                 <select id="ddlXN"><option>2025-2026</option><option>2024-2025</option></select>

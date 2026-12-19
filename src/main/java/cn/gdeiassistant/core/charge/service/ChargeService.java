@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.charge.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import org.springframework.beans.factory.annotation.Value;
 
 import cn.gdeiassistant.common.exception.chargeexception.AmountNotAvailableException;
@@ -85,6 +86,7 @@ public class ChargeService {
      */
     public ChargeVO chargeRequest(String sessionId, int amount) throws Exception {
         if (amount <= 0 || amount > 500) throw new AmountNotAvailableException(Messages.get("charge.amountOutOfRange"));
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         UserCertificateEntity userCertificate = userCertificateService.getUserSessionCertificate(sessionId);
         CloseableHttpClient httpClient = null;
         CookieStore cookieStore = null;
@@ -92,12 +94,9 @@ public class ChargeService {
             HttpClientSession httpClientSession = httpClientUtils.getHttpClient(sessionId, false, 15);
             httpClient = httpClientSession.getCloseableHttpClient();
             cookieStore = httpClientSession.getCookieStore();
-            //登录支付管理平台
             cardClient.establishCardSession(httpClient, userCertificate.getUser().getUsername()
                     , userCertificate.getUser().getPassword(), false);
-            //发送充值请求
             Map<String, String> ecardDataMap = sendChargeRequest(httpClient, amount);
-            //确认充值请求
             Charge charge = confirmChargeRequest(httpClient, cookieStore, ecardDataMap);
             ChargeVO vo = new ChargeVO();
             vo.setAlipayURL(charge.getAlipayURL());
@@ -150,7 +149,6 @@ public class ChargeService {
         basicNameValuePairs.add(basicNameValuePair3);
         basicNameValuePairs.add(basicNameValuePair4);
         basicNameValuePairs.add(basicNameValuePair5);
-        //提交表单
         httpPost.setEntity(new UrlEncodedFormEntity(basicNameValuePairs, StandardCharsets.UTF_8));
         HttpResponse httpResponse = httpClient.execute(httpPost);
         Document document = Jsoup.parse(EntityUtils.toString(httpResponse.getEntity()));
@@ -159,7 +157,7 @@ public class ChargeService {
             httpResponse = httpClient.execute(httpGet);
             document = Jsoup.parse(EntityUtils.toString(httpResponse.getEntity()));
             if (httpResponse.getStatusLine().getStatusCode() == 200) {
-                //进入提交支付请求页面，获取请求参数，并模拟JS进行表单提交
+                // Replay the payment form normally submitted by the page script.
                 List<BasicNameValuePair> basicNameValuePairList = new ArrayList<>();
                 Elements inputs = document.getElementsByTag("input");
                 for (Element element : inputs) {
@@ -170,12 +168,10 @@ public class ChargeService {
                     }
                 }
                 httpPost = new HttpPost(paymentBaseUrl + "/doPay");
-                //绑定表单参数
                 httpPost.setEntity(new UrlEncodedFormEntity(basicNameValuePairList, StandardCharsets.UTF_8));
                 httpResponse = httpClient.execute(httpPost);
                 document = Jsoup.parse(EntityUtils.toString(httpResponse.getEntity()));
                 if (httpResponse.getStatusLine().getStatusCode() == 200) {
-                    //成功提交请求,检查支付平台实际预留的信息是否一致
                     Element bd = document.getElementsByClass("bd").first();
                     String payeeName = (bd != null && bd.select("h3").first() != null)
                             ? bd.select("h3").first().text() : null;
@@ -183,14 +179,13 @@ public class ChargeService {
                     httpResponse = httpClient.execute(httpGet);
                     document = Jsoup.parse(EntityUtils.toString(httpResponse.getEntity()));
                     if (httpResponse.getStatusLine().getStatusCode() == 200) {
-                        //获取存放充值信息的DIV
                         Element main_hd = document.getElementsByClass("main_hd").first();
                         if (main_hd == null) {
                             throw new ServerErrorException(Messages.get("charge.confirmPageParseError"));
                         }
                         String confirmNumber = main_hd.select("span").get(0).text();
                         String confirmName = main_hd.select("span").get(1).text();
-                        //校验两个页面返回的用户姓名是否一致，防止会话劫持导致充错账户
+                        // Check the payee across both pages before confirming the amount.
                         if (payeeName != null && !payeeName.isEmpty()
                                 && confirmName != null && !confirmName.isEmpty()
                                 && !payeeName.equals(confirmName)) {
@@ -199,13 +194,10 @@ public class ChargeService {
                         }
                         String confirmAmount;
                         if (amount <= 100) {
-                            //小数额交易
                             confirmAmount = document.getElementsByClass("pri smallnum").first().text().substring(1);
                         } else {
-                            //大数额交易
                             confirmAmount = document.getElementsByClass("pri").first().text().substring(1);
                         }
-                        //校验确认金额与请求金额是否一致
                         try {
                             if (Integer.parseInt(confirmAmount.trim()) != amount) {
                                 logger.error("校园卡充值金额不一致: requested={}, confirmed={}", amount, confirmAmount);
@@ -247,7 +239,6 @@ public class ChargeService {
             basicNameValuePairs.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
         }
         HttpPost httpPost = new HttpPost(paymentBaseUrl + "/forwardPayTool");
-        //绑定表单参数
         httpPost.setEntity(new UrlEncodedFormEntity(basicNameValuePairs, StandardCharsets.UTF_8));
         HttpResponse httpResponse = httpClient.execute(httpPost);
         Document document = Jsoup.parse(EntityUtils.toString(httpResponse.getEntity()));
@@ -260,9 +251,7 @@ public class ChargeService {
                 mapiDataList.add(new BasicNameValuePair(inputName, inputValue));
             }
             httpPost = new HttpPost(alipayGatewayUrl);
-            //绑定表单参数
             httpPost.setEntity(new UrlEncodedFormEntity(mapiDataList, StandardCharsets.UTF_8));
-            //设置头信息
             httpPost.setHeader("Referer", paymentBaseUrl + "/forwardPayTool");
             httpPost.setHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36");
             httpPost.setHeader("Upgrade-Insecure-Requests", "1");
@@ -271,19 +260,17 @@ public class ChargeService {
                 HttpGet httpGet = new HttpGet(httpResponse.getFirstHeader("Location").getValue());
                 httpResponse = httpClient.execute(httpGet);
                 if (httpResponse.getStatusLine().getStatusCode() == 302) {
-                    //获取支付宝充值接口URL地址
                     String url = httpResponse.getFirstHeader("Location").getValue();
                     httpGet = new HttpGet(url);
                     httpResponse = httpClient.execute(httpGet);
                     if (httpResponse.getStatusLine().getStatusCode() == 200) {
-                        //获取Cookies（仅保留与当前支付网关域名匹配的 Cookie，避免泄露校园网/CAS 凭证）
+                        // Forward only gateway cookies to keep campus and CAS credentials private.
                         List<Cookie> cookieList = new ArrayList<>();
                         for (org.apache.http.cookie.Cookie cookie : cookieStore.getCookies()) {
                             if (matchesPaymentGatewayHost(cookie.getDomain(), url, alipayGatewayUrl)) {
                                 cookieList.add(new Cookie(cookie.getName(), cookie.getValue(), cookie.getDomain()));
                             }
                         }
-                        //保存支付宝充值接口URL和Cookies信息
                         charge.setCookieList(cookieList);
                         charge.setAlipayURL(url);
                         return charge;

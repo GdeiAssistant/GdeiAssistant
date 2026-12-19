@@ -28,6 +28,7 @@ class GdeiCardProviderTest extends CardProviderContractTest {
     void fixture() throws Exception {
         var certificate = new UserCertificateEntity();
         certificate.setUser(new User("student"));
+        when(certificates.getUserLoginCertificate(sessionId())).thenReturn(certificate.getUser());
         when(certificates.getUserSessionCertificate(sessionId())).thenReturn(certificate);
         when(clients.getHttpClient(sessionId(), true, 15))
                 .thenReturn(new HttpClientSession(mock(CloseableHttpClient.class), mock(CookieStore.class)));

@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.chargerequest.controller;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RequestLogPersistence;
 import cn.gdeiassistant.common.constant.ErrorConstantUtils;
@@ -51,6 +52,7 @@ public class ChargeRequestController {
     @RateLimit(maxRequests = 3, windowSeconds = 60)
     public DataJsonResult<ChargeVO> chargeRequest(HttpServletRequest request
             , @Validated ChargeRequestDTO requestParams) throws Exception {
+        LegacyCampus.checkRequest();
         String sessionId = (String) request.getAttribute("sessionId");
 
         // 1. 设备绑定校验：充值操作必须携带设备标识
@@ -64,6 +66,7 @@ public class ChargeRequestController {
 
         // 3. 二次验证用户密码
         User user = userCertificateService.getUserLoginCertificate(sessionId);
+        LegacyCampus.checkPrincipal(user.getUsername());
         userCertificateService.verifyCurrentPassword(user.getUsername(), requestParams.getPassword());
 
         String idempotencyKey = resolveIdempotencyKey(request);

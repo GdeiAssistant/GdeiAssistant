@@ -1,6 +1,7 @@
 """One SDK call per process. Only the result envelope goes to stdout."""
 
 import json
+import re
 import sys
 from contextlib import redirect_stdout
 from urllib.parse import urlsplit
@@ -52,7 +53,15 @@ def invoke(operation, body, timeout):
         guard_transport(session, school, timeout, login)
         if login:
             user.login()
-            return "; ".join(f"{key}={value}" for key, value in user.get_cookies().items())
+            try:
+                number = user.get_info()["student_number"]
+            except (LookupError, TypeError, AttributeError, ValueError):
+                raise AdapterError(Code.INVALID_CREDENTIALS) from None
+            number = number.strip() if isinstance(number, str) else ""
+            if not re.fullmatch(r"[A-Za-z0-9]{4,20}", number) or number != body["username"].strip():
+                raise AdapterError(Code.INVALID_CREDENTIALS)
+            cookies = "; ".join(f"{key}={value}" for key, value in user.get_cookies().items())
+            return {"canonical_username": number, "cookies": cookies}
 
         # check_session() would attempt a password login on expiry.
         user.set_cookies(body["cookies"])

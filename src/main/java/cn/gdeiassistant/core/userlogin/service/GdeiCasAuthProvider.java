@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.userlogin.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.spi.campus.AuthProvider;
 import cn.gdeiassistant.common.spi.campus.SchoolId;
@@ -26,6 +27,7 @@ public class GdeiCasAuthProvider implements AuthProvider {
     @Override
     public String authenticate(String sessionId, String principal, String rawUsername,
                                String password, boolean persistCredential) throws Exception {
+        LegacyCampus.checkPrincipal(principal);
         userCertificateService.syncUpdateSessionCertificate(sessionId, rawUsername, password);
         userDataService.syncUserData(new User(principal, password), persistCredential);
         userCertificateService.saveUserLoginCertificate(sessionId, principal, password);

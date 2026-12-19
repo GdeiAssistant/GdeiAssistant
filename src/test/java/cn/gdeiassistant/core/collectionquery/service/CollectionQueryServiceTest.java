@@ -6,6 +6,8 @@ import static org.mockito.Mockito.*;
 
 import cn.gdeiassistant.common.exception.commonexception.*;
 import cn.gdeiassistant.common.exception.queryexception.ErrorQueryConditionException;
+import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.spi.SessionCertificateProvider;
 import cn.gdeiassistant.integration.library.LibraryClient;
 
 import org.jsoup.Jsoup;
@@ -17,6 +19,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class CollectionQueryServiceTest {
     @Mock LibraryClient library;
+    @Mock SessionCertificateProvider certificates;
+
+    @BeforeEach void login() {
+        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
+    }
     @InjectMocks CollectionQueryService service;
 
     String item(String details) {
@@ -37,7 +44,7 @@ class CollectionQueryServiceTest {
                                         + item("<p>OnlyPublisher</p>")
                                         + item("")
                                         + "</ul>"));
-        var r = service.collectionQuery(1, "keyword");
+        var r = service.collectionQuery("session", 1, "keyword");
         assertEquals(3, r.getSumPage());
         assertEquals(3, r.getCollectionList().size());
         assertEquals("Book", r.getCollectionList().get(0).getBookname());
@@ -52,16 +59,16 @@ class CollectionQueryServiceTest {
         when(library.fetchCollectionListPage(4, "keyword"))
                 .thenReturn(Jsoup.parse("<select id='pagenum'><option>4/3</option></select>"));
         assertThrows(
-                ErrorQueryConditionException.class, () -> service.collectionQuery(4, "keyword"));
+                ErrorQueryConditionException.class, () -> service.collectionQuery("session", 4, "keyword"));
     }
 
     @Test
     void missingResultsAreEmptyAndMalformedHtmlIsDomainError() throws Exception {
         when(library.fetchCollectionListPage(1, "empty")).thenReturn(Jsoup.parse(""));
-        assertNull(service.collectionQuery(1, "empty"));
+        assertNull(service.collectionQuery("session", 1, "empty"));
         when(library.fetchCollectionListPage(1, "bad"))
                 .thenReturn(Jsoup.parse("<select id='pagenum'><option>bad</option></select>"));
-        assertThrows(ServerErrorException.class, () -> service.collectionQuery(1, "bad"));
+        assertThrows(ServerErrorException.class, () -> service.collectionQuery("session", 1, "bad"));
     }
 
     @Test
@@ -80,7 +87,7 @@ class CollectionQueryServiceTest {
         when(library.fetchCollectionDetailPage(
                         "book/path", "keyword value", "705", "title", "1", "3"))
                 .thenReturn(Jsoup.parse(html.toString()));
-        var r = service.getCollectionDetailByDetailURL("opacUrl=book%2Fpath&search=keyword+value");
+        var r = service.getCollectionDetailByDetailURL("session", "opacUrl=book%2Fpath&search=keyword+value");
         assertEquals("Book", r.getBookname());
         assertEquals("Author", r.getAuthor());
         assertEquals("Publisher", r.getPublishingHouse());
@@ -90,9 +97,9 @@ class CollectionQueryServiceTest {
 
     @Test
     void missingOrIncompleteDetailQueryDoesNotFetch() throws Exception {
-        assertNull(service.getCollectionDetailByDetailURL(null));
-        assertNull(service.getCollectionDetailByDetailURL(" "));
-        assertNull(service.getCollectionDetailByDetailURL("opacUrl=book"));
+        assertNull(service.getCollectionDetailByDetailURL("session", null));
+        assertNull(service.getCollectionDetailByDetailURL("session", " "));
+        assertNull(service.getCollectionDetailByDetailURL("session", "opacUrl=book"));
         verifyNoInteractions(library);
     }
 
@@ -101,14 +108,14 @@ class CollectionQueryServiceTest {
         when(library.fetchCollectionDetailPage("b", "k", "1", "author", "2", "4"))
                 .thenReturn(Jsoup.parse(""));
         assertNull(
-                service.getCollectionDetailByDetailURL(
+                service.getCollectionDetailByDetailURL("session",
                         "opacUrl=b&search=k&schoolId=1&searchtype=author&page=2&xc=4"));
     }
 
     @Test
     void networkTimeoutRemainsTyped() throws Exception {
         when(library.fetchCollectionListPage(1, "keyword")).thenThrow(new java.io.IOException());
-        assertThrows(NetWorkTimeoutException.class, () -> service.collectionQuery(1, "keyword"));
+        assertThrows(NetWorkTimeoutException.class, () -> service.collectionQuery("session", 1, "keyword"));
         when(library.fetchCollectionDetailPage(
                         anyString(),
                         anyString(),
@@ -119,6 +126,6 @@ class CollectionQueryServiceTest {
                 .thenThrow(new java.io.IOException());
         assertThrows(
                 NetWorkTimeoutException.class,
-                () -> service.getCollectionDetailByDetailURL("opacUrl=b&search=k"));
+                () -> service.getCollectionDetailByDetailURL("session", "opacUrl=b&search=k"));
     }
 }

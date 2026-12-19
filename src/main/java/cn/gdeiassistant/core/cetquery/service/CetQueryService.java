@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.cetquery.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -40,6 +41,7 @@ public class CetQueryService {
     }
 
     public String cetIndex(String sessionId) throws Exception {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         try {
             return chsiClient.fetchCetCaptchaImageBase64(sessionId);
         } catch (IOException e) {
@@ -49,6 +51,7 @@ public class CetQueryService {
     }
 
     public Cet cetQuery(String sessionId, CetQueryDTO dto) throws Exception {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         try {
             Document document = chsiClient.fetchCetQueryPage(
                     sessionId,

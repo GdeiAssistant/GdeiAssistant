@@ -51,9 +51,9 @@ class LibraryControllerContractTest {
         result.setSumPage(3);
         result.setCollectionList(List.of(collection));
 
-        when(collectionQueryService.collectionQuery(1, "算法")).thenReturn(result);
+        when(collectionQueryService.collectionQuery("session", 1, "算法")).thenReturn(result);
 
-        mockMvc.perform(get("/api/library/search")
+        mockMvc.perform(get("/api/library/search").requestAttr("sessionId", "session")
                         .param("keyword", "算法")
                         .param("page", "1"))
                 .andExpect(status().isOk())
@@ -82,10 +82,10 @@ class LibraryControllerContractTest {
         detail.setChineseLibraryClassification("TP301.6");
         detail.setCollectionDistributionList(List.of(distribution));
 
-        when(collectionQueryService.getCollectionDetailByDetailURL("https://library.example/detail/algorithms"))
+        when(collectionQueryService.getCollectionDetailByDetailURL("session", "https://library.example/detail/algorithms"))
                 .thenReturn(detail);
 
-        mockMvc.perform(get("/api/library/detail")
+        mockMvc.perform(get("/api/library/detail").requestAttr("sessionId", "session")
                         .param("detailURL", "https://library.example/detail/algorithms"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(

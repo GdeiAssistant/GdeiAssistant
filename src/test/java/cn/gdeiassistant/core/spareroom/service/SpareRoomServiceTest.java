@@ -36,6 +36,7 @@ class SpareRoomServiceTest {
         e.setNumber("10000000001");
         e.setKeycode("synthetic");
         e.setTimestamp(1L);
+        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
         when(certificates.getUserSessionCertificate("session")).thenReturn(e);
     }
 

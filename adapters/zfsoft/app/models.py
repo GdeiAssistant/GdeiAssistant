@@ -40,6 +40,7 @@ class Health(BaseModel):
 
 
 class Session(BaseModel):
+    canonical_username: str = Field(pattern=r"^[A-Za-z0-9]{4,20}$", repr=False)
     cookies: NonBlank
 
 

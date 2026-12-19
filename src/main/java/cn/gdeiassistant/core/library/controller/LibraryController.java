@@ -1,6 +1,5 @@
 package cn.gdeiassistant.core.library.controller;
 
-import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
 import cn.gdeiassistant.common.exception.queryexception.ErrorQueryConditionException;
@@ -72,8 +71,9 @@ public class LibraryController {
      * 我的借阅。POST /api/library/borrow，凭证只放在 JSON 请求体
      */
     @RequestMapping(value = "/borrow", method = RequestMethod.POST)
-    public DataJsonResult<List<Book>> getBorrow(@SessionId String sessionId,
+    public DataJsonResult<List<Book>> getBorrow(HttpServletRequest request,
                                                 @RequestBody cn.gdeiassistant.common.pojo.dto.PasswordRequest body) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         String pwd = body.password() == null ? "" : body.password();
         List<Book> list = bookQueryService.getBorrowedBooks(sessionId, pwd);
         return new DataJsonResult<>(true, list);

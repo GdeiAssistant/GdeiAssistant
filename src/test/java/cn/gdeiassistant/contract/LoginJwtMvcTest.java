@@ -1,6 +1,5 @@
 package cn.gdeiassistant.contract;
 
-import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.constant.ObservabilityConstants;
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.filter.JwtSessionIdFilter;
@@ -9,8 +8,7 @@ import cn.gdeiassistant.common.pojo.config.JWTConfig;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.tools.springutils.RedisDaoUtils;
 import cn.gdeiassistant.common.tools.utils.JwtUtil;
-import cn.gdeiassistant.core.campuscredential.controller.CampusCredentialController;
-import cn.gdeiassistant.core.campuscredential.service.CampusCredentialService;
+import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.core.charge.pojo.entity.ChargeOrderEntity;
 import cn.gdeiassistant.core.charge.pojo.vo.ChargeVO;
 import cn.gdeiassistant.core.charge.service.ChargeIdempotencyService;
@@ -21,6 +19,8 @@ import cn.gdeiassistant.core.chargerequest.controller.ChargeRequestController;
 import cn.gdeiassistant.core.ipaddress.service.IPAddressService;
 import cn.gdeiassistant.core.objectstorage.controller.ObjectStorageController;
 import cn.gdeiassistant.core.objectstorage.service.UploadService;
+import cn.gdeiassistant.core.topic.controller.TopicController;
+import cn.gdeiassistant.core.topic.service.TopicService;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -55,11 +55,11 @@ class LoginJwtMvcTest {
 
     private final AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
     private final UserCertificateService sessions = mock(UserCertificateService.class);
-    private final CampusCredentialService credentials = mock(CampusCredentialService.class);
     private final ChargeService charges = mock(ChargeService.class);
     private final ChargeIdempotencyService idempotency = mock(ChargeIdempotencyService.class);
     private final ChargeOrderService orders = mock(ChargeOrderService.class);
     private final UploadService uploads = mock(UploadService.class);
+    private final TopicService topics = mock(TopicService.class);
     private MockMvc mvc;
     private String bearer;
 
@@ -86,12 +86,12 @@ class LoginJwtMvcTest {
                 () -> new ChargeRequestController(charges, idempotency, orders, sessions));
         context.registerBean(ChargeOrderController.class, () -> new ChargeOrderController(orders, sessions));
         context.registerBean(ObjectStorageController.class, () -> new ObjectStorageController(uploads));
-        context.registerBean(CampusCredentialController.class, () -> new CampusCredentialController(credentials));
+        context.registerBean(TopicController.class, () -> new TopicController(topics));
         context.refresh();
 
         mvc = MockMvcBuilders.standaloneSetup(context.getBean(ChargeRequestController.class),
                         context.getBean(ChargeOrderController.class), context.getBean(ObjectStorageController.class),
-                        context.getBean(CampusCredentialController.class))
+                        context.getBean(TopicController.class))
                 .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .addFilters(new JwtSessionIdFilter(jwt, sessions))
                 .addInterceptors(new ApiAuthInterceptor(List.of(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST)))
@@ -174,15 +174,15 @@ class LoginJwtMvcTest {
     }
 
     @Test
-    void revokeConsentUsesFilteredSessionDespiteQueryParameter() throws Exception {
-        assertSuccess(post("/api/campus-credential/revoke").queryParam("sessionId", "query-session"));
-        verify(credentials).revokeConsent(SESSION);
-        verifyNoMoreInteractions(credentials);
-    }
-
-    @Test
     void loginJwtReachesUpload() throws Exception {
         assertSuccess(upload());
         verify(uploads).createPresignedUpload(SESSION, "sample.png", "image/png");
+    }
+
+    @Test
+    void likeTopicUsesFilteredSessionDespiteQueryParameter() throws Exception {
+        assertSuccess(post("/api/topic/42/like").queryParam("sessionId", "query-session"));
+        verify(topics).likeTopic(42, SESSION);
+        verifyNoMoreInteractions(topics);
     }
 }

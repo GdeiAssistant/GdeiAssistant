@@ -1,6 +1,5 @@
 package cn.gdeiassistant.core.userdata.controller;
 
-import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.enums.userdata.ExportStateEnum;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
@@ -52,7 +51,8 @@ public class UserDataController {
      * @throws IOException
      */
     @RequestMapping(value = "/api/userdata/export", method = RequestMethod.POST)
-    public JsonResult exportUserData(HttpServletRequest request, @SessionId String sessionId) throws IOException {
+    public JsonResult exportUserData(HttpServletRequest request) throws IOException {
+        String sessionId = (String) request.getAttribute("sessionId");
         if (userDataService.checkAlreadyExportUserData(sessionId)) {
             return failure(request, "24小时内已导出过用户数据，请勿重复提交请求");
         }
@@ -70,7 +70,8 @@ public class UserDataController {
      * @return
      */
     @RequestMapping(value = "/api/userdata/download", method = RequestMethod.POST)
-    public DataJsonResult<String> downloadUserData(HttpServletRequest request, @SessionId String sessionId) {
+    public DataJsonResult<String> downloadUserData(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         if (userDataService.checkAlreadyExportUserData(sessionId)) {
             String url = userDataService.downloadUserData(sessionId);
             return new DataJsonResult<>(true, url);

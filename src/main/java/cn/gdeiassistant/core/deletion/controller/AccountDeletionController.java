@@ -1,6 +1,5 @@
 package cn.gdeiassistant.core.deletion.controller;
 
-import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.core.deletion.service.AccountDeletionService;
@@ -8,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 @RestController
@@ -22,12 +22,13 @@ public class AccountDeletionController {
     /**
      * 删除账号（强拦截测试用户）
      *
-     * @param sessionId
+     * @param request
      * @param password
      * @return
      */
     @RequestMapping(value = "/api/close/submit", method = RequestMethod.POST)
-    public JsonResult deleteAccount(@SessionId String sessionId, @org.springframework.web.bind.annotation.RequestBody cn.gdeiassistant.common.pojo.dto.PasswordRequest body) throws Exception {
+    public JsonResult deleteAccount(HttpServletRequest request, @org.springframework.web.bind.annotation.RequestBody cn.gdeiassistant.common.pojo.dto.PasswordRequest body) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         //检查是否符合删除账号条件
         DataJsonResult<Map<String,String>> result = accountDeletionService.checkAccountDeletability(sessionId, body.password());
         if (result.isSuccess()) {

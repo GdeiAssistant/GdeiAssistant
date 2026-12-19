@@ -1,6 +1,5 @@
 package cn.gdeiassistant.contract;
 
-import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.campuscredential.controller.CampusCredentialController;
 import cn.gdeiassistant.core.campuscredential.pojo.vo.CampusCredentialStatusVO;
@@ -49,7 +48,6 @@ class CampusCredentialContractTest {
         when(campusCredentialService.updateQuickAuth(anyString(), anyBoolean())).thenReturn(statusVO);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

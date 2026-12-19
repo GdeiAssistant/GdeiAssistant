@@ -1,6 +1,7 @@
 import asyncio
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
@@ -23,7 +24,6 @@ def users(monkeypatch, request):
         user._http.__enter__.return_value = user._http
         user.get_info.return_value = getattr(request, "param", {"student_number": " Student01 "})
         user.get_cookies.return_value = {"sid": "sample==", "route": "example"}
-        user.get_score.return_value = {}
         user.get_schedule.return_value = {"course_list": []}
         issued.append(user)
         return user
@@ -38,7 +38,7 @@ def test_login_config_and_cookies(users, monkeypatch):
     monkeypatch.setattr(worker, "SchoolClient", school)
     original = worker.URL_ENDPOINT["LOGIN"]["INDEX"]
     options = {**SCHOOL, "captcha_type": "captcha", "login_url_path": "/custom/login"}
-    expected = {"result": {"cookies": QUERY["cookies"], "canonical_username": "Student01"}}
+    expected = {"result": {"cohort_year": None, "cookies": QUERY["cookies"], "canonical_username": "Student01"}}
     assert worker.execute("session", LOGIN | {"school": options}, 3) == expected
     settings = school.call_args.kwargs
     assert settings["timeout"] == 3
@@ -70,21 +70,39 @@ def test_unconfirmed_identity_never_exports_cookies(users, username):
     users[0].get_cookies.assert_not_called()
 
 
+CURRENT = datetime.now(timezone(timedelta(hours=8))).year
+
+
+@pytest.mark.parametrize(("users", "expected"), [
+    ({"student_number": "Student01", "grade": value}, expected)
+    for value, expected in [
+        (None, None), ("", None), (" 2024 ", 2024), ("2024级", None), ("２０２４", None),
+        ("123", None), (2024, None), (str(CURRENT + 1), None), (str(CURRENT), CURRENT),
+        (str(CURRENT - 20), CURRENT - 20), (str(CURRENT - 21), None),
+    ]
+], indirect=["users"])
+def test_profile_cohort(users, expected):
+    assert worker.execute("session", LOGIN, 3)["result"]["cohort_year"] == expected
+
+
 def test_identity_comparison_strips_both_sides(users):
     result = worker.execute("session", LOGIN | {"username": " Student01 "}, 3)
     assert result["result"]["canonical_username"] == "Student01"
 
 
 @pytest.mark.parametrize(("operation", "method", "expected"), [
-    ("grades", "get_score", {}), ("schedule", "get_schedule", {"course_list": []}),
+    ("grades", "get_score_list", []), ("schedule", "get_schedule", {"course_list": []}),
 ])
-def test_cookie_only_query(users, operation, method, expected):
+def test_cookie_only_query(users, operation, method, expected, monkeypatch):
+    score = Mock()
+    score.get_score_list.return_value = []
+    monkeypatch.setattr(worker, "Score", Mock(return_value=score))
     assert worker.execute(operation, QUERY, 15) == {"result": expected}
     user = users[0]
     user.set_cookies.assert_called_once_with(QUERY["cookies"])
     user.login.assert_not_called()
     user.check_session.assert_not_called()
-    getattr(user, method).assert_called_once_with(year=2025, term=3)
+    getattr(score if operation == "grades" else user, method).assert_called_once_with(year=2025, term=3)
     user._http.__exit__.assert_called_once()
 
 
@@ -212,7 +230,9 @@ def test_sdk_shapes_with_fake_transport(monkeypatch):
     payload = {"items": [{
         "kcmc": "Sample", "kch": "001", "cj": "优秀", "xf": "1.5", "jd": "4",
     }]}
-    grade = worker.invoke("grades", QUERY, 3)["Sample"]
+    payload["items"].append({"kcmc": "Sample", "kch": "002"})
+    grade, repeat = worker.invoke("grades", QUERY, 3)
+    assert repeat["course_code"] == "002"
     assert (grade["course_code"], grade["exam_result"], grade["credit"]) == ("001", "优秀", "1.5")
     payload = {"xsxx": {}, "kbList": [{
         "kcmc": "Sample", "zcd": "1-7(单)", "xqj": "2", "jcs": "3-4",

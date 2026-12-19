@@ -40,6 +40,7 @@ class Health(BaseModel):
 
 
 class Session(BaseModel):
+    cohort_year: int | None = None
     canonical_username: str = Field(pattern=r"^[A-Za-z0-9]{4,20}$", repr=False)
     cookies: NonBlank
 
@@ -51,7 +52,7 @@ class Grade(BaseModel):
     score: str | None
     grade_point: float | None
     course_type: str | None
-    term: int | None
+    term: int = Field(ge=1, le=3)
 
 
 class Grades(Period):

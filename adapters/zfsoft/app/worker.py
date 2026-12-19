@@ -4,9 +4,11 @@ import json
 import re
 import sys
 from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from school_sdk import SchoolClient, UserClient
+from school_sdk.client.api.score import Score
 from school_sdk.client.exceptions import LoginException
 from school_sdk.client.utils import user_is_login
 from school_sdk.config import URL_ENDPOINT
@@ -36,6 +38,14 @@ def guard_transport(session, school, timeout, login):
     session.send = checked_send
 
 
+def cohort_year(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}", value.strip()):
+        return None
+    year = int(value)
+    current = datetime.now(timezone(timedelta(hours=8))).year
+    return year if current - 20 <= year <= current else None
+
+
 def invoke(operation, body, timeout):
     school = body["school"]
     captcha = school.get("captcha_type")
@@ -54,18 +64,21 @@ def invoke(operation, body, timeout):
         if login:
             user.login()
             try:
-                number = user.get_info()["student_number"]
+                profile = user.get_info()
+                number = profile["student_number"]
             except (LookupError, TypeError, AttributeError, ValueError):
                 raise AdapterError(Code.INVALID_CREDENTIALS) from None
             number = number.strip() if isinstance(number, str) else ""
             if not re.fullmatch(r"[A-Za-z0-9]{4,20}", number) or number != body["username"].strip():
                 raise AdapterError(Code.INVALID_CREDENTIALS)
             cookies = "; ".join(f"{key}={value}" for key, value in user.get_cookies().items())
-            return {"canonical_username": number, "cookies": cookies}
+            return {"canonical_username": number, "cookies": cookies,
+                    "cohort_year": cohort_year(profile.get("grade"))}
 
         # check_session() would attempt a password login on expiry.
         user.set_cookies(body["cookies"])
-        fetch = user.get_score if operation == "grades" else user.get_schedule
+        # UserClient.get_score returns a dictionary keyed by course name.
+        fetch = Score(user).get_score_list if operation == "grades" else user.get_schedule
         return fetch(year=body["year"], term=body["term"])
 
 

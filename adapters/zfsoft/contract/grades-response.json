@@ -9,16 +9,16 @@
       "score": "优秀",
       "grade_point": null,
       "course_type": "Elective",
-      "term": null
+      "term": 1
     },
     {
       "course_id": null,
-      "course_name": "Example workshop",
+      "course_name": "Example seminar",
       "credit": null,
       "score": "88.0",
       "grade_point": 3.7,
       "course_type": null,
-      "term": null
+      "term": 1
     }
   ]
 }

@@ -475,14 +475,9 @@
             "title": "Course Type"
           },
           "term": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
             "title": "Term"
           }
         },
@@ -691,6 +686,17 @@
       },
       "Session": {
         "properties": {
+          "cohort_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohort Year"
+          },
           "canonical_username": {
             "type": "string",
             "pattern": "^[A-Za-z0-9]{4,20}$",

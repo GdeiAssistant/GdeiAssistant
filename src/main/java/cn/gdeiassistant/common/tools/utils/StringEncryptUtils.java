@@ -34,6 +34,10 @@ public class StringEncryptUtils {
         StringEncryptUtils.encryptConfig = encryptConfig;
     }
 
+    public boolean isActive() {
+        return encryptConfig instanceof AESEncryptConfig aes && aes.getPrivateKey() != null && !aes.getPrivateKey().isBlank();
+    }
+
     /**
      * 加密字符串信息，返回加密后的字符串
      *

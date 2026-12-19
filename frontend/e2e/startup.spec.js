@@ -15,8 +15,10 @@ for (const width of [390, 1280]) {
     try {
       await page.goto('/login', { waitUntil: 'commit' })
       await expect(page.locator('input[autocomplete="username"]')).toBeVisible()
-      await expect(page.locator('select option')).toHaveCount(6)
-      await page.locator('select').selectOption('en')
+      // Target the language switch by its accessible name: the school picker is a second select in mock mode
+      const languageSelect = page.getByRole('combobox', { name: '语言', exact: true })
+      await expect(languageSelect.locator('option')).toHaveCount(6)
+      await languageSelect.selectOption('en')
       await expect(page.locator('button.login-submit')).toHaveText('Login')
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     } finally {

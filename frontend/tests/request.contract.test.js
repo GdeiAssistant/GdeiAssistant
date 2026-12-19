@@ -54,4 +54,22 @@ describe('request adapter contract', () => {
     const binary = new Blob(['synthetic-image'])
     expect(await service.get('/avatar', { responseType: 'blob', adapter: response(binary) })).toBe(binary)
   })
+  const quiet = { quietErrorCodes: ['SCHOOL_NOT_AVAILABLE'] }
+  it('quietErrorCodes silences a listed code on the HTTP-error path only', async () => {
+    const schoolFailure = async config => {
+      const error = new Error('synthetic'); error.config = config
+      error.response = { status: 400, config, data: { success: false, code: 400, errorCode: 'SCHOOL_NOT_AVAILABLE', message: 'synthetic unavailable' } }
+      throw error
+    }
+    const httpError = await service.post('/auth/login', {}, { ...quiet, adapter: schoolFailure }).catch(e => e)
+    expect(httpError.errorCode).toBe('SCHOOL_NOT_AVAILABLE'); expect(httpError.status).toBe(400); expect(spies.toast).not.toHaveBeenCalled()
+    await service.post('/auth/login', {}, { ...quiet, adapter: failure(400) }).catch(() => {})
+    expect(spies.toast).toHaveBeenCalledOnce()
+  })
+  it('quietErrorCodes silences a listed code on the success:false path only', async () => {
+    const businessError = await service.post('/auth/login', {}, { ...quiet, adapter: response({ success: false, code: 400, errorCode: 'SCHOOL_NOT_AVAILABLE', message: 'x' }) }).catch(e => e)
+    expect(businessError.errorCode).toBe('SCHOOL_NOT_AVAILABLE'); expect(spies.toast).not.toHaveBeenCalled()
+    await service.post('/auth/login', {}, { ...quiet, adapter: response({ success: false, code: 400, errorCode: 'OTHER_CODE', message: 'y' }) }).catch(() => {})
+    expect(spies.toast).toHaveBeenCalledOnce()
+  })
 })

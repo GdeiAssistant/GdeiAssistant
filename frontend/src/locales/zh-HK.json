@@ -1434,7 +1434,14 @@
     "policyConsentLabel": "我已閱讀並同意《用戶協議》和《私隱政策》",
     "policyConsentRequired": "請先閱讀並勾選同意《用戶協議》和《私隱政策》",
     "showPassword": "顯示密碼",
-    "hidePassword": "隱藏密碼"
+    "hidePassword": "隱藏密碼",
+    "school": {
+      "label": "學校",
+      "experimental": "此學校屬試行接入，暫時只提供部分功能。",
+      "signInOnly": "此學校屬試行接入，暫時只支援登入。",
+      "unavailable": "所選學校暫時未能登入，請選擇其他學校或稍後再試。",
+      "unavailableNamed": "「{school}」暫時未能登入，請選擇其他學校。"
+    }
   },
   "loginRecord": {
     "clientDevice": "{network} 客戶端",

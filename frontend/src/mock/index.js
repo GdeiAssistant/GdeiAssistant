@@ -197,6 +197,10 @@ export function handleRequest(options) {
     return authHandlers.handleLogin(payload, localizedUtils)
   }
 
+  if (path === '/api/schools' && method === 'GET') {
+    return authHandlers.handleSchools(localizedUtils)
+  }
+
   if (path === '/api/auth/logout' && method === 'POST') {
     return resolveWithDelay(buildSuccess(null, undefined, locale))
   }

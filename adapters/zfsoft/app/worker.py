@@ -1,0 +1,90 @@
+"""One SDK call per process. Only the result envelope goes to stdout."""
+
+import json
+import sys
+from contextlib import redirect_stdout
+from urllib.parse import urlsplit
+
+from school_sdk import SchoolClient, UserClient
+from school_sdk.client.exceptions import LoginException
+from school_sdk.client.utils import user_is_login
+from school_sdk.config import URL_ENDPOINT
+
+from .errors import AdapterError, Code
+
+
+def guard_transport(session, school, timeout, login):
+    # All SDK crawlers share this session. Session.send also sees each redirect.
+    session.trust_env = False
+    send = session.send
+    scheme = "https" if school["ssl"] else "http"
+
+    def checked_send(request, **kwargs):
+        url = urlsplit(request.url)
+        port = url.port if url.port is not None else (443 if url.scheme == "https" else 80)
+        if (url.scheme != scheme or url.hostname != school["host"].lower()
+                or port != school["port"] or url.username is not None):
+            raise AdapterError(Code.SCHOOL_NOT_ALLOWED)
+        kwargs["timeout"] = timeout
+        response = send(request, **kwargs)
+        if response.status_code == 401:
+            raise AdapterError(Code.INVALID_CREDENTIALS if login else Code.SESSION_EXPIRED)
+        response.raise_for_status()
+        return response
+
+    session.send = checked_send
+
+
+def invoke(operation, body, timeout):
+    school = body["school"]
+    captcha = school.get("captcha_type")
+    login = operation == "session"
+    if login and captcha in ("kap", "kaptcha"):
+        raise AdapterError(Code.CAPTCHA_UNSUPPORTED)
+    # 1.9.0 reads LOGIN.INDEX, even when login_url_path is configured.
+    endpoints = URL_ENDPOINT
+    if path := school.get("login_url_path"):
+        endpoints = {**endpoints, "LOGIN": {**endpoints["LOGIN"], "INDEX": path}}
+    client = SchoolClient(**school, exist_verify=bool(captcha), retry=1,
+                          timeout=timeout, url_endpoints=endpoints)
+    user = UserClient(client, account=body.get("username"), password=body.get("password"))
+    with user._http as session:
+        guard_transport(session, school, timeout, login)
+        if login:
+            user.login()
+            return "; ".join(f"{key}={value}" for key, value in user.get_cookies().items())
+
+        # check_session() would attempt a password login on expiry.
+        user.set_cookies(body["cookies"])
+        fetch = user.get_score if operation == "grades" else user.get_schedule
+        return fetch(year=body["year"], term=body["term"])
+
+
+def execute(operation, body, timeout):
+    try:
+        return {"result": invoke(operation, body, timeout)}
+    except AdapterError as exc:
+        code = exc.code
+    except LoginException:
+        code = Code.INVALID_CREDENTIALS if operation == "session" else Code.SESSION_EXPIRED
+    except ImportError:
+        code = Code.CAPTCHA_UNSUPPORTED if operation == "session" else Code.UPSTREAM_UNAVAILABLE
+    except json.JSONDecodeError as exc:
+        # get_score() calls Response.json() even if redirected to a login page.
+        expired = operation != "session" and not user_is_login(None, exc.doc)
+        code = Code.SESSION_EXPIRED if expired else Code.UPSTREAM_CHANGED
+    except (LookupError, TypeError, ValueError, AttributeError, OverflowError):
+        code = Code.UPSTREAM_CHANGED
+    except Exception:
+        code = Code.UPSTREAM_UNAVAILABLE
+    return {"error": code}
+
+
+if __name__ == "__main__":
+    with redirect_stdout(None):
+        result = execute(sys.argv[1], json.load(sys.stdin), float(sys.argv[2]))
+    try:
+        output = json.dumps(result, allow_nan=False)
+    except (ValueError, TypeError):
+        output = json.dumps({"error": Code.UPSTREAM_CHANGED})
+    sys.stdout.write(output)

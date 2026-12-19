@@ -5,6 +5,7 @@
 ## 关键组件与数据归属
 
 - **Spring Boot / Spring Framework / MyBatis-Plus**：Apache License 2.0
+- **school-sdk**：MIT License（[FarmerChillax/new-school-sdk](https://github.com/FarmerChillax/new-school-sdk)，实验性正方教务适配服务）
 - **Vue 3 / Vue Router / Vue I18n / Vite / Tailwind CSS / Reka UI**：MIT License
 - **Lucide Icons（`lucide-vue-next`）**：ISC License
 - **Ip2Region Java 查询库**：Apache License 2.0（[lionsoul2014/ip2region](https://github.com/lionsoul2014/ip2region)）

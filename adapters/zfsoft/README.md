@@ -1,0 +1,101 @@
+# Experimental ZFSoft adapter
+
+This internal HTTP service wraps [school-sdk](https://github.com/FarmerChillax/new-school-sdk)
+1.9.0 for new-generation ZFSoft academic systems. **No live campus has been
+verified.** Offline tests cover the adapter and synthetic SDK responses. The
+SDK owns login and upstream parsing. The Java gateway does not call this
+service yet.
+
+## Configuration
+
+Set these variables before starting the service. Restart it after changes.
+
+| Variable | Meaning |
+| --- | --- |
+| `ZFSOFT_ADAPTER_TOKEN` | Required shared secret, at least 32 characters. Supply it through protected configuration. |
+| `ZFSOFT_ALLOWED_HOSTS` | Comma-separated exact DNS names. An empty list denies all schools. A bare name allows ports 80 and 443. A `host:port` entry allows that pair only. |
+| `ZFSOFT_TIMEOUT_SECONDS` | Positive finite deadline in seconds, default 15. Includes time waiting for an SDK process. |
+
+To enable a school, verify its academic system's origin, add its DNS name to
+the allowlist and configure the caller to send that same school on each
+request. For example, `campus.example.invalid,campus.example.invalid:8443`
+allows ports 80, 443 and 8443 for the synthetic school. Prefer HTTPS.
+
+IP literals, wildcards and cross-origin redirects are rejected. Only enroll
+trusted DNS names. Keep the adapter on a private network with protected
+transport and restrict outbound access to the intended school systems.
+
+The school object requires `host`, `port` and `ssl`. Omit `captcha_type` for
+ordinary login. Use `captcha` for the SDK's slider mode. Image captcha
+(`kap` or `kaptcha`) returns `CAPTCHA_UNSUPPORTED` on login. No PyTorch
+extra is installed. Optional `login_url_path` overrides the SDK login page
+only. Use an absolute path with plain ASCII segments and no dot segments,
+escapes, query or fragment.
+
+## Run
+
+From the repository root, use Python 3.12 in a virtual environment with Git
+available for the pinned SDK dependency.
+
+```sh
+python -m pip install -r adapters/zfsoft/requirements.txt
+python -m uvicorn adapters.zfsoft.app.main:create_app --factory --no-access-log
+```
+
+Alternatively, build with `docker build -t zfsoft-adapter adapters/zfsoft`.
+Run the image with the environment above and expose port 8000 only to trusted
+callers. Disable request and response logging at any proxy. The service logs
+a short username hash for login requests. Treat it as sensitive.
+
+Each request gets a fresh SDK process and HTTP session. Up to four run
+concurrently per server process. The adapter passes credentials through
+memory pipes, limits SDK verification to one attempt, terminates overdue
+calls and persists no user state.
+
+## Contract
+
+See [OpenAPI](contract/openapi.json) and the [paired JSON examples](contract/).
+All POSTs require `Content-Type: application/json` and `X-Adapter-Token`.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /healthz` | Status and installed SDK version, without authentication or an upstream call |
+| `POST /v1/session` | Opaque `cookies` string for the caller to pass back unchanged |
+| `POST /v1/grades` | Requested year and term with normalized grades |
+| `POST /v1/schedule` | Requested year and term with the student's courses |
+
+Use a four-digit academic start year and term 1, 2 or 3. Grade `score` keeps
+the original result text, including qualitative marks. The SDK provides no
+per-grade term, so that field is null. Its grade dictionary keeps the first
+entry for each course name.
+
+Schedule sections are inclusive and weeks come
+from the SDK. Missing values are null. The SDK's default timetable covers
+sections 1 through 10. Unmappable responses return `UPSTREAM_CHANGED`.
+
+Errors contain `error_code` and a fixed `message`. Distinguish a rejected
+adapter token from invalid credentials or an expired session by code.
+Read calls use cookies only and never attempt password login. Keep cookies
+private and scoped to the originating user and school.
+
+## Offline tests
+
+From the repository root with dependencies installed, run the following.
+
+```sh
+python -m pytest adapters/zfsoft -q
+```
+
+The suite checks the JSON examples and compares the committed OpenAPI file
+with the factory output. To regenerate it with the pinned dependencies, run
+the following from the repository root with the adapter token configured.
+
+```sh
+python -c 'import json; from adapters.zfsoft.app.main import create_app; print(json.dumps(create_app().openapi(), ensure_ascii=False, indent=2))' > adapters/zfsoft/contract/openapi.json
+```
+
+## Licence
+
+school-sdk is distributed under the MIT licence. See the
+[upstream licence](https://github.com/FarmerChillax/new-school-sdk/blob/master/LICENSE)
+and [third-party notices](../../THIRD_PARTY_NOTICES.md).

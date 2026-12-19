@@ -13,6 +13,7 @@ import cn.gdeiassistant.common.i18n.MessageCatalog;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.core.user.pojo.dto.UserLoginDTO;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
+import cn.gdeiassistant.core.userlogin.service.LoginThrottle;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
@@ -53,7 +54,13 @@ public class AuthController {
 
     private final UserDataService userDataService;
 
-    public AuthController(HttpClientUtils httpClientUtils, UserLoginService userLoginService, UserCertificateService userCertificateService, JwtUtil jwtUtil, CampusCredentialService campusCredentialService, UserDataService userDataService) {
+    private final LoginThrottle loginThrottle;
+
+    public AuthController(HttpClientUtils httpClientUtils, UserLoginService userLoginService,
+                          UserCertificateService userCertificateService, JwtUtil jwtUtil,
+                          CampusCredentialService campusCredentialService, UserDataService userDataService,
+                          LoginThrottle loginThrottle) {
+        this.loginThrottle = loginThrottle;
         this.httpClientUtils = httpClientUtils;
         this.userLoginService = userLoginService;
         this.userCertificateService = userCertificateService;
@@ -75,6 +82,16 @@ public class AuthController {
             HttpServletResponse response) {
         String language = request != null ? request.getHeader("Accept-Language") : null;
         String username = dto.getUsername();
+        long retry = loginThrottle.retryAfterSeconds(username);
+        if (retry > 0) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setHeader("Retry-After", Long.toString(retry));
+            DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
+            err.setCode(HttpStatus.TOO_MANY_REQUESTS.value());
+            err.setErrorCode(ErrorConstantUtils.LOGIN_THROTTLED);
+            err.setMessage(Messages.forLanguage("userlogin.loginThrottled", language));
+            return err;
+        }
         String password = dto.getPassword();
         String sessionId = UUID.randomUUID().toString().replace("-", "");
         boolean persistCredential = Boolean.TRUE.equals(dto.getCampusCredentialConsent());
@@ -88,6 +105,7 @@ public class AuthController {
             err.setMessage(MessageCatalog.localizeMessage(e.getMessage(), language));
             return err;
         } catch (PasswordIncorrectException e) {
+            loginThrottle.passwordRejected(username);
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
             err.setCode(ErrorConstantUtils.PASSWORD_INCORRECT);
@@ -103,6 +121,7 @@ public class AuthController {
             err.setMessage(Messages.forLanguage("system.busy.loginFailed", language));
             return err;
         }
+        loginThrottle.loginSucceeded(username);
         if (persistCredential) {
             try {
                 CampusCredentialConsentDTO consentDTO = new CampusCredentialConsentDTO();

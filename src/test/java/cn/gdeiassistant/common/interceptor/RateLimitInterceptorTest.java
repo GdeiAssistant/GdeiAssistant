@@ -1,6 +1,8 @@
 package cn.gdeiassistant.common.interceptor;
 
 import cn.gdeiassistant.common.annotation.RateLimit;
+import cn.gdeiassistant.common.ratelimit.FakeRateLimitRedis;
+import cn.gdeiassistant.common.ratelimit.SlidingWindowRateLimiter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,11 +19,12 @@ import static org.mockito.Mockito.when;
 @ExtendWith(OutputCaptureExtension.class)
 class RateLimitInterceptorTest {
 
+    private final FakeRateLimitRedis redis = new FakeRateLimitRedis();
     private RateLimitInterceptor interceptor;
 
     @BeforeEach
     void setUp() {
-        interceptor = new RateLimitInterceptor();
+        interceptor = new RateLimitInterceptor(new SlidingWindowRateLimiter(redis.template));
     }
 
     private HandlerMethod mockHandlerWithRateLimit(int maxRequests, int windowSeconds) {
@@ -37,6 +40,41 @@ class RateLimitInterceptorTest {
         HandlerMethod handlerMethod = mock(HandlerMethod.class);
         when(handlerMethod.getMethodAnnotation(RateLimit.class)).thenReturn(null);
         return handlerMethod;
+    }
+
+    @Test
+    void sharesSlidingWindowAcrossInstancesAndReturnsRemainingSeconds() throws Exception {
+        var other = new RateLimitInterceptor(new SlidingWindowRateLimiter(redis.template));
+        HandlerMethod handler = mockHandlerWithRateLimit(2, 60);
+        var request = new MockHttpServletRequest("POST", "/api/auth/login");
+        assertTrue(interceptor.preHandle(request, new MockHttpServletResponse(), handler));
+        redis.advanceMillis(10000);
+        assertTrue(other.preHandle(request, new MockHttpServletResponse(), handler));
+        redis.advanceMillis(49501);
+        var blocked = new MockHttpServletResponse();
+        assertFalse(other.preHandle(request, blocked, handler));
+        assertEquals(429, blocked.getStatus());
+        assertEquals("1", blocked.getHeader("Retry-After"));
+        assertEquals("{\"success\":false,\"code\":429,\"message\":\"请求过于频繁，请稍后再试\"}", blocked.getContentAsString());
+
+        redis.advanceMillis(499);
+        assertTrue(interceptor.preHandle(request, new MockHttpServletResponse(), handler));
+        assertFalse(other.preHandle(request, new MockHttpServletResponse(), handler));
+    }
+
+    @Test
+    void redisFailureUsesLocalWindowUntilRedisRecovers() throws Exception {
+        redis.unavailable = true;
+        HandlerMethod handler = mockHandlerWithRateLimit(1, 60);
+        var request = new MockHttpServletRequest("POST", "/api/auth/login");
+        assertTrue(interceptor.preHandle(request, new MockHttpServletResponse(), handler));
+        var blocked = new MockHttpServletResponse();
+        assertFalse(interceptor.preHandle(request, blocked, handler));
+        assertEquals(429, blocked.getStatus());
+        assertTrue(Integer.parseInt(blocked.getHeader("Retry-After")) > 0);
+        redis.unavailable = false;
+        assertTrue(interceptor.preHandle(request, new MockHttpServletResponse(), handler));
+        assertEquals(1, redis.keys().size());
     }
 
     @Test
@@ -199,6 +237,7 @@ class RateLimitInterceptorTest {
 
     @Test
     void shouldPreserveCurrentBucketWhenExceedingCleanupThreshold() throws Exception {
+        redis.unavailable = true;
         HandlerMethod handler = mockHandlerWithRateLimit(1, 60);
 
         for (int i = 0; i < 1005; i++) {

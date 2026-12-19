@@ -94,6 +94,8 @@ npm run dev
 
 `staging` 和 `production` **不要**复用本地 `.env`，改用各自独立的环境变量配置，例如 Azure App Service App Settings、CI Secret、部署平台 Secret 文件。
 
+登录接口先按会话或 IP 限流，再检查账号。默认情况下，同一账号在 15 分钟内输错密码 5 次就会触发账号限流，登录成功会清空失败记录。两种限流都返回 HTTP 429 和 `Retry-After`（等待秒数），账号限流还会返回 `errorCode=LOGIN_THROTTLED`。可通过 Spring 属性 `app.login-throttle.max-failures`（默认 `5`）和 `app.login-throttle.window-seconds`（默认 `900`）调整账号限流。
+
 ### GitHub 发布前端
 
 Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`

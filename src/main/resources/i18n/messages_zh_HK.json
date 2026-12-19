@@ -145,5 +145,6 @@
   "upload.type.unsupported": "唔支援呢種檔案類型：",
   "userData.export.alreadySubmitted": "24小時內已匯出過資料，請唔好重複提交",
   "userData.export.inProgress": "系統正匯出緊資料，請等陣再返嚟下載",
-  "userData.export.required": "請先提交資料匯出申請"
+  "userData.export.required": "請先提交資料匯出申請",
+  "userlogin.loginThrottled": "登入失敗次數太多，請等陣再試"
 }

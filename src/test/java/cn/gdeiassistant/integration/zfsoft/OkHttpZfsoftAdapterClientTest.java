@@ -58,9 +58,11 @@ class OkHttpZfsoftAdapterClientTest {
     }
 
     @Test
-    void postsOnlySessionContractAndReturnsOnlyIdentity() throws Exception {
+    void postsSessionContractAndRedactsSecrets() throws Exception {
         reply(200, "{\"cookies\":\"private-cookie\",\"canonical_username\":\"Student01\"}");
-        assertEquals("Student01", client.login(school, "Student01", PRIVATE));
+        var session = client.login(school, "Student01", PRIVATE);
+        assertEquals(new ZfsoftAdapterClient.Session("Student01", "private-cookie", null), session);
+        assertThat(session.toString()).doesNotContain("Student01", "private-cookie");
         assertEquals(BASE + "v1/session", sent.url().toString());
         assertEquals("POST", sent.method());
         assertEquals(TOKEN, sent.header("X-Adapter-Token"));
@@ -80,13 +82,14 @@ class OkHttpZfsoftAdapterClientTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"401,INVALID_CREDENTIALS,password", "401,UNAUTHORIZED,server", "401,SESSION_EXPIRED,server",
+    @CsvSource({"401,INVALID_CREDENTIALS,password", "401,UNAUTHORIZED,server", "401,SESSION_EXPIRED,expired",
             "502,UPSTREAM_UNAVAILABLE,timeout", "502,UPSTREAM_CHANGED,server", "501,CAPTCHA_UNSUPPORTED,server",
             "403,SCHOOL_NOT_ALLOWED,server", "200,INVALID_CREDENTIALS,password", "500,UNKNOWN,server"})
     void mapsByCodeWithoutLeakingTheEnvelope(int status, String code, String expected) throws Exception {
         reply(status, "{\"error_code\":\"" + code + "\",\"message\":\"" + PRIVATE + TOKEN + " private-cookie\"}");
         var failure = assertThrows(Exception.class, () -> client.login(school, "Student01", PRIVATE));
         switch (expected) {
+            case "expired" -> assertInstanceOf(ZfsoftAdapterClient.SessionExpired.class, failure);
             case "password" -> assertInstanceOf(PasswordIncorrectException.class, failure);
             case "timeout" -> assertInstanceOf(NetWorkTimeoutException.class, failure);
             default -> assertEquals("userlogin.campusAuthUnavailable",
@@ -120,7 +123,55 @@ class OkHttpZfsoftAdapterClientTest {
     @Test
     void doesNotCoerceNumbersIntoCanonicalNames() throws Exception {
         reply(200, "{\"canonical_username\":1234}");
-        assertNull(client.login(school, "1234", PRIVATE));
+        assertNull(client.login(school, "1234", PRIVATE).canonicalUsername());
+    }
+
+    @Test
+    void academicRequestsUseOnlyServerSchoolPeriodAndCookie() throws Exception {
+        reply(200, """
+                {"canonical_username":"Student01","cookies":"private-cookie","cohort_year":2024}
+                """);
+        assertEquals(2024, client.login(school, "Student01", PRIVATE).cohortYear());
+        reply(200, """
+                {"year":2025,"term":2,"grades":[{"course_id":"1","course_name":"Example",
+                 "grade_point":3.7,"credit":2.5,"term":2,"score":"88","course_type":"Optional"}]}
+                """);
+        assertEquals(new ZfsoftAdapterClient.GradeRow("1", "Example", 2.5, "88", 3.7, "Optional", 2),
+                client.grades(school, "private-cookie", 2025, 2).get(0));
+        checkRead("grades");
+        reply(200, """
+                {"year":2025,"term":2,"courses":[{"name":"Example","weekday":3,"start_section":1,
+                 "section_count":2,"weeks":[1,3]}]}
+                """);
+        assertEquals(new ZfsoftAdapterClient.Course("Example", null, null, 3, 1, 2, List.of(1, 3)),
+                client.schedule(school, "private-cookie", 2025, 2).get(0));
+        checkRead("schedule");
+        reply(401, """
+                {"error_code":"SESSION_EXPIRED","message":"private-cookie"}
+                """);
+        redacted(assertThrows(ZfsoftAdapterClient.SessionExpired.class,
+                () -> client.grades(school, "private-cookie", 2025, 2)));
+        reply(200, """
+                {"year":2025,"term":2,"courses":[{"weeks":"private-cookie"}]}
+                """);
+        redacted(assertThrows(ServerErrorException.class,
+                () -> client.schedule(school, "private-cookie", 2025, 2)));
+    }
+
+    private void checkRead(String path) throws IOException {
+        assertEquals(BASE + "v1/" + path, sent.url().toString());
+        assertEquals(TOKEN, sent.header("X-Adapter-Token"));
+        assertTrue(sent.body().isOneShot());
+        assertNull(sent.header("Cookie"));
+        var buffer = new Buffer();
+        sent.body().writeTo(buffer);
+        var json = new ObjectMapper();
+        assertEquals(json.readTree("""
+                {"year":2025,"term":2,"cookies":"private-cookie","school":{
+                 "host":"school.invalid","port":8443,"ssl":true,"captcha_type":"captcha","login_url_path":"/login"}}
+                """), json.readTree(buffer.readUtf8()));
+        assertThat(new OkHttpZfsoftAdapterClient.Query(school, "private-cookie", 2025, 2).toString())
+                .doesNotContain("private-cookie");
     }
 
     private static void redacted(Exception failure) {

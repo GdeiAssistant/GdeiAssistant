@@ -6,13 +6,32 @@ import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.List;
+
 public interface ZfsoftAdapterClient {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record School(String host, int port, boolean ssl, @JsonProperty("captcha_type") String captchaType,
                   @JsonProperty("login_url_path") String loginUrlPath) { }
 
-    /** Return only the confirmed student number. Adapter cookies never leave the transport. */
-    String login(School school, String username, String password)
+    record Session(String canonicalUsername, String cookies, Integer cohortYear) {
+        @Override public String toString() { return "Session[redacted]"; }
+    }
+
+    record GradeRow(String courseId, String courseName, Double credit, String score, Double gradePoint,
+                    String courseType, Integer term) { }
+
+    record Course(String name, String teacher, String location, Integer weekday, Integer startSection,
+                  Integer sectionCount, List<Integer> weeks) { }
+
+    final class SessionExpired extends ServerErrorException { }
+
+    Session login(School school, String username, String password)
+            throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException;
+
+    List<GradeRow> grades(School school, String cookies, int year, int term)
+            throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException;
+
+    List<Course> schedule(School school, String cookies, int year, int term)
             throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException;
 }

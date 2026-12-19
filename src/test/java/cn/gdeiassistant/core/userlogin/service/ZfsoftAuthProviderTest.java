@@ -2,6 +2,8 @@ package cn.gdeiassistant.core.userlogin.service;
 
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.redis.usercertificate.ZfsoftSessionCache;
+import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
 import cn.gdeiassistant.core.demo.DemoAccount;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.pojo.dto.SchoolDTO;
@@ -30,10 +32,15 @@ class ZfsoftAuthProviderTest {
     private final UserDataService data = mock(UserDataService.class);
     private final ZfsoftAdapterClient fake = mock(ZfsoftAdapterClient.class);
 
+    private final ZfsoftSessionCache cache = mock(ZfsoftSessionCache.class);
+    private final StringEncryptUtils encryption = mock(StringEncryptUtils.class);
+
     private AnnotationConfigApplicationContext start() {
         var context = new AnnotationConfigApplicationContext();
         context.setEnvironment(env);
         var factory = context.getBeanFactory();
+        factory.registerSingleton("cache", cache);
+        factory.registerSingleton("encryption", encryption);
         factory.registerSingleton("demo", demo);
         factory.registerSingleton("sessions", sessions);
         factory.registerSingleton("data", data);
@@ -43,6 +50,7 @@ class ZfsoftAuthProviderTest {
     }
 
     private void configure(boolean adapter) {
+        when(encryption.isActive()).thenReturn(true);
         if (adapter) {
             env.setProperty(ADAPTER + "base-url", "https://adapter.invalid");
             env.setProperty(ADAPTER + "token", TOKEN);
@@ -91,6 +99,28 @@ class ZfsoftAuthProviderTest {
         verifyNoInteractions(sessions, data);
     }
 
+    @Test
+    void catalogAdvertisesOnlyExplicitAcademicAccess() {
+        configure(true);
+        env.setProperty("campus.schools.west.capabilities[1]", "card");
+        env.setProperty("campus.schools.east.capabilities[0]", "card");
+        try (var context = start()) {
+            var catalog = context.getBean(SchoolCatalog.class);
+            assertThat(catalog.enabledSchools()).filteredOn(s -> s.id().equals("west"))
+                    .singleElement().extracting(SchoolDTO::capabilities).isEqualTo(List.of("academic"));
+            assertThat(catalog.enabledSchools()).filteredOn(s -> s.id().equals("east"))
+                    .singleElement().extracting(SchoolDTO::capabilities).isEqualTo(List.of());
+        }
+    }
+
+    @Test
+    void refusesEnabledSchoolsWithoutEncryption() {
+        configure(true);
+        when(encryption.isActive()).thenReturn(false);
+        assertThat(assertThrows(BeansException.class, this::start).getMostSpecificCause())
+                .hasMessageContaining("active field encryption");
+    }
+
     private UserLoginService service() {
         configure(true);
         try (var context = start()) {
@@ -102,8 +132,8 @@ class ZfsoftAuthProviderTest {
             assertThat(catalog.enabledSchools()).extracting(SchoolDTO::id)
                     .containsExactlyInAnyOrder("gdei", "west", "east");
             assertThat(catalog.enabledSchools()).allMatch(s -> s.isDefault()
-                    ? s.capabilities().equals(List.of("card")) : s.capabilities().isEmpty());
-            var provider = new ZfsoftAuthProvider(properties, fake, data, sessions);
+                    ? s.capabilities().equals(List.of("card")) : s.capabilities().equals(List.of("academic")));
+            var provider = new ZfsoftAuthProvider(properties, fake, data, sessions, cache, encryption);
             return new UserLoginService(new SchoolCatalog(properties, demo,
                     List.of(provider, new GdeiCasAuthProvider(sessions, data))), demo);
         }
@@ -112,7 +142,7 @@ class ZfsoftAuthProviderTest {
     @Test
     void schoolControlsConnectionAndSessionOwnerEvenForIdenticalRawNames() throws Exception {
         var service = service();
-        when(fake.login(any(), eq("Student01"), eq("synthetic"))).thenReturn("Student01");
+        when(fake.login(any(), eq("Student01"), eq("synthetic"))).thenReturn(new ZfsoftAdapterClient.Session("Student01", "opaque", 2024));
         var order = inOrder(fake, data, sessions);
         for (String id : List.of("west", "east")) {
             String session = id + "-session";
@@ -121,6 +151,7 @@ class ZfsoftAuthProviderTest {
             var school = id.equals("west")
                     ? new ZfsoftAdapterClient.School("west.invalid", 443, true, "captcha", "/login")
                     : new ZfsoftAdapterClient.School("east.invalid", 80, false, null, null);
+            verify(cache).save(eq(session), eq(id + ":Student01"), matches("zfsoft:[0-9a-f]{64}"), eq("opaque"), eq(2024));
             order.verify(fake).login(school, "Student01", "synthetic");
             order.verify(data).syncUserData(new User(id + ":Student01", "synthetic"), false);
             order.verify(sessions).saveUserLoginCertificate(session, id + ":Student01", "synthetic");
@@ -133,11 +164,19 @@ class ZfsoftAuthProviderTest {
     @ValueSource(strings = {"student01", "Student02", " Student01 ", "west:Student01"})
     void nonCanonicalLoginCannotWriteAnything(String canonical) throws Exception {
         var service = service();
-        when(fake.login(any(), any(), any())).thenReturn(canonical);
+        when(fake.login(any(), any(), any())).thenReturn(new ZfsoftAdapterClient.Session(canonical, "opaque", null));
         var login = service.resolveClientLogin("west", "Student01");
         assertThrows(PasswordIncorrectException.class, () -> service.userLogin("s", login, "synthetic", true));
         verify(fake).login(any(), eq("Student01"), eq("synthetic"));
-        verifyNoInteractions(data, sessions);
+        verifyNoInteractions(data, sessions, cache);
+    }
+
+    @Test
+    void batchPasswordWithoutVerifiedSessionCannotLogin() {
+        var service = service();
+        assertThrows(SchoolCatalog.SchoolNotAvailableException.class,
+                () -> service.loginWithStoredPrincipal("job", "west:Student01", "synthetic"));
+        verifyNoInteractions(fake, data, sessions, cache);
     }
 
     @Test

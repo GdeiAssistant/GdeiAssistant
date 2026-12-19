@@ -5,8 +5,10 @@ This internal HTTP service wraps [school-sdk](https://github.com/FarmerChillax/n
 verified.** Offline tests cover the adapter and synthetic SDK responses.
 The SDK owns login and upstream parsing.
 
-When configured, the Java gateway uses only the session endpoint and
-discards the cookies. Campus data access stays disabled.
+ZFSoft schools can opt into student grades and timetables.
+The Java gateway caches cookies and cohort in encrypted Redis storage
+for up to ten minutes per login session. It does not cache academic
+responses.
 
 ## Configuration
 
@@ -14,9 +16,9 @@ Set these variables before starting the service. Restart it after changes.
 
 | Variable | Meaning |
 | --- | --- |
-| `ZFSOFT_ADAPTER_TOKEN` | Required shared secret, at least 32 characters. Supply it through protected configuration. |
-| `ZFSOFT_ALLOWED_HOSTS` | Comma-separated exact DNS names. An empty list denies all schools. A bare name allows ports 80 and 443. A `host:port` entry allows that pair only. |
-| `ZFSOFT_TIMEOUT_SECONDS` | Positive finite deadline in seconds, default 15. Includes time waiting for an SDK process. |
+| `ZFSOFT_ADAPTER_TOKEN` | Protected shared secret of at least 32 characters. |
+| `ZFSOFT_ALLOWED_HOSTS` | Exact DNS names separated by commas. Empty denies all. Names allow ports 80 and 443. `host:port` allows only that pair. |
+| `ZFSOFT_TIMEOUT_SECONDS` | Positive finite deadline including queue time, default 15 seconds. |
 
 To enable a school, verify its academic system's origin, add its DNS name to
 the allowlist and configure the caller to send that same school on each
@@ -46,7 +48,6 @@ campus:
     zfsoft:
       base-url: ${ZFSOFT_ADAPTER_BASE_URL}
       token: ${ZFSOFT_ADAPTER_TOKEN}
-      timeout-ms: 20000
   schools:
     gdei:
       name: GDEI
@@ -57,19 +58,25 @@ campus:
       name: West
       auth: zfsoft
       enabled: true
+      capabilities: [academic]
       zfsoft:
         host: ${WEST_ZFSOFT_HOST}
-        ssl: true
-        port: 443
 ```
 
-Use the adapter base URL without `/v1/session`. The entire call defaults to
-20 seconds. School connections default to TLS and port 443, or port 80 when
+Use the adapter base URL without `/v1/session`. The call deadline
+(`timeout-ms`) defaults to 20000 milliseconds. School connections default to TLS and port 443, or port 80 when
 `ssl` is false. Optional `captcha-type` and `login-url-path` map to the SDK
 options above. Even disabled ZFSoft entries require valid configuration.
 
 Before enabling a school, verify profile identity, transport protection and
-credential encryption. ZFSoft schools advertise no campus capabilities.
+credential encryption. The gateway requires active AES field encryption.
+Only an explicit `academic` capability enables grades and timetables.
+Other capabilities are ignored and omitted from the catalogue. Without
+`academic`, students can only sign in.
+
+Changing the authentication type, scheme, host, port, login path or captcha
+type requires students to sign in again. A failed session refresh is shared
+for up to the configured call timeout plus ten seconds.
 
 ## Run
 
@@ -99,7 +106,7 @@ All POSTs require `Content-Type: application/json` and `X-Adapter-Token`.
 | Method and path | Result |
 | --- | --- |
 | `GET /healthz` | Status and installed SDK version, without authentication or an upstream call |
-| `POST /v1/session` | Verified `canonical_username` and opaque `cookies` string |
+| `POST /v1/session` | Verified `canonical_username` with opaque `cookies` and nullable `cohort_year` |
 | `POST /v1/grades` | Requested year and term with normalized grades |
 | `POST /v1/schedule` | Requested year and term with the student's courses |
 
@@ -108,10 +115,15 @@ must contain 4–20 ASCII letters or digits and match the submitted username
 exactly after trimming both values. Missing, malformed or mismatched numbers
 return `INVALID_CREDENTIALS` without cookies.
 
+The profile grade approximates enrolment year. Only four ASCII digits
+within the last 20 years through the current year qualify. Otherwise
+`cohort_year` is null and grades are unavailable. The gateway assumes an
+August academic year start and a February term change in campus time.
+Unspecified weeks return all courses (week zero).
+
 Use a four-digit academic start year and term 1, 2 or 3. Grade `score` keeps
-the original result text, including qualitative marks. The SDK provides no
-per-grade term, so that field is null. Its grade dictionary keeps the first
-entry for each course name.
+the original result text, including qualitative marks. Each grade carries the requested term.
+The SDK list preserves all entries with the same course name.
 
 Schedule sections are inclusive and weeks come
 from the SDK. Missing values are null. The SDK's default timetable covers

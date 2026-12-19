@@ -3,6 +3,8 @@ package cn.gdeiassistant.common.redis.usercertificate;
 import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
+import cn.gdeiassistant.common.spi.campus.SchoolLoginBinding;
+import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -33,6 +35,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
     static final DefaultRedisScript<Long> DELETE_KEY_AND_UNINDEX_SCRIPT = new DefaultRedisScript<>(
             "local deleted = redis.call('DEL', KEYS[1]); " +
                     "redis.call('SREM', KEYS[2], KEYS[1]); " +
+                    "if KEYS[3] then redis.call('DEL', KEYS[3]); redis.call('SREM', KEYS[2], KEYS[3]); end; " +
                     "return deleted;",
             Long.class
     );
@@ -68,10 +71,17 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     private final ObjectMapper objectMapper;
     private final RedisTemplate<String, String> redisTemplate;
+    private final SchoolLoginBinding bindings;
+
+    public UserCertificateDaoImpl(ObjectMapper objectMapper, RedisTemplate<String, String> redisTemplate) {
+        this(objectMapper, redisTemplate, id -> null);
+    }
 
     @Autowired
     public UserCertificateDaoImpl(ObjectMapper objectMapper,
-                                  @Qualifier("redisTemplate") RedisTemplate<String, String> redisTemplate) {
+                                  @Qualifier("redisTemplate") RedisTemplate<String, String> redisTemplate,
+                                  SchoolLoginBinding bindings) {
+        this.bindings = bindings;
         this.objectMapper = objectMapper;
         this.redisTemplate = redisTemplate;
     }
@@ -110,7 +120,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     @Override
     public User queryUserCookieCertificate(String cookieId) {
-        return queryUserCredential(cookieKey(cookieId), "common.redis.loginCredentialDeserializeFailed");
+        return queryUserCredential(cookieKey(cookieId), null, "common.redis.loginCredentialDeserializeFailed");
     }
 
     @Override
@@ -125,7 +135,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     @Override
     public User queryUserLoginCertificate(String sessionId) {
-        return queryUserCredential(loginKey(sessionId), "common.redis.loginCredentialReadFailed");
+        return queryUserCredential(loginKey(sessionId), sessionId, "common.redis.loginCredentialReadFailed");
     }
 
     @Override
@@ -135,12 +145,12 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     @Override
     public void deleteUserLoginCertificate(String sessionId) {
-        deleteCredentialByKey(loginKey(sessionId));
+        deleteCredentialByKey(loginKey(sessionId), ZfsoftSessionCache.key(sessionId));
     }
 
     @Override
     public void deleteUserSessionCertificate(String sessionId) {
-        deleteCredentialByKey(sessionKey(sessionId));
+        deleteCredentialByKey(sessionKey(sessionId), null);
     }
 
     @Override
@@ -204,7 +214,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
         }
     }
 
-    private User queryUserCredential(String key, String failureMessageKey) {
+    private User queryUserCredential(String key, String sessionId, String failureMessageKey) {
         if (redisTemplate == null) {
             return null;
         }
@@ -214,10 +224,16 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
         }
         try {
             Map<String, String> map = objectMapper.readValue(json, MAP_STRING_STRING);
-            User user = new User();
-            user.setUsername(map.get("username"));
-            user.setPassword(decryptPassword(map.get("password")));
-            return user;
+            String username = map.get("username");
+            if (username == null) return null;
+            if (sessionId != null && username.contains(":")) {
+                String expected = bindings.bindingFor(SchoolPrincipal.parse(username).namespace());
+                if (expected == null || !expected.equals(map.get("schoolBinding"))) {
+                    deleteUserLoginCertificate(sessionId);
+                    return null;
+                }
+            }
+            return new User(username, decryptPassword(map.get("password")));
         } catch (JsonProcessingException e) {
             throw new RuntimeException(Messages.get(failureMessageKey), e);
         }
@@ -229,6 +245,9 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
         }
         Map<String, String> map = new HashMap<>();
         map.put("username", username);
+        if (key.startsWith(LOGIN_KEY_PREFIX) && username.contains(":")) {
+            map.put("schoolBinding", bindings.bindingFor(SchoolPrincipal.parse(username).namespace()));
+        }
         map.put("password", encryptPassword(password));
         try {
             redisTemplate.opsForValue().set(key, objectMapper.writeValueAsString(map), ttl);
@@ -257,7 +276,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
         }
     }
 
-    private void deleteCredentialByKey(String key) {
+    private void deleteCredentialByKey(String key, String adapterKey) {
         if (redisTemplate == null) {
             return;
         }
@@ -269,16 +288,19 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
                 String username = map.get("username");
                 if (username != null && !username.isBlank()) {
                     indexKey = userIndexKey(username);
+                    if (!username.contains(":")) adapterKey = null;
                 }
             } catch (JsonProcessingException ignored) {
                 // Still delete corrupt credential keys.
             }
         }
         if (indexKey != null) {
-            redisTemplate.execute(DELETE_KEY_AND_UNINDEX_SCRIPT, List.of(key, indexKey));
+            redisTemplate.execute(DELETE_KEY_AND_UNINDEX_SCRIPT, adapterKey == null
+                    ? List.of(key, indexKey) : List.of(key, indexKey, adapterKey));
             return;
         }
-        redisTemplate.delete(key);
+        if (adapterKey != null) redisTemplate.delete(List.of(key, adapterKey));
+        else redisTemplate.delete(key);
     }
 
     private void indexCredentialKey(String username, String key, Duration ttl) {

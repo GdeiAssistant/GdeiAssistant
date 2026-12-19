@@ -51,6 +51,16 @@ public class UserCertificateService implements SessionCertificateProvider {
 
     private final UserCertificateDao userCertificateDao;
     private DemoAccount demoAccount;
+    private CampusProperties campus;
+
+    @Autowired
+    void configureCampus(CampusProperties campus) {
+        this.campus = campus;
+    }
+
+    public boolean academicEnabled(String schoolId) {
+        return campus != null && campus.academicEnabled(schoolId);
+    }
 
     private final cn.gdeiassistant.core.user.mapper.UserMapper userMapper;
 

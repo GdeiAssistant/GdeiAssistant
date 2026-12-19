@@ -23,19 +23,19 @@ def example(name):
 
 # school_sdk/client/api/score.py Score._parse and schedule_parse.py ScheduleParse._parse
 RESULTS = {
-    "session": {"canonical_username": "Student01", "cookies": "sid=sample==; route=example"},
-    "grades": {
-        "Example seminar": {
+    "session": {"cohort_year": 2024, "canonical_username": "Student01", "cookies": "sid=sample==; route=example"},
+    "grades": [
+        {
             "course_name": "Example seminar", "course_code": "0001",
             "course_nature": "Elective", "exam_result": "优秀", "exam_score": "95",
             "credit": "2.5", "grade_point": None, "grade": "2024",
         },
-        "Example workshop": {
-            "course_name": "Example workshop", "course_code": None,
+        {
+            "course_name": "Example seminar", "course_code": None,
             "course_nature": None, "exam_result": "88.0", "credit": "",
             "grade_point": "3.7",
         },
-    },
+    ],
     "schedule": {
         "class_name": "Example class", "username": "Private student",
         "course_list": [
@@ -246,7 +246,7 @@ def test_session_reads_authenticated_profile(monkeypatch, number):
 
     response = request(create_app(invoke), "/v1/session", json=example("session-request"))
     if number.strip() == "Student01":
-        assert response.json() == {"cookies": "sid=sample", "canonical_username": "Student01"}
+        assert response.json() == {"cookies": "sid=sample", "canonical_username": "Student01", "cohort_year": None}
     else:
         assert_error(response, 401, "INVALID_CREDENTIALS")
         assert "sid=sample" not in response.text
@@ -273,10 +273,10 @@ def test_redaction(app, sdk, caplog):
 
 
 @pytest.mark.parametrize(("route", "raw"), [
-    ("session", ""), ("session", {}), ("grades", []), ("grades", {"a": {}}),
-    ("grades", {"a": {"course_code": "a", "credit": "NaN"}}),
-    ("grades", {"a": {"course_name": "a", "grade_point": True}}),
-    ("grades", {"a": {"exam_result": []}}),
+    ("session", ""), ("session", {}), ("grades", {}), ("grades", [{}]),
+    ("grades", [{"course_code": "a", "credit": "NaN"}]),
+    ("grades", [{"course_name": "a", "grade_point": True}]),
+    ("grades", [{"exam_result": []}]),
     ("schedule", {}), ("schedule", {"course_list": {}}),
     *[("schedule", {"course_list": [row]}) for row in [
         {}, None, {"week_day": "8"}, {"week_day": 0}, {"section": "2-1"},
@@ -290,11 +290,11 @@ def test_unmappable(app, sdk, route, raw):
 
 
 def test_absent_fields_and_numeric_score(app, sdk):
-    sdk.return_value = {"a": {"exam_result": 0, "credit": 0}}
+    sdk.return_value = [{"exam_result": 0, "credit": 0}]
     result = request(app, "/v1/grades", json=example("grades-request")).json()
     assert result["grades"] == [{
         "course_id": None, "course_name": None, "course_type": None,
-        "credit": 0, "score": "0", "grade_point": None, "term": None,
+        "credit": 0, "score": "0", "grade_point": None, "term": 1,
     }]
     sdk.return_value = {"course_list": [{"course": "找不到课程名"}]}
     result = request(app, "/v1/schedule", json=example("schedule-request")).json()

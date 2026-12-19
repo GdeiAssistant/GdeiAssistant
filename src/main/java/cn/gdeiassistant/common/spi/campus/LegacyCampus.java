@@ -6,6 +6,8 @@ import cn.gdeiassistant.common.spi.SessionCertificateProvider;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.function.Predicate;
+
 /** Only GDEI and demo have unscoped principals, even after a school is removed. */
 public final class LegacyCampus {
     private static final String CHECKED = LegacyCampus.class.getName();
@@ -55,6 +57,23 @@ public final class LegacyCampus {
         if (checkedRequest() || sessionId == null || sessionId.isBlank()) return;
         User user = certificates.getUserLoginCertificate(sessionId);
         if (user != null) rejectScoped(user.getUsername());
+    }
+
+    /** Academic access must never mark a scoped request as trusted for legacy upstreams. */
+    public static User academicUser(SessionCertificateProvider certificates, String sessionId, Predicate<String> enabled) {
+        String filtered = null;
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs
+                && attrs.getRequest().getAttribute("user") instanceof User user) {
+            filtered = user.getUsername();
+        }
+        User login = certificates.getUserLoginCertificate(sessionId);
+        String principal = login == null ? null : login.getUsername();
+        if ((filtered != null && filtered.contains(":")) || (principal != null && principal.contains(":"))) {
+            SchoolPrincipal identity = parse(principal);
+            if (identity == null || identity.namespace() == null || !enabled.test(identity.namespace())
+                    || filtered != null && !filtered.equals(principal)) throw new FeatureNotEnabledException();
+        }
+        return login;
     }
 
     /** Preserve the business lookup, including a null result after concurrent logout. */

@@ -46,7 +46,8 @@ public class GradeService {
      * @param sessionId
      */
     public void updateGradeCache(String sessionId) throws Exception {
-        String username = LegacyCampus.sessionUser(userCertificateService, sessionId).getUsername();
+        String username = LegacyCampus.academicUser(userCertificateService, sessionId,
+                userCertificateService::academicEnabled).getUsername();
         if (!providers.forUser(username).usesCache()) return;
         // 清空缓存的成绩信息，下次查询时从教务系统实时获取
         gradeDao.removeGrade(username);
@@ -64,14 +65,12 @@ public class GradeService {
      * @throws Exception
      */
     public GradeQueryResult queryGrade(String sessionId, Integer year) throws Exception {
-        LegacyCampus.checkRequest();
         // Missing year means the latest academic year for both cache and remote paths.
         if (year == null) year = -1;
         if (year < -1) throw new NotAvailableConditionException(Messages.get("grade.currentYearUnavailable"));
         //优先从缓存中获取
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
-        String username = user.getUsername();
-        LegacyCampus.checkPrincipal(username);
+        String username = LegacyCampus.academicUser(userCertificateService, sessionId,
+                userCertificateService::academicEnabled).getUsername();
         AcademicProvider provider = providers.forUser(username);
         GradeDocument gradeDocument = provider.usesCache() ? gradeDao.queryGrade(username) : null;
         if (gradeDocument == null) {

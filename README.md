@@ -128,9 +128,9 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 
 从 [ip2region 开源数据](https://github.com/lionsoul2014/ip2region/tree/master/data) 下载 `ip2region_v4.xdb` 和 `ip2region_v6.xdb`，通过只读挂载提供给服务端。默认目录为 `/data`，可用 `IP2REGION_IPV4_PATH` 和 `IP2REGION_IPV6_PATH` 覆盖。应用在本机查询 IP 属地。开源数据不定期更新，替换文件后重启服务。
 
-### 可选的正方登录
+### 可选的正方登录与教务查询
 
-[正方适配器](adapters/zfsoft/README.md#java-gateway)默认关闭，仅用于登录，尚未通过真实校园系统验证。启用前需配置内部适配器和学校白名单。新学校暂不开放教务、校园卡、图书馆等上游服务。
+[正方适配器](adapters/zfsoft/README.md#java-gateway)默认关闭，尚未通过真实校园系统验证。启用前需配置内部适配器、学校白名单和 AES 字段加密。正方学校默认仅支持登录。学校在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回完整课表。
 
 ## 技术栈
 

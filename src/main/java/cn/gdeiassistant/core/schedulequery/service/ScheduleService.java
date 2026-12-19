@@ -150,7 +150,8 @@ public class ScheduleService {
      */
     public ScheduleQueryResult querySchedule(String sessionId, Integer queryWeek) throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException, TimeStampIncorrectException {
         ScheduleQueryResult ScheduleQueryResult = new ScheduleQueryResult();
-        String username = LegacyCampus.sessionUser(userCertificateService, sessionId).getUsername();
+        String username = LegacyCampus.academicUser(userCertificateService, sessionId,
+                userCertificateService::academicEnabled).getUsername();
         AcademicProvider provider = providers.forUser(username);
         ScheduleDocument scheduleDocument = provider.usesCache() ? scheduleDao.querySchedule(username) : null;
         if (scheduleDocument == null) {
@@ -163,7 +164,8 @@ public class ScheduleService {
         }
         ScheduleQueryResult.setScheduleList(new ArrayList<>(cachedList));
         // Only custom courses get the flag that enables deletion in the UI.
-        CustomScheduleDocument customScheduleDocument = getCustomSchedule(sessionId);
+        CustomScheduleDocument customScheduleDocument = username.contains(":")
+                ? scheduleDao.queryCustomSchedule(username) : getCustomSchedule(sessionId);
         if (customScheduleDocument != null && customScheduleDocument.getScheduleMap() != null) {
             List<Schedule> mainList = ScheduleQueryResult.getScheduleList();
             if (mainList != null) {
@@ -173,6 +175,7 @@ public class ScheduleService {
                 }
             }
         }
+        if (queryWeek == null && username.contains(":")) queryWeek = 0;
         if (queryWeek == null) {
             ScheduleQueryResult.setScheduleList(ScheduleUtils.getSpecifiedWeekSchedule
                     (ScheduleQueryResult.getScheduleList(), WeekUtils.getCurrentWeek()));
@@ -196,7 +199,8 @@ public class ScheduleService {
      * @param sessionId
      */
     public void updateScheduleCache(String sessionId) throws Exception {
-        String username = LegacyCampus.sessionUser(userCertificateService, sessionId).getUsername();
+        String username = LegacyCampus.academicUser(userCertificateService, sessionId,
+                userCertificateService::academicEnabled).getUsername();
         if (!providers.forUser(username).usesCache()) return;
         scheduleDao.removeSchedule(username);
         // Refresh the current week immediately for the next read.

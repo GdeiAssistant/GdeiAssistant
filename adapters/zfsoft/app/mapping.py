@@ -12,7 +12,7 @@ def number(value):
     return result
 
 
-def grade(row: dict) -> Grade:
+def grade(row: dict, term: int) -> Grade:
     if not isinstance(row, dict) or not row.keys() & {"course_name", "course_code", "exam_result"}:
         raise ValueError
     score = row.get("exam_result")
@@ -26,14 +26,14 @@ def grade(row: dict) -> Grade:
         score=score,
         grade_point=number(row.get("grade_point")),
         course_type=row.get("course_nature"),
-        term=None,  # The SDK exposes the term on the query only.
+        term=term,
     )
 
 
-def grades(query: Query, raw: dict) -> Grades:
-    if not isinstance(raw, dict):
+def grades(query: Query, raw: list) -> Grades:
+    if not isinstance(raw, list):
         raise ValueError
-    return Grades(year=query.year, term=query.term, grades=[grade(row) for row in raw.values()])
+    return Grades(year=query.year, term=query.term, grades=[grade(row, query.term) for row in raw])
 
 
 def course(row: dict) -> Course:

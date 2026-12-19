@@ -53,6 +53,8 @@ public class UserLoginService {
     public void loginWithStoredPrincipal(String sessionId, String principal, String password) throws Exception {
         SchoolPrincipal stored = SchoolPrincipal.parse(principal);
         ResolvedLogin login = resolve(stored.namespace(), stored.rawUsername(), stored);
+        // Batch credentials have no login certificate binding. Only session refresh can reuse a ZFSoft password.
+        if ("zfsoft".equals(login.provider.authType())) throw new SchoolNotAvailableException();
         userLogin(sessionId, login, password, true);
     }
 

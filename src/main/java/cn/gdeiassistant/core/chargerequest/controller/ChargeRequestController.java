@@ -2,7 +2,6 @@ package cn.gdeiassistant.core.chargerequest.controller;
 
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RequestLogPersistence;
-import cn.gdeiassistant.common.annotation.RestAuthentication;
 import cn.gdeiassistant.common.constant.ErrorConstantUtils;
 import cn.gdeiassistant.common.exception.chargeexception.AmountNotAvailableException;
 import cn.gdeiassistant.common.exception.chargeexception.ChargeIdempotencyException;
@@ -48,7 +47,6 @@ public class ChargeRequestController {
     }
 
     @RequestMapping(value = "/api/card/charge", method = RequestMethod.POST)
-    @RestAuthentication
     @RequestLogPersistence
     @RateLimit(maxRequests = 3, windowSeconds = 60)
     public DataJsonResult<ChargeVO> chargeRequest(HttpServletRequest request

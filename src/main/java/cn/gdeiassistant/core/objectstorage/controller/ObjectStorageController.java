@@ -1,7 +1,6 @@
 package cn.gdeiassistant.core.objectstorage.controller;
 
 import cn.gdeiassistant.common.annotation.RateLimit;
-import cn.gdeiassistant.common.annotation.RestAuthentication;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.StringUtils;
@@ -57,7 +56,6 @@ public class ObjectStorageController {
      * 生成前端直传 Cloudflare R2 的预签名 PUT URL。
      */
     @RequestMapping(value = "/api/upload/presignedUrl", method = RequestMethod.GET)
-    @RestAuthentication
     @RateLimit(maxRequests = 20, windowSeconds = 60)
     public DataJsonResult<Map<String, String>> getPresignedUploadUrl(HttpServletRequest request,
                                                                      @RequestParam("fileName") String fileName,

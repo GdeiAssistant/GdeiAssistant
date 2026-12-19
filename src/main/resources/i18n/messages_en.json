@@ -328,6 +328,7 @@
   "userlogin.eduStudentIdMissing": "Could not read the student number from the academic system response",
   "userlogin.loginCredentialsIncorrect": "Incorrect username or password",
   "userlogin.loginSystemError": "The sign-in system is temporarily unavailable",
+  "userlogin.loginThrottled": "Too many failed sign-in attempts. Please try again later.",
   "userlogin.passwordIncorrect": "Incorrect username or password",
   "userlogin.teacherHomeFailed": "Could not open the teacher portal home page"
 }

@@ -328,6 +328,7 @@
   "userlogin.eduStudentIdMissing": "학사 시스템 응답에서 학번을 추출할 수 없습니다",
   "userlogin.loginCredentialsIncorrect": "아이디 또는 비밀번호가 올바르지 않습니다",
   "userlogin.loginSystemError": "로그인 시스템에 오류가 발생했습니다",
+  "userlogin.loginThrottled": "로그인 실패 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   "userlogin.passwordIncorrect": "아이디 또는 비밀번호가 올바르지 않습니다",
   "userlogin.teacherHomeFailed": "교사 포털 홈페이지에 접속하지 못했습니다"
 }

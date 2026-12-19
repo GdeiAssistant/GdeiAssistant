@@ -4,6 +4,7 @@ import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.interceptor.AdminAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.RateLimitInterceptor;
+import cn.gdeiassistant.common.ratelimit.SlidingWindowRateLimiter;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
 import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.springframework.beans.factory.ObjectProvider;
@@ -41,12 +42,15 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
     private final ObjectProvider<RoleAuthorizationProvider> roleAuthorizationProvider;
     private final ObjectProvider<UserSanctionProvider> userSanctionProvider;
     private final String cronSecret;
+    private final SlidingWindowRateLimiter limiter;
 
     public ApplicationWebMvcConfig(
             @Value("${app.cors.allowed-origin-patterns:}") String allowedOriginPatterns,
             ObjectProvider<RoleAuthorizationProvider> roleAuthorizationProvider,
             ObjectProvider<UserSanctionProvider> userSanctionProvider,
+            SlidingWindowRateLimiter limiter,
             @Value("${app.cron.secret:}") String cronSecret) {
+        this.limiter = limiter;
         this.allowedOriginPatterns = allowedOriginPatterns;
         this.roleAuthorizationProvider = roleAuthorizationProvider;
         this.userSanctionProvider = userSanctionProvider;
@@ -84,7 +88,7 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
 
     @Bean
     public RateLimitInterceptor rateLimitInterceptor() {
-        return new RateLimitInterceptor();
+        return new RateLimitInterceptor(limiter);
     }
 
     @Override

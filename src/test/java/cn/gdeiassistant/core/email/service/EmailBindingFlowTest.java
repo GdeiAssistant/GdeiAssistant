@@ -28,6 +28,7 @@ class EmailBindingFlowTest {
     private static final String EMAIL = "synthetic@example.invalid";
 
     @BeforeEach void setup() {
+        request.setAttribute("sessionId", "session");
         when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
     }
 
@@ -64,13 +65,13 @@ class EmailBindingFlowTest {
         when(codes.consumeEmailVerificationCode(EMAIL, 123456)).thenReturn(true);
         controller.bindEmail("session", EMAIL, 123456);
         verify(mapper).updateEmail(existing); assertEquals(EMAIL, existing.getEmail());
-        assertEquals(EMAIL, controller.queryEmailStatus("session").getData());
+        assertEquals(EMAIL, controller.queryEmailStatus(request).getData());
         assertTrue(controller.unBindEmail(request, "session").isSuccess());
         verify(mapper).deleteEmail("owner"); verify(mapper, never()).insertEmail(anyString(), anyString());
     }
 
     @Test void absentBindingReturnsEmptyStatusAndDoesNotDelete() {
-        assertNull(controller.queryEmailStatus("session").getData());
+        assertNull(controller.queryEmailStatus(request).getData());
         assertFalse(controller.unBindEmail(request, "session").isSuccess());
         service.unBindUserEmail("session");
         verify(mapper, never()).deleteEmail(anyString());

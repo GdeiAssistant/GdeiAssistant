@@ -55,8 +55,7 @@ class LocalizedApiMessageContractTest {
 
         MessageController messageController = new MessageController(interactionNotificationService);
 
-        messageMockMvc = MockMvcBuilders.standaloneSetup(messageController)
-                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).build();
+        messageMockMvc = MockMvcBuilders.standaloneSetup(messageController).build();
     }
 
     @Test

@@ -8,6 +8,8 @@ import cn.gdeiassistant.core.campuscredential.pojo.vo.CampusCredentialStatusVO;
 import cn.gdeiassistant.core.campuscredential.service.CampusCredentialService;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/api/campus-credential")
 public class CampusCredentialController {
@@ -19,7 +21,8 @@ public class CampusCredentialController {
     }
 
     @GetMapping("/status")
-    public DataJsonResult<CampusCredentialStatusVO> getStatus(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<CampusCredentialStatusVO> getStatus(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         return new DataJsonResult<>(true, campusCredentialService.getSelfStatus(sessionId));
     }
 

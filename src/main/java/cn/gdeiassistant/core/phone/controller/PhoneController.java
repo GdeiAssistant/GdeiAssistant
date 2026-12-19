@@ -118,7 +118,8 @@ public class PhoneController {
      * GET /api/phone/status
      */
     @RequestMapping(value = "/api/phone/status", method = RequestMethod.GET)
-    public DataJsonResult<PhoneVO> queryPhoneStatus(@SessionId String sessionId) {
+    public DataJsonResult<PhoneVO> queryPhoneStatus(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         PhoneVO phone = phoneService.queryUserPhone(sessionId);
         return new DataJsonResult<>(true, phone);
     }

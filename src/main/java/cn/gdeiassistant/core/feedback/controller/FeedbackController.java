@@ -56,9 +56,10 @@ public class FeedbackController {
 
     @RequestMapping(value = "/api/feedback/my", method = RequestMethod.GET)
     public DataJsonResult<java.util.List<FeedbackEntity>> getMyFeedback(
-            @SessionId String sessionId,
+            HttpServletRequest request,
             @org.springframework.web.bind.annotation.RequestParam(value = "start", defaultValue = "0") int start,
             @org.springframework.web.bind.annotation.RequestParam(value = "size", defaultValue = "20") int size) {
+        String sessionId = (String) request.getAttribute("sessionId");
         int safeStart = PageUtils.requireNonNegativeStart(start);
         int safeSize = PageUtils.normalizePageSize(safeStart, size);
         return new DataJsonResult<>(true, feedbackService.queryMyFeedback(sessionId, safeStart, safeSize));

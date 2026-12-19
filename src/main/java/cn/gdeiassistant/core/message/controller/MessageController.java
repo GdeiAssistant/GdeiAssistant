@@ -28,10 +28,11 @@ public class MessageController {
     }
 
     @RequestMapping(value = "/interaction/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<InteractionMessageVO>> getInteractionMessages(HttpServletRequest request, @SessionId String sessionId,
+    public DataJsonResult<List<InteractionMessageVO>> getInteractionMessages(HttpServletRequest request,
             @PathVariable("start") Integer start,
             @PathVariable("size") Integer size) {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         String language = ApiLanguageResolver.normalizeLanguage(request.getHeader("Accept-Language"));
         List<InteractionMessageVO> messages = interactionNotificationService.queryInteractionMessages(sessionId, start, size);
         if (messages == null || messages.isEmpty() || ApiLanguageResolver.isSimplifiedChinese(language)) {
@@ -45,7 +46,8 @@ public class MessageController {
     }
 
     @RequestMapping(value = "/unread", method = RequestMethod.GET)
-    public DataJsonResult<Integer> getInteractionUnreadCount(@SessionId String sessionId) {
+    public DataJsonResult<Integer> getInteractionUnreadCount(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         return new DataJsonResult<>(true, interactionNotificationService.queryInteractionUnreadCount(sessionId));
     }
 

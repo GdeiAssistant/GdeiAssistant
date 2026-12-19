@@ -16,14 +16,19 @@ public class AnnouncementReadController {
     public AnnouncementReadController(AnnouncementMapper announcements, UserCertificateService certificates) {
         this.announcements = announcements; this.certificates = certificates;
     }
+    private String username(HttpServletRequest request) throws Exception {
+        var user = certificates.getUserLoginCertificate((String) request.getAttribute("sessionId"));
+        if (user == null) throw new cn.gdeiassistant.common.exception.tokenvalidexception.TokenExpiredException(Messages.get("token.expired"));
+        return user.getUsername();
+    }
     private String username(String sessionId) throws Exception {
         var user = certificates.getUserLoginCertificate(sessionId);
         if (user == null) throw new cn.gdeiassistant.common.exception.tokenvalidexception.TokenExpiredException(Messages.get("token.expired"));
         return user.getUsername();
     }
     @GetMapping("/unread")
-    public DataJsonResult<Integer> unread(@SessionId String sessionId) throws Exception {
-        return new DataJsonResult<>(true, announcements.countUnread(username(sessionId)));
+    public DataJsonResult<Integer> unread(HttpServletRequest request) throws Exception {
+        return new DataJsonResult<>(true, announcements.countUnread(username(request)));
     }
     @PostMapping({"/{id}/read"})
     public JsonResult read(HttpServletRequest request, @SessionId String sessionId, @PathVariable int id) throws Exception {

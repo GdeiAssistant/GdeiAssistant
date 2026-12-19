@@ -57,23 +57,26 @@ public class SecretController {
     }
 
     @RequestMapping(value = "/api/secret/info/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<SecretVO>> getMoreSecret(@SessionId String sessionId
+    public DataJsonResult<List<SecretVO>> getMoreSecret(HttpServletRequest request
             , @PathVariable("start") int start, @PathVariable("size") int size) throws Exception {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         List<SecretVO> list = secretService.getSecretInfo(start, size, sessionId);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = "/api/secret/profile", method = RequestMethod.GET)
-    public DataJsonResult<List<SecretVO>> getMySecrets(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<List<SecretVO>> getMySecrets(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         List<SecretVO> list = secretService.getSecretInfo(sessionId);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = "/api/secret/profile/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<SecretVO>> getMySecrets(@SessionId String sessionId
+    public DataJsonResult<List<SecretVO>> getMySecrets(HttpServletRequest request
             , @PathVariable("start") int start, @PathVariable("size") int size) throws Exception {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         List<SecretVO> list = secretService.getSecretInfo(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }

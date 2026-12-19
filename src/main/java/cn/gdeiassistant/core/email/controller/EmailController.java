@@ -87,7 +87,8 @@ public class EmailController {
      * GET /api/email/status
      */
     @RequestMapping(value = "/api/email/status", method = RequestMethod.GET)
-    public DataJsonResult<String> queryEmailStatus(@SessionId String sessionId) {
+    public DataJsonResult<String> queryEmailStatus(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         Email email = emailService.queryUserEmail(sessionId);
         return new DataJsonResult<>(true, email != null ? email.getEmail() : null);
     }

@@ -1,6 +1,5 @@
 package cn.gdeiassistant.core.chargerequest.controller;
 
-import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
@@ -47,7 +46,6 @@ class ChargeOrderControllerTest {
         ChargeOrderController controller = new ChargeOrderController(chargeOrderService, userCertificateService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .addInterceptors(new ApiAuthInterceptor(List.of()))
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();

@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 public class AuthenticationController {
 
@@ -30,11 +32,12 @@ public class AuthenticationController {
     /**
      * 查询实名认证状态
      *
-     * @param sessionId
+     * @param request
      * @return
      */
     @RequestMapping(value = "/api/authentication/status", method = RequestMethod.GET)
-    public DataJsonResult<Boolean> getAuthenticationStatus(@SessionId String sessionId) {
+    public DataJsonResult<Boolean> getAuthenticationStatus(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         Authentication authentication = authenticationService.queryAuthentication(sessionId);
         return new DataJsonResult<>(true, authentication != null);
     }

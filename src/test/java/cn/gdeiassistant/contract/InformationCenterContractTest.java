@@ -1,6 +1,5 @@
 package cn.gdeiassistant.contract;
 
-import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.announcement.controller.AnnouncementController;
@@ -50,8 +49,7 @@ class InformationCenterContractTest {
                 schoolNewsController,
                 announcementController,
                 messageController
-        )
-                .setCustomArgumentResolvers(new SessionIdArgumentResolver()).setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        ).setControllerAdvice(new GlobalRestExceptionHandler()).build();
     }
 
     @Test

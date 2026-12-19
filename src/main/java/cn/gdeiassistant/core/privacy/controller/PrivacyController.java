@@ -30,7 +30,8 @@ public class PrivacyController {
      * GET /api/privacy
      */
     @RequestMapping(value = "/api/privacy", method = RequestMethod.GET)
-    public DataJsonResult<PrivacyVO> getUserPrivacySetting(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<PrivacyVO> getUserPrivacySetting(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         PrivacyVO privacy = privacyService.getSelfUserPrivacySetting(sessionId);
         return new DataJsonResult<>(true, privacy);
     }

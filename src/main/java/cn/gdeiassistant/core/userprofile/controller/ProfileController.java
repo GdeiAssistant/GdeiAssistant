@@ -230,12 +230,12 @@ public class ProfileController {
     /**
      * 获取用户个人简介
      *
-     * @param sessionId
+     * @param request
      * @return
      */
     @RequestMapping(value = "/api/introduction", method = RequestMethod.GET)
-    public DataJsonResult<String> getUserIntroduction(@SessionId String sessionId) throws Exception {
-        Introduction introduction = userProfileService.getSelfUserIntroduction(sessionId);
+    public DataJsonResult<String> getUserIntroduction(HttpServletRequest request) throws Exception {
+        Introduction introduction = userProfileService.getSelfUserIntroduction((String) request.getAttribute("sessionId"));
         return new DataJsonResult<>(true, StringUtils.isBlank(introduction.getIntroductionContent()) ? "" : introduction.getIntroductionContent());
     }
 
@@ -455,12 +455,13 @@ public class ProfileController {
     /**
      * 获取昵称信息接口
      *
-     * @param sessionId
+     * @param request
      * @return
      * @throws Exception
      */
     @RequestMapping(value = "/api/profile/nickname", method = RequestMethod.GET)
-    public DataJsonResult<String> getUserNickname(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<String> getUserNickname(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         ProfileVO profile = userProfileService.getSelfUserProfile(sessionId);
         String nickname = profile.getNickname();
         return new DataJsonResult<>(true, nickname);

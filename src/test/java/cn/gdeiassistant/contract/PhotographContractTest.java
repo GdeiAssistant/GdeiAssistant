@@ -1,6 +1,5 @@
 package cn.gdeiassistant.contract;
 
-import cn.gdeiassistant.common.web.SessionIdArgumentResolver;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.photograph.controller.PhotographController;
 import cn.gdeiassistant.core.photograph.pojo.dto.PhotographPublishDTO;
@@ -40,7 +39,6 @@ class PhotographContractTest {
     void setUp() {
         PhotographController controller = new PhotographController(photographService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setCustomArgumentResolvers(new SessionIdArgumentResolver())
                 .setControllerAdvice(new GlobalRestExceptionHandler())
                 .build();
     }

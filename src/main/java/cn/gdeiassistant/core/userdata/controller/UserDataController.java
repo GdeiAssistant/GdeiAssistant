@@ -29,11 +29,12 @@ public class UserDataController {
     /**
      * 检查用户数据导出状态
      *
-     * @param sessionId
+     * @param request
      * @return
      */
     @RequestMapping(value = "/api/userdata/state", method = RequestMethod.GET)
-    public DataJsonResult<Integer> checkExportState(@SessionId String sessionId) {
+    public DataJsonResult<Integer> checkExportState(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         if (userDataService.checkAlreadyExportUserData(sessionId)) {
             return new DataJsonResult<>(true, ExportStateEnum.EXPORTED.getValue());
         }

@@ -134,9 +134,9 @@ public class DatingController {
     }
 
     @RequestMapping(value = {"/api/dating/pick/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<DatingPickVO> getRoommatePickDetail(@SessionId String sessionId, @PathVariable("id") Integer id) throws DataNotExistException, NoAccessException {
+    public DataJsonResult<DatingPickVO> getRoommatePickDetail(HttpServletRequest request, @PathVariable("id") Integer id) throws DataNotExistException, NoAccessException {
         id = requirePositiveId(id);
-        datingService.verifyRoommatePickViewAccess(sessionId, id);
+        datingService.verifyRoommatePickViewAccess((String) request.getAttribute("sessionId"), id);
         DatingPickVO vo = datingService.getRoommatePickDetailVo(id);
         return new DataJsonResult<>(true, vo);
     }

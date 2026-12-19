@@ -38,31 +38,35 @@ public class ExpressController {
      * 我的表白列表。GET /api/express/profile/start/{start}/size/{size}
      */
     @RequestMapping(value = "/api/express/profile/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<ExpressVO>> getMyExpressList(@SessionId String sessionId
+    public DataJsonResult<List<ExpressVO>> getMyExpressList(HttpServletRequest request
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         List<ExpressVO> list = expressService.queryMyExpressList(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = {"/api/express/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<ExpressVO> getExpressDetail(@SessionId String sessionId, @PathVariable("id") int id) throws DataNotExistException {
+    public DataJsonResult<ExpressVO> getExpressDetail(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
+        String sessionId = (String) request.getAttribute("sessionId");
         ExpressVO vo = expressService.queryExpressById(id, sessionId);
         return new DataJsonResult<>(true, vo);
     }
 
     @RequestMapping(value = "/api/express/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<ExpressVO>> queryExpressPage(@SessionId String sessionId, @PathVariable("start") int start
+    public DataJsonResult<List<ExpressVO>> queryExpressPage(HttpServletRequest request, @PathVariable("start") int start
             , @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         List<ExpressVO> list = expressService.queryExpressPage(start, size, sessionId);
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = "/api/express/keyword/{keyword}/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<ExpressVO>> queryExpressPageByKeyWord(@SessionId String sessionId, @PathVariable("keyword") String keyword
+    public DataJsonResult<List<ExpressVO>> queryExpressPageByKeyWord(HttpServletRequest request, @PathVariable("keyword") String keyword
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         List<ExpressVO> list = expressService.queryExpressPageByKeyword(sessionId, start, size, keyword);
         return new DataJsonResult<>(true, list);
     }

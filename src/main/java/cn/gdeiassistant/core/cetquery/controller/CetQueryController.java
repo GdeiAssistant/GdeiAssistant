@@ -25,7 +25,8 @@ public class CetQueryController {
     }
 
     @RequestMapping(value = "/api/cet/number", method = RequestMethod.GET)
-    public DataJsonResult<CetNumberVO> getCetNumber(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<CetNumberVO> getCetNumber(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         CetNumberVO vo = cetQueryService.getCetNumber(sessionId);
         return new DataJsonResult<>(true, vo);
     }

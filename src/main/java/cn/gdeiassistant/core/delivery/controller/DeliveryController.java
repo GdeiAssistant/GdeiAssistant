@@ -43,8 +43,9 @@ public class DeliveryController {
      * 订单详情（含 detailType；已接单时含 trade）。GET /api/delivery/order/{id}
      */
     @RequestMapping(value = {"/api/delivery/order/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<DeliveryDetailResponse> getDeliveryOrderDetail(@SessionId String sessionId, @PathVariable("id") @Min(1) Integer id) throws DataNotExistException {
+    public DataJsonResult<DeliveryDetailResponse> getDeliveryOrderDetail(HttpServletRequest request, @PathVariable("id") @Min(1) Integer id) throws DataNotExistException {
         id = requirePositiveId(id);
+        String sessionId = (String) request.getAttribute("sessionId");
         int detailType = deliveryService.queryDeliveryOrderDetailType(sessionId, id);
         if (detailType == 2) {
             throw new DataNotExistException(Messages.get("delivery.orderNoAccess"));
@@ -66,7 +67,8 @@ public class DeliveryController {
      * 我的跑腿：我发布的 + 我接的单。GET /api/delivery/mine
      */
     @RequestMapping(value = "/api/delivery/mine", method = RequestMethod.GET)
-    public DataJsonResult<DeliveryMineResponse> getMyDelivery(@SessionId String sessionId) {
+    public DataJsonResult<DeliveryMineResponse> getMyDelivery(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         List<DeliveryOrderVO> published = deliveryService.queryPersonalDeliveryOrder(sessionId);
         List<DeliveryOrderVO> accepted = deliveryService.queryPersonalAcceptedDeliveryOrder(sessionId);
         return new DataJsonResult<>(true, new DeliveryMineResponse(published, accepted));

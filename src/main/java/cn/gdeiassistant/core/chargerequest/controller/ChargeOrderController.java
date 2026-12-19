@@ -1,6 +1,5 @@
 package cn.gdeiassistant.core.chargerequest.controller;
 
-import cn.gdeiassistant.common.annotation.RestAuthentication;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.core.charge.pojo.vo.ChargeOrderVO;
@@ -28,7 +27,6 @@ public class ChargeOrderController {
     }
 
     @RequestMapping(value = "/api/card/charge/orders/{orderId}", method = RequestMethod.GET)
-    @RestAuthentication
     public DataJsonResult<ChargeOrderVO> queryChargeOrder(HttpServletRequest request,
                                                           @PathVariable("orderId") String orderId) throws Exception {
         String username = currentUsername(request);
@@ -36,7 +34,6 @@ public class ChargeOrderController {
     }
 
     @RequestMapping(value = "/api/card/charge/orders", method = RequestMethod.GET)
-    @RestAuthentication
     public DataJsonResult<List<ChargeOrderVO>> queryChargeOrderList(HttpServletRequest request,
                                                                     @RequestParam(value = "page", required = false)
                                                                     Integer page,

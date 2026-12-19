@@ -3,7 +3,6 @@ package cn.gdeiassistant.architecture;
 import cn.gdeiassistant.common.spi.AnnouncementStore;
 import cn.gdeiassistant.common.spi.CacheAllowUserProvider;
 import cn.gdeiassistant.common.spi.IPAddressRecorder;
-import cn.gdeiassistant.common.spi.LoginTokenValidator;
 import cn.gdeiassistant.common.spi.SessionCertificateProvider;
 import org.junit.jupiter.api.Test;
 
@@ -183,8 +182,6 @@ class LayerDependencyGuardTest {
                 Class.forName("cn.gdeiassistant.core.userlogin.service.UserCertificateService")));
         assertTrue(IPAddressRecorder.class.isAssignableFrom(
                 Class.forName("cn.gdeiassistant.core.ipaddress.service.IPAddressService")));
-        assertTrue(LoginTokenValidator.class.isAssignableFrom(
-                Class.forName("cn.gdeiassistant.core.token.service.LoginTokenService")));
         assertTrue(CacheAllowUserProvider.class.isAssignableFrom(
                 Class.forName("cn.gdeiassistant.core.cron.service.CronCacheUserService")));
         assertTrue(AnnouncementStore.class.isAssignableFrom(

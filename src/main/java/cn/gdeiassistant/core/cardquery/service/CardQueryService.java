@@ -81,7 +81,7 @@ public class CardQueryService {
     }
 
     private CardProvider providerForSession(String sessionId) {
-        User user = LegacyCampus.loginCertificate(userCertificateService, sessionId);
+        User user = LegacyCampus.sessionUser(userCertificateService, sessionId);
         return providers.forUser(user == null ? null : user.getUsername());
     }
 

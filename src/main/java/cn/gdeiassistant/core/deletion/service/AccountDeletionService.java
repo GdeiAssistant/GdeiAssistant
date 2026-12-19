@@ -56,7 +56,7 @@ public class AccountDeletionService {
      */
     public DataJsonResult<Map<String, String>> checkAccountDeletability(String sessionId, String password)
             throws Exception {
-        User user = LegacyCampus.loginCertificate(userCertificateService, sessionId);
+        User user = LegacyCampus.sessionUser(userCertificateService, sessionId);
         CampusAccountView queryUser = userMapper.selectUser(user.getUsername());
         if (queryUser == null) {
             throw new UserNotExistException(Messages.get("deletion.userMissing"));

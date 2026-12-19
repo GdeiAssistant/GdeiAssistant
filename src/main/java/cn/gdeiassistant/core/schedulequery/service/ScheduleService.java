@@ -150,7 +150,7 @@ public class ScheduleService {
      */
     public ScheduleQueryResult querySchedule(String sessionId, Integer queryWeek) throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException, TimeStampIncorrectException {
         ScheduleQueryResult ScheduleQueryResult = new ScheduleQueryResult();
-        String username = LegacyCampus.loginCertificate(userCertificateService, sessionId).getUsername();
+        String username = LegacyCampus.sessionUser(userCertificateService, sessionId).getUsername();
         AcademicProvider provider = providers.forUser(username);
         ScheduleDocument scheduleDocument = provider.usesCache() ? scheduleDao.querySchedule(username) : null;
         if (scheduleDocument == null) {
@@ -196,7 +196,7 @@ public class ScheduleService {
      * @param sessionId
      */
     public void updateScheduleCache(String sessionId) throws Exception {
-        String username = LegacyCampus.loginCertificate(userCertificateService, sessionId).getUsername();
+        String username = LegacyCampus.sessionUser(userCertificateService, sessionId).getUsername();
         if (!providers.forUser(username).usesCache()) return;
         scheduleDao.removeSchedule(username);
         // Refresh the current week immediately for the next read.

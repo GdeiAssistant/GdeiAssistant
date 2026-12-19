@@ -27,7 +27,11 @@ public final class LegacyCampus {
         return stored != null && stored.namespace() == null;
     }
 
-    // Reuse the filter's identity and the same decision throughout charge and renewal.
+    /** Check the filtered identity without fetching a certificate before input validation. */
+    public static void checkRequest() {
+        checkedRequest();
+    }
+
     private static boolean checkedRequest() {
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return false;
         var request = attrs.getRequest();
@@ -54,7 +58,7 @@ public final class LegacyCampus {
     }
 
     /** Preserve the business lookup, including a null result after concurrent logout. */
-    public static User loginCertificate(SessionCertificateProvider certificates, String sessionId) {
+    public static User sessionUser(SessionCertificateProvider certificates, String sessionId) {
         boolean checked = checkedRequest();
         User user = certificates.getUserLoginCertificate(sessionId);
         if (!checked && user != null) rejectScoped(user.getUsername());

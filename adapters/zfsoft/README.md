@@ -20,6 +20,7 @@ To enable a school, verify its academic system's origin, add its DNS name to
 the allowlist and configure the caller to send that same school on each
 request. For example, `campus.example.invalid,campus.example.invalid:8443`
 allows ports 80, 443 and 8443 for the synthetic school. Prefer HTTPS.
+
 IP literals, wildcards and cross-origin redirects are rejected. Only enroll
 trusted DNS names. Keep the adapter on a private network with protected
 transport and restrict outbound access to the intended school systems.
@@ -66,7 +67,9 @@ All POSTs require `Content-Type: application/json` and `X-Adapter-Token`.
 Use a four-digit academic start year and term 1, 2 or 3. Grade `score` keeps
 the original result text, including qualitative marks. The SDK provides no
 per-grade term, so that field is null. Its grade dictionary keeps the first
-entry for each course name. Schedule sections are inclusive and weeks come
+entry for each course name.
+
+Schedule sections are inclusive and weeks come
 from the SDK. Missing values are null. The SDK's default timetable covers
 sections 1 through 10. Unmappable responses return `UPSTREAM_CHANGED`.
 

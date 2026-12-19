@@ -10,6 +10,7 @@ import cn.gdeiassistant.core.schedulequery.pojo.ScheduleQueryResult;
 import cn.gdeiassistant.core.schedulequery.pojo.vo.ScheduleQueryVO;
 import cn.gdeiassistant.core.schedule.repository.ScheduleDao;
 import cn.gdeiassistant.common.spi.CacheAllowUserProvider;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,13 +48,19 @@ public class ScheduleCronService {
 
     private final CampusCredentialService campusCredentialService;
 
-    public ScheduleCronService(@Qualifier("campusSyncExecutor") java.util.concurrent.Executor campusSyncExecutor, UserLoginService userLoginService, ScheduleService scheduleService, CacheAllowUserProvider cacheAllowUserProvider, ScheduleDao scheduleDao, CampusCredentialService campusCredentialService) {
+    private final AcademicProviderRegistry providers;
+
+    public ScheduleCronService(@Qualifier("campusSyncExecutor") java.util.concurrent.Executor campusSyncExecutor,
+            UserLoginService userLoginService, ScheduleService scheduleService,
+            CacheAllowUserProvider cacheAllowUserProvider, ScheduleDao scheduleDao,
+            CampusCredentialService campusCredentialService, AcademicProviderRegistry providers) {
         this.campusSyncExecutor = campusSyncExecutor;
         this.userLoginService = userLoginService;
         this.scheduleService = scheduleService;
         this.cacheAllowUserProvider = cacheAllowUserProvider;
         this.scheduleDao = scheduleDao;
         this.campusCredentialService = campusCredentialService;
+        this.providers = providers;
     }
 
     /**
@@ -71,6 +78,7 @@ public class ScheduleCronService {
             //设置线程信号量，限制最大同时查询的线程数为5
             Semaphore semaphore = new Semaphore(5);
             for (User user : userList) {
+                if (!providers.forUser(user.getUsername()).usesCache()) continue;
                 ScheduleDocument scheduleDocument = scheduleDao.querySchedule(user.getUsername());
                 //如果最后更新日期距今已超过3天，则进行更新
                 if (scheduleDocument == null || Duration.between(scheduleDocument.getUpdateDateTime()

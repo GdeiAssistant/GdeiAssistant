@@ -4,6 +4,9 @@ import cn.gdeiassistant.common.pojo.document.GradeDocument;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.core.campuscredential.service.CampusCredentialService;
 import cn.gdeiassistant.common.spi.CacheAllowUserProvider;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.core.campus.GdeiAcademicProvider;
 import cn.gdeiassistant.core.grade.repository.GradeDao;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +44,9 @@ class GradeCronServiceTest {
 
     @BeforeEach
     void setUp() {
-        gradeCronService = new GradeCronService(Runnable::run, userLoginService, gradeService, cacheAllowUserProvider, gradeDao, campusCredentialService);
+        var providers = new AcademicProviderRegistry(username -> SchoolId.GDEI,
+                List.of(new GdeiAcademicProvider(null, null)));
+        gradeCronService = new GradeCronService(Runnable::run, userLoginService, gradeService, cacheAllowUserProvider, gradeDao, campusCredentialService, providers);
     }
 
     @Test

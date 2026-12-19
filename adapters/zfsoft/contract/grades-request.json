@@ -1,0 +1,11 @@
+{
+  "school": {
+    "host": "campus.example.invalid",
+    "port": 443,
+    "ssl": true,
+    "login_url_path": "/xtgl/login_slogin.html"
+  },
+  "cookies": "sid=sample==; route=example",
+  "year": 2025,
+  "term": 1
+}

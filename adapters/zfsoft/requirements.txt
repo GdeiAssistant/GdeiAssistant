@@ -1,0 +1,6 @@
+school-sdk @ git+https://github.com/FarmerChillax/new-school-sdk.git@7c1b7be556740fd481fec7eefe79a7ffee4d39c5
+fastapi==0.168.3
+pydantic==2.14.4
+uvicorn==0.58.0
+httpx==0.29.0
+pytest==9.2.0

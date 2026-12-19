@@ -1,0 +1,10 @@
+{
+  "school": {
+    "host": "campus.example.invalid",
+    "port": 443,
+    "ssl": true,
+    "login_url_path": "/xtgl/login_slogin.html"
+  },
+  "username": "sample-student",
+  "password": "<password>"
+}

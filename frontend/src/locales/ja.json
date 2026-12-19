@@ -1434,7 +1434,14 @@
     "policyConsentLabel": "利用規約とプライバシーポリシーを読み、同意します",
     "policyConsentRequired": "先に利用規約とプライバシーポリシーに同意してください",
     "showPassword": "パスワードを表示",
-    "hidePassword": "パスワードを隠す"
+    "hidePassword": "パスワードを隠す",
+    "school": {
+      "label": "学校",
+      "experimental": "この学校は試験的な連携のため、一部の機能のみご利用いただけます。",
+      "signInOnly": "この学校は試験的な連携のため、現在はログインのみご利用いただけます。",
+      "unavailable": "選択した学校は現在ログインできません。別の学校を選択するか、しばらくしてから再度お試しください。",
+      "unavailableNamed": "「{school}」は現在ログインできません。別の学校を選択してください。"
+    }
   },
   "loginRecord": {
     "clientDevice": "{network} クライアント",

@@ -1,32 +1,40 @@
 <script setup>
-import { resetSocialRealtimeOnAuthChange } from '../composables/useSocialRealtime.js'
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff } from 'lucide-vue-next'
 import LoginSkyline from '@/components/ui/LoginSkyline.vue'
-import { login } from '../api/user.js'
-import { useToast } from '@/composables/useToast'
+import LoginSchoolPicker from '@/components/login/LoginSchoolPicker.vue'
+import { useLoginFlow } from '@/composables/useLoginFlow.js'
+import { useSchoolPicker } from '@/composables/useSchoolPicker.js'
 import { isDemoMockBuild, isMockMode, toggleDataSourceMode } from '@/services/data-source.js'
 import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD, getMockCredentialsHint } from '@/constants/mock.js'
 import { LOCALE_OPTIONS, resolveSupportedLocale } from '@/constants/localeOptions'
 import { setLocale } from '@/i18n'
 
-const route = useRoute()
-const router = useRouter()
 const { t, locale } = useI18n()
-const { error: showError, loading: showLoading, hideLoading } = useToast()
 
 const username = ref('')
 const password = ref('')
 const showPassword = ref(false)
-const submitting = ref(false)
 // 公开演示站强制启用本地演示入口；本地开发构建保留数据源开关；正式 Web 构建沿用真实登录
 const isDemoSite = isDemoMockBuild()
 const isDemoMockEnabled = import.meta.env.DEV || isDemoSite
 const mockMode = ref(isMockMode())
 const policyConsent = ref(false)
 const campusCredentialConsent = ref(false)
+
+// 多学校登录：列表加载前、加载失败或只有一所学校时，登录请求与原来完全一致（不带 schoolId）
+const school = useSchoolPicker()
+const showSchoolPicker = school.showPicker
+const schoolPickerRef = ref(null)
+onMounted(() => {
+  if (!isDemoSite) school.loadSchools()
+})
+
+const { submitting, submitCredentials, enterDemo } = useLoginFlow({
+  school,
+  focusSchoolPicker: () => schoolPickerRef.value?.focus()
+})
 
 // 未登录时也能切换语言：浏览器语言自动识别可能不是用户想要的
 const localeOptions = LOCALE_OPTIONS
@@ -46,6 +54,7 @@ if (mockMode.value) {
 function toggleMock() {
   toggleDataSourceMode()
   mockMode.value = isMockMode()
+  school.loadSchools()
   if (mockMode.value) {
     fillMockCredentials()
   } else {
@@ -54,56 +63,13 @@ function toggleMock() {
   }
 }
 
-function resolveRedirectTarget() {
-  const target = typeof route.query?.redirect === 'string' ? route.query.redirect : ''
-  if (target.startsWith('/') && !target.startsWith('//') && target !== '/login') {
-    return target
-  }
-  return '/home'
-}
-
-async function performLogin(account, secret, consentMetadata = {}) {
-  if (submitting.value) return
-  submitting.value = true
-  showLoading(t('loginPage.loading'))
-  try {
-    const res = await login(account, secret, consentMetadata)
-    hideLoading()
-    // 仅当后端返回 code === 200 时存 Token 并跳转；401 或其他错误码展示后端 message 并停留在登录页
-    if (res && res.code === 200 && res.data && res.data.token) {
-      localStorage.setItem('token', res.data.token)
-      resetSocialRealtimeOnAuthChange()
-      router.push(resolveRedirectTarget())
-    } else {
-      showError(res?.message || t('loginPage.failed'))
-    }
-  } catch (err) {
-    hideLoading()
-    // 错误提示由 request.js 全局拦截器统一展示（如账号或密码错误、网络连接失败等），此处仅关闭加载态
-  } finally {
-    submitting.value = false
-  }
-}
-
-async function handleLogin() {
-  if (!username.value.trim() || !password.value.trim()) {
-    showError(t('loginPage.incompleteFields'))
-    return
-  }
-  if (!policyConsent.value) {
-    showError(t('loginPage.policyConsentRequired'))
-    return
-  }
-  await performLogin(username.value.trim(), password.value, {
-    campusCredentialConsent: campusCredentialConsent.value,
-    consentScene: 'LOGIN',
-    policyDate: '2026-10-07',
-    effectiveDate: '2026-10-14'
+function handleLogin() {
+  return submitCredentials({
+    username: username.value,
+    password: password.value,
+    policyConsent: policyConsent.value,
+    campusCredentialConsent: campusCredentialConsent.value
   })
-}
-
-async function enterDemo() {
-  await performLogin(MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD)
 }
 </script>
 
@@ -187,6 +153,8 @@ async function enterDemo() {
         </div>
 
         <form class="login-form" @submit.prevent="handleLogin">
+          <LoginSchoolPicker v-if="showSchoolPicker" ref="schoolPickerRef" :picker="school" />
+
           <label class="login-field">
             <span>{{ t('loginPage.usernameLabel') }}</span>
             <input

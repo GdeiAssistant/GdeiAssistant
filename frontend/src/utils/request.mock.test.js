@@ -85,3 +85,25 @@ describe('createMockAdapter form encoding support', () => {
     expect(spy.mock.calls[0][0].data).toBe(formData)
   })
 })
+
+describe('mock /api/schools and school-aware login', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('gdei_data_source_mode', 'mock')
+  })
+
+  it('lists the default school and one synthetic school', async () => {
+    const res = await service.get('/schools')
+    expect(res.success).toBe(true)
+    expect(res.data.map((school) => [school.id, school.isDefault])).toEqual([['gdei', true], ['example', false]])
+    expect(res.data[1].capabilities).toEqual([])
+  })
+
+  it('accepts the synthetic school and rejects unknown ones with SCHOOL_NOT_AVAILABLE', async () => {
+    const credentials = { username: MOCK_ACCOUNT_DATA.username, password: MOCK_ACCOUNT_DATA.password }
+    const ok = await service.post('/auth/login', { ...credentials, schoolId: 'example' })
+    expect(ok.data.token).toBeTruthy()
+    const error = await service.post('/auth/login', { ...credentials, schoolId: 'missing' }).catch((e) => e)
+    expect(error.errorCode).toBe('SCHOOL_NOT_AVAILABLE')
+  })
+})

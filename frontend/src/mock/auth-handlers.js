@@ -1,9 +1,23 @@
 import * as data from './mock-data.js'
 import { applyLoginCampusCredentialState } from './campus-credential-handlers.js'
 
+// Default school plus one clearly synthetic school, so the login school picker can be exercised.
+export const MOCK_SCHOOLS = [
+  { id: 'gdei', name: '广东第二师范学院', capabilities: ['academic', 'card'], isDefault: true },
+  { id: 'example', name: 'Example University', capabilities: [], isDefault: false }
+]
+
+export function handleSchools(utils) {
+  return utils.resolveWithDelay(utils.buildSuccess(MOCK_SCHOOLS))
+}
+
 export function handleLogin(payload, utils) {
   const username = String(payload.username || '').trim()
   const password = String(payload.password || '').trim()
+
+  if (payload.schoolId !== undefined && !MOCK_SCHOOLS.some((school) => school.id === payload.schoolId)) {
+    return utils.rejectWithMessage('所选学校暂不可用', { statusCode: 400, errorCode: 'SCHOOL_NOT_AVAILABLE' })
+  }
 
   if (!username || !password) {
     return utils.rejectWithMessage('校园网账号和密码不能为空')

@@ -221,6 +221,16 @@ service.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
+/**
+ * 调用方可通过 config.skipErrorTip 关闭全局提示，或通过 config.quietErrorCodes
+ * 仅对指定 errorCode 关闭提示（由页面自行展示更具体的文案）。
+ */
+function shouldShowErrorTip(config, errorCode) {
+  if (config?.skipErrorTip) return false
+  const quiet = config?.quietErrorCodes
+  return !(errorCode && Array.isArray(quiet) && quiet.includes(errorCode))
+}
+
 /** Stable error fields shared by HTTP and business failures. */
 function businessError(response, message) {
   const error = new Error(sanitizeMessage(message))
@@ -258,7 +268,7 @@ service.interceptors.response.use(
       // 2) 通用业务失败
       if (res.success === false) {
         const safeMessage = sanitizeMessage(res.message)
-        if (!response.config?.skipErrorTip) {
+        if (shouldShowErrorTip(response.config, res.errorCode)) {
           showErrorTopTips(safeMessage)
         }
         const err = businessError(response, safeMessage)
@@ -307,7 +317,7 @@ service.interceptors.response.use(
     const friendlyMessage = backendMessage || mapErrorToMessage(error, { isLoginRequest })
     error.message = friendlyMessage
     try {
-      if (!error.config?.skipErrorTip) showErrorTopTips(friendlyMessage)
+      if (shouldShowErrorTip(error.config, error.errorCode)) showErrorTopTips(friendlyMessage)
     } catch (_) {}
 
     return Promise.reject(error)

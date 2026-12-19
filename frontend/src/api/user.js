@@ -1,11 +1,12 @@
 import request from '@/utils/request'
+import { SCHOOL_NOT_AVAILABLE } from './school.js'
 
 /**
  * 用户登录（对接真实后端）
  * POST /api/auth/login
  * @param {string} username 学号/校园网账号
  * @param {string} password 密码
- * @param {Object} [consentMetadata]
+ * @param {Object} [consentMetadata] 同意字段；非默认学校时另含可选 schoolId
  * @returns {Promise<{ code, message, success, data }>} 成功时 code===200，data.token 为 JWT
  */
 export function login(username, password, consentMetadata = {}) {
@@ -13,6 +14,9 @@ export function login(username, password, consentMetadata = {}) {
     username,
     password,
     ...consentMetadata
+  }, {
+    // 学校不可用由登录页就地提示并刷新学校列表，不再弹出通用错误
+    quietErrorCodes: [SCHOOL_NOT_AVAILABLE]
   })
 }
 

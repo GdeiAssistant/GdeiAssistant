@@ -325,7 +325,14 @@
     "policyConsentLabel": "I have read and agree to the User Agreement and Privacy Policy",
     "policyConsentRequired": "Please read and agree to the User Agreement and Privacy Policy first",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "school": {
+      "label": "School",
+      "experimental": "This school is an experimental integration. Only some features are available.",
+      "signInOnly": "This school is an experimental integration. Only sign-in is available for now.",
+      "unavailable": "The selected school is not available for sign-in right now. Please choose another school or try again later.",
+      "unavailableNamed": "\"{school}\" is not available for sign-in right now. Please choose another school."
+    }
   },
   "libraryPage": {
     "title": "Library",

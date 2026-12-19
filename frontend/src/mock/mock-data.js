@@ -132,6 +132,41 @@ export const SCHEDULE_TEMPLATE = [
   }
 ]
 
+// Synthetic school without a term calendar: GET /schedule without a week answers `week: 0`
+// with every course; two Monday courses share periods 1-2 in different week ranges.
+export const EXAMPLE_SCHOOL_SCHEDULE = [
+  {
+    column: 0, row: 0, scheduleLength: 2, position: 0,
+    scheduleLesson: '第 1-2 节', scheduleName: '移动应用开发',
+    minScheduleWeek: 1, maxScheduleWeek: 8,
+    scheduleTeacher: '陈老师', scheduleLocation: '教学楼 A201'
+  },
+  {
+    column: 0, row: 0, scheduleLength: 2, position: 0,
+    scheduleLesson: '第 1-2 节', scheduleName: '软件测试',
+    minScheduleWeek: 9, maxScheduleWeek: 16,
+    scheduleTeacher: '张老师', scheduleLocation: '教学楼 C402'
+  },
+  {
+    column: 2, row: 2, scheduleLength: 2, position: 16,
+    scheduleLesson: '第 3-4 节', scheduleName: '数据库原理',
+    minScheduleWeek: 1, maxScheduleWeek: 16,
+    scheduleTeacher: '李老师', scheduleLocation: '教学楼 B305'
+  },
+  {
+    column: 3, row: 4, scheduleLength: 2, position: 31,
+    scheduleLesson: '第 5-6 节', scheduleName: '编译原理',
+    minScheduleWeek: 3, maxScheduleWeek: 12,
+    scheduleTeacher: '王老师', scheduleLocation: '教学楼 B402'
+  },
+  {
+    column: 4, row: 6, scheduleLength: 2, position: 46,
+    scheduleLesson: '第 7-8 节', scheduleName: '就业指导',
+    minScheduleWeek: 10, maxScheduleWeek: 12,
+    scheduleTeacher: '辅导员', scheduleLocation: '教学楼 A101'
+  }
+]
+
 export const CARD_TRANSACTIONS = [
   { merchantName: '第一食堂', tradeName: '消费', tradePrice: '-13.50', tradeTime: '2026-03-15 12:16:20' },
   { merchantName: '第三食堂', tradeName: '消费', tradePrice: '-11.00', tradeTime: '2026-03-15 07:42:11' },

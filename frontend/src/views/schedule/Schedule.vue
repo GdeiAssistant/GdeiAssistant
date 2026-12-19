@@ -16,8 +16,9 @@ import {
   createSectionOptions,
   createWeekOptions
 } from './scheduleContent'
-import { blockGridRow, periodGridRow, SCHEDULE_GRID_ROWS, LUNCH_BAND_ROW, DINNER_BAND_ROW } from './courseColors'
-import { campusWeekDayNumbers, roomPlate, sectionLabel, todayColumn } from '../homeToday'
+import { periodGridRow, SCHEDULE_GRID_ROWS, LUNCH_BAND_ROW, DINNER_BAND_ROW } from './courseColors'
+import { ALL_WEEKS, courseColumn, courseRow, courseWeekRange, defaultCustomWeek, useScheduleWeek } from './scheduleWeeks'
+import { roomPlate, sectionLabel, todayColumn } from '../homeToday'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -26,9 +27,10 @@ const { success: toastSuccess, error: toastError, loading: toastLoading, hideLoa
 const loading = ref(false)
 const loadFailed = ref(false)
 const scheduleResult = ref(null)
-const currentWeek = ref(1)
-// 服务端返回的真实当前周，用作课表日期数字的锚点。
-const serverWeek = ref(null)
+const {
+  currentWeek, showsAllWeeks, filteredList, dayDateNumbers, isCurrentWeek,
+  weekPickerOptions, weekTitle, emptyTitle, applyWeek, getCourseStyle
+} = useScheduleWeek(scheduleResult, t)
 // 用户选周前不传周次，由后端返回当前教学周
 let selectedWeek = null
 const showActionSheet = ref(false)
@@ -50,7 +52,6 @@ const addCustomForm = ref({
 
 const dayLabels = computed(() => createScheduleDayLabels(t))
 const dayOptions = computed(() => createScheduleDayOptions(t))
-const weekPickerOptions = computed(() => createWeekOptions(t))
 const weekOptions = computed(() => createWeekOptions(t))
 const sectionOptions = computed(() => createSectionOptions(t))
 const lengthOptions = computed(() => createScheduleLengthOptions(addCustomForm.value.startSection, t))
@@ -71,41 +72,13 @@ const showWeekPicker = ref(false)
 
 // 今日索引按北京时间计算（0=周一 … 6=周日），避免浏览器时区在跨日时选错列。
 const todayIndex = computed(() => todayColumn(new Date()))
-// 日期和"今天"都依赖服务端返回的当前周；锚点未知时（例如首个请求被提前切换的周次取消）不显示，避免把本周日期配到别的周。
-const dayDateNumbers = computed(() => (serverWeek.value == null
-  ? Array(7).fill('')
-  : campusWeekDayNumbers(new Date(), currentWeek.value - serverWeek.value)))
-const isCurrentWeek = computed(() => serverWeek.value != null && currentWeek.value === serverWeek.value)
+// 日期和"今天"只在服务端给出真实当前周时显示（见 useScheduleWeek）。
 const mobileDay = ref(todayColumn(new Date()))
-
-// 仅当 currentWeek 在 [minScheduleWeek, maxScheduleWeek] 内时显示该课程
-const filteredList = computed(() => {
-  if (!scheduleResult.value || !scheduleResult.value.scheduleList) return []
-  const week = currentWeek.value
-  return scheduleResult.value.scheduleList.filter(
-    (s) => s.minScheduleWeek != null && s.maxScheduleWeek != null && week >= s.minScheduleWeek && week <= s.maxScheduleWeek
-  )
-})
 
 // 无课周（如第 19、20 周）时显示空状态
 const showEmptyState = computed(() => {
   return !!scheduleResult.value && filteredList.value.length === 0
 })
-
-function courseColumn(course) {
-  return course.column != null ? course.column : (course.position || 0) % 7
-}
-
-function courseRow(course) {
-  return course.row != null ? course.row : Math.floor((course.position || 0) / 7)
-}
-
-function getCourseStyle(course) {
-  return {
-    gridColumn: courseColumn(course) + 2,
-    gridRow: blockGridRow(courseRow(course), course.scheduleLength || 1)
-  }
-}
 
 const sectionRows = computed(() => Array.from({ length: 6 }, (_, index) => ({
   start: index * 2,
@@ -136,9 +109,8 @@ async function fetchSchedule() {
     if (!task.isCurrent()) return
     if (res && res.success && res.data) {
       scheduleResult.value = res.data
-      // 只有未指定周次的首次请求才代表服务端当前周。
-      if (selectedWeek == null && res.data.week != null) serverWeek.value = res.data.week
-      currentWeek.value = res.data.week != null ? res.data.week : currentWeek.value
+      // 只有未指定周次的请求才代表服务端当前周；week 0 表示当前周未知、返回全部课程。
+      applyWeek(res.data.week, selectedWeek)
     } else {
       loadFailed.value = true
     }
@@ -159,7 +131,7 @@ function closeWeekPicker() {
 }
 
 function selectWeek(weekValue) {
-  selectedWeek = weekValue
+  selectedWeek = weekValue === ALL_WEEKS ? null : weekValue
   currentWeek.value = weekValue
   closeWeekPicker()
   fetchSchedule()
@@ -204,8 +176,8 @@ function onAddCustomCourse() {
     dayOfWeek: 1,
     startSection: 1,
     scheduleLength: 1,
-    minScheduleWeek: currentWeek.value,
-    maxScheduleWeek: currentWeek.value
+    minScheduleWeek: defaultCustomWeek(currentWeek.value),
+    maxScheduleWeek: defaultCustomWeek(currentWeek.value)
   }
   showAddCustomDialog.value = true
 }
@@ -347,7 +319,7 @@ onMounted(() => {
     <header class="schedule-head">
       <h1 class="schedule-title">
         <button type="button" class="schedule-title__button" @click="openWeekPicker">
-          <span>{{ scheduleResult ? t('schedule.pageTitleWithWeek', { week: currentWeek }) : t('schedule.pageTitle') }}</span>
+          <span>{{ weekTitle }}</span>
           <ChevronDown :size="20" aria-hidden="true" />
         </button>
       </h1>
@@ -428,7 +400,7 @@ onMounted(() => {
             style="grid-column: 2 / -1; grid-row: 2 / -1;"
             aria-live="polite"
           >
-            <AppEmpty category="study" :title="t('schedule.empty')" />
+            <AppEmpty category="study" :title="emptyTitle" />
           </div>
 
           <!-- Course blocks -->
@@ -443,6 +415,7 @@ onMounted(() => {
           >
             <span class="schedule-course__name">{{ course.scheduleName }}</span>
             <span v-if="course.scheduleLocation" class="schedule-course__room">{{ course.scheduleLocation }}</span>
+            <span v-if="showsAllWeeks && courseWeekRange(course, t)" class="schedule-course__room tabular-num">{{ courseWeekRange(course, t) }}</span>
           </button>
         </div>
       </div>
@@ -480,6 +453,7 @@ onMounted(() => {
               <span class="schedule-day-row__course">
                 <span class="schedule-day-row__name">{{ course.scheduleName }}</span>
                 <span v-if="course.scheduleTeacher" class="schedule-day-row__teacher">{{ course.scheduleTeacher }}</span>
+                <span v-if="showsAllWeeks && courseWeekRange(course, t)" class="schedule-day-row__teacher tabular-num">{{ courseWeekRange(course, t) }}</span>
               </span>
               <span v-if="roomPlate(course.scheduleLocation)" class="schedule-day-row__plate">
                 <span class="schedule-day-row__plate-label">{{ roomPlate(course.scheduleLocation).label || t('home.roomLabel') }}</span>
@@ -489,7 +463,7 @@ onMounted(() => {
           </li>
         </ol>
         <div v-else-if="showEmptyState" class="schedule-mobile-week-empty" aria-live="polite">
-          <AppEmpty category="study" :title="t('schedule.empty')" />
+          <AppEmpty category="study" :title="emptyTitle" />
         </div>
         <p v-else class="schedule-mobile-empty">{{ t('schedule.noClassesDay') }}</p>
       </div>

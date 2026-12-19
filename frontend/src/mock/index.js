@@ -44,6 +44,7 @@ function readState() {
     if (state && typeof state === 'object') {
       return {
         token: state.token || '',
+        schoolId: state.schoolId || '',
         announcementReadIds: Array.isArray(state.announcementReadIds) ? state.announcementReadIds : [],
         social: state.social || null,
         savedCetNumber: state.savedCetNumber || '',

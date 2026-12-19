@@ -47,6 +47,15 @@ for (const [name, data] of [
   })
 }
 
+test('an all-weeks timetable (week 0, current week unknown) is unavailable, not an empty day', async ({ page }) => {
+  await openWithSchedule(page, { week: 0, scheduleList: [complete, { ...complete, scheduleName: 'Later term', minScheduleWeek: 9 }] })
+  await expect(page.locator('.home-today__unavailable')).toContainText('课表暂时无法获取')
+  await expect(page.locator('.home-headline')).toHaveCount(0)
+  await expect(page.locator('.home-today__item')).toHaveCount(0)
+  await expect(page.locator('.home-date__week')).toHaveCount(0)
+  await expect(page.locator('.home-ruler')).toHaveCount(0)
+})
+
 test('valid empty HTTP timetable alone establishes an empty campus day', async ({ page }) => {
   await openWithSchedule(page, { week: 8, scheduleList: [] })
   await expect(page.locator('.home-headline')).toHaveText('今天没有课')

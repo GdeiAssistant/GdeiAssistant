@@ -42,10 +42,21 @@ export function handleSchedule(token, query, utils) {
     return authError
   }
 
+  if (utils.readState().schoolId === 'example') return handleExampleSchoolSchedule(query, utils)
   const week = query && query.week ? Number(query.week) : 5
   return utils.resolveWithDelay(utils.buildSuccess({
     week: week,
     scheduleList: utils.cloneValue(data.SCHEDULE_TEMPLATE)
+  }))
+}
+
+// Mirrors the backend for schools without a calendar: no week -> all courses with week 0.
+function handleExampleSchoolSchedule(query, utils) {
+  const week = query && query.week ? Number(query.week) : 0
+  const courses = utils.cloneValue(data.EXAMPLE_SCHOOL_SCHEDULE)
+  return utils.resolveWithDelay(utils.buildSuccess({
+    week: week,
+    scheduleList: week ? courses.filter((c) => week >= c.minScheduleWeek && week <= c.maxScheduleWeek) : courses
   }))
 }
 

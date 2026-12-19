@@ -58,6 +58,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 - `development`：保持现状，直接使用仓库内 `docker-compose.yml`，前后端和 MySQL / Redis / MongoDB 一起起。
 - `staging` / `production`：推荐拆开部署，前端单独构建，后端单独运行，数据库改为外部服务。
+- 生产前端容器通过 HTTP 提供服务。请在终止 TLS 的上游代理或网关为 HTTPS 响应配置 HSTS（`Strict-Transport-Security`）。
 - 当前后端已支持以下外部连接配置：
   - MySQL：`DB_USERNAME`、`DB_JDBC_PARAMS`、`DB_JDBC_URL_APP`、`DB_JDBC_URL_LOG`、`DB_JDBC_URL_DATA`
   - Redis：`REDIS_USERNAME`、`REDIS_SSL_ENABLED`

@@ -75,13 +75,13 @@ public class ProfileController {
     /**
      * 获取头像URL信息
      *
-     * @param sessionId
+     * @param request
      * @return
      */
     @RequestMapping(value = "/api/profile/avatar", method = RequestMethod.GET)
-    public DataJsonResult<String> getUserAvatar(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<String> getUserAvatar(HttpServletRequest request) throws Exception {
         DataJsonResult<String> jsonResult = new DataJsonResult<>();
-        String url = userProfileService.getSelfUserAvatar(sessionId);
+        String url = userProfileService.getSelfUserAvatar((String) request.getAttribute("sessionId"));
         if (StringUtils.isBlank(url)) {
             //未上传自定义头像
             jsonResult.setSuccess(true);
@@ -151,7 +151,8 @@ public class ProfileController {
      * GET /api/user/profile，返回标准格式 { "code": 200, "message": "success", "data": {...} }，需 JWT 鉴权。
      */
     @RequestMapping(value = "/api/user/profile", method = RequestMethod.GET)
-    public DataJsonResult<UserProfileVO> getCurrentUserProfile(HttpServletRequest request, @SessionId String sessionId) throws Exception {
+    public DataJsonResult<UserProfileVO> getCurrentUserProfile(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         String language = profileLocalizationService.normalizeLanguage(request.getHeader("Accept-Language"));
         ProfileVO profile = userProfileService.getSelfUserProfile(sessionId);
         if (profile == null) {

@@ -57,8 +57,9 @@ public class DatingController {
     }
 
     @RequestMapping(value = {"/api/dating/profile/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<Map<String, Object>> getRoommateProfileDetail(@SessionId String sessionId, @PathVariable("id") Integer id) throws DataNotExistException {
+    public DataJsonResult<Map<String, Object>> getRoommateProfileDetail(HttpServletRequest request, @PathVariable("id") Integer id) throws DataNotExistException {
         id = requirePositiveId(id);
+        String sessionId = (String) request.getAttribute("sessionId");
         DatingProfileVO profile = datingService.queryDatingProfile(id);
         String pictureURL = datingService.getRoommateProfilePictureURL(id);
         DatingPickVO pick = datingService.queryRoommatePick(id, sessionId);
@@ -100,17 +101,20 @@ public class DatingController {
     }
 
     @RequestMapping(value = "/api/dating/profile/my", method = RequestMethod.GET)
-    public DataJsonResult<List<DatingProfileVO>> getMyRoommateProfiles(@SessionId String sessionId) {
+    public DataJsonResult<List<DatingProfileVO>> getMyRoommateProfiles(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         return new DataJsonResult<>(true, datingService.queryMyRoommateProfiles(sessionId));
     }
 
     @RequestMapping(value = "/api/dating/pick/my/sent", method = RequestMethod.GET)
-    public DataJsonResult<List<DatingPickVO>> getMySentPicks(@SessionId String sessionId) {
+    public DataJsonResult<List<DatingPickVO>> getMySentPicks(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         return new DataJsonResult<>(true, datingService.queryMySentPicks(sessionId));
     }
 
     @RequestMapping(value = "/api/dating/pick/my/received", method = RequestMethod.GET)
-    public DataJsonResult<List<DatingPickVO>> getMyReceivedPicks(@SessionId String sessionId) {
+    public DataJsonResult<List<DatingPickVO>> getMyReceivedPicks(HttpServletRequest request) {
+        String sessionId = (String) request.getAttribute("sessionId");
         return new DataJsonResult<>(true, datingService.queryMyReceivedPicks(sessionId));
     }
 

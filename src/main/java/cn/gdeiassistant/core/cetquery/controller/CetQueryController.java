@@ -51,16 +51,18 @@ public class CetQueryController {
     }
 
     @RequestMapping(value = "/api/cet/query", method = RequestMethod.GET)
-    public DataJsonResult<Cet> cetQuery(@SessionId String sessionId,
+    public DataJsonResult<Cet> cetQuery(HttpServletRequest request,
                                         @RequestParam("ticketNumber") String ticketNumber,
                                         @RequestParam("name") String name,
                                         @RequestParam(value = "checkcode", required = false) String checkcode) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         Cet cet = cetQueryService.queryCetScore(sessionId, ticketNumber, name, checkcode != null ? checkcode : "");
         return new DataJsonResult<>(true, cet);
     }
 
     @RequestMapping(value = "/api/cet/checkcode", method = RequestMethod.GET)
-    public DataJsonResult<String> getCheckCodeImage(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<String> getCheckCodeImage(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         String checkCode = cetQueryService.cetIndex(sessionId);
         return new DataJsonResult<>(true, checkCode);
     }

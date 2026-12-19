@@ -65,19 +65,20 @@ public class PhotographController {
     }
 
     @RequestMapping(value = "/api/photograph/type/{type}/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<PhotographVO>> queryPhotographList(@SessionId String sessionId
+    public DataJsonResult<List<PhotographVO>> queryPhotographList(HttpServletRequest request
             , @Validated @NotNull @Min(0) @Max(3) @PathVariable("type") int type
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         if (type < 0 || type > 3) {
             throw new IllegalArgumentException(Messages.get("request.invalid"));
         }
         size = PageUtils.normalizePageSize(start, size);
-        List<PhotographVO> list = photographService.queryPhotographList(start, size, type, sessionId);
+        List<PhotographVO> list = photographService.queryPhotographList(start, size, type, (String) request.getAttribute("sessionId"));
         return new DataJsonResult<>(true, list);
     }
 
     @RequestMapping(value = {"/api/photograph/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<PhotographVO> getPhotographDetail(@SessionId String sessionId, @PathVariable("id") int id) throws DataNotExistException {
+    public DataJsonResult<PhotographVO> getPhotographDetail(HttpServletRequest request, @PathVariable("id") int id) throws DataNotExistException {
+        String sessionId = (String) request.getAttribute("sessionId");
         PhotographVO vo = photographService.getPhotographById(id, sessionId);
         return new DataJsonResult<>(true, vo);
     }
@@ -106,9 +107,10 @@ public class PhotographController {
     }
 
     @RequestMapping(value = "/api/photograph/profile/start/{start}/size/{size}", method = RequestMethod.GET)
-    public DataJsonResult<List<PhotographVO>> getMyPhotographs(@SessionId String sessionId
+    public DataJsonResult<List<PhotographVO>> getMyPhotographs(HttpServletRequest request
             , @PathVariable("start") int start, @PathVariable("size") int size) {
         size = PageUtils.normalizePageSize(start, size);
+        String sessionId = (String) request.getAttribute("sessionId");
         List<PhotographVO> list = photographService.queryMyPhotographList(sessionId, start, size);
         return new DataJsonResult<>(true, list);
     }

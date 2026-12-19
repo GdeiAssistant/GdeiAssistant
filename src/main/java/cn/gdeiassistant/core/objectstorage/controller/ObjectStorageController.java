@@ -1,6 +1,5 @@
 package cn.gdeiassistant.core.objectstorage.controller;
 
-import cn.gdeiassistant.common.annotation.SessionId;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
@@ -58,7 +57,7 @@ public class ObjectStorageController {
      */
     @RequestMapping(value = "/api/upload/presignedUrl", method = RequestMethod.GET)
     @RateLimit(maxRequests = 20, windowSeconds = 60)
-    public DataJsonResult<Map<String, String>> getPresignedUploadUrl(HttpServletRequest request, @SessionId String sessionId,
+    public DataJsonResult<Map<String, String>> getPresignedUploadUrl(HttpServletRequest request,
                                                                      @RequestParam("fileName") String fileName,
                                                                      @RequestParam("contentType") String contentType) {
         if (StringUtils.isBlank(fileName)) {
@@ -81,7 +80,7 @@ public class ObjectStorageController {
             }
         }
 
-        return new DataJsonResult<>(true, uploadService.createPresignedUpload(sessionId, fileName, normalizedType));
+        return new DataJsonResult<>(true, uploadService.createPresignedUpload((String) request.getAttribute("sessionId"), fileName, normalizedType));
     }
 
     private static String extractExtension(String fileName) {

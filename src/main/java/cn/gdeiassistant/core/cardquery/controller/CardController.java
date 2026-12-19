@@ -56,11 +56,12 @@ public class CardController {
     /**
      * 查询校园卡基本信息
      *
-     * @param sessionId
+     * @param request
      * @return
      */
     @GetMapping("/api/card/info")
-    public DataJsonResult<CardInfo> cardInfoQuery(@SessionId String sessionId) throws Exception {
+    public DataJsonResult<CardInfo> cardInfoQuery(HttpServletRequest request) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         CardInfo cardInfo = cardQueryService.cardInfoQuery(sessionId);
         return new DataJsonResult<>(true, cardInfo);
     }

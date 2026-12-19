@@ -158,7 +158,7 @@ class LoginJwtMvcTest {
 
     @Test
     void loginJwtReachesOrderDetail() throws Exception {
-        assertSuccess(get("/api/card/charge/orders/one"));
+        assertSuccess(get("/api/card/charge/orders/one").queryParam("sessionId", "query-session"));
         verify(orders).queryOrder("one", USER);
     }
 

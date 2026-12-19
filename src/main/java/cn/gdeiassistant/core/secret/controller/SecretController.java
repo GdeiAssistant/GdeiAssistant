@@ -41,7 +41,8 @@ public class SecretController {
     }
 
     @RequestMapping(value = {"/api/secret/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<SecretVO> getSecretDetail(@SessionId String sessionId, @PathVariable("id") int id) throws Exception {
+    public DataJsonResult<SecretVO> getSecretDetail(HttpServletRequest request, @PathVariable("id") int id) throws Exception {
+        String sessionId = (String) request.getAttribute("sessionId");
         SecretVO vo = secretService.getSecretDetailInfo(id, sessionId);
         return new DataJsonResult<>(true, vo);
     }

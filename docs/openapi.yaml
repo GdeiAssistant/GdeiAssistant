@@ -2120,6 +2120,30 @@
         },
         "type": "object"
       },
+      "common_pojo_result_DataJsonResult_java_util_List_core_userlogin_pojo_dto_SchoolDTO_": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/core_userlogin_pojo_dto_SchoolDTO"
+            },
+            "type": "array"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "common_pojo_result_DataJsonResult_java_util_List_core_userprofile_service_ProfileLocalizationService_ProfileRegionNodeVO_": {
         "properties": {
           "code": {
@@ -4487,6 +4511,9 @@
           "policyDate": {
             "type": "string"
           },
+          "schoolId": {
+            "type": "string"
+          },
           "username": {
             "maxLength": 20,
             "minLength": 1,
@@ -4497,6 +4524,26 @@
           "password",
           "username"
         ],
+        "type": "object"
+      },
+      "core_userlogin_pojo_dto_SchoolDTO": {
+        "properties": {
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "core_userprofile_controller_request_BirthdayUpdateRequest": {
@@ -19624,6 +19671,78 @@
         ]
       }
     },
+    "/api/schools": {
+      "get": {
+        "operationId": "SchoolController_schools_get__api_schools",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_util_List_core_userlogin_pojo_dto_SchoolDTO_"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [],
+        "summary": "获取可登录的学校",
+        "tags": [
+          "Schools"
+        ]
+      }
+    },
     "/api/secret/info": {
       "post": {
         "operationId": "SecretController_addSecretInfo_post__api_secret_info",
@@ -23574,6 +23693,9 @@
     },
     {
       "name": "Schedule"
+    },
+    {
+      "name": "Schools"
     },
     {
       "name": "Secret"

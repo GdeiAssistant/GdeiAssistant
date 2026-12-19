@@ -13,12 +13,12 @@ import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.controller.AuthController;
 import cn.gdeiassistant.core.userlogin.service.LoginThrottle;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
+import cn.gdeiassistant.core.userlogin.service.LoginFixture;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.mock.env.MockEnvironment;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -52,13 +52,14 @@ class AuthContractTest {
     private UserDataService userDataService;
 
     @BeforeEach
-    void setUp() {
-        userLoginService = mock(UserLoginService.class);
+    void setUp() throws Exception {
         userCertificateService = mock(UserCertificateService.class);
         jwtUtil = mock(JwtUtil.class);
         campusCredentialService = mock(CampusCredentialService.class);
         userDataService = mock(UserDataService.class);
 
+        userLoginService = spy(LoginFixture.service(userCertificateService, userDataService));
+        doNothing().when(userLoginService).userLogin(anyString(), any(), anyString(), anyBoolean());
         mockMvc = endpoint(userLoginService, 5, 900);
     }
 
@@ -79,8 +80,8 @@ class AuthContractTest {
 
     @Test
     void failuresAcrossInstancesBlockNormalizedAccountBeforeCasUntilExpiry() throws Exception {
-        var first = endpoint(new UserLoginService(userCertificateService, userDataService), 5, 900);
-        var second = endpoint(new UserLoginService(userCertificateService, userDataService), 5, 900);
+        var first = endpoint(LoginFixture.service(userCertificateService, userDataService), 5, 900);
+        var second = endpoint(LoginFixture.service(userCertificateService, userDataService), 5, 900);
         doThrow(new PasswordIncorrectException()).when(userCertificateService)
                 .syncUpdateSessionCertificate(anyString(), anyString(), anyString());
 
@@ -113,7 +114,7 @@ class AuthContractTest {
         var first = endpoint(userLoginService, 2, 30);
         var second = endpoint(userLoginService, 2, 30);
         doThrow(new PasswordIncorrectException()).when(userLoginService)
-                .userLogin(anyString(), anyString(), eq("wrong"), anyBoolean());
+                .userLogin(anyString(), any(), eq("wrong"), anyBoolean());
         first.perform(login("student", "wrong")).andExpect(status().isUnauthorized());
         second.perform(login("student", "correct")).andExpect(status().isOk());
         first.perform(login("student", "wrong")).andExpect(status().isUnauthorized());
@@ -127,13 +128,13 @@ class AuthContractTest {
         var endpoint = endpoint(userLoginService, 2, 30);
         doThrow(new PasswordIncorrectException(), new NetWorkTimeoutException(), new ServerErrorException(),
                 new PasswordIncorrectException()).when(userLoginService)
-                .userLogin(anyString(), anyString(), anyString(), anyBoolean());
+                .userLogin(anyString(), any(), anyString(), anyBoolean());
         endpoint.perform(login("student", "wrong")).andExpect(status().isUnauthorized());
         endpoint.perform(login("student", "wrong")).andExpect(status().isInternalServerError());
         endpoint.perform(login("student", "wrong")).andExpect(status().isInternalServerError());
         endpoint.perform(login("student", "wrong")).andExpect(status().isUnauthorized());
         endpoint.perform(login("student", "wrong")).andExpect(status().isTooManyRequests());
-        verify(userLoginService, times(4)).userLogin(anyString(), anyString(), anyString(), anyBoolean());
+        verify(userLoginService, times(4)).userLogin(anyString(), any(), anyString(), anyBoolean());
     }
 
     @Test
@@ -141,17 +142,16 @@ class AuthContractTest {
         redis.unavailable = true;
         var endpoint = endpoint(userLoginService, 1, 30);
         doThrow(new PasswordIncorrectException()).when(userLoginService)
-                .userLogin(anyString(), anyString(), anyString(), anyBoolean());
+                .userLogin(anyString(), any(), anyString(), anyBoolean());
         endpoint.perform(login("student", "wrong")).andExpect(status().isUnauthorized());
         endpoint.perform(login("STUDENT", "wrong")).andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.errorCode").value("LOGIN_THROTTLED"));
-        verify(userLoginService).userLogin(anyString(), anyString(), anyString(), anyBoolean());
+        verify(userLoginService).userLogin(anyString(), any(), anyString(), anyBoolean());
     }
 
     @Test
     void demoPasswordFailuresUseTheSameThrottle() throws Exception {
-        var service = new UserLoginService(userCertificateService, userDataService);
-        ReflectionTestUtils.invokeMethod(service, "configureDemoAccount",
+        var service = LoginFixture.service(userCertificateService, userDataService,
                 new DemoAccount(new MockEnvironment(), true, "demo-student", "demo-pass"));
         var endpoint = endpoint(service, 1, 30);
         endpoint.perform(login("demo-student", "wrong")).andExpect(status().isUnauthorized());
@@ -163,7 +163,7 @@ class AuthContractTest {
 
     @Test
     void loginSuccessReturnsTokenInData() throws Exception {
-        when(jwtUtil.createToken(anyString(), anyString())).thenReturn("jwt-token-example");
+        when(jwtUtil.createToken(anyString(), anyString(), anyString())).thenReturn("jwt-token-example");
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -176,7 +176,7 @@ class AuthContractTest {
     @Test
     void loginWithWrongPasswordReturnsUnauthorized() throws Exception {
         doThrow(new PasswordIncorrectException("账号或密码错误"))
-                .when(userLoginService).userLogin(anyString(), anyString(), anyString(), anyBoolean());
+                .when(userLoginService).userLogin(anyString(), any(), anyString(), anyBoolean());
 
         mockMvc.perform(post("/api/auth/login")
                         .header("Accept-Language", "en-US")
@@ -190,7 +190,7 @@ class AuthContractTest {
 
     @Test
     void loginWithConsentReturnsPersistenceFlagWhenConsentRecordingFails() throws Exception {
-        when(jwtUtil.createToken(anyString(), anyString())).thenReturn("jwt-token-example");
+        when(jwtUtil.createToken(anyString(), anyString(), anyString())).thenReturn("jwt-token-example");
         doThrow(new RuntimeException("db down"))
                 .when(campusCredentialService).recordConsentByUsername(anyString(), any());
 
@@ -206,7 +206,7 @@ class AuthContractTest {
     @Test
     void cleanupPendingReturnsConflictWithoutIssuingTokenOrPersistingConsent() throws Exception {
         doThrow(new cn.gdeiassistant.common.exception.AccountCleanupPendingException())
-                .when(userLoginService).userLogin(anyString(), anyString(), anyString(), anyBoolean());
+                .when(userLoginService).userLogin(anyString(), any(), anyString(), anyBoolean());
         mockMvc.perform(post("/api/auth/login").header("Accept-Language", "en-US")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"testuser\",\"password\":\"testpass\",\"campusCredentialConsent\":true}"))

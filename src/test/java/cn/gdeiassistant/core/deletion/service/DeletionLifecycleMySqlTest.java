@@ -16,6 +16,7 @@ import cn.gdeiassistant.core.privacy.mapper.PrivacyMapper;
 import cn.gdeiassistant.core.user.mapper.UserMapper;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
+import cn.gdeiassistant.core.userlogin.service.LoginFixture;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -60,7 +61,7 @@ class DeletionLifecycleMySqlTest {
                 new GradeAccountContributor(grades),new ScheduleAccountContributor(schedules),
                 new ProfileAccountContributor(mock(ProfileMapper.class),profiles),
                 new AnnouncementAccountContributor(mock(cn.gdeiassistant.core.announcement.mapper.AnnouncementMapper.class))));
-        login=new UserLoginService(certificates, data);
+        login=LoginFixture.service(certificates, data);
         executor=Executors.newFixedThreadPool(3);
     }
     @AfterEach void close() throws Exception {
@@ -68,7 +69,7 @@ class DeletionLifecycleMySqlTest {
         if(server!=null&&schema!=null)server.execute("DROP DATABASE "+schema);
     }
     void queue(String id,String username) {cleanup.enqueue(id,username,"del_"+id,1L);}
-    void register(String username) {try{login.userLogin("synthetic-session",username,"synthetic-password",false);}catch(Exception e){throw new RuntimeException(e);}}
+    void register(String username) {try{login.userLogin("synthetic-session",login.resolveClientLogin(null, username),"synthetic-password",false);}catch(Exception e){throw new RuntimeException(e);}}
     void assertPending(String username) {
         var failure=assertThrows(RuntimeException.class,()->register(username));
         assertInstanceOf(cn.gdeiassistant.common.exception.AccountCleanupPendingException.class,failure.getCause());

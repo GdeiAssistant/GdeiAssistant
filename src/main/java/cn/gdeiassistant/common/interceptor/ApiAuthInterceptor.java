@@ -1,5 +1,6 @@
 package cn.gdeiassistant.common.interceptor;
 
+import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
 import cn.gdeiassistant.common.spi.UserSanctionProvider;
@@ -61,6 +62,10 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
             return handleActuatorAccess(request, response, path);
         }
 
+        if (SettingConstantUtils.isPublicGet(request.getMethod(), path)
+                && request.getRequestURI().equals(request.getContextPath() + path)) {
+            return true;
+        }
         for (String prefix : exceptionList) {
             if (path.startsWith(prefix) || path.equals("/")) {
                 return true;

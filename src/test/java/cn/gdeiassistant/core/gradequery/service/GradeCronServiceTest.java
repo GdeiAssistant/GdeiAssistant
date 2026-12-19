@@ -103,7 +103,7 @@ class GradeCronServiceTest {
     @Test void failureAndInterruptionNeverLeakSemaphorePermits() throws Exception {
         var semaphore = new java.util.concurrent.Semaphore(1);
         org.mockito.Mockito.doThrow(new cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException("synthetic"))
-                .when(userLoginService).userLogin(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+                .when(userLoginService).loginWithStoredPrincipal(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
         var result = gradeCronService.asyncQueryGrade(semaphore, new User("owner", "synthetic")).join();
         org.junit.jupiter.api.Assertions.assertEquals(1, semaphore.availablePermits());
         org.junit.jupiter.api.Assertions.assertNull(result.getGradeListArray()[0]);

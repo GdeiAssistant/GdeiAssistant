@@ -146,5 +146,6 @@
   "userData.export.alreadySubmitted": "24小時內已匯出過使用者資料，請勿重複提交請求",
   "userData.export.inProgress": "系統正在匯出使用者資料，請稍後再回來下載",
   "userData.export.required": "請先提交使用者資料匯出請求",
+  "userlogin.schoolNotAvailable": "所選學校暫時無法使用",
   "userlogin.loginThrottled": "登入失敗次數過多，請稍後再試"
 }

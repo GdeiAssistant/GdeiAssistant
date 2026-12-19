@@ -64,7 +64,7 @@ class LoginJwtMvcTest {
         var config = new JWTConfig(null);
         config.setSecret(UUID.randomUUID().toString());
         var jwt = new JwtUtil(config);
-        bearer = "Bearer " + jwt.createToken(SESSION, USER);
+        bearer = "Bearer " + jwt.createToken(SESSION, USER, "gdei");
         when(sessions.getUserLoginCertificate(SESSION)).thenReturn(new User(USER));
         when(sessions.isAccountActive(USER)).thenReturn(true);
 

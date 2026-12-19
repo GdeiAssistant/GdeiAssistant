@@ -5,7 +5,7 @@ import cn.gdeiassistant.core.demo.DemoAccount;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.env.MockEnvironment;
@@ -27,12 +27,16 @@ class UserLoginServiceTest {
     @Mock
     private UserDataService userDataService;
 
-    @InjectMocks
     private UserLoginService userLoginService;
+
+    @BeforeEach
+    void setUp() {
+        userLoginService = LoginFixture.service(userCertificateService, userDataService);
+    }
 
     @Test
     void loginAlwaysUsesRemoteSchoolFlowForCampusCredentialLogin() throws Exception {
-        userLoginService.userLogin("session-1", "campus-user", "raw-password", false);
+        userLoginService.userLogin("session-1", userLoginService.resolveClientLogin(null, "campus-user"), "raw-password", false);
 
         verify(userCertificateService).syncUpdateSessionCertificate("session-1", "campus-user", "raw-password");
         verify(userCertificateService).saveUserLoginCertificate("session-1", "campus-user", "raw-password");
@@ -41,7 +45,7 @@ class UserLoginServiceTest {
 
     @Test
     void loginPropagatesPersistCredentialFlagToUserDataSync() throws Exception {
-        userLoginService.userLogin("session-1", "campus-user", "raw-password", true);
+        userLoginService.userLogin("session-1", userLoginService.resolveClientLogin(null, "campus-user"), "raw-password", true);
 
         verify(userCertificateService).syncUpdateSessionCertificate("session-1", "campus-user", "raw-password");
         verify(userCertificateService).saveUserLoginCertificate("session-1", "campus-user", "raw-password");
@@ -52,10 +56,10 @@ class UserLoginServiceTest {
     void stagingDemoAccountSkipsRemoteCasWhenEnabledAndCredentialsMatch() throws Exception {
         MockEnvironment env = new MockEnvironment();
         env.setActiveProfiles("staging");
-        UserLoginService service = new UserLoginService(userCertificateService, userDataService);
-        service.configureDemoAccount(new DemoAccount(env, true, "demo-student", "demo-token-value"));
+        UserLoginService service = LoginFixture.service(userCertificateService, userDataService,
+                new DemoAccount(env, true, "demo-student", "demo-token-value"));
 
-        service.userLogin("session-demo", "demo-student", "demo-token-value", false);
+        service.userLogin("session-demo", service.resolveClientLogin(null, "demo-student"), "demo-token-value", false);
 
         verify(userCertificateService, never()).syncUpdateSessionCertificate(anyString(), anyString(), anyString());
         verify(userDataService).syncUserData(any(), eq(false));
@@ -66,11 +70,11 @@ class UserLoginServiceTest {
     void stagingDemoAccountRejectsWrongPasswordWithoutCallingRemoteCas() throws Exception {
         MockEnvironment env = new MockEnvironment();
         env.setActiveProfiles("staging");
-        UserLoginService service = new UserLoginService(userCertificateService, userDataService);
-        service.configureDemoAccount(new DemoAccount(env, true, "demo-student", "demo-token-value"));
+        UserLoginService service = LoginFixture.service(userCertificateService, userDataService,
+                new DemoAccount(env, true, "demo-student", "demo-token-value"));
 
         assertThrows(PasswordIncorrectException.class,
-                () -> service.userLogin("session-demo", "demo-student", "wrong-value", false));
+                () -> service.userLogin("session-demo", service.resolveClientLogin(null, "demo-student"), "wrong-value", false));
 
         verify(userCertificateService, never()).syncUpdateSessionCertificate(anyString(), anyString(), anyString());
         verify(userDataService, never()).syncUserData(any(), eq(false));
@@ -80,10 +84,10 @@ class UserLoginServiceTest {
     void productionProfileForcesRemoteCasEvenIfDemoConfigIsEnabled() throws Exception {
         MockEnvironment env = new MockEnvironment();
         env.setActiveProfiles("production");
-        UserLoginService service = new UserLoginService(userCertificateService, userDataService);
-        service.configureDemoAccount(new DemoAccount(env, true, "demo-student", "demo-token-value"));
+        UserLoginService service = LoginFixture.service(userCertificateService, userDataService,
+                new DemoAccount(env, true, "demo-student", "demo-token-value"));
 
-        service.userLogin("session-prod", "demo-student", "demo-token-value", false);
+        service.userLogin("session-prod", service.resolveClientLogin(null, "demo-student"), "demo-token-value", false);
 
         verify(userCertificateService).syncUpdateSessionCertificate("session-prod", "demo-student", "demo-token-value");
         verify(userDataService).syncUserData(any(), eq(false));
@@ -94,19 +98,18 @@ class UserLoginServiceTest {
     void stagingDemoAdminAccountAuthenticatesSeparatelyFromDemoStudent() throws Exception {
         MockEnvironment env = new MockEnvironment();
         env.setActiveProfiles("staging");
-        UserLoginService service = new UserLoginService(userCertificateService, userDataService);
         DemoAccount demo = new DemoAccount(env, true, "demo-student", "student-pass", "demo-admin", "admin-pass");
-        service.configureDemoAccount(demo);
+        UserLoginService service = LoginFixture.service(userCertificateService, userDataService, demo);
 
-        service.userLogin("session-admin", "demo-admin", "admin-pass", false);
+        service.userLogin("session-admin", service.resolveClientLogin(null, "demo-admin"), "admin-pass", false);
         verify(userCertificateService, never()).syncUpdateSessionCertificate(anyString(), anyString(), anyString());
         verify(userCertificateService).saveUserLoginCertificate("session-admin", "demo-admin", "admin-pass");
 
         // 两个演示账号密码不能混用
         assertThrows(PasswordIncorrectException.class,
-                () -> service.userLogin("session-bad", "demo-admin", "student-pass", false));
+                () -> service.userLogin("session-bad", service.resolveClientLogin(null, "demo-admin"), "student-pass", false));
         assertThrows(PasswordIncorrectException.class,
-                () -> service.userLogin("session-bad2", "demo-student", "admin-pass", false));
+                () -> service.userLogin("session-bad2", service.resolveClientLogin(null, "demo-student"), "admin-pass", false));
 
         // production profile 下演示管理员账号同样禁用
         MockEnvironment prodEnv = new MockEnvironment();

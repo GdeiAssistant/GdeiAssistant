@@ -1,5 +1,6 @@
 package cn.gdeiassistant.tooling;
 
+import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import com.google.gson.GsonBuilder;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.Length;
@@ -60,7 +61,8 @@ public final class GenerateOpenApi {
                     @SuppressWarnings("unchecked") Map<String,Object> operations=(Map<String,Object>)paths.computeIfAbsent(path,p->new TreeMap<>());
                     String key=verb.name().toLowerCase(Locale.ROOT);
                     Map<String,Object> operation=operation(controller,method,mapping,verb,path);
-                    if (Arrays.stream(cn.gdeiassistant.common.constant.SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST).anyMatch(path::startsWith) || path.startsWith("/api/social/users/") && path.endsWith("/avatar")) operation.put("security", List.of());
+                    if (SettingConstantUtils.isPublicGet(verb.name(), path)
+                            || Arrays.stream(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST).anyMatch(path::startsWith) || path.startsWith("/api/social/users/") && path.endsWith("/avatar")) operation.put("security", List.of());
                     operation.put("operationId",controller.getSimpleName()+"_"+method.getName()+"_"+key+"_"+path.replaceAll("[^a-zA-Z0-9]","_"));
                     if(operations.putIfAbsent(key,operation)!=null)throw new IllegalStateException("Duplicate API operation: "+key+" "+path);
                 }

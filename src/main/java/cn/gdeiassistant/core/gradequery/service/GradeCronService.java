@@ -187,7 +187,7 @@ public class GradeCronService {
                     //生成UUID作为临时SessionId
                     String sessionId = UUID.randomUUID().toString().replace("-", "");
                     //用户登录
-                    userLoginService.userLogin(sessionId, user.getUsername(), user.getPassword());
+                    userLoginService.loginWithStoredPrincipal(sessionId, user.getUsername(), user.getPassword());
                     //查询成绩信息
                     GradeQueryResult result = gradeService.queryGrade(sessionId, i);
                     if (result != null) {

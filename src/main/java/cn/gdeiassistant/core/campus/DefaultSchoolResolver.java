@@ -1,6 +1,7 @@
 package cn.gdeiassistant.core.campus;
 
 import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.common.spi.campus.SchoolResolver;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,10 @@ public class DefaultSchoolResolver implements SchoolResolver {
 
     @Override
     public String resolve(String username) {
+        if (username != null) {
+            String namespace = SchoolPrincipal.parse(username).namespace();
+            if (namespace != null) return namespace;
+        }
         return certificates.isDemoAccount(username) ? SchoolId.DEMO : defaultSchool;
     }
 }

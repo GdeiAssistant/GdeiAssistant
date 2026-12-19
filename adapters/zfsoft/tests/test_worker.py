@@ -12,15 +12,16 @@ from adapters.zfsoft.app.errors import AdapterError, Code
 from adapters.zfsoft.app.models import Login
 
 SCHOOL = {"host": "campus.example.invalid", "port": 443, "ssl": True}
-LOGIN = {"school": SCHOOL, "username": "sample-student", "password": "<password>"}
+LOGIN = {"school": SCHOOL, "username": "Student01", "password": "<password>"}
 QUERY = {"school": SCHOOL, "cookies": "sid=sample==; route=example", "year": 2025, "term": 3}
 
 
 @pytest.fixture
-def users(monkeypatch):
+def users(monkeypatch, request):
     def new_user(*args, **kwargs):
         user = MagicMock()
         user._http.__enter__.return_value = user._http
+        user.get_info.return_value = getattr(request, "param", {"student_number": " Student01 "})
         user.get_cookies.return_value = {"sid": "sample==", "route": "example"}
         user.get_score.return_value = {}
         user.get_schedule.return_value = {"course_list": []}
@@ -37,7 +38,8 @@ def test_login_config_and_cookies(users, monkeypatch):
     monkeypatch.setattr(worker, "SchoolClient", school)
     original = worker.URL_ENDPOINT["LOGIN"]["INDEX"]
     options = {**SCHOOL, "captcha_type": "captcha", "login_url_path": "/custom/login"}
-    assert worker.execute("session", LOGIN | {"school": options}, 3) == {"result": QUERY["cookies"]}
+    expected = {"result": {"cookies": QUERY["cookies"], "canonical_username": "Student01"}}
+    assert worker.execute("session", LOGIN | {"school": options}, 3) == expected
     settings = school.call_args.kwargs
     assert settings["timeout"] == 3
     assert settings["retry"] == 1
@@ -48,10 +50,29 @@ def test_login_config_and_cookies(users, monkeypatch):
         "account": LOGIN["username"], "password": LOGIN["password"],
     }
     users[0].login.assert_called_once_with()
+    users[0].get_info.assert_called_once_with()
     users[0]._http.__exit__.assert_called_once()
-    assert worker.execute("session", LOGIN, 15) == {"result": QUERY["cookies"]}
+    assert worker.execute("session", LOGIN, 15) == expected
     assert school.call_args.kwargs["exist_verify"] is False
     assert users[1] is not users[0]
+
+
+@pytest.mark.parametrize(("users", "username"), [
+    (None, "Student01"), ({}, "Student01"),
+    *(({"student_number": value}, "Student01") for value in
+      (None, 1234, b"Student01", "  ", "student01", "Student02")),
+    *(({"student_number": value}, value) for value in ("ab", "a" * 21, "bad:name")),
+], indirect=["users"])
+def test_unconfirmed_identity_never_exports_cookies(users, username):
+    body = LOGIN | {"username": username}
+    assert worker.execute("session", body, 3) == {"error": "INVALID_CREDENTIALS"}
+    users[0].login.assert_called_once_with()
+    users[0].get_cookies.assert_not_called()
+
+
+def test_identity_comparison_strips_both_sides(users):
+    result = worker.execute("session", LOGIN | {"username": " Student01 "}, 3)
+    assert result["result"]["canonical_username"] == "Student01"
 
 
 @pytest.mark.parametrize(("operation", "method", "expected"), [
@@ -154,7 +175,7 @@ def test_worker_timeout_kills_and_reaps(monkeypatch):
 
 
 @pytest.mark.parametrize(("status", "output", "error"), [
-    (0, b'{"result": "sid=sample"}', None),
+    (0, b'{"result": {"cookies":"sid=sample","canonical_username":"Student01"}}', None),
     (0, b'not json', "UPSTREAM_CHANGED"),
     (1, b'', "UPSTREAM_UNAVAILABLE"),
 ])
@@ -173,7 +194,7 @@ def test_process_result(monkeypatch, status, output, error):
             asyncio.run(call)
         assert exc.value.code == error
     else:
-        assert asyncio.run(call) == "sid=sample"
+        assert asyncio.run(call) == {"cookies": "sid=sample", "canonical_username": "Student01"}
 
 
 def test_sdk_shapes_with_fake_transport(monkeypatch):

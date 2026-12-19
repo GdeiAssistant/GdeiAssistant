@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.gradequery.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.exception.queryexception.NotAvailableConditionException;
 import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.document.GradeDocument;
@@ -45,8 +46,7 @@ public class GradeService {
      * @param sessionId
      */
     public void updateGradeCache(String sessionId) throws Exception {
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
-        String username = user.getUsername();
+        String username = LegacyCampus.loginCertificate(userCertificateService, sessionId).getUsername();
         if (!providers.forUser(username).usesCache()) return;
         // 清空缓存的成绩信息，下次查询时从教务系统实时获取
         gradeDao.removeGrade(username);
@@ -68,8 +68,7 @@ public class GradeService {
         if (year == null) year = -1;
         if (year < -1) throw new NotAvailableConditionException(Messages.get("grade.currentYearUnavailable"));
         //优先从缓存中获取
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
-        String username = user.getUsername();
+        String username = LegacyCampus.loginCertificate(userCertificateService, sessionId).getUsername();
         AcademicProvider provider = providers.forUser(username);
         GradeDocument gradeDocument = provider.usesCache() ? gradeDao.queryGrade(username) : null;
         if (gradeDocument == null) {

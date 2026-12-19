@@ -76,7 +76,7 @@ def create_app(sdk: SDK = run_sdk) -> FastAPI:
             raw = await sdk(operation, body, timeout)
         try:
             if operation == "session":
-                return Session(cookies=raw)
+                return Session.model_validate(raw)
             if operation == "grades":
                 return mapping.grades(body, raw)
             return mapping.schedule(body, raw)

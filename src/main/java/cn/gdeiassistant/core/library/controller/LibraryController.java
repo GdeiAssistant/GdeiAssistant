@@ -45,7 +45,8 @@ public class LibraryController {
         if (page == null || page < 1) {
             page = 1;
         }
-        CollectionQueryResult result = collectionQueryService.collectionQuery(page, keyword);
+        CollectionQueryResult result = collectionQueryService.collectionQuery(
+                (String) request.getAttribute("sessionId"), page, keyword);
         if (result == null || result.getCollectionList() == null) {
             result = new CollectionQueryResult();
             result.setSumPage(0);
@@ -61,7 +62,8 @@ public class LibraryController {
     public DataJsonResult<CollectionDetail> detail(HttpServletRequest request,
                                                    @RequestParam("detailURL") String detailURL)
             throws NetWorkTimeoutException, ServerErrorException {
-        CollectionDetail detail = collectionQueryService.getCollectionDetailByDetailURL(detailURL);
+        CollectionDetail detail = collectionQueryService.getCollectionDetailByDetailURL(
+                (String) request.getAttribute("sessionId"), detailURL);
         return new DataJsonResult<>(true, detail);
     }
 

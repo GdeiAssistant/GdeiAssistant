@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.chargerequest.controller;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RequestLogPersistence;
 import cn.gdeiassistant.common.constant.ErrorConstantUtils;
@@ -63,7 +64,7 @@ public class ChargeRequestController {
         recordLegacySignatureFields(requestParams);
 
         // 3. 二次验证用户密码
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
+        User user = LegacyCampus.loginCertificate(userCertificateService, sessionId);
         userCertificateService.verifyCurrentPassword(user.getUsername(), requestParams.getPassword());
 
         String idempotencyKey = resolveIdempotencyKey(request);

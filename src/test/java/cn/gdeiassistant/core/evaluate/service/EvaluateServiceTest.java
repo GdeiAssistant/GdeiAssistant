@@ -31,6 +31,7 @@ class EvaluateServiceTest {
     @BeforeEach void setup() throws Exception {
         var certificate = new UserCertificateEntity(); certificate.setUser(new User("owner"));
         certificate.setNumber("number"); certificate.setKeycode("key"); certificate.setTimestamp(123L);
+        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
         when(certificates.getUserSessionCertificate("session")).thenReturn(certificate);
     }
     private void ready() throws Exception {

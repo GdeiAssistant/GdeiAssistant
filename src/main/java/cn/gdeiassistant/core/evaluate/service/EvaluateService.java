@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.evaluate.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -45,6 +46,7 @@ public class EvaluateService {
     public void teacherEvaluate(String sessionId, boolean directlySubmit)
             throws NetWorkTimeoutException, TimeStampIncorrectException
             , NotAvailableTimeException, ServerErrorException, PasswordIncorrectException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         UserCertificateEntity userCertificate = userCertificateService.getUserSessionCertificate(sessionId);
         EduSessionCredential credential = toEduCredential(userCertificate);
         try {

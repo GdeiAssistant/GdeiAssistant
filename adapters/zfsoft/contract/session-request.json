@@ -5,6 +5,6 @@
     "ssl": true,
     "login_url_path": "/xtgl/login_slogin.html"
   },
-  "username": "sample-student",
+  "username": "Student01",
   "password": "<password>"
 }

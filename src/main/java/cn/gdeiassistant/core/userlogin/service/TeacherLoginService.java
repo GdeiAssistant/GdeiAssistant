@@ -1,5 +1,7 @@
 package cn.gdeiassistant.core.userlogin.service;
 
+import cn.gdeiassistant.common.spi.SessionCertificateProvider;
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import org.springframework.beans.factory.annotation.Value;
 
 import cn.gdeiassistant.common.enums.recognition.CheckCodeTypeEnum;
@@ -41,7 +43,11 @@ public class TeacherLoginService {
 
     private final ImageRecognitionService imageRecognitionService;
 
-    public TeacherLoginService(@Value("${campus.upstream.edu-base-url:http://jwgl.gdei.edu.cn}") String eduBaseUrl, HttpClientUtils httpClientUtils, ImageRecognitionService imageRecognitionService) {
+    private final SessionCertificateProvider userCertificateService;
+
+    public TeacherLoginService(@Value("${campus.upstream.edu-base-url:http://jwgl.gdei.edu.cn}") String eduBaseUrl, HttpClientUtils httpClientUtils, ImageRecognitionService imageRecognitionService,
+            SessionCertificateProvider userCertificateService) {
+        this.userCertificateService = userCertificateService;
         this.eduBaseUrl = eduBaseUrl;
         this.httpClientUtils = httpClientUtils;
         this.imageRecognitionService = imageRecognitionService;
@@ -58,6 +64,7 @@ public class TeacherLoginService {
      * @return
      */
     public void teacherLogin(String sessionId, String username, String password) throws NetWorkTimeoutException, ServerErrorException, PasswordIncorrectException, RecognitionException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         CloseableHttpClient httpClient = null;
         CookieStore cookieStore = null;
         try {

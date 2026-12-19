@@ -13,6 +13,7 @@ class ChargeServiceAmountTest {
         UserCertificateService certificates = mock(UserCertificateService.class);
         var certificate = new cn.gdeiassistant.common.pojo.entity.UserCertificateEntity();
         certificate.setUser(new cn.gdeiassistant.common.pojo.entity.User("synthetic-user", "synthetic-password"));
+        when(certificates.getUserLoginCertificate("synthetic-session")).thenReturn(certificate.getUser());
         when(certificates.getUserSessionCertificate("synthetic-session")).thenReturn(certificate);
         var pool = mock(cn.gdeiassistant.integration.httpclient.HttpClientUtils.class);
         var client = mock(org.apache.http.impl.client.CloseableHttpClient.class);
@@ -42,6 +43,7 @@ class ChargeServiceAmountTest {
         UserCertificateService certificates = mock(UserCertificateService.class);
         var certificate = new cn.gdeiassistant.common.pojo.entity.UserCertificateEntity();
         certificate.setUser(new cn.gdeiassistant.common.pojo.entity.User("synthetic-user", "wrong-password"));
+        when(certificates.getUserLoginCertificate("synthetic-session")).thenReturn(certificate.getUser());
         when(certificates.getUserSessionCertificate("synthetic-session")).thenReturn(certificate);
         var pool = mock(cn.gdeiassistant.integration.httpclient.HttpClientUtils.class);
         var client = mock(org.apache.http.impl.client.CloseableHttpClient.class);

@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import cn.gdeiassistant.common.spi.SessionCertificateProvider;
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
@@ -119,6 +120,7 @@ public class UserCertificateService implements SessionCertificateProvider {
     }
 
     private void requireGdeiAccount(String username) {
+        LegacyCampus.checkPrincipal(username);
         if (SchoolPrincipal.parse(username).namespace() != null || isDemoAccount(username)) {
             throw new FeatureNotEnabledException();
         }
@@ -242,6 +244,7 @@ public class UserCertificateService implements SessionCertificateProvider {
      * @return
      */
     public UserCertificateEntity getUserSessionCertificate(String sessionId) throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException {
+        LegacyCampus.checkSession(this, sessionId);
         if (isDemoSession(sessionId)) throw new FeatureNotEnabledException();
         UserCertificateEntity userCertificate = userCertificateDao.queryUserSessionCertificate(sessionId);
         if (userCertificate == null) {

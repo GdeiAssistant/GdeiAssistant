@@ -2,9 +2,11 @@
 
 This internal HTTP service wraps [school-sdk](https://github.com/FarmerChillax/new-school-sdk)
 1.9.0 for new-generation ZFSoft academic systems. **No live campus has been
-verified.** Offline tests cover the adapter and synthetic SDK responses. The
-SDK owns login and upstream parsing. The Java gateway does not call this
-service yet.
+verified.** Offline tests cover the adapter and synthetic SDK responses.
+The SDK owns login and upstream parsing.
+
+When configured, the Java gateway uses only the session endpoint and
+discards the cookies. Campus data access stays disabled.
 
 ## Configuration
 
@@ -31,6 +33,43 @@ ordinary login. Use `captcha` for the SDK's slider mode. Image captcha
 extra is installed. Optional `login_url_path` overrides the SDK login page
 only. Use an absolute path with plain ASCII segments and no dot segments,
 escapes, query or fragment.
+
+### Java gateway
+
+The gateway is disabled for ZFSoft by default. Set the following in protected
+server configuration. An explicit schools map replaces the built-in catalogue.
+Keep the enabled `gdei` entry and include `demo` if needed.
+
+```yaml
+campus:
+  adapters:
+    zfsoft:
+      base-url: ${ZFSOFT_ADAPTER_BASE_URL}
+      token: ${ZFSOFT_ADAPTER_TOKEN}
+      timeout-ms: 20000
+  schools:
+    gdei:
+      name: GDEI
+      auth: gdei-cas
+      enabled: true
+      capabilities: [academic, card]
+    west:
+      name: West
+      auth: zfsoft
+      enabled: true
+      zfsoft:
+        host: ${WEST_ZFSOFT_HOST}
+        ssl: true
+        port: 443
+```
+
+Use the adapter base URL without `/v1/session`. The entire call defaults to
+20 seconds. School connections default to TLS and port 443, or port 80 when
+`ssl` is false. Optional `captcha-type` and `login-url-path` map to the SDK
+options above. Even disabled ZFSoft entries require valid configuration.
+
+Before enabling a school, verify profile identity, transport protection and
+credential encryption. ZFSoft schools advertise no campus capabilities.
 
 ## Run
 
@@ -60,9 +99,14 @@ All POSTs require `Content-Type: application/json` and `X-Adapter-Token`.
 | Method and path | Result |
 | --- | --- |
 | `GET /healthz` | Status and installed SDK version, without authentication or an upstream call |
-| `POST /v1/session` | Opaque `cookies` string for the caller to pass back unchanged |
+| `POST /v1/session` | Verified `canonical_username` and opaque `cookies` string |
 | `POST /v1/grades` | Requested year and term with normalized grades |
 | `POST /v1/schedule` | Requested year and term with the student's courses |
+
+After login the adapter reads the authenticated profile. Its student number
+must contain 4–20 ASCII letters or digits and match the submitted username
+exactly after trimming both values. Missing, malformed or mismatched numbers
+return `INVALID_CREDENTIALS` without cookies.
 
 Use a four-digit academic start year and term 1, 2 or 3. Grade `score` keeps
 the original result text, including qualitative marks. The SDK provides no

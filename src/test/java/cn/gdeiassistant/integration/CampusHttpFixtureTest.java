@@ -131,7 +131,9 @@ class CampusHttpFixtureTest {
     }
     @Test void teacherLoginPreservesFormRoleClassifiesFailuresAndClosesClients() throws Exception {
         var ocr = mock(cn.gdeiassistant.core.imagerecognition.service.ImageRecognitionService.class);
-        var teacher = new cn.gdeiassistant.core.userlogin.service.TeacherLoginService(base, pool, ocr);
+        var sessions = mock(cn.gdeiassistant.common.spi.SessionCertificateProvider.class);
+        when(sessions.getUserLoginCertificate("session")).thenReturn(new cn.gdeiassistant.common.pojo.entity.User("synthetic"));
+        var teacher = new cn.gdeiassistant.core.userlogin.service.TeacherLoginService(base, pool, ocr, sessions);
         when(ocr.checkCodeRecognize(anyString(), any(), eq(4))).thenReturn("ab12");
         String login = "<title>欢迎使用正方教务管理系统！请登录</title><input name='__VIEWSTATE' value='state'>";
         reply("GET", "/", 200, login); reply("GET", "/CheckCode.aspx", 200, "image");
@@ -158,6 +160,7 @@ class CampusHttpFixtureTest {
         var service = new cn.gdeiassistant.core.charge.service.ChargeService(pool, base + "/cas/login", base + "/card-login", base, base + "/payment", base + "/gateway", null, certificates);
         var certificate = new cn.gdeiassistant.common.pojo.entity.UserCertificateEntity();
         certificate.setUser(new cn.gdeiassistant.common.pojo.entity.User("synthetic", "synthetic-password"));
+        when(certificates.getUserLoginCertificate("session")).thenReturn(certificate.getUser());
         when(certificates.getUserSessionCertificate("session")).thenReturn(certificate);
         reply("GET", "/cas/login", 200, "<div class='pcclient'></div><input id='tokens' value='t'><input id='stamp' value='s'>");
         reply("POST", "/cas/login", 200, "<a href='" + base + "/card-login'>next</a>");

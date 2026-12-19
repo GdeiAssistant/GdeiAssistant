@@ -63,6 +63,7 @@ class CardQueryServiceTest {
         u.setPassword("synthetic-password");
         UserCertificateEntity e = new UserCertificateEntity();
         e.setUser(u);
+        when(certificates.getUserLoginCertificate("session")).thenReturn(u);
         when(certificates.getUserSessionCertificate("session")).thenReturn(e);
         when(clients.getHttpClient("session", true, 15))
                 .thenReturn(new HttpClientSession(http, cookies));
@@ -142,7 +143,6 @@ class CardQueryServiceTest {
         doReturn(Jsoup.parse(trades(true, false)))
                 .when(cards)
                 .fetchCardTrjnListDocument(eq("session"), eq(0), anyInt());
-        when(certificates.getUserLoginCertificate("session")).thenReturn(new User("owner"));
         CardQuery query = date(true);
         var r = service.cardQuery("session", query);
         assertSame(query, r.getCardQuery());

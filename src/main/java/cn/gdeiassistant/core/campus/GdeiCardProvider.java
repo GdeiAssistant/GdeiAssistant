@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.campus;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -52,6 +53,7 @@ public class GdeiCardProvider implements CardProvider {
     @Override
     public CardInfo fetchCardInfo(String sessionId) throws NetWorkTimeoutException,
             PasswordIncorrectException, ServerErrorException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         UserCertificateEntity userCertificate = userCertificateService.getUserSessionCertificate(sessionId);
         CloseableHttpClient httpClient = null;
         CookieStore cookieStore = null;
@@ -93,6 +95,7 @@ public class GdeiCardProvider implements CardProvider {
         cardQuery.setYear(year);
         cardQuery.setMonth(month);
         cardQuery.setDate(day);
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         UserCertificateEntity userCertificate = userCertificateService.getUserSessionCertificate(sessionId);
         CloseableHttpClient httpClient = null;
         CookieStore cookieStore = null;

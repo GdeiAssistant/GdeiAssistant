@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.deletion.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.account.AccountClosure;
 import cn.gdeiassistant.common.account.AccountCloseBlocker;
 import cn.gdeiassistant.common.account.AccountLifecycleContributor;
@@ -55,7 +56,7 @@ public class AccountDeletionService {
      */
     public DataJsonResult<Map<String, String>> checkAccountDeletability(String sessionId, String password)
             throws Exception {
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
+        User user = LegacyCampus.loginCertificate(userCertificateService, sessionId);
         CampusAccountView queryUser = userMapper.selectUser(user.getUsername());
         if (queryUser == null) {
             throw new UserNotExistException(Messages.get("deletion.userMissing"));

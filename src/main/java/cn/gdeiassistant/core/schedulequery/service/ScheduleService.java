@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.schedulequery.service;
 
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -149,9 +150,7 @@ public class ScheduleService {
      */
     public ScheduleQueryResult querySchedule(String sessionId, Integer queryWeek) throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException, TimeStampIncorrectException {
         ScheduleQueryResult ScheduleQueryResult = new ScheduleQueryResult();
-        //优先从缓存中加载
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
-        String username = user.getUsername();
+        String username = LegacyCampus.loginCertificate(userCertificateService, sessionId).getUsername();
         AcademicProvider provider = providers.forUser(username);
         ScheduleDocument scheduleDocument = provider.usesCache() ? scheduleDao.querySchedule(username) : null;
         if (scheduleDocument == null) {
@@ -163,8 +162,7 @@ public class ScheduleService {
             scheduleDocument.setScheduleList(cachedList);
         }
         ScheduleQueryResult.setScheduleList(new ArrayList<>(cachedList));
-        // 获取自定义课表信息（空指针防御）
-        // 合并前对自定义课打标 isCustom=true，教务/缓存课程不设置，前端仅认此标记控制删除按钮
+        // Only custom courses get the flag that enables deletion in the UI.
         CustomScheduleDocument customScheduleDocument = getCustomSchedule(sessionId);
         if (customScheduleDocument != null && customScheduleDocument.getScheduleMap() != null) {
             List<Schedule> mainList = ScheduleQueryResult.getScheduleList();
@@ -176,16 +174,14 @@ public class ScheduleService {
             }
         }
         if (queryWeek == null) {
-            //无指定查询周数，则默认返回当前周数课表
             ScheduleQueryResult.setScheduleList(ScheduleUtils.getSpecifiedWeekSchedule
                     (ScheduleQueryResult.getScheduleList(), WeekUtils.getCurrentWeek()));
             ScheduleQueryResult.setWeek(WeekUtils.getCurrentWeek());
         } else if (queryWeek.equals(0)) {
-            //若周数指定为0，则返回所有周数的课表
+            // Week zero requests the full schedule.
             ScheduleQueryResult.setScheduleList(ScheduleQueryResult.getScheduleList());
             ScheduleQueryResult.setWeek(0);
         } else {
-            //返回指定周数的课表
             ScheduleQueryResult.setScheduleList(ScheduleUtils.getSpecifiedWeekSchedule
                     (ScheduleQueryResult.getScheduleList(), queryWeek));
             ScheduleQueryResult.setWeek(queryWeek);
@@ -200,13 +196,10 @@ public class ScheduleService {
      * @param sessionId
      */
     public void updateScheduleCache(String sessionId) throws Exception {
-        User user = userCertificateService.getUserLoginCertificate(sessionId);
-        String username = user.getUsername();
+        String username = LegacyCampus.loginCertificate(userCertificateService, sessionId).getUsername();
         if (!providers.forUser(username).usesCache()) return;
-        // 清空缓存的课表信息，下次查询时从教务系统实时获取
         scheduleDao.removeSchedule(username);
-        // 主动触发一次实时查询，保证本次操作后前端能看到最新课表（结果通过前端后续 getSchedule 再拉取）
-        // queryWeek 传 null，按当前周处理
+        // Refresh the current week immediately for the next read.
         querySchedule(sessionId, null);
     }
 
@@ -224,6 +217,7 @@ public class ScheduleService {
     @Deprecated
     public List<TeacherSchedule> teacherScheduleQuery(String sessionId
             , String username, String password, String year, String term, String teacherName) throws NetWorkTimeoutException, ServerErrorException, PasswordIncorrectException, RecognitionException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         Document document;
         try {
             document = eduSystemClient.fetchTeacherScheduleDocument(sessionId, username, teacherName, year, term);
@@ -243,7 +237,6 @@ public class ScheduleService {
             logger.error("教师个人课表查询异常：", e);
             throw new NetWorkTimeoutException(Messages.get("grade.networkTimeout"));
         }
-        //获取存放课表信息的表格
         Element table = document.getElementById("Table6");
         Elements trs = table.select("tr");
         TeacherSchedule specialEmptySchedule = new TeacherSchedule();
@@ -252,42 +245,31 @@ public class ScheduleService {
         int currentPosition = 0;
         int currentRowMaxPosition = 0;
         for (int row = 2; row < trs.size(); row++) {
-                                //获取该行内所有列
                                 Elements tds = trs.get(row).select("td");
-                                //记录当前访问列数据的游标,若当前为第3行或第8行或第13行,初始列游标值为2,否则初始值为1
-                                //因为特殊行里面的第一列包含上午/下午的信息提示
+                                // Rows beginning a time block have an extra label column.
                                 int currentColumnIndexInThisRow;
                                 if (row == 2 || row == 7 || row == 11) {
                                     currentColumnIndexInThisRow = 2;
                                 } else {
                                     currentColumnIndexInThisRow = 1;
                                 }
-                                //当前行的列最大游标
                                 int maxColumnIndex;
                                 if (tds.size() < 7) {
                                     maxColumnIndex = tds.size() - 1;
                                 } else {
                                     maxColumnIndex = 6;
                                 }
-                                //遍历当前行,获取课表信息
                                 for (currentRowMaxPosition = currentRowMaxPosition + 7; currentPosition < currentRowMaxPosition && currentPosition < schedulesWithSpecialEmptySchedule.length; currentPosition++) {
                                     if (schedulesWithSpecialEmptySchedule[currentPosition] == specialEmptySchedule) {
-                                        //当前position指向特殊空Schedule对象,跳过当前单元格
+                                        // A course in an earlier row spans this slot.
                                     } else {
-                                        //判断当前行是否已经遍历完
                                         if (currentPosition % 7 <= maxColumnIndex && currentColumnIndexInThisRow < tds.size()) {
-                                            //判断当前position的课程信息是否为空课表信息
-                                            //下面的字符非空格而是一个特殊的Unicode字符
+                                            // An empty cell contains a non-breaking space.
                                             if (tds.get(currentColumnIndexInThisRow).text().equals(" ")) {
-                                                //不存在课表信息
                                             } else {
-                                                //当前td标签属性,代表课程时长
                                                 int rowspan;
-                                                //判断td标签有无rowspan属性,该属性代表课程时长
                                                 if (tds.get(currentColumnIndexInThisRow).hasAttr("rowspan")) {
-                                                    //通过rowspan属性得到课程时长
                                                     rowspan = Integer.parseInt(tds.get(currentColumnIndexInThisRow).attr("rowspan"));
-                                                    //将当前单元格下方对应的原单元格的课程信息标记为特殊空课程
                                                     if (rowspan < 1 || rowspan > 4) throw new ServerErrorException(Messages.get("schedulequery.courseLengthInvalid"));
                                                     for (int offset = 1; offset < rowspan; offset++) {
                                                         int covered = currentPosition + offset * 7;
@@ -295,17 +277,13 @@ public class ScheduleService {
                                                         schedulesWithSpecialEmptySchedule[covered] = specialEmptySchedule;
                                                     }
                                                 } else {
-                                                    //如果td标签没有rowspan属性,则该课程课程时长为默认的1
                                                     rowspan = 1;
                                                 }
-                                                //将单元格里的课表信息按独立行进行分割单独处理
                                                 String[] string = tds.get(currentColumnIndexInThisRow).text().split(" ");
-                                                //记录单元格中的独立课表信息下标
                                                 for (int j = 0; j < string.length; j++) {
                                                     if (string[j].isEmpty() || string[j].charAt(0) == '<' || string[j].equals(" ") || string[j].charAt(0) == '(') {
-                                                        //不是有效的课表头信息,跳过并查询下一个独立行的信息,直到得到有效的课表头信息
+                                                        // Skip fragments that cannot start a course entry.
                                                     } else {
-                                                        //有效的课表头信息,进行信息处理
                                                         if (j > string.length - 6) throw new ServerErrorException(Messages.get("schedulequery.teacherCourseInfoIncomplete"));
                                                         String scheduleName = string[j];
                                                         String scheduleType = string[j + 1];

@@ -1,5 +1,7 @@
 package cn.gdeiassistant.core.graduateexam.service;
 
+import cn.gdeiassistant.common.spi.SessionCertificateProvider;
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.enums.recognition.CheckCodeTypeEnum;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -27,7 +29,11 @@ public class GraduateExamService {
 
     private final ChsiClient chsiClient;
 
-    public GraduateExamService(ImageRecognitionService imageRecognitionService, ChsiClient chsiClient) {
+    private final SessionCertificateProvider userCertificateService;
+
+    public GraduateExamService(ImageRecognitionService imageRecognitionService, ChsiClient chsiClient,
+            SessionCertificateProvider userCertificateService) {
+        this.userCertificateService = userCertificateService;
         this.imageRecognitionService = imageRecognitionService;
         this.chsiClient = chsiClient;
     }
@@ -37,7 +43,8 @@ public class GraduateExamService {
     /**
      * 查询考研初试成绩
      */
-    public Postgraduate queryPostgraduateScore(String name, String examNumber, String idNumber) throws NetWorkTimeoutException, ServerErrorException, ErrorQueryConditionException, RecognitionException {
+    public Postgraduate queryPostgraduateScore(String sessionId, String name, String examNumber, String idNumber) throws NetWorkTimeoutException, ServerErrorException, ErrorQueryConditionException, RecognitionException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         try {
             Document document = chsiClient.fetchPostgraduateCjcxPage();
             Element cjcxForm = document.getElementsByAttributeValue("name", "cjcxForm").first();

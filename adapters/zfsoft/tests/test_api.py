@@ -3,7 +3,7 @@ import hashlib
 import json
 import logging
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 import pytest
@@ -23,7 +23,7 @@ def example(name):
 
 # school_sdk/client/api/score.py Score._parse and schedule_parse.py ScheduleParse._parse
 RESULTS = {
-    "session": "sid=sample==; route=example",
+    "session": {"canonical_username": "Student01", "cookies": "sid=sample==; route=example"},
     "grades": {
         "Example seminar": {
             "course_name": "Example seminar", "course_code": "0001",
@@ -223,6 +223,33 @@ def test_failure(app, sdk, route, exc, status, code):
     assert_error(response, status, code)
     if code == "SESSION_EXPIRED":
         assert response.json() == example("error-response")
+
+
+@pytest.mark.parametrize("number", [" Student01 ", "student01", "", "Student02"])
+def test_session_reads_authenticated_profile(monkeypatch, number):
+    from adapters.zfsoft.app import worker
+
+    original = worker.UserClient
+    profile = f"""<form id="ajaxForm"><div><div class="panel-heading">
+        <div><div><div><div><p>{number}</p></div></div></div></div></div></div></form>"""
+
+    def client(*args, **kwargs):
+        user = original(*args, **kwargs)
+        user.login = lambda: user._http.cookies.set("sid", "sample")
+        user._http.send = Mock(return_value=Mock(status_code=200, content=profile.encode()))
+        return user
+
+    monkeypatch.setattr(worker, "UserClient", client)
+
+    async def invoke(operation, body, timeout):
+        return worker.invoke(operation, body.model_dump(exclude_none=True), timeout)
+
+    response = request(create_app(invoke), "/v1/session", json=example("session-request"))
+    if number.strip() == "Student01":
+        assert response.json() == {"cookies": "sid=sample", "canonical_username": "Student01"}
+    else:
+        assert_error(response, 401, "INVALID_CREDENTIALS")
+        assert "sid=sample" not in response.text
 
 
 def test_redaction(app, sdk, caplog):

@@ -691,6 +691,11 @@
       },
       "Session": {
         "properties": {
+          "canonical_username": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{4,20}$",
+            "title": "Canonical Username"
+          },
           "cookies": {
             "type": "string",
             "pattern": "\\S",
@@ -699,6 +704,7 @@
         },
         "type": "object",
         "required": [
+          "canonical_username",
           "cookies"
         ],
         "title": "Session"

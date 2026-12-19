@@ -1,5 +1,7 @@
 package cn.gdeiassistant.core.collectionquery.service;
 
+import cn.gdeiassistant.common.spi.SessionCertificateProvider;
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
 import cn.gdeiassistant.common.exception.queryexception.ErrorQueryConditionException;
@@ -32,14 +34,19 @@ public class CollectionQueryService {
 
     private final LibraryClient libraryClient;
 
-    public CollectionQueryService(LibraryClient libraryClient) {
+    private final SessionCertificateProvider userCertificateService;
+
+    public CollectionQueryService(LibraryClient libraryClient,
+            SessionCertificateProvider userCertificateService) {
+        this.userCertificateService = userCertificateService;
         this.libraryClient = libraryClient;
     }
 
     /**
      * 查询馆藏信息
      */
-    public CollectionQueryResult collectionQuery(Integer page, String keyword) throws NetWorkTimeoutException, ErrorQueryConditionException, ServerErrorException {
+    public CollectionQueryResult collectionQuery(String sessionId, Integer page, String keyword) throws NetWorkTimeoutException, ErrorQueryConditionException, ServerErrorException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         CollectionQueryResult collectionQueryResult = new CollectionQueryResult();
         try {
             Document document = libraryClient.fetchCollectionListPage(page, keyword);
@@ -89,7 +96,8 @@ public class CollectionQueryService {
     /**
      * 根据 detailURL（查询字符串）查询馆藏详情。用于 GET /api/library/detail。
      */
-    public CollectionDetail getCollectionDetailByDetailURL(String detailURL) throws NetWorkTimeoutException, ServerErrorException {
+    public CollectionDetail getCollectionDetailByDetailURL(String sessionId, String detailURL) throws NetWorkTimeoutException, ServerErrorException {
+        LegacyCampus.checkSession(userCertificateService, sessionId);
         if (detailURL == null || detailURL.trim().isEmpty()) {
             return null;
         }
@@ -133,7 +141,7 @@ public class CollectionQueryService {
     /**
      * 查询图书详细信息
      */
-    public CollectionDetail getCollectionDetailByQuery(CollectionDetailQuery collectionDetailQuery) throws NetWorkTimeoutException, ServerErrorException {
+    private CollectionDetail getCollectionDetailByQuery(CollectionDetailQuery collectionDetailQuery) throws NetWorkTimeoutException, ServerErrorException {
         try {
             Document document = libraryClient.fetchCollectionDetailPage(
                     collectionDetailQuery.getOpacUrl(),

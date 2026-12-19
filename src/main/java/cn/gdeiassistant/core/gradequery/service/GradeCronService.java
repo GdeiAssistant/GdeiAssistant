@@ -11,6 +11,7 @@ import cn.gdeiassistant.core.gradequery.pojo.GradeCacheResult;
 import cn.gdeiassistant.core.gradequery.pojo.GradeQueryResult;
 import cn.gdeiassistant.core.grade.repository.GradeDao;
 import cn.gdeiassistant.common.spi.CacheAllowUserProvider;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,13 +50,19 @@ public class GradeCronService {
 
     private final CampusCredentialService campusCredentialService;
 
-    public GradeCronService(@Qualifier("campusSyncExecutor") java.util.concurrent.Executor campusSyncExecutor, UserLoginService userLoginService, GradeService gradeService, CacheAllowUserProvider cacheAllowUserProvider, GradeDao gradeDao, CampusCredentialService campusCredentialService) {
+    private final AcademicProviderRegistry providers;
+
+    public GradeCronService(@Qualifier("campusSyncExecutor") java.util.concurrent.Executor campusSyncExecutor,
+            UserLoginService userLoginService, GradeService gradeService,
+            CacheAllowUserProvider cacheAllowUserProvider, GradeDao gradeDao,
+            CampusCredentialService campusCredentialService, AcademicProviderRegistry providers) {
         this.campusSyncExecutor = campusSyncExecutor;
         this.userLoginService = userLoginService;
         this.gradeService = gradeService;
         this.cacheAllowUserProvider = cacheAllowUserProvider;
         this.gradeDao = gradeDao;
         this.campusCredentialService = campusCredentialService;
+        this.providers = providers;
     }
 
     /**
@@ -73,6 +80,7 @@ public class GradeCronService {
             //设置线程信号量，限制最大同时查询的线程数为5
             Semaphore semaphore = new Semaphore(5);
             for (User user : userList) {
+                if (!providers.forUser(user.getUsername()).usesCache()) continue;
                 GradeDocument gradeDocument = gradeDao.queryGrade(user.getUsername());
                 //如果最后更新日期距今已超过7天，则进行更新
                 if (gradeDocument == null || Duration.between(gradeDocument.getUpdateDateTime()

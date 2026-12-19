@@ -12,6 +12,10 @@ import cn.gdeiassistant.common.pojo.entity.*;
 import cn.gdeiassistant.core.schedule.repository.ScheduleDao;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.core.campus.DefaultSchoolResolver;
+import cn.gdeiassistant.core.campus.GdeiAcademicProvider;
 import cn.gdeiassistant.integration.edu.EduSystemClient;
 
 import org.jsoup.Jsoup;
@@ -27,10 +31,13 @@ class ScheduleServiceTest {
     @Mock UserCertificateService certificates;
     @Mock ScheduleDao schedules;
     @Mock EduSystemClient upstream;
-    @InjectMocks ScheduleService service;
+    private ScheduleService service;
 
     @BeforeEach
     void setup() {
+        var providers = new AcademicProviderRegistry(new DefaultSchoolResolver(certificates, SchoolId.GDEI),
+                List.of(new GdeiAcademicProvider(certificates, upstream)));
+        service = new ScheduleService(null, certificates, schedules, upstream, providers);
         cn.gdeiassistant.common.tools.utils.WeekUtils w =
                 new cn.gdeiassistant.common.tools.utils.WeekUtils();
         w.setStartYear(2026);

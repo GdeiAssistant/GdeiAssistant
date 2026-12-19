@@ -4,6 +4,9 @@ import cn.gdeiassistant.common.pojo.document.ScheduleDocument;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.core.campuscredential.service.CampusCredentialService;
 import cn.gdeiassistant.common.spi.CacheAllowUserProvider;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.core.campus.GdeiAcademicProvider;
 import cn.gdeiassistant.core.schedule.repository.ScheduleDao;
 import cn.gdeiassistant.core.userlogin.service.UserLoginService;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +44,9 @@ class ScheduleCronServiceTest {
 
     @BeforeEach
     void setUp() {
-        scheduleCronService = new ScheduleCronService(Runnable::run, userLoginService, scheduleService, cacheAllowUserProvider, scheduleDao, campusCredentialService);
+        var providers = new AcademicProviderRegistry(username -> SchoolId.GDEI,
+                List.of(new GdeiAcademicProvider(null, null)));
+        scheduleCronService = new ScheduleCronService(Runnable::run, userLoginService, scheduleService, cacheAllowUserProvider, scheduleDao, campusCredentialService, providers);
     }
 
     @Test

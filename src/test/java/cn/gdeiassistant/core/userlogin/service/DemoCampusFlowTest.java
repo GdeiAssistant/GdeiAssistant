@@ -7,6 +7,11 @@ import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.redis.usercertificate.UserCertificateDao;
 import cn.gdeiassistant.core.cardquery.pojo.CardQuery;
 import cn.gdeiassistant.core.cardquery.service.CardQueryService;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.core.campus.DefaultSchoolResolver;
+import cn.gdeiassistant.core.campus.GdeiAcademicProvider;
+import cn.gdeiassistant.core.demo.DemoAcademicProvider;
 import cn.gdeiassistant.core.demo.DemoAccount;
 import cn.gdeiassistant.core.grade.repository.GradeDao;
 import cn.gdeiassistant.core.gradequery.service.GradeService;
@@ -42,8 +47,10 @@ class DemoCampusFlowTest {
         GradeDao grades = mock(GradeDao.class);
         ScheduleDao schedules = mock(ScheduleDao.class);
         EduSystemClient school = mock(EduSystemClient.class);
-        GradeService gradeService = new GradeService(certificates, grades, school);
-        ScheduleService scheduleService = new ScheduleService(null, certificates, schedules, school);
+        var providers = new AcademicProviderRegistry(new DefaultSchoolResolver(certificates, SchoolId.GDEI),
+                java.util.List.of(new DemoAcademicProvider(), new GdeiAcademicProvider(certificates, school)));
+        GradeService gradeService = new GradeService(certificates, grades, providers);
+        ScheduleService scheduleService = new ScheduleService(null, certificates, schedules, school, providers);
 
         gradeService.updateGradeCache("demo-session");
         scheduleService.updateScheduleCache("demo-session");

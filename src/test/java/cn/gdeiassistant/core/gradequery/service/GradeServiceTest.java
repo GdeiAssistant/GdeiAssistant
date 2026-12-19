@@ -11,6 +11,10 @@ import cn.gdeiassistant.common.pojo.entity.*;
 import cn.gdeiassistant.core.grade.repository.GradeDao;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.SchoolId;
+import cn.gdeiassistant.core.campus.DefaultSchoolResolver;
+import cn.gdeiassistant.core.campus.GdeiAcademicProvider;
 import cn.gdeiassistant.integration.edu.EduSystemClient;
 
 import org.jsoup.Jsoup;
@@ -27,10 +31,13 @@ class GradeServiceTest {
     @Mock UserCertificateService certificates;
     @Mock GradeDao grades;
     @Mock EduSystemClient upstream;
-    @InjectMocks GradeService service;
+    private GradeService service;
 
     @BeforeEach
     void login() {
+        var providers = new AcademicProviderRegistry(new DefaultSchoolResolver(certificates, SchoolId.GDEI),
+                List.of(new GdeiAcademicProvider(certificates, upstream)));
+        service = new GradeService(certificates, grades, providers);
         lenient()
                 .when(certificates.getUserLoginCertificate("session"))
                 .thenReturn(new User("owner"));

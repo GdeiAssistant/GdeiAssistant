@@ -6,7 +6,9 @@ import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
 import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.util.UrlPathHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -49,7 +51,10 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+        Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+        // 仅跳过框架处理的预检和自动 OPTIONS，显式映射的控制器仍需鉴权。
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())
+                && (!(handler instanceof HandlerMethod) || pattern == null)) {
             return true;
         }
 
@@ -62,18 +67,21 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
             return handleActuatorAccess(request, response, path);
         }
 
-        if (SettingConstantUtils.isPublicGet(request.getMethod(), path)
+        // 同时核对 MVC 匹配的路由，避免 URL 解码将段内的 %2F 当作路由分隔符。
+        String route = pattern instanceof String matched ? matched : path;
+        if (SettingConstantUtils.isPublicGet(request.getMethod(), route)
+                && route.equals(path)
                 && request.getRequestURI().equals(request.getContextPath() + path)) {
             return true;
         }
-        for (String prefix : exceptionList) {
-            if (path.startsWith(prefix) || path.equals("/")) {
+        for (String entry : exceptionList) {
+            if (SettingConstantUtils.matchesPath(path, entry) && SettingConstantUtils.matchesPath(route, entry)) {
                 return true;
             }
         }
 
         // 仅对 /api 请求做鉴权：无 sessionId 则 401
-        if (path.startsWith("/api")) {
+        if (path.startsWith("/api") || SettingConstantUtils.matchesPath(route, "/api")) {
             String sessionId = (String) request.getAttribute("sessionId");
             if (sessionId == null || sessionId.isEmpty()) {
                 String safePath = path.replace('\r', '_').replace('\n', '_').replace('\t', '_');

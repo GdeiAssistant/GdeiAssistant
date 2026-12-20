@@ -62,7 +62,8 @@ public final class GenerateOpenApi {
                     String key=verb.name().toLowerCase(Locale.ROOT);
                     Map<String,Object> operation=operation(controller,method,mapping,verb,path);
                     if (SettingConstantUtils.isPublicGet(verb.name(), path)
-                            || Arrays.stream(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST).anyMatch(path::startsWith) || path.startsWith("/api/social/users/") && path.endsWith("/avatar")) operation.put("security", List.of());
+                            || Arrays.stream(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST).anyMatch(entry -> SettingConstantUtils.matchesPath(path, entry))
+                            || path.startsWith("/api/social/users/") && path.endsWith("/avatar")) operation.put("security", List.of());
                     operation.put("operationId",controller.getSimpleName()+"_"+method.getName()+"_"+key+"_"+path.replaceAll("[^a-zA-Z0-9]","_"));
                     if(operations.putIfAbsent(key,operation)!=null)throw new IllegalStateException("Duplicate API operation: "+key+" "+path);
                 }

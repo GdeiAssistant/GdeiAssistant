@@ -94,7 +94,7 @@ npm run dev
 
 `staging` 和 `production` **不要**复用本地 `.env`，改用各自独立的环境变量配置，例如 Azure App Service App Settings、CI Secret、部署平台 Secret 文件。
 
-登录接口先按会话或 IP 限流，再检查账号。默认情况下，同一账号在 15 分钟内输错密码 5 次就会触发账号限流，登录成功会清空失败记录。两种限流都返回 HTTP 429 和 `Retry-After`（等待秒数），账号限流还会返回 `errorCode=LOGIN_THROTTLED`。可通过 Spring 属性 `app.login-throttle.max-failures`（默认 `5`）和 `app.login-throttle.window-seconds`（默认 `900`）调整账号限流。
+登录接口先按会话或 IP 限流，再检查账号。默认情况下，同一账号在 15 分钟内输错密码 5 次就会触发账号限流，登录成功会清空失败记录。两种限流都返回 HTTP 429 和 `Retry-After`（等待秒数），账号限流还会返回 `errorCode=LOGIN_THROTTLED`。可通过 Spring 属性 `app.login-throttle.max-failures`（默认 `5`）和 `app.login-throttle.window-seconds`（默认 `900`）调整账号限流。计数存 Redis，Redis 不可用时退回单进程内存窗口。
 
 ### GitHub 发布前端
 
@@ -130,7 +130,11 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 
 ### 可选的正方登录与教务查询
 
-[正方适配器](adapters/zfsoft/README.md#java-gateway)默认关闭，尚未通过真实校园系统验证。启用前需配置内部适配器、学校白名单和 AES 字段加密。正方学校默认仅支持登录。学校在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回完整课表。
+除 GDEI 外，其他学校的接入是可选附加能力，默认关闭：`GET /api/schools` 只列出 GDEI（启用演示账号时还有演示学校），登录不带 `schoolId` 即为 GDEI。
+
+[正方适配器](adapters/zfsoft/README.md#java-gateway)尚未通过任何真实校园系统验证，只有离线测试。启用前需配置内部适配器、学校白名单和 AES 字段加密。正方学校默认仅支持登录；在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回全部课程（`week: 0`）。非 GDEI 学校的其他功能默认拒绝。
+
+配置项、默认值和启动校验见 [`docs/environment-matrix.md`](docs/environment-matrix.md#多学校与正方适配器)，接口约定见 [`docs/api-conventions.md`](docs/api-conventions.md#登录与学校)。
 
 ## 技术栈
 
@@ -157,6 +161,7 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 GdeiAssistant/
 ├── src/main/java/             # 后端 Java 源码
 ├── frontend/                  # 前端 Vue 3.5 + Vite 8 源码
+├── adapters/zfsoft/           # 可选的正方适配服务（默认不启用）
 ├── design/                    # 多端共享 Design Tokens 与生成器
 ├── assets/screenshots/        # README 界面预览截图
 ├── db-init/                   # 数据库初始化

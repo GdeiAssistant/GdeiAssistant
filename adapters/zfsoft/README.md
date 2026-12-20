@@ -68,6 +68,9 @@ Use the adapter base URL without `/v1/session`. The call deadline
 `ssl` is false. Optional `captcha-type` and `login-url-path` map to the SDK
 options above. Even disabled ZFSoft entries require valid configuration.
 
+The property reference and startup checks are also in
+[`docs/environment-matrix.md`](../../docs/environment-matrix.md#多学校与正方适配器).
+
 Before enabling a school, verify profile identity, transport protection and
 credential encryption. The gateway requires active AES field encryption.
 Only an explicit `academic` capability enables grades and timetables.
@@ -76,7 +79,7 @@ Other capabilities are ignored and omitted from the catalogue. Without
 
 Changing the authentication type, scheme, host, port, login path or captcha
 type requires students to sign in again. A failed session refresh is shared
-for up to the configured call timeout plus ten seconds.
+for up to three times the configured call timeout plus ten seconds.
 
 ## Run
 
@@ -119,7 +122,7 @@ The profile grade approximates enrolment year. Only four ASCII digits
 within the last 20 years through the current year qualify. Otherwise
 `cohort_year` is null and grades are unavailable. The gateway assumes an
 August academic year start and a February term change in campus time.
-Unspecified weeks return all courses (week zero).
+The gateway returns all courses (week zero) when the client omits the week.
 
 Use a four-digit academic start year and term 1, 2 or 3. Grade `score` keeps
 the original result text, including qualitative marks. Each grade carries the requested term.

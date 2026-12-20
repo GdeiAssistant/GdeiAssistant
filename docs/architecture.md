@@ -85,13 +85,13 @@ controller → service → mapper / integration
 
 | 接口 | 职责 | 实现 |
 | --- | --- | --- |
-| `AcademicProvider` | 成绩（按年份下标，`-1` 为最新）和学生课表，`usesCache()` 说明是否使用 MongoDB 缓存 | `core/campus/GdeiAcademicProvider`、`core/campus/ZfsoftAcademicProvider`、`core/demo/DemoAcademicProvider` |
+| `AcademicProvider` | 成绩（按年份下标，`-1` 为最新）和学生课表，`usesCache()` 说明是否使用 MongoDB 缓存 | `core/campus/GdeiAcademicProvider`、`core/campus/AdapterAcademicProvider`、`core/demo/DemoAcademicProvider` |
 | `CardProvider` | 校园卡信息与消费流水（只读） | `core/campus/GdeiCardProvider`、`core/demo/DemoCardProvider` |
-| `AuthProvider` | 按学校的登录校验，返回规范化的原始用户名 | `core/userlogin/service` 下的 `GdeiCasAuthProvider`、`ZfsoftAuthProvider`、`DemoAuthProvider` |
+| `AuthProvider` | 按学校的登录校验，返回规范化的原始用户名 | `core/userlogin/service` 下的 `GdeiCasAuthProvider`、`AdapterAuthProvider`、`DemoAuthProvider` |
 
 - `AcademicProviderRegistry` 和 `CardProviderRegistry` 按学校 id 查找实现；同一学校重复注册会使启动失败。`SchoolResolver`（`core/campus/DefaultSchoolResolver`）由用户名前缀或演示账号判定学校。
 - `GradeService`、`ScheduleService`、`CardQueryService` 及对应的 Cron 服务经注册表取实现；GDEI 的抓取与解析代码在 `core/campus/Gdei*Provider`，通过 `integration/*Client` 访问上游。
-- `ZfsoftAcademicProvider` 只在配置了 `campus.adapters.zfsoft.base-url` 且学校声明 `academic` 能力时注册；它经 `integration/zfsoft` 调用适配服务，不缓存教务响应。
+- `AdapterAcademicProvider` 只在配置了 `campus.adapters.<kind>.base-url` 且学校声明 `academic` 能力时注册；它经 `integration/campusadapter` 调用适配服务，不缓存教务响应。
 - 学校主体（principal）规则：GDEI 与演示账号沿用不带前缀的原始用户名，其他学校为 `<schoolId>:<rawUsername>`（`SchoolPrincipal`）。
 - `LegacyCampus` 把仍直接调用 GDEI 上游的业务默认拒绝给非遗留主体，抛出 `FeatureNotEnabledException`。成绩与课表经 `LegacyCampus.academicUser` 放行已启用 `academic` 的学校。
 - 可复用的提供者契约测试在 `src/test/java/cn/gdeiassistant/common/spi/campus/`：`AcademicProviderContractTest`、`CardProviderContractTest` 是抽象基类，新实现继承它们并提供夹具；`SchoolPrincipalTest` 覆盖主体规则。
@@ -113,8 +113,8 @@ controller → service → mapper / integration
 
 ### 6.1 登录与鉴权
 
-1. 客户端提交校园账号凭据，可选带 `schoolId`；省略时为 GDEI。服务端经 `UserLoginService` 找到该学校的 `AuthProvider`：GDEI 走 CAS / 教务模拟登录，演示账号走 `DemoAuthProvider`，其他学校经正方适配服务。
-2. 校园会话凭据加密后落库，敏感字段由 `ENCRYPT_PRIVATE_KEY` 保护；正方学校要求字段加密已启用，否则启动失败。
+1. 客户端提交校园账号凭据，可选带 `schoolId`；省略时为 GDEI。服务端经 `UserLoginService` 找到该学校的 `AuthProvider`：GDEI 走 CAS / 教务模拟登录，演示账号走 `DemoAuthProvider`，其他学校经正方或强智适配服务。
+2. 校园会话凭据加密后落库，敏感字段由 `ENCRYPT_PRIVATE_KEY` 保护；适配器学校要求字段加密已启用，否则启动失败。
 3. 登录前先按账号做失败计数检查，见 [6.1.1](#611-学校目录与登录节流)。通过后服务端签发 JWT，载荷含 `sessionId`、应用内用户名和实际登录学校（仅供展示），客户端后续请求携带 `Authorization: Bearer <jwt>`；`JwtSessionIdFilter` 只读取这个标准头。
 4. `JwtSessionIdFilter` 校验签名和 Redis 中的会话撤销状态；注销会使对应会话立即失效。
 5. `/cron/*` 使用 `X-Cron-Secret`，不进入用户 JWT 体系。

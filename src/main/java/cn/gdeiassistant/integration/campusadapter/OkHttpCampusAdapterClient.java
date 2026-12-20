@@ -1,4 +1,4 @@
-package cn.gdeiassistant.integration.zfsoft;
+package cn.gdeiassistant.integration.campusadapter;
 
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
@@ -32,9 +32,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
-public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
+public final class OkHttpCampusAdapterClient implements CampusAdapterClient {
 
-    private static final Logger logger = LoggerFactory.getLogger(OkHttpZfsoftAdapterClient.class);
     // Only contract codes may enter logs, even if an upstream echoes credentials in error_code.
     private static final Set<String> ERROR_CODES = Set.of("UNAUTHORIZED", "INVALID_REQUEST", "SCHOOL_NOT_ALLOWED",
             "INVALID_CREDENTIALS", "SESSION_EXPIRED", "CAPTCHA_UNSUPPORTED", "UPSTREAM_UNAVAILABLE", "UPSTREAM_CHANGED");
@@ -45,6 +44,8 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
             .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private final Logger logger;
+    private final AdapterKind kind;
     private final Call.Factory calls;
     private final HttpUrl endpoint;
     private final String token;
@@ -69,14 +70,27 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
         };
     }
 
-    public OkHttpZfsoftAdapterClient(String baseUrl, String token, int timeoutMs) {
-        this(baseUrl, token, new OkHttpClient.Builder()
+    public OkHttpCampusAdapterClient(String baseUrl, String token, int timeoutMs) {
+        this(AdapterKind.ZFSOFT, baseUrl, token, timeoutMs);
+    }
+
+    public OkHttpCampusAdapterClient(AdapterKind kind, String baseUrl, String token, int timeoutMs) {
+        this(kind, baseUrl, token, new OkHttpClient.Builder()
                 .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
                 .cookieJar(CookieJar.NO_COOKIES).callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
                 .readTimeout(timeoutMs, TimeUnit.MILLISECONDS).build());
     }
 
-    OkHttpZfsoftAdapterClient(String baseUrl, String token, Call.Factory calls) {
+    OkHttpCampusAdapterClient(String baseUrl, String token, Call.Factory calls) {
+        this(AdapterKind.ZFSOFT, baseUrl, token, calls);
+    }
+
+    OkHttpCampusAdapterClient(AdapterKind kind, String baseUrl, String token, Call.Factory calls) {
+        this.kind = kind;
+        // The logger category is part of the deployed log format.
+        this.logger = kind == AdapterKind.ZFSOFT
+                ? LoggerFactory.getLogger("cn.gdeiassistant.integration.zfsoft.OkHttpZfsoftAdapterClient")
+                : LoggerFactory.getLogger(OkHttpCampusAdapterClient.class);
         this.endpoint = HttpUrl.get(baseUrl).newBuilder().addPathSegment("v1").build();
         this.token = token;
         this.calls = calls;
@@ -131,8 +145,8 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
         }
     }
 
-    private static void logFailure(Payload input, String path, String error) {
-        logger.warn("正方适配器调用失败 schoolId={} operation={} error={}", input.school().id(), path, error);
+    private void logFailure(Payload input, String path, String error) {
+        logger.warn(kind.label + "适配器调用失败 schoolId={} operation={} error={}", input.school().id(), path, error);
     }
 
     private JsonNode post(String path, Payload input)

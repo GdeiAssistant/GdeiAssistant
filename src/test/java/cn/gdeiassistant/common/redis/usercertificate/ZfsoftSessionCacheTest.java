@@ -8,7 +8,7 @@ import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
 import cn.gdeiassistant.common.pojo.encryption.AESEncryptConfig;
 import cn.gdeiassistant.common.tools.utils.JwtUtil;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
-import cn.gdeiassistant.core.campus.ZfsoftAcademicProvider;
+import cn.gdeiassistant.core.campus.AdapterAcademicProvider;
 import cn.gdeiassistant.core.campuscredential.mapper.CampusCredentialConsentMapper;
 import cn.gdeiassistant.core.campuscredential.service.CampusCredentialService;
 import cn.gdeiassistant.core.close.mapper.CloseMapper;
@@ -18,11 +18,11 @@ import cn.gdeiassistant.core.privacy.mapper.PrivacyMapper;
 import cn.gdeiassistant.core.user.mapper.UserMapper;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.service.CampusProperties;
-import cn.gdeiassistant.core.userlogin.service.CampusProperties.ZfsoftSchool;
+import cn.gdeiassistant.core.userlogin.service.CampusProperties.AdapterSchool;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
-import cn.gdeiassistant.core.userlogin.service.ZfsoftAuthProvider;
+import cn.gdeiassistant.core.userlogin.service.AdapterAuthProvider;
 import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
 import com.auth0.jwt.interfaces.Claim;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -49,23 +49,23 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static cn.gdeiassistant.common.redis.usercertificate.UserCertificateDaoImpl.*;
-import static cn.gdeiassistant.common.redis.usercertificate.ZfsoftSessionCache.*;
+import static cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ZfsoftSessionCacheTest {
     private static final String OWNER = "west:Student01";
-    private static final ZfsoftSchool WEST = new ZfsoftSchool("west.invalid", 443, true, null, null, null);
+    private static final AdapterSchool WEST = new AdapterSchool("west.invalid", 443, true, null, null, null);
     private static final CampusProperties CAMPUS = campus(WEST);
     private static final String BINDING = CAMPUS.bindingFor("west");
     private static final List<String> KEYS = List.of(loginKey("s"), userIndexKey(OWNER), key("s"));
     private final AtomicLong nowMs = new AtomicLong();
     private final Map<String, String> state = new ConcurrentHashMap<>();
-    private final ZfsoftAdapterClient client = mock(ZfsoftAdapterClient.class);
+    private final CampusAdapterClient client = mock(CampusAdapterClient.class);
     private final RedisTemplate<String, String> redis = mock(RedisTemplate.class);
     private final ValueOperations<String, String> values = mock(ValueOperations.class);
-    private final ZfsoftSessionCache cache = new ZfsoftSessionCache(redis);
+    private final AdapterSessionCache cache = new AdapterSessionCache(redis);
     private final StringEncryptUtils encryption = new StringEncryptUtils();
 
     @BeforeEach
@@ -117,10 +117,10 @@ class ZfsoftSessionCacheTest {
         verifyNoMoreInteractions(redis);
     }
 
-    private static CampusProperties campus(ZfsoftSchool school) {
+    private static CampusProperties campus(AdapterSchool school) {
         return new CampusProperties("gdei", Map.of("west",
                 new CampusProperties.School("West", "zfsoft", true, List.of("academic"), school)),
-                new CampusProperties.Adapters(new CampusProperties.ZfsoftAdapter("https://adapter.invalid", "x".repeat(32), 20000)));
+                new CampusProperties.Adapters(new CampusProperties.Adapter("https://adapter.invalid", "x".repeat(32), 20000)));
     }
 
     private UserCertificateService certificates(CampusProperties campus) {
@@ -128,7 +128,7 @@ class ZfsoftSessionCacheTest {
         return new UserCertificateService(null, null, dao, null, null, null);
     }
 
-    private ZfsoftAuthProvider login(UserCertificateService sessions) throws Exception {
+    private AdapterAuthProvider login(UserCertificateService sessions) throws Exception {
         var expiresMs = new AtomicLong(Long.MAX_VALUE);
         when(values.get(anyString())).thenAnswer(call -> {
             String requested = call.getArgument(0);
@@ -146,9 +146,9 @@ class ZfsoftSessionCacheTest {
             state.remove(key("s"));
             return 1L;
         });
-        var auth = new ZfsoftAuthProvider(CAMPUS, client, mock(UserDataService.class), sessions, cache, encryption);
+        var auth = new AdapterAuthProvider(CAMPUS, client, mock(UserDataService.class), sessions, cache, encryption);
         when(client.login(any(), eq("Student01"), eq("synthetic")))
-                .thenReturn(new ZfsoftAdapterClient.Session("Student01", "old", 2024));
+                .thenReturn(new CampusAdapterClient.Session("Student01", "old", 2024));
         auth.authenticate("s", OWNER, "Student01", "synthetic", false);
         assertThat(state.get(loginKey("s"))).contains(BINDING).doesNotContain("synthetic", WEST.host());
         assertEquals(OWNER, sessions.getUserLoginCertificate("s").getUsername());
@@ -169,10 +169,10 @@ class ZfsoftSessionCacheTest {
     void changedOriginExpiresApplicationSessionBeforeAnyAdapterCall(boolean cookiePresent) throws Exception {
         login(certificates(CAMPUS));
         if (!cookiePresent) state.remove(key("s"));
-        var changed = campus(new ZfsoftSchool("other.invalid", 443, true, null, null, null));
+        var changed = campus(new AdapterSchool("other.invalid", 443, true, null, null, null));
         var sessions = spy(certificates(changed));
         doReturn(true).when(sessions).isAccountActive(OWNER);
-        var auth = new ZfsoftAuthProvider(changed, client, mock(UserDataService.class), sessions, cache, encryption);
+        var auth = new AdapterAuthProvider(changed, client, mock(UserDataService.class), sessions, cache, encryption);
         var request = new MockHttpServletRequest("GET", "/api/schedule");
         var response = new MockHttpServletResponse();
         request.addHeader("Authorization", "Bearer synthetic");
@@ -207,7 +207,7 @@ class ZfsoftSessionCacheTest {
             else payload.put("schoolBinding", BINDING.replace("zfsoft:", "different:"));
             state.put(loginKey("s"), payload.toString());
         }
-        var current = campus(new ZfsoftSchool(WEST.host(), change.equals("port") ? 8443 : 443,
+        var current = campus(new AdapterSchool(WEST.host(), change.equals("port") ? 8443 : 443,
                 !change.equals("scheme"), change.equals("captcha") ? "captcha" : null, change.equals("path") ? "/login" : null,
                 change.equals("prefix") ? "/jwglxt" : null));
         assertNull(certificates(current).getUserLoginCertificate("s"));
@@ -278,7 +278,7 @@ class ZfsoftSessionCacheTest {
     @Test
     void slowSecondTermSharesFailedRefreshAfterOneCallTimeout() throws Exception {
         var auth = login(certificates(CAMPUS));
-        var provider = new ZfsoftAcademicProvider("west", auth,
+        var provider = new AdapterAcademicProvider("west", auth,
                 Clock.fixed(Instant.parse("2026-01-15T00:00:00Z"), ZoneOffset.UTC));
         when(values.setIfAbsent(eq("refresh:" + key("s")), anyString(), any(Duration.class))).thenReturn(true);
         when(client.login(any(), anyString(), anyString())).thenThrow(new PasswordIncorrectException());
@@ -295,7 +295,7 @@ class ZfsoftSessionCacheTest {
         });
         when(client.grades(any(), eq("old"), anyInt(), eq(2))).thenAnswer(call -> {
             nowMs.set(call.<Integer>getArgument(2) == 2024 ? 36_000 : 3_000);
-            throw new ZfsoftAdapterClient.SessionExpired();
+            throw new CampusAdapterClient.SessionExpired();
         });
 
         var pool = Executors.newSingleThreadExecutor();
@@ -327,14 +327,14 @@ class ZfsoftSessionCacheTest {
         });
         when(redis.execute(any(org.springframework.data.redis.core.script.RedisScript.class),
                 eq(List.of(lock)), anyString())).thenAnswer(call -> state.remove(lock, call.getArgument(2)) ? 1L : 0L);
-        when(client.schedule(any(), eq("old"), anyInt(), anyInt())).thenThrow(new ZfsoftAdapterClient.SessionExpired());
+        when(client.schedule(any(), eq("old"), anyInt(), anyInt())).thenThrow(new CampusAdapterClient.SessionExpired());
         when(client.login(any(), eq("Student01"), eq("synthetic"))).thenAnswer(call -> {
             assertTrue(contenders.await(10, TimeUnit.SECONDS));
             return switch (result) {
                 case "timeout" -> throw new NetWorkTimeoutException();
                 case "credentials" -> throw new PasswordIncorrectException();
                 case "server" -> throw new ServerErrorException();
-                default -> new ZfsoftAdapterClient.Session("Student01", "fresh", 2024);
+                default -> new CampusAdapterClient.Session("Student01", "fresh", 2024);
             };
         });
         Callable<String> query = () -> {

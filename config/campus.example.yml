@@ -3,6 +3,9 @@ campus:
     zfsoft:
       base-url: http://zfsoft-adapter:8000
       token: ${ZFSOFT_ADAPTER_TOKEN}
+    qiangzhi:
+      base-url: https://qiangzhi-adapter.example.invalid
+      token: ${QIANGZHI_ADAPTER_TOKEN}
   schools:
     gdei:
       name: 广东第二师范学院
@@ -33,3 +36,13 @@ campus:
       zfsoft:
         host: east.example.invalid
         ssl: false
+    north:
+      name: 北校示例
+      auth: qiangzhi
+      enabled: true
+      experimental: true
+      capabilities: [academic]
+      qiangzhi:
+        host: north.example.invalid
+        ssl: true
+        login-variant: encoded

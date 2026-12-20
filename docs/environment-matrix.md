@@ -45,11 +45,15 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 当前仅 `production` 加载定时任务与生产专用 cron Bean；`staging` 默认不启动这些任务，避免测试环境误触真实后台任务。
 - 演示后端可通过 `APP_DEMO_ACCOUNT_ENABLED`、`APP_DEMO_USERNAME` 和 `APP_DEMO_PASSWORD` 配置专用演示账号。该账号的成绩、课表、校园卡余额和消费流水使用合成数据，刷新课表和成绩会继续展示样例。演示账号无法获取校园登录会话或执行校园卡挂失。`production` 禁用演示账号。
 
-## 多学校与正方适配器
+<a id="多学校与正方适配器"></a>
 
-默认只有 GDEI（和启用演示账号时的演示学校）。接入其他学校是可选附加能力，默认关闭。**这些功能没有在任何真实校园系统上验证过**，只有离线测试覆盖，配套 Android、iOS 客户端的相关导入界面也没有在真机上运行验证。启用前请阅读[适配器说明](../adapters/zfsoft/README.md)，核对教务系统身份和传输保护。
+## 多学校与正方、强智适配器
 
-生产环境按以下步骤启用实验性接入。
+默认只有 GDEI（和启用演示账号时的演示学校）。接入其他学校是可选附加能力，默认关闭。**这些功能没有在任何真实校园系统上验证过**，只有离线测试覆盖，配套 Android、iOS 客户端的相关导入界面也没有在真机上运行验证。启用前请核对教务系统身份和传输保护。
+
+正方（`zfsoft`）和强智（`qiangzhi`）可单独或同时启用。下表的 `<kind>` 与学校的 `auth` 一致。复制示例后移除不用的学校和适配器配置。强智服务需单独部署，替换示例中的 `base-url`，并通过 `QIANGZHI_ADAPTER_TOKEN` 注入与服务一致的令牌。
+
+以下生产部署步骤以[正方适配器](../adapters/zfsoft/README.md)为例。
 
 1. 在部署目录执行 `cp config/campus.example.yml config/campus.yml`，保留 `gdei`、`demo`，替换示例学校的 ID、名称和主机，保留 `experimental: true`。优先用 HTTPS，`ssl: false` 会使用明文 HTTP。保护该文件并确保后端容器用户（UID 1000）可读。
 2. 在 `.env` 设置 `ZFSOFT_ADAPTER_TOKEN`（至少 32 个字符的随机令牌）、`ZFSOFT_ALLOWED_HOSTS`（与学校配置一致的精确主机名或主机名加端口，用英文逗号分隔），可选 `ZFSOFT_TIMEOUT_SECONDS`（默认 15 秒）。保持字段加密开启。
@@ -63,22 +67,23 @@ GdeiAssistant 统一使用以下三套环境语义：
 | --- | --- | --- |
 | `campus.default-school` | `gdei` | 必须等于 `gdei`，否则启动失败 |
 | `campus.schools.<id>` | 未设置 | 设置后整体替换内置目录，必须自行保留启用的 `gdei`，需要时保留 `demo`；`<id>` 为小写字母开头、2–8 位小写字母或数字 |
-| `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；正方学校为 `zfsoft`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
+| `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；适配器学校为 `zfsoft` 或 `qiangzhi`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
 | `campus.schools.<id>.experimental` | `false` | 布尔值，仅控制实验性标记和登录失败提示，不影响认证或权限 |
-| `campus.schools.<id>.zfsoft.host` | 无 | `auth: zfsoft` 时必填；即使 `enabled: false` 也要求配置有效 |
-| `campus.schools.<id>.zfsoft.port` | `ssl` 为 true 时 443，否则 80 | 范围 1–65535 |
-| `campus.schools.<id>.zfsoft.ssl` | `true` | 是否使用 TLS |
-| `campus.schools.<id>.zfsoft.path-prefix` | 无 | 所有 SDK 端点的绝对路径前缀，如 `/jwglxt`。限 1–4 个非空路径段，仅允许 ASCII 字母、数字和 `._~-`，禁止 `.`、`..` 段及末尾斜杠。显式设置的 `login-url-path` 单独覆盖登录页，不再拼接前缀 |
-| `campus.schools.<id>.zfsoft.captcha-type` / `login-url-path` | 无 | 原样转给适配器 |
-| `campus.adapters.zfsoft.base-url` | 无 | 设置后才注册正方认证与教务提供者；不含 `/v1/session` |
-| `campus.adapters.zfsoft.token` | 无 | 至少 32 个字符，须与适配器的 `ZFSOFT_ADAPTER_TOKEN` 一致 |
-| `campus.adapters.zfsoft.timeout-ms` | `20000` | 必须为正数 |
+| `campus.schools.<id>.<kind>.host` | 无 | 使用对应适配器时必填；即使 `enabled: false` 也要求配置有效 |
+| `campus.schools.<id>.<kind>.port` | `ssl` 为 true 时 443，否则 80 | 范围 1–65535 |
+| `campus.schools.<id>.<kind>.ssl` | `true` | 是否使用 TLS |
+| `campus.schools.<id>.<kind>.path-prefix` | 无 | 所有 SDK 端点的绝对路径前缀，如 `/jwglxt`。限 1–4 个非空路径段，仅允许 ASCII 字母、数字和 `._~-`，禁止 `.`、`..` 段及末尾斜杠。显式设置的 `login-url-path` 单独覆盖登录页，不再拼接前缀 |
+| `campus.schools.<id>.<kind>.captcha-type` / `login-url-path` | 无 | 原样转给适配器 |
+| `campus.schools.<id>.qiangzhi.login-variant` | `encoded` | 仅限强智，可选 `encoded` 或 `sess` |
+| `campus.adapters.<kind>.base-url` | 无 | 设置后才注册对应的认证与教务提供者；不含 `/v1/session` |
+| `campus.adapters.<kind>.token` | 无 | 至少 32 个字符，须与对应适配器的令牌一致 |
+| `campus.adapters.<kind>.timeout-ms` | `20000` | 必须为正数 |
 
-- 任何 `auth: zfsoft` 的学校都要求配置适配器地址和令牌，否则启动失败；地址为空、令牌不足 32 个字符或超时非正数同样失败。
-- 正方学校只有显式声明 `academic` 能力才开放成绩和学生课表；其他能力被忽略。没有 `academic` 时学生只能登录。
-- 只要有启用的正方学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。正方会话 cookie 以加密形式缓存在 Redis，最长十分钟。
-- 修改认证类型、协议、主机、端口、路径前缀、登录路径或验证码类型后，学生需要重新登录。
-- 适配器进程自己的变量（`ZFSOFT_ADAPTER_TOKEN`、`ZFSOFT_ALLOWED_HOSTS`、`ZFSOFT_TIMEOUT_SECONDS`）见适配器文档。
+- 使用适配器的学校都要求配置对应的地址和令牌，否则启动失败；地址为空、令牌不足 32 个字符或超时非正数同样失败。
+- 适配器学校只有显式声明 `academic` 能力才开放成绩和学生课表；其他能力被忽略。没有 `academic` 时学生只能登录。
+- 只要启用了适配器学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。适配器会话 cookie 以加密形式缓存在 Redis，最长十分钟。
+- 修改认证类型、协议、主机、端口、路径前缀、登录路径、登录方式或验证码类型后，学生需要重新登录。
+- 正方适配器进程自己的变量（`ZFSOFT_ADAPTER_TOKEN`、`ZFSOFT_ALLOWED_HOSTS`、`ZFSOFT_TIMEOUT_SECONDS`）见适配器文档。
 
 ### 登录失败节流
 

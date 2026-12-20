@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.campus;
 
+import cn.gdeiassistant.common.config.CampusAdapterConfigured;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -11,11 +12,11 @@ import cn.gdeiassistant.common.pojo.entity.Schedule;
 import cn.gdeiassistant.common.spi.campus.AcademicProvider;
 import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
 import cn.gdeiassistant.common.tools.utils.ScheduleUtils;
+import cn.gdeiassistant.core.userlogin.service.AdapterAuthProvider;
 import cn.gdeiassistant.core.userlogin.service.CampusProperties;
-import cn.gdeiassistant.core.userlogin.service.ZfsoftAuthProvider;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.Course;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.GradeRow;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.Course;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.GradeRow;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
@@ -29,16 +30,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public record ZfsoftAcademicProvider(String schoolId, ZfsoftAuthProvider auth, Clock clock) implements AcademicProvider {
+public record AdapterAcademicProvider(String schoolId, AdapterAuthProvider auth, Clock clock) implements AcademicProvider {
     @Component
-    @ConditionalOnProperty("campus.adapters.zfsoft.base-url")
-    record Schools(CampusProperties properties, ZfsoftAuthProvider auth) implements AcademicProviderRegistry.Source {
+    @Conditional(CampusAdapterConfigured.class)
+    record Schools(CampusProperties properties, AdapterAuthProvider... adapters) implements AcademicProviderRegistry.Source {
         @Override
         public List<AcademicProvider> providers() {
             if (properties.schools() == null) return List.of();
             Clock clock = Clock.system(ZoneId.of("Asia/Shanghai"));
-            return properties.schools().keySet().stream().filter(properties::academicEnabled)
-                    .<AcademicProvider>map(id -> new ZfsoftAcademicProvider(id, auth, clock)).toList();
+            List<AcademicProvider> providers = new ArrayList<>();
+            for (var auth : adapters) {
+                properties.schools().keySet().stream().filter(auth::supports).filter(properties::academicEnabled)
+                        .forEach(id -> providers.add(new AdapterAcademicProvider(id, auth, clock)));
+            }
+            return List.copyOf(providers);
         }
     }
 
@@ -61,7 +66,7 @@ public record ZfsoftAcademicProvider(String schoolId, ZfsoftAuthProvider auth, C
             int index = year == -1 ? academicYear(date) - cohort : year;
             int start = cohort + index;
             List<Grade> grades = new ArrayList<>();
-            Metrics[] terms = new Metrics[ZfsoftAuthProvider.GRADE_TERMS_PER_YEAR];
+            Metrics[] terms = new Metrics[AdapterAuthProvider.GRADE_TERMS_PER_YEAR];
             for (int term = 1; term <= terms.length; term++) {
                 terms[term - 1] = append(grades, client.grades(school, session.cookies(), start, term), start, term);
             }

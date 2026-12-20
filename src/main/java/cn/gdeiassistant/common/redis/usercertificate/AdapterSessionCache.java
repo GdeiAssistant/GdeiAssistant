@@ -1,5 +1,6 @@
 package cn.gdeiassistant.common.redis.usercertificate;
 
+import cn.gdeiassistant.common.config.CampusAdapterConfigured;
 import cn.gdeiassistant.common.exception.KeyedBusinessException;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
@@ -7,7 +8,7 @@ import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
@@ -19,8 +20,9 @@ import java.util.UUID;
 import static cn.gdeiassistant.common.redis.usercertificate.UserCertificateDaoImpl.*;
 
 @Component
-@ConditionalOnProperty("campus.adapters.zfsoft.base-url")
-public class ZfsoftSessionCache {
+@Conditional(CampusAdapterConfigured.class)
+public class AdapterSessionCache {
+    // One adapter slot per login, retaining the original key for logout and rolling upgrades.
     // The login prefix includes these keys in the existing per-user revocation script.
     static String key(String sessionId) {
         return LOGIN_KEY_PREFIX + "zfsoft:" + StringEncryptUtils.sha256HexString(sessionId);
@@ -50,7 +52,7 @@ public class ZfsoftSessionCache {
     private final RedisTemplate<String, String> redis;
     private final ObjectMapper json = new ObjectMapper();
 
-    public ZfsoftSessionCache(@Qualifier("redisTemplate") RedisTemplate<String, String> redis) {
+    public AdapterSessionCache(@Qualifier("redisTemplate") RedisTemplate<String, String> redis) {
         this.redis = redis;
     }
 

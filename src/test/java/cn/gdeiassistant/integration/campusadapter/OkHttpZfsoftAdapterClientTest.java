@@ -1,4 +1,4 @@
-package cn.gdeiassistant.integration.zfsoft;
+package cn.gdeiassistant.integration.campusadapter;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -33,10 +33,10 @@ class OkHttpZfsoftAdapterClientTest {
     private static final String TOKEN = "x".repeat(32);
     private static final String PRIVATE = "private-password";
     private final Call call = mock(Call.class);
-    private final ZfsoftAdapterClient.School school =
-            new ZfsoftAdapterClient.School("west", "school.invalid", 8443, true, "captcha", "/login", "/jwglxt");
+    private final CampusAdapterClient.School school =
+            new CampusAdapterClient.School("west", "school.invalid", 8443, true, "captcha", "/login", "/jwglxt");
     private Request sent;
-    private final ZfsoftAdapterClient client = new OkHttpZfsoftAdapterClient(BASE, TOKEN, request -> {
+    private final CampusAdapterClient client = new OkHttpCampusAdapterClient(BASE, TOKEN, request -> {
         sent = request;
         return call;
     });
@@ -49,7 +49,7 @@ class OkHttpZfsoftAdapterClientTest {
 
     @Test
     void dedicatedTransportNeverFollowsOrRetriesOrPersistsCookies() {
-        var transport = new OkHttpZfsoftAdapterClient(BASE, TOKEN, 1234);
+        var transport = new OkHttpCampusAdapterClient(BASE, TOKEN, 1234);
         var http = (OkHttpClient) ReflectionTestUtils.getField(transport, "calls");
         assertFalse(http.followRedirects());
         assertFalse(http.followSslRedirects());
@@ -62,7 +62,7 @@ class OkHttpZfsoftAdapterClientTest {
 
     @Test
     void omitsUnsetPathPrefix() throws Exception {
-        var original = new ZfsoftAdapterClient.School("west", "school.invalid", 443, true, null, null, null);
+        var original = new CampusAdapterClient.School("west", "school.invalid", 443, true, null, null, null);
         assertEquals("{\"host\":\"school.invalid\",\"port\":443,\"ssl\":true}", new ObjectMapper().writeValueAsString(original));
     }
 
@@ -70,7 +70,7 @@ class OkHttpZfsoftAdapterClientTest {
     void postsSessionContractAndRedactsSecrets() throws Exception {
         reply(200, "{\"cookies\":\"private-cookie\",\"canonical_username\":\"Student01\"}");
         var session = client.login(school, "Student01", PRIVATE);
-        assertEquals(new ZfsoftAdapterClient.Session("Student01", "private-cookie", null), session);
+        assertEquals(new CampusAdapterClient.Session("Student01", "private-cookie", null), session);
         assertThat(session.toString()).doesNotContain("Student01", "private-cookie");
         assertEquals(BASE + "v1/session", sent.url().toString());
         assertEquals("POST", sent.method());
@@ -86,7 +86,7 @@ class OkHttpZfsoftAdapterClientTest {
                  "path_prefix":"/jwglxt"}}
                 """), json.readTree(buffer.readUtf8()));
         assertThat(sent.body().toString()).doesNotContain(PRIVATE);
-        assertThat(new OkHttpZfsoftAdapterClient.Login(school, "Student01", PRIVATE).toString())
+        assertThat(new OkHttpCampusAdapterClient.Login(school, "Student01", PRIVATE).toString())
                 .doesNotContain("Student01", PRIVATE);
         verify(call).execute();
     }
@@ -99,7 +99,7 @@ class OkHttpZfsoftAdapterClientTest {
         reply(status, "{\"error_code\":\"" + code + "\",\"message\":\"" + PRIVATE + TOKEN + " private-cookie\"}");
         var failure = assertThrows(Exception.class, () -> client.login(school, "Student01", PRIVATE));
         switch (expected) {
-            case "expired" -> assertInstanceOf(ZfsoftAdapterClient.SessionExpired.class, failure);
+            case "expired" -> assertInstanceOf(CampusAdapterClient.SessionExpired.class, failure);
             case "password" -> assertInstanceOf(PasswordIncorrectException.class, failure);
             case "timeout" -> assertInstanceOf(NetWorkTimeoutException.class, failure);
             default -> assertEquals("userlogin.campusAuthUnavailable",
@@ -110,7 +110,7 @@ class OkHttpZfsoftAdapterClientTest {
 
     @Test
     void logsOneSafeDiagnosticPerFailedCall() throws Exception {
-        var logger = (Logger) org.slf4j.LoggerFactory.getLogger(OkHttpZfsoftAdapterClient.class);
+        var logger = (Logger) org.slf4j.LoggerFactory.getLogger("cn.gdeiassistant.integration.zfsoft.OkHttpZfsoftAdapterClient");
         var logs = new ListAppender<ILoggingEvent>();
         logs.start();
         logger.addAppender(logs);
@@ -174,20 +174,20 @@ class OkHttpZfsoftAdapterClientTest {
                 {"year":2025,"term":2,"grades":[{"course_id":"1","course_name":"Example",
                  "grade_point":3.7,"credit":2.5,"term":2,"score":"88","course_type":"Optional"}]}
                 """);
-        assertEquals(new ZfsoftAdapterClient.GradeRow("1", "Example", 2.5, "88", 3.7, "Optional", 2),
+        assertEquals(new CampusAdapterClient.GradeRow("1", "Example", 2.5, "88", 3.7, "Optional", 2),
                 client.grades(school, "private-cookie", 2025, 2).get(0));
         checkRead("grades");
         reply(200, """
                 {"year":2025,"term":2,"courses":[{"name":"Example","weekday":3,"start_section":1,
                  "section_count":2,"weeks":[1,3]}]}
                 """);
-        assertEquals(new ZfsoftAdapterClient.Course("Example", null, null, 3, 1, 2, List.of(1, 3)),
+        assertEquals(new CampusAdapterClient.Course("Example", null, null, 3, 1, 2, List.of(1, 3)),
                 client.schedule(school, "private-cookie", 2025, 2).get(0));
         checkRead("schedule");
         reply(401, """
                 {"error_code":"SESSION_EXPIRED","message":"private-cookie"}
                 """);
-        redacted(assertThrows(ZfsoftAdapterClient.SessionExpired.class,
+        redacted(assertThrows(CampusAdapterClient.SessionExpired.class,
                 () -> client.grades(school, "private-cookie", 2025, 2)));
         reply(200, """
                 {"year":2025,"term":2,"courses":[{"weeks":"private-cookie"}]}
@@ -209,7 +209,7 @@ class OkHttpZfsoftAdapterClientTest {
                  "host":"school.invalid","port":8443,"ssl":true,"captcha_type":"captcha","login_url_path":"/login",
                  "path_prefix":"/jwglxt"}}
                 """), json.readTree(buffer.readUtf8()));
-        assertThat(new OkHttpZfsoftAdapterClient.Query(school, "private-cookie", 2025, 2).toString())
+        assertThat(new OkHttpCampusAdapterClient.Query(school, "private-cookie", 2025, 2).toString())
                 .doesNotContain("private-cookie");
     }
 

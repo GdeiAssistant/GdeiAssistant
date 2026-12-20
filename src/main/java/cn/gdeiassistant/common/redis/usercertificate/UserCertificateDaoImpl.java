@@ -145,7 +145,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     @Override
     public void deleteUserLoginCertificate(String sessionId) {
-        deleteCredentialByKey(loginKey(sessionId), ZfsoftSessionCache.key(sessionId));
+        deleteCredentialByKey(loginKey(sessionId), AdapterSessionCache.key(sessionId));
     }
 
     @Override

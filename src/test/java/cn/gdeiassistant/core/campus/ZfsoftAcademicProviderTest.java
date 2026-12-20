@@ -21,8 +21,10 @@ import cn.gdeiassistant.core.userlogin.service.CampusProperties;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
 import cn.gdeiassistant.core.userlogin.service.ZfsoftAuthProvider;
 import cn.gdeiassistant.integration.edu.EduSystemClient;
+import cn.gdeiassistant.integration.zfsoft.OkHttpZfsoftAdapterClient;
 import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient;
 import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -132,6 +135,49 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
                 new Course("D", null, null, 1, 1, 1, null), new Course("E", null, null, 1, 1, 1, List.of()),
                 new Course("F", null, null, 1, 1, 1, w)));
         assertThat(provider().fetchStudentSchedule("s").getScheduleList()).extracting(Schedule::getPosition).containsExactly(0);
+    }
+
+    @Test
+    void malformedNumbersBehaveLikeMissingFields() throws Exception {
+        var json = (ObjectMapper) ReflectionTestUtils.getField(OkHttpZfsoftAdapterClient.class, "JSON");
+        for (String text : List.of("", "   ", "NaN", "Infinity", "1e999", "--1", "１２", "١٢", "9".repeat(10000))) {
+            var rows = json.convertValue(json.readTree("""
+                    [{"credit":"%1$s","grade_point":4},{"credit":3,"grade_point":"%1$s","term":"%1$s"},
+                     {"credit":"2.5","grade_point":"3.2"}]
+                    """.formatted(text)), GradeRow[].class);
+            when(client.grades(eq(WEST), any(), anyInt(), eq(1))).thenReturn(List.of(rows));
+            var doc = provider().fetchGrades("s", 0);
+            var grades = doc.getGradeList().get(0);
+            assertThat(grades).hasSize(4);
+            assertNull(grades.get(0).getGradeCredit());
+            assertEquals("4.0", grades.get(0).getGradeGpa());
+            assertEquals("3.0", grades.get(1).getGradeCredit());
+            assertNull(grades.get(1).getGradeGpa());
+            assertEquals(3.2, doc.getFirstTermGPAList().get(0));
+            assertEquals(8.0, doc.getFirstTermIGPList().get(0));
+
+            var courses = json.convertValue(json.readTree("""
+                    [{"name":"A","weekday":"%1$s","start_section":1,"section_count":1,"weeks":[1]},
+                     {"name":"B","weekday":1,"start_section":"%1$s","section_count":1,"weeks":[1]},
+                     {"name":"C","weekday":1,"start_section":1,"section_count":"%1$s","weeks":[1]},
+                     {"name":"D","weekday":"2","start_section":1,"section_count":1,"weeks":[1,"%1$s","2"]}]
+                    """.formatted(text)), Course[].class);
+            when(client.schedule(any(), any(), anyInt(), anyInt())).thenReturn(List.of(courses));
+            var schedule = provider().fetchStudentSchedule("s").getScheduleList();
+            assertThat(schedule).extracting(Schedule::getScheduleName).containsExactly("D");
+            assertEquals(2, schedule.get(0).getMaxScheduleWeek());
+        }
+    }
+
+    @Test
+    void overflowingWeightedGradeDoesNotPoisonOtherRows() throws Exception {
+        when(client.grades(eq(WEST), any(), anyInt(), eq(1))).thenReturn(List.of(
+                new GradeRow("1", "A", 2.0, null, 3.0, null, 1),
+                new GradeRow("2", "B", Double.MAX_VALUE, null, 4.0, null, 1)));
+        var doc = provider().fetchGrades("s", 0);
+        assertThat(doc.getGradeList().get(0)).hasSize(3);
+        assertEquals(3.0, doc.getFirstTermGPAList().get(0));
+        assertEquals(6.0, doc.getFirstTermIGPList().get(0));
     }
 
     @Test

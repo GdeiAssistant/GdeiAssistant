@@ -3,6 +3,7 @@ package cn.gdeiassistant.core.userlogin.service;
 import cn.gdeiassistant.common.spi.campus.SchoolId;
 import cn.gdeiassistant.common.spi.campus.SchoolLoginBinding;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.ConstructorBinding;
@@ -64,8 +65,12 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
     }
 
     public record ZfsoftSchool(String host, Integer port, @DefaultValue("true") boolean ssl,
-                               String captchaType, String loginUrlPath) {
+                               String captchaType, String loginUrlPath,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String pathPrefix) {
         public ZfsoftSchool {
+            if (pathPrefix != null && !pathPrefix.matches("(?:/(?![.]{1,2}(?:/|$))[A-Za-z0-9._~-]+){1,4}")) {
+                throw new IllegalStateException("Invalid ZFSoft school path prefix");
+            }
             if (port == null) port = ssl ? 443 : 80;
             if (port < 1 || port > 65535) throw new IllegalStateException("Invalid ZFSoft school port");
         }

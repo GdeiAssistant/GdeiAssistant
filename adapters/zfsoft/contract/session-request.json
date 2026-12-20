@@ -3,7 +3,8 @@
     "host": "campus.example.invalid",
     "port": 443,
     "ssl": true,
-    "login_url_path": "/xtgl/login_slogin.html"
+    "path_prefix": "/jwglxt",
+    "login_url_path": "/jwglxt/xtgl/login_slogin.html"
   },
   "username": "Student01",
   "password": "<password>"

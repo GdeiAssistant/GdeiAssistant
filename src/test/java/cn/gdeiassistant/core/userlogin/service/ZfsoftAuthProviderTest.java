@@ -99,6 +99,16 @@ class ZfsoftAuthProviderTest {
         verifyNoInteractions(sessions, data);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "/", "relative", "//host", "/a/", "/a//b", "/./a", "/a/..", "/a/../b",
+            "/a%2fb", "/a?x", "/a#x", "/a b", "/中文", "/a/b/c/d/e", "/a\\b", "/a\n"})
+    void rejectsInvalidPathPrefixAtStartup(String prefix) {
+        configure(true);
+        env.setProperty(WEST + "path-prefix", prefix);
+        assertThat(assertThrows(BeansException.class, this::start).getMostSpecificCause())
+                .hasMessageContaining("Invalid ZFSoft school path prefix");
+    }
+
     @Test
     void catalogAdvertisesOnlyExplicitAcademicAccess() {
         configure(true);
@@ -141,6 +151,7 @@ class ZfsoftAuthProviderTest {
 
     @Test
     void schoolControlsConnectionAndSessionOwnerEvenForIdenticalRawNames() throws Exception {
+        env.setProperty(WEST + "path-prefix", "/A-1/b.c/~d_/jwglxt");
         var service = service();
         when(fake.login(any(), eq("Student01"), eq("synthetic"))).thenReturn(new ZfsoftAdapterClient.Session("Student01", "opaque", 2024));
         var order = inOrder(fake, data, sessions);
@@ -149,8 +160,8 @@ class ZfsoftAuthProviderTest {
             var login = service.resolveClientLogin(id, " Student01 ");
             service.userLogin(session, login, "synthetic", false);
             var school = id.equals("west")
-                    ? new ZfsoftAdapterClient.School("west", "west.invalid", 443, true, "captcha", "/login")
-                    : new ZfsoftAdapterClient.School("east", "east.invalid", 80, false, null, null);
+                    ? new ZfsoftAdapterClient.School("west", "west.invalid", 443, true, "captcha", "/login", "/A-1/b.c/~d_/jwglxt")
+                    : new ZfsoftAdapterClient.School("east", "east.invalid", 80, false, null, null, null);
             verify(cache).save(eq(session), eq(id + ":Student01"), matches("zfsoft:[0-9a-f]{64}"), eq("opaque"), eq(2024));
             order.verify(fake).login(school, "Student01", "synthetic");
             order.verify(data).syncUserData(new User(id + ":Student01", "synthetic"), false);

@@ -46,14 +46,22 @@ def cohort_year(value):
     return year if current - 20 <= year <= current else None
 
 
+def prefix_endpoints(endpoints, prefix):
+    if isinstance(endpoints, str):
+        # Empty entries mark endpoints the SDK does not use; keep them empty.
+        return prefix + "/" + endpoints.lstrip("/") if endpoints else endpoints
+    return {key: prefix_endpoints(value, prefix) for key, value in endpoints.items()}
+
+
 def invoke(operation, body, timeout):
-    school = body["school"]
+    school = body["school"].copy()
+    prefix = school.pop("path_prefix", None)
     captcha = school.get("captcha_type")
     login = operation == "session"
     if login and captcha in ("kap", "kaptcha"):
         raise AdapterError(Code.CAPTCHA_UNSUPPORTED)
+    endpoints = prefix_endpoints(URL_ENDPOINT, prefix) if prefix else URL_ENDPOINT
     # 1.9.0 reads LOGIN.INDEX, even when login_url_path is configured.
-    endpoints = URL_ENDPOINT
     if path := school.get("login_url_path"):
         endpoints = {**endpoints, "LOGIN": {**endpoints["LOGIN"], "INDEX": path}}
     client = SchoolClient(**school, exist_verify=bool(captcha), retry=1,

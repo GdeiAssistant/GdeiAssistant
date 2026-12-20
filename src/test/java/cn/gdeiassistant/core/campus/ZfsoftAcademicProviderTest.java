@@ -216,7 +216,9 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
     @ValueSource(ints = {1900, 2026, 2027})
     void unavailableCohortNeverGuesses(Integer year) throws Exception {
         when(cache.get("s", OWNER, properties.bindingFor("west"))).thenReturn(entry("cookie", year));
-        assertThrows(NotAvailableConditionException.class, () -> provider().fetchGrades("s", -1));
+        NotAvailableConditionException failure = assertThrows(NotAvailableConditionException.class,
+                () -> provider().fetchGrades("s", -1));
+        assertEquals("grade.currentYearUnavailable", failure.messageKey());
         verifyNoInteractions(client);
     }
 

@@ -102,6 +102,9 @@ public class ErrorConstantUtils {
     public static final String SCHOOL_NOT_AVAILABLE = "SCHOOL_NOT_AVAILABLE";
     public static final String LOGIN_THROTTLED = "LOGIN_THROTTLED";
 
+    public static final String FEATURE_NOT_ENABLED = "FEATURE_NOT_ENABLED";
+    public static final String ACADEMIC_YEAR_UNAVAILABLE = "ACADEMIC_YEAR_UNAVAILABLE";
+
     //服务器内部异常
     public static final int INTERNAL_SERVER_ERROR = 50001;
 

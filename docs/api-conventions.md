@@ -42,6 +42,8 @@
 - 非 GDEI 学校的用户名在服务端内部为 `<schoolId>:<rawUsername>`（GDEI 与演示保持原始用户名）；客户端始终提交原始用户名。
 - 目录中的 `capabilities` 目前取值为 `academic`、`card`；适配器学校只会出现 `academic` 或为空。空数组表示只能登录。
 - 未启用或未知的 `schoolId` 返回 HTTP 400 和 `errorCode=SCHOOL_NOT_AVAILABLE`，客户端应刷新学校列表。
+- 功能未启用时返回 HTTP 200、`success=false` 和 `errorCode=FEATURE_NOT_ENABLED`。
+- 非 GDEI 学校通过正方查询成绩时，当前学年不可查返回 HTTP 200、`success=false` 和 `errorCode=ACADEMIC_YEAR_UNAVAILABLE`。
 - 同一账号密码错误次数达到阈值返回 HTTP 429、`Retry-After`（秒）和 `errorCode=LOGIN_THROTTLED`。登录接口的请求限流同样返回 429 和 `Retry-After`，但没有 `errorCode`。
 - 多学校支持是可选附加能力，默认关闭，且未在真实校园系统上验证；配置见 [`environment-matrix.md`](environment-matrix.md#多学校与正方适配器)。
 

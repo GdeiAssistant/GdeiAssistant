@@ -152,8 +152,9 @@ public class GlobalRestExceptionHandler {
     @ExceptionHandler(FeatureNotEnabledException.class)
     public ResponseEntity<JsonResult> handleFeatureNotEnabledException(FeatureNotEnabledException e, HttpServletRequest request) {
         logger.warn("功能未启用: exceptionType={}", e.getClass().getSimpleName());
-        return ResponseEntity.ok(new JsonResult(false,
-                resolveExceptionMessage(e, request, "该功能未启用")));
+        JsonResult result = new JsonResult(false, resolveExceptionMessage(e, request, "该功能未启用"));
+        result.setErrorCode(ErrorConstantUtils.FEATURE_NOT_ENABLED);
+        return ResponseEntity.ok(result);
     }
 
     @ExceptionHandler(RecognitionException.class)
@@ -202,8 +203,12 @@ public class GlobalRestExceptionHandler {
             CorrectRecordException.class, NoRealNameException.class
     })
     public ResponseEntity<JsonResult> handleBusinessMessageException(Exception e, HttpServletRequest request) {
-        return ResponseEntity.ok(new JsonResult(false,
-                resolveExceptionMessage(e, request, null)));
+        JsonResult result = new JsonResult(false, resolveExceptionMessage(e, request, null));
+        if (e instanceof NotAvailableConditionException condition
+                && "grade.currentYearUnavailable".equals(condition.messageKey())) {
+            result.setErrorCode(ErrorConstantUtils.ACADEMIC_YEAR_UNAVAILABLE);
+        }
+        return ResponseEntity.ok(result);
     }
 
     @ExceptionHandler({HourFrequencyLimitException.class, MinuteFrequencyLimitException.class,

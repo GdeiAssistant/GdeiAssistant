@@ -37,7 +37,9 @@ extra is installed.
 Omit `path_prefix` for a root installation. For a system mounted at
 `/jwglxt`, set `path_prefix` to `/jwglxt` on every request. This prefixes
 all SDK endpoints, including login, public key, captcha, profile, grades
-and timetable. Use an absolute path of one to four nonempty segments with
+and timetable.
+
+Use an absolute path of one to four nonempty segments with
 ASCII letters, digits or `._~-`. Dot segments (`.` or `..`), trailing slashes,
 escapes, queries and fragments return `INVALID_REQUEST`.
 

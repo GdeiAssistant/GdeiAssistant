@@ -1,0 +1,24 @@
+{
+  "year": 2025,
+  "term": 1,
+  "grades": [
+    {
+      "course_id": "0001",
+      "course_name": "Example seminar",
+      "credit": 2.5,
+      "score": "优秀",
+      "grade_point": null,
+      "course_type": "Elective",
+      "term": 1
+    },
+    {
+      "course_id": null,
+      "course_name": "Example seminar",
+      "credit": null,
+      "score": "88.0",
+      "grade_point": 3.7,
+      "course_type": null,
+      "term": 1
+    }
+  ]
+}

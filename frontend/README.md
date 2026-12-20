@@ -44,6 +44,21 @@ npm run check:syntax         # 检查 JS 语法
 - `VITE_PE_EXTERNAL_URL`：体测等外链页面地址，可留空
 - `localStorage.gdei_data_source_mode`：切换 `remote`（真实后端）与 `mock`（本地演示数据）
 
+## 登录学校选择与课表周次
+
+- 登录页通过 `src/composables/useSchoolPicker.js` 请求公开接口 `GET /api/schools`。只有列表中超过一所学校时才显示选择器；请求失败或只有默认学校时，登录请求不带 `schoolId`。
+- 演示学校（`demo`）不出现在选择器中。选中的非默认学校标记为实验性；`capabilities` 为空时提示只能登录。登录成功后只记住非默认学校（`localStorage` 键 `gdei_login_school`）。
+- 登录返回 `SCHOOL_NOT_AVAILABLE` 时清除记忆、刷新学校列表并提示重新选择。
+- 课表 `GET /api/schedule` 返回 `week: 0` 表示没有可用校历，`src/views/schedule/scheduleWeeks.js` 进入“全部周”视图：列出本学期全部课程，周选择器首项为“全部周”，不推算日期。
+
+## 生产镜像与 Nginx
+
+`nginx.conf` 提供静态资源并把 `/api`（含 WebSocket `/api/social/realtime`）代理到后端容器：
+
+- 安全响应头：`Content-Security-Policy`、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`。不设置 HSTS，请在终止 TLS 的网关配置，见 [`../docs/environment-matrix.md`](../docs/environment-matrix.md)。
+- 缓存：`/assets/` 为 `public, max-age=31536000, immutable`；`/index.html` 和 `/theme.js` 为 `no-cache`。
+- 上传体积上限 `client_max_body_size 50m`。
+
 ## 目录结构
 
 - `src/api`：后端接口封装

@@ -6,12 +6,11 @@
 
 | 用途 | 说明 | 写入时机 |
 |------|------|----------|
-| **登录/会话** | 用户登录凭证、Session、Cookie 等（如 `UserCertificateDaoImpl` 的 LOGIN_PREFIX、SESSION_PREFIX、COOKIE_PREFIX） | 用户登录后 |
-| **CookieStore / LoginToken** | 与登录态相关的 Token 存储 | 登录、刷新 |
+| **登录/会话** | 用户登录凭证、Session、Cookie 等（如 `UserCertificateDaoImpl` 的 LOGIN_KEY_PREFIX、SESSION_KEY_PREFIX、COOKIE_KEY_PREFIX） | 用户登录后 |
+| **正方会话缓存** | 启用正方学校时，加密后的上游会话 cookie 与入学年份，最长十分钟（`ZfsoftSessionCache`，键以 `cert:login:zfsoft:` 开头） | 登录、会话刷新 |
 | **VerificationCode** | 验证码（如短信/邮箱验证码） | 发送验证码时 |
-| **Request 限流** | 接口限流、防刷（按 IP 或用户） | 请求到达时 |
+| **Request 限流** | 接口限流（`rate:request:` 键，按会话或 IP）和登录失败节流（`rate:login:` 键，按账号），由 `SlidingWindowRateLimiter` 维护；Redis 不可用时退回进程内存 | 请求到达时、登录失败时 |
 | **ExportData** | 导出任务结果缓存 | 用户触发导出时 |
-| **AccessToken** | 第三方或内部 API 的 AccessToken 缓存 | 授权/刷新时 |
 | **其他业务缓存** | 如课表、成绩等可被缓存的数据（部分逻辑在 MongoDB） | 按业务配置 |
 
 ## 是否需要初始化脚本

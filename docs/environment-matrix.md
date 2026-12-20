@@ -45,6 +45,40 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 当前仅 `production` 加载定时任务与生产专用 cron Bean；`staging` 默认不启动这些任务，避免测试环境误触真实后台任务。
 - 演示后端可通过 `APP_DEMO_ACCOUNT_ENABLED`、`APP_DEMO_USERNAME` 和 `APP_DEMO_PASSWORD` 配置专用演示账号。该账号的成绩、课表、校园卡余额和消费流水使用合成数据，刷新课表和成绩会继续展示样例。演示账号无法获取校园登录会话或执行校园卡挂失。`production` 禁用演示账号。
 
+## 多学校与正方适配器
+
+默认只有 GDEI（和启用演示账号时的演示学校）。接入其他学校是可选附加能力，默认关闭。**这些功能没有在任何真实校园系统上验证过**，只有离线测试覆盖，配套 Android、iOS 客户端的相关导入界面也没有在真机上运行验证；启用前必须自行验证，并读 [`../adapters/zfsoft/README.md`](../adapters/zfsoft/README.md)。
+
+`application.yml` 没有为下表属性定义环境变量占位符，只能通过 Spring Boot 外部化配置提供（受保护的配置文件、平台 Secret 注入的配置等）。适配器令牌属于凭据，不要写入仓库。
+
+| 属性 | 默认值 | 说明与启动校验 |
+| --- | --- | --- |
+| `campus.default-school` | `gdei` | 必须等于 `gdei`，否则启动失败 |
+| `campus.schools.<id>` | 未设置 | 设置后整体替换内置目录，必须自行保留启用的 `gdei`，需要时保留 `demo`；`<id>` 为小写字母开头、2–8 位小写字母或数字 |
+| `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；正方学校为 `zfsoft`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
+| `campus.schools.<id>.zfsoft.host` | 无 | `auth: zfsoft` 时必填；即使 `enabled: false` 也要求配置有效 |
+| `campus.schools.<id>.zfsoft.port` | `ssl` 为 true 时 443，否则 80 | 范围 1–65535 |
+| `campus.schools.<id>.zfsoft.ssl` | `true` | 是否使用 TLS |
+| `campus.schools.<id>.zfsoft.captcha-type` / `login-url-path` | 无 | 原样转给适配器 |
+| `campus.adapters.zfsoft.base-url` | 无 | 设置后才注册正方认证与教务提供者；不含 `/v1/session` |
+| `campus.adapters.zfsoft.token` | 无 | 至少 32 个字符，须与适配器的 `ZFSOFT_ADAPTER_TOKEN` 一致 |
+| `campus.adapters.zfsoft.timeout-ms` | `20000` | 必须为正数 |
+
+- 任何 `auth: zfsoft` 的学校都要求配置适配器地址和令牌，否则启动失败；地址为空、令牌不足 32 个字符或超时非正数同样失败。
+- 正方学校只有显式声明 `academic` 能力才开放成绩和学生课表；其他能力被忽略。没有 `academic` 时学生只能登录。
+- 只要有启用的正方学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。正方会话 cookie 以加密形式缓存在 Redis，最长十分钟。
+- 修改认证类型、协议、主机、端口、登录路径或验证码类型后，学生需要重新登录。
+- 适配器进程自己的变量（`ZFSOFT_ADAPTER_TOKEN`、`ZFSOFT_ALLOWED_HOSTS`、`ZFSOFT_TIMEOUT_SECONDS`）见适配器文档。
+
+### 登录失败节流
+
+| 属性 | 默认值 | 说明 |
+| --- | --- | --- |
+| `app.login-throttle.max-failures` | `5` | 窗口内允许的密码错误次数，必须为正数 |
+| `app.login-throttle.window-seconds` | `900` | 窗口长度（秒），必须为正数 |
+
+同样没有环境变量占位符。计数存 Redis；Redis 不可用时退回单进程内存窗口，多实例间不共享。错误码 `LOGIN_THROTTLED` 和 `SCHOOL_NOT_AVAILABLE` 见 [`api-conventions.md`](api-conventions.md#登录与学校)。
+
 ## 教学周与学期
 
 课表默认打开后端计算的当前教学周。每学期开始前在后端环境变量中更新：
@@ -58,7 +92,8 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 - `development`：保持现状，直接使用仓库内 `docker-compose.yml`，前后端和 MySQL / Redis / MongoDB 一起起。
 - `staging` / `production`：推荐拆开部署，前端单独构建，后端单独运行，数据库改为外部服务。
-- 生产前端容器通过 HTTP 提供服务。请在终止 TLS 的上游代理或网关为 HTTPS 响应配置 HSTS（`Strict-Transport-Security`）。
+- 生产前端容器通过 HTTP 提供服务。`frontend/nginx.conf` 设置 CSP、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`，但不设置 HSTS；请在终止 TLS 的上游代理或网关为 HTTPS 响应配置 `Strict-Transport-Security`。
+- 缓存策略：`/assets/` 下的带哈希文件为 `public, max-age=31536000, immutable`，`/index.html` 和 `/theme.js` 为 `no-cache`，其余路径不设置 `Cache-Control`。
 - 当前后端已支持以下外部连接配置：
   - MySQL：`DB_USERNAME`、`DB_JDBC_PARAMS`、`DB_JDBC_URL_APP`、`DB_JDBC_URL_LOG`、`DB_JDBC_URL_DATA`
   - Redis：`REDIS_USERNAME`、`REDIS_SSL_ENABLED`

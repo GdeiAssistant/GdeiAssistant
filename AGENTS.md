@@ -13,6 +13,7 @@ Java（Gradle，`build.gradle`）+ Node.js 前端（`frontend/package.json`，Vi
 - `src/` — Java 服务端。
 - `frontend/` — 网页端。`npm run test:unit` 用 Vitest，`test:e2e` 用 Playwright。
 - `db-init/` — 数据库初始化脚本。
+- `adapters/zfsoft/` — 可选的正方适配服务（Python），改动后按其 README 跑离线测试。
 - `design/` — 设计令牌来源，`npm run check:design-tokens` 校验产物是否同步。
 - `docs/` — `architecture` 类文档和 `operations/` 运维说明。
 

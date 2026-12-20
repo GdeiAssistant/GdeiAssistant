@@ -12,8 +12,8 @@
 ## 鉴权
 
 - 默认所有 `/api/**` 需要 `Authorization: Bearer <jwt>`。
-- 兼容请求头 `token: <jwt>`，新客户端不要使用。
-- 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准；其中 `/api/**` 下为 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`，其余条目是旧版页面路径。
+- 服务端只读取 `Authorization: Bearer <jwt>`，没有其他令牌请求头，也没有刷新令牌；会话失效后重新登录。
+- 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准；其中 `/api/**` 下为 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`，其余条目是旧版页面路径。`GET /api/schools` 在同一文件的方法判断中作为公开接口放行。
 - `/cron/*` 使用 `X-Cron-Secret`，属于内部任务接口，不进入 OpenAPI。
 - Web 客户端附带 `X-Client-Type: WEB` 和 `Accept-Language`；服务端回写 `X-Request-ID` 用于追踪。
 - 充值等幂等写接口使用 `Idempotency-Key`（兼容 `X-Idempotency-Key`）。
@@ -34,6 +34,16 @@
 - 历史业务接口：可能返回 HTTP 200 + `success=false`，由 `GlobalRestExceptionHandler` 统一处理。
 - 不要仅凭 HTTP 200 判断成功。
 - 稳定错误码示例：`AUTH_REQUIRED`、`PRIVACY_RESTRICTED`、`CLIENT_MESSAGE_CONFLICT`。新增错误码写入 `ErrorConstantUtils` 或对应模块异常，并在 PR 中说明客户端处理方式。
+
+## 登录与学校
+
+- `GET /api/schools` 无需登录，返回 `data` 数组，元素为 `id`、`name`、`capabilities`、`isDefault`。客户端只有一所学校时不需要选择。
+- `POST /api/auth/login` 可选带 `schoolId`；省略等同默认学校 `gdei`。演示账号用户名在默认学校下自动走演示登录。
+- 非 GDEI 学校的用户名在服务端内部为 `<schoolId>:<rawUsername>`（GDEI 与演示保持原始用户名）；客户端始终提交原始用户名。
+- 目录中的 `capabilities` 目前取值为 `academic`、`card`；适配器学校只会出现 `academic` 或为空。空数组表示只能登录。
+- 未启用或未知的 `schoolId` 返回 HTTP 400 和 `errorCode=SCHOOL_NOT_AVAILABLE`，客户端应刷新学校列表。
+- 同一账号密码错误次数达到阈值返回 HTTP 429、`Retry-After`（秒）和 `errorCode=LOGIN_THROTTLED`。登录接口的请求限流同样返回 429 和 `Retry-After`，但没有 `errorCode`。
+- 多学校支持是可选附加能力，默认关闭，且未在真实校园系统上验证；配置见 [`environment-matrix.md`](environment-matrix.md#多学校与正方适配器)。
 
 ## 分页
 
@@ -57,6 +67,20 @@
 - 只做向后兼容的增量修改。删除或重命名路径、字段属于破坏性变更。
 - 服务端、Android、iOS、微信小程序和 Web 共享同一契约。破坏性变更必须四端确认，并保留至少一个发布周期的旧路径或字段。
 - 旧路径迁移按模块进行，不要一次性全量重命名。
+
+## 课表周次
+
+`GET /api/schedule` 的可选查询参数 `week` 和响应 `data.week`：
+
+| 请求 | 响应 `week` 与课程 |
+| --- | --- |
+| 省略，GDEI | 后端计算的当前教学周，只含该周课程 |
+| 省略，非 GDEI 学校 | `0`，全部课程 |
+| `week=0` | `0`，全部课程 |
+| `week=N` | `N`，只含该周课程 |
+
+- `week: 0` 表示没有可用的校历，客户端应显示"全部周"状态，不要用它推算日期或当前周。Web 端见 `frontend/src/views/schedule/scheduleWeeks.js`。
+- 全部课程已合并用户自建课程；教务课程是否已有周次范围以每门课的 `minScheduleWeek` / `maxScheduleWeek` 为准。
 
 ## 作息时间
 

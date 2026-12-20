@@ -8,6 +8,12 @@
 - 禁止新增 `core/*` 模块之间的双向包依赖环；清理历史跨模块 Mapper 或双向环后须同步缩减守卫测试中的遗留基线。
 - 禁止向 `common/` 或 `integration/` 反向引入 `core.*` 依赖；新增跨层能力先在 `common/spi/` 定义接口，再由 `core/` 实现。
 
+## 校园网关
+
+- 学校相关的成绩、课表、校园卡和登录通过 `common/spi/campus` 的 `AcademicProvider`、`CardProvider`、`AuthProvider` 扩展，不在业务服务里按学校分支。
+- 新提供者继承 `src/test/java/cn/gdeiassistant/common/spi/campus/` 下的契约测试基类。
+- 未迁移到提供者的功能通过 `LegacyCampus` 保持对非遗留学校默认拒绝，不要绕过。
+
 ## 序列化与网络客户端
 
 - 新增类统一使用 Spring / Jackson 与 `integration/httpclient` / OkHttp。

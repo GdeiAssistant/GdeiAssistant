@@ -3,10 +3,14 @@ package cn.gdeiassistant.integration.zfsoft;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import okhttp3.Call;
 import okhttp3.CookieJar;
 import okhttp3.HttpUrl;
@@ -23,16 +27,40 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
 
     private static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new SimpleModule()
+                    .addDeserializer(Double.class, optionalNumber(Double::valueOf))
+                    .addDeserializer(Integer.class, optionalNumber(Integer::valueOf)))
             .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final Call.Factory calls;
     private final HttpUrl endpoint;
     private final String token;
+
+    private static <T extends Number> JsonDeserializer<T> optionalNumber(Function<String, T> parse) {
+        return new JsonDeserializer<>() {
+            @Override
+            public T deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+                String text = parser.getValueAsString();
+                if (text == null) {
+                    parser.skipChildren();
+                    return null;
+                }
+                text = text.trim();
+                if (!text.matches("[0-9eE+.-]+")) return null;
+                try {
+                    return parse.apply(text);
+                } catch (NumberFormatException invalid) {
+                    return null;
+                }
+            }
+        };
+    }
 
     public OkHttpZfsoftAdapterClient(String baseUrl, String token, int timeoutMs) {
         this(baseUrl, token, new OkHttpClient.Builder()

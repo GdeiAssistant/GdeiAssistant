@@ -19,7 +19,12 @@ public interface ZfsoftAdapterClient {
     }
 
     record GradeRow(String courseId, String courseName, Double credit, String score, Double gradePoint,
-                    String courseType, Integer term) { }
+                    String courseType, Integer term) {
+        public GradeRow {
+            if (credit != null && !Double.isFinite(credit)) credit = null;
+            if (gradePoint != null && !Double.isFinite(gradePoint)) gradePoint = null;
+        }
+    }
 
     record Course(String name, String teacher, String location, Integer weekday, Integer startSection,
                   Integer sectionCount, List<Integer> weeks) { }

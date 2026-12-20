@@ -33,6 +33,7 @@ public record ZfsoftAcademicProvider(String schoolId, ZfsoftAuthProvider auth, C
     @Component
     @ConditionalOnProperty("campus.adapters.zfsoft.base-url")
     record Schools(CampusProperties properties, ZfsoftAuthProvider auth) implements AcademicProviderRegistry.Source {
+        @Override
         public List<AcademicProvider> providers() {
             if (properties.schools() == null) return List.of();
             Clock clock = Clock.system(ZoneId.of("Asia/Shanghai"));
@@ -95,15 +96,25 @@ public record ZfsoftAcademicProvider(String schoolId, ZfsoftAuthProvider auth, C
             grade.setGradeCredit(Objects.toString(row.credit(), null));
             grade.setGradeGpa(Objects.toString(row.gradePoint(), null));
             grades.add(grade);
-            if (row.credit() != null && Double.isFinite(row.credit())
-                    && row.gradePoint() != null && Double.isFinite(row.gradePoint())) {
-                credits += row.credit();
-                points += row.credit() * row.gradePoint();
+            if (row.credit() == null || row.gradePoint() == null) continue;
+            double nextCredits = credits + row.credit();
+            double nextPoints = points + row.credit() * row.gradePoint();
+            if (Double.isFinite(nextCredits) && Double.isFinite(nextPoints)) {
+                credits = nextCredits;
+                points = nextPoints;
             }
         }
         DecimalFormat format = new DecimalFormat("#.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
-        return new Metrics(credits == 0 ? 0 : Double.parseDouble(format.format(points / credits)),
-                Double.parseDouble(format.format(points)));
+        return new Metrics(credits == 0 ? 0 : rounded(format, points / credits), rounded(format, points));
+    }
+
+    private static double rounded(DecimalFormat format, double value) {
+        if (!Double.isFinite(value)) return 0;
+        try {
+            return Double.parseDouble(format.format(value));
+        } catch (NumberFormatException invalid) {
+            return 0;
+        }
     }
 
     @Override

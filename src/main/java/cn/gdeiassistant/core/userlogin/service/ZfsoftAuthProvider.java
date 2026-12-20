@@ -94,7 +94,8 @@ public class ZfsoftAuthProvider implements AuthProvider {
 
     private School school(String id) {
         var config = properties.schools().get(id).zfsoft();
-        return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(), config.loginUrlPath());
+        return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(),
+                config.loginUrlPath(), config.pathPrefix());
     }
 
     private Session login(School school, String raw, String password)

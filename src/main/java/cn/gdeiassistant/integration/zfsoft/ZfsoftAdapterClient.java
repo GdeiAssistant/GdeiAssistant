@@ -14,7 +14,8 @@ public interface ZfsoftAdapterClient {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record School(@JsonIgnore String id, String host, int port, boolean ssl,
                   @JsonProperty("captcha_type") String captchaType,
-                  @JsonProperty("login_url_path") String loginUrlPath) { }
+                  @JsonProperty("login_url_path") String loginUrlPath,
+                  @JsonProperty("path_prefix") String pathPrefix) { }
 
     record Session(String canonicalUsername, String cookies, Integer cohortYear) {
         @Override public String toString() { return "Session[redacted]"; }

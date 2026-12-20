@@ -56,7 +56,7 @@ import static org.mockito.Mockito.*;
 
 class ZfsoftSessionCacheTest {
     private static final String OWNER = "west:Student01";
-    private static final ZfsoftSchool WEST = new ZfsoftSchool("west.invalid", 443, true, null, null);
+    private static final ZfsoftSchool WEST = new ZfsoftSchool("west.invalid", 443, true, null, null, null);
     private static final CampusProperties CAMPUS = campus(WEST);
     private static final String BINDING = CAMPUS.bindingFor("west");
     private static final List<String> KEYS = List.of(loginKey("s"), userIndexKey(OWNER), key("s"));
@@ -157,12 +157,19 @@ class ZfsoftSessionCacheTest {
         return auth;
     }
 
+    @Test
+    void absentPrefixKeepsExistingLoginBinding() {
+        String original = """
+                {"host":"west.invalid","port":443,"ssl":true,"captchaType":null,"loginUrlPath":null}""";
+        assertEquals("zfsoft:" + StringEncryptUtils.sha256HexString(original), BINDING);
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void changedOriginExpiresApplicationSessionBeforeAnyAdapterCall(boolean cookiePresent) throws Exception {
         login(certificates(CAMPUS));
         if (!cookiePresent) state.remove(key("s"));
-        var changed = campus(new ZfsoftSchool("other.invalid", 443, true, null, null));
+        var changed = campus(new ZfsoftSchool("other.invalid", 443, true, null, null, null));
         var sessions = spy(certificates(changed));
         doReturn(true).when(sessions).isAccountActive(OWNER);
         var auth = new ZfsoftAuthProvider(changed, client, mock(UserDataService.class), sessions, cache, encryption);
@@ -189,7 +196,7 @@ class ZfsoftSessionCacheTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"missing", "auth", "scheme", "port", "path", "captcha"})
+    @ValueSource(strings = {"missing", "auth", "scheme", "port", "path", "prefix", "captcha"})
     void allConnectionFieldsAreRequiredEvenAfterCookieExpiry(String change) throws Exception {
         login(certificates(CAMPUS));
         state.remove(key("s"));
@@ -201,7 +208,8 @@ class ZfsoftSessionCacheTest {
             state.put(loginKey("s"), payload.toString());
         }
         var current = campus(new ZfsoftSchool(WEST.host(), change.equals("port") ? 8443 : 443,
-                !change.equals("scheme"), change.equals("captcha") ? "captcha" : null, change.equals("path") ? "/login" : null));
+                !change.equals("scheme"), change.equals("captcha") ? "captcha" : null, change.equals("path") ? "/login" : null,
+                change.equals("prefix") ? "/jwglxt" : null));
         assertNull(certificates(current).getUserLoginCertificate("s"));
         assertThat(state).isEmpty();
         verifyNoInteractions(client);

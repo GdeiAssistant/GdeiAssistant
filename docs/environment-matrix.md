@@ -68,6 +68,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 | `campus.schools.<id>.zfsoft.host` | 无 | `auth: zfsoft` 时必填；即使 `enabled: false` 也要求配置有效 |
 | `campus.schools.<id>.zfsoft.port` | `ssl` 为 true 时 443，否则 80 | 范围 1–65535 |
 | `campus.schools.<id>.zfsoft.ssl` | `true` | 是否使用 TLS |
+| `campus.schools.<id>.zfsoft.path-prefix` | 无 | 所有 SDK 端点的绝对路径前缀，如 `/jwglxt`。限 1–4 个非空路径段，仅允许 ASCII 字母、数字和 `._~-`，禁止 `.`、`..` 段及末尾斜杠。显式设置的 `login-url-path` 单独覆盖登录页，不再拼接前缀 |
 | `campus.schools.<id>.zfsoft.captcha-type` / `login-url-path` | 无 | 原样转给适配器 |
 | `campus.adapters.zfsoft.base-url` | 无 | 设置后才注册正方认证与教务提供者；不含 `/v1/session` |
 | `campus.adapters.zfsoft.token` | 无 | 至少 32 个字符，须与适配器的 `ZFSOFT_ADAPTER_TOKEN` 一致 |
@@ -76,7 +77,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 任何 `auth: zfsoft` 的学校都要求配置适配器地址和令牌，否则启动失败；地址为空、令牌不足 32 个字符或超时非正数同样失败。
 - 正方学校只有显式声明 `academic` 能力才开放成绩和学生课表；其他能力被忽略。没有 `academic` 时学生只能登录。
 - 只要有启用的正方学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。正方会话 cookie 以加密形式缓存在 Redis，最长十分钟。
-- 修改认证类型、协议、主机、端口、登录路径或验证码类型后，学生需要重新登录。
+- 修改认证类型、协议、主机、端口、路径前缀、登录路径或验证码类型后，学生需要重新登录。
 - 适配器进程自己的变量（`ZFSOFT_ADAPTER_TOKEN`、`ZFSOFT_ALLOWED_HOSTS`、`ZFSOFT_TIMEOUT_SECONDS`）见适配器文档。
 
 ### 登录失败节流

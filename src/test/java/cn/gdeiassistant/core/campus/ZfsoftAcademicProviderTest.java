@@ -50,7 +50,7 @@ import static org.mockito.Mockito.*;
 
 class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
     private static final String OWNER = "west:Student01";
-    private static final School WEST = new School("west", "west.invalid", 443, true, null, null);
+    private static final School WEST = new School("west", "west.invalid", 443, true, null, null, null);
     private final UserCertificateService certificates = mock(UserCertificateService.class);
     private final UserDataService data = mock(UserDataService.class);
     private final ZfsoftAdapterClient client = mock(ZfsoftAdapterClient.class);
@@ -73,7 +73,7 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
 
     private CampusProperties.School school(String host, boolean enabled, List<String> capabilities) {
         return new CampusProperties.School(host, "zfsoft", enabled, capabilities,
-                new CampusProperties.ZfsoftSchool(host, 443, true, null, null));
+                new CampusProperties.ZfsoftSchool(host, 443, true, null, null, null));
     }
 
     private Entry entry(String cookie, Integer year) {

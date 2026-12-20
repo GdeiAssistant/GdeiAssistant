@@ -32,9 +32,20 @@ transport and restrict outbound access to the intended school systems.
 The school object requires `host`, `port` and `ssl`. Omit `captcha_type` for
 ordinary login. Use `captcha` for the SDK's slider mode. Image captcha
 (`kap` or `kaptcha`) returns `CAPTCHA_UNSUPPORTED` on login. No PyTorch
-extra is installed. Optional `login_url_path` overrides the SDK login page
-only. Use an absolute path with plain ASCII segments and no dot segments,
-escapes, query or fragment.
+extra is installed.
+
+Omit `path_prefix` for a root installation. For a system mounted at
+`/jwglxt`, set `path_prefix` to `/jwglxt` on every request. This prefixes
+all SDK endpoints, including login, public key, captcha, profile, grades
+and timetable. Use an absolute path of one to four nonempty segments with
+ASCII letters, digits or `._~-`. Dot segments (`.` or `..`), trailing slashes,
+escapes, queries and fragments return `INVALID_REQUEST`.
+
+An explicit `login_url_path` takes precedence for the login page only.
+Supply the entire absolute path, including the prefix if needed. For example,
+`/custom/login` stays `/custom/login` even with `path_prefix: /jwglxt`.
+Use plain ASCII segments without dot segments, escapes, query or fragment.
+Same-origin redirects may leave the prefix.
 
 ### Java gateway
 
@@ -65,8 +76,8 @@ campus:
 
 Use the adapter base URL without `/v1/session`. The call deadline
 (`timeout-ms`) defaults to 20000 milliseconds. School connections default to TLS and port 443, or port 80 when
-`ssl` is false. Optional `captcha-type` and `login-url-path` map to the SDK
-options above. Even disabled ZFSoft entries require valid configuration.
+`ssl` is false. Optional `path-prefix`, `captcha-type` and `login-url-path` map to
+the adapter options above. Even disabled ZFSoft entries require valid configuration.
 
 The property reference and startup checks are also in
 [`docs/environment-matrix.md`](../../docs/environment-matrix.md#多学校与正方适配器).
@@ -77,8 +88,8 @@ Only an explicit `academic` capability enables grades and timetables.
 Other capabilities are ignored and omitted from the catalogue. Without
 `academic`, students can only sign in.
 
-Changing the authentication type, scheme, host, port, login path or captcha
-type requires students to sign in again. A failed session refresh is shared
+Changing the authentication type, scheme, host, port, path prefix, login path
+or captcha type requires students to sign in again. A failed session refresh is shared
 for up to three times the configured call timeout plus ten seconds.
 
 ## Run

@@ -23,6 +23,7 @@ campus:
       zfsoft:
         host: west.example.invalid
         ssl: true
+        path-prefix: /jwglxt
     east:
       name: 东校示例
       auth: zfsoft

@@ -13,6 +13,7 @@ class School(RequestBody):
     ssl: bool
     captcha_type: Literal["captcha", "kap", "kaptcha"] | None = None
     login_url_path: str | None = None
+    path_prefix: str | None = None
 
 
 NonBlank = Annotated[str, Field(pattern=r"\S", repr=False)]

@@ -34,7 +34,7 @@ class OkHttpZfsoftAdapterClientTest {
     private static final String PRIVATE = "private-password";
     private final Call call = mock(Call.class);
     private final ZfsoftAdapterClient.School school =
-            new ZfsoftAdapterClient.School("west", "school.invalid", 8443, true, "captcha", "/login");
+            new ZfsoftAdapterClient.School("west", "school.invalid", 8443, true, "captcha", "/login", "/jwglxt");
     private Request sent;
     private final ZfsoftAdapterClient client = new OkHttpZfsoftAdapterClient(BASE, TOKEN, request -> {
         sent = request;
@@ -61,6 +61,12 @@ class OkHttpZfsoftAdapterClientTest {
     }
 
     @Test
+    void omitsUnsetPathPrefix() throws Exception {
+        var original = new ZfsoftAdapterClient.School("west", "school.invalid", 443, true, null, null, null);
+        assertEquals("{\"host\":\"school.invalid\",\"port\":443,\"ssl\":true}", new ObjectMapper().writeValueAsString(original));
+    }
+
+    @Test
     void postsSessionContractAndRedactsSecrets() throws Exception {
         reply(200, "{\"cookies\":\"private-cookie\",\"canonical_username\":\"Student01\"}");
         var session = client.login(school, "Student01", PRIVATE);
@@ -76,7 +82,8 @@ class OkHttpZfsoftAdapterClientTest {
         var json = new ObjectMapper();
         assertEquals(json.readTree("""
                 {"username":"Student01","password":"private-password","school":{
-                 "host":"school.invalid","port":8443,"ssl":true,"captcha_type":"captcha","login_url_path":"/login"}}
+                 "host":"school.invalid","port":8443,"ssl":true,"captcha_type":"captcha","login_url_path":"/login",
+                 "path_prefix":"/jwglxt"}}
                 """), json.readTree(buffer.readUtf8()));
         assertThat(sent.body().toString()).doesNotContain(PRIVATE);
         assertThat(new OkHttpZfsoftAdapterClient.Login(school, "Student01", PRIVATE).toString())
@@ -199,7 +206,8 @@ class OkHttpZfsoftAdapterClientTest {
         var json = new ObjectMapper();
         assertEquals(json.readTree("""
                 {"year":2025,"term":2,"cookies":"private-cookie","school":{
-                 "host":"school.invalid","port":8443,"ssl":true,"captcha_type":"captcha","login_url_path":"/login"}}
+                 "host":"school.invalid","port":8443,"ssl":true,"captcha_type":"captcha","login_url_path":"/login",
+                 "path_prefix":"/jwglxt"}}
                 """), json.readTree(buffer.readUtf8()));
         assertThat(new OkHttpZfsoftAdapterClient.Query(school, "private-cookie", 2025, 2).toString())
                 .doesNotContain("private-cookie");

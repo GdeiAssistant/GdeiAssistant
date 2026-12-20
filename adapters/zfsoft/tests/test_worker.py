@@ -1,9 +1,11 @@
 import asyncio
 import json
 import sys
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
+from urllib.parse import urlsplit
 
 import pytest
 from school_sdk.client.exceptions import LoginException
@@ -31,6 +33,33 @@ def users(monkeypatch, request):
     issued = []
     monkeypatch.setattr(worker, "UserClient", Mock(side_effect=new_user))
     return issued
+
+
+@pytest.mark.parametrize("options", [
+    {}, {"path_prefix": "/jwglxt"}, {"path_prefix": "/A-1/b.c/~d_/jwglxt", "login_url_path": "/custom/login"},
+])
+def test_all_sdk_endpoints(users, monkeypatch, options):
+    original = deepcopy(worker.URL_ENDPOINT)
+    school = Mock(wraps=worker.SchoolClient)
+    monkeypatch.setattr(worker, "SchoolClient", school)
+    worker.invoke("session", LOGIN | {"school": SCHOOL | options}, 3)
+    assert "path_prefix" not in school.call_args.kwargs
+
+    def check(defaults, actual, keys=()):
+        assert actual.keys() == defaults.keys()
+        for key, value in defaults.items():
+            path = keys + (key,)
+            if isinstance(value, dict):
+                check(value, actual[key], path)
+            elif path == ("LOGIN", "INDEX") and "login_url_path" in options:
+                assert actual[key] == options["login_url_path"]
+            elif not value:
+                assert actual[key] == ""
+            else:
+                assert actual[key] == options.get("path_prefix", "") + value
+
+    check(original, school.call_args.kwargs["url_endpoints"])
+    assert worker.URL_ENDPOINT == original
 
 
 def test_login_config_and_cookies(users, monkeypatch):
@@ -139,6 +168,16 @@ def test_redirect_must_keep_origin(target):
     send.assert_not_called()
 
 
+def test_same_origin_redirect_can_leave_prefix():
+    session = Mock()
+    send = session.send
+    send.return_value.status_code = 200
+    worker.guard_transport(session, SCHOOL | {"path_prefix": "/jwglxt"}, 3, False)
+    for path in ("/jwglxt/index", "/outside"):
+        session.send(SimpleNamespace(url="https://campus.example.invalid" + path))
+    assert send.call_count == 2
+
+
 @pytest.mark.parametrize("login", [True, False])
 def test_transport_timeout_and_status(login):
     session = Mock()
@@ -223,7 +262,12 @@ def test_sdk_shapes_with_fake_transport(monkeypatch):
         user = original(*args, **kwargs)
         response = Mock(status_code=200, text="{}")
         response.json.return_value = payload
-        user._http.send = Mock(return_value=response)
+
+        def send(request, **kwargs):
+            assert urlsplit(request.url).path.startswith("/jwglxt/")
+            return response
+
+        user._http.send = send
         return user
 
     monkeypatch.setattr(worker, "UserClient", client)
@@ -231,12 +275,13 @@ def test_sdk_shapes_with_fake_transport(monkeypatch):
         "kcmc": "Sample", "kch": "001", "cj": "优秀", "xf": "1.5", "jd": "4",
     }]}
     payload["items"].append({"kcmc": "Sample", "kch": "002"})
-    grade, repeat = worker.invoke("grades", QUERY, 3)
+    query = QUERY | {"school": SCHOOL | {"path_prefix": "/jwglxt"}}
+    grade, repeat = worker.invoke("grades", query, 3)
     assert repeat["course_code"] == "002"
     assert (grade["course_code"], grade["exam_result"], grade["credit"]) == ("001", "优秀", "1.5")
     payload = {"xsxx": {}, "kbList": [{
         "kcmc": "Sample", "zcd": "1-7(单)", "xqj": "2", "jcs": "3-4",
     }]}
-    course = worker.invoke("schedule", QUERY, 3)["course_list"][0]
+    course = worker.invoke("schedule", query, 3)["course_list"][0]
     assert course["place"] == "找不到上课地点"
     assert (course["section"], course["week_day"], course["weeks_arr"]) == ("3-4", "2", [1, 3, 5, 7])

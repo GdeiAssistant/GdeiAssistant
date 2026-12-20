@@ -166,6 +166,17 @@ def test_school_validation(app, sdk, change):
     sdk.assert_not_called()
 
 
+@pytest.mark.parametrize("prefix", [
+    "", "/", "relative", "//host", "/a/", "/a//b", "/./a", "/a/..", "/a/../b",
+    "/a%2fb", "/a?x", "/a#x", "/a b", "/中文", "/a/b/c/d/e", "/a\\b", "/a\n", 1,
+])
+def test_invalid_path_prefix(app, sdk, prefix):
+    body = example("session-request")
+    body["school"]["path_prefix"] = prefix
+    assert_error(request(app, "/v1/session", json=body), 422, "INVALID_REQUEST")
+    sdk.assert_not_called()
+
+
 @pytest.mark.parametrize("path", [
     "", "relative", "//other.invalid", "https://other.invalid/", "/a//b", "/a/../b",
     "/./a", "/%2fother", "/a?x", "/a#x", "/a\\b", "/a\n", "/a b",

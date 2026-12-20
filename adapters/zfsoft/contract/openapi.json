@@ -673,6 +673,17 @@
               }
             ],
             "title": "Login Url Path"
+          },
+          "path_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Prefix"
           }
         },
         "additionalProperties": false,

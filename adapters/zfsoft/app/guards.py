@@ -5,6 +5,7 @@ from .models import School
 
 
 LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+PREFIX = re.compile(r"(?:/[A-Za-z0-9._~-]+){1,4}")
 PATH = re.compile(r"/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]*")
 
 
@@ -20,6 +21,9 @@ def check_school(school: School, allowed: set[str]):
         host in allowed and school.port in (80, 443)
     ):
         raise AdapterError(Code.SCHOOL_NOT_ALLOWED)
+    prefix = school.path_prefix
+    if prefix is not None and (not PREFIX.fullmatch(prefix) or {".", ".."}.intersection(prefix.split("/"))):
+        raise AdapterError(Code.INVALID_REQUEST)
     path = school.login_url_path
     if path is not None and (not PATH.fullmatch(path) or {".", ".."}.intersection(path.split("/"))):
         raise AdapterError(Code.SCHOOL_NOT_ALLOWED)

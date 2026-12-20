@@ -18,30 +18,60 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: gdeiassistant-pages-production
-  cancel-in-progress: false
-
 jobs:
   deploy:
     if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'master' && github.event.workflow_run.head_repository.full_name == github.repository) }}
     environment: web-production
-    name: Build and Deploy to Cloudflare Pages
+    name: Build and Deploy to Cloudflare Pages (${{ matrix.site }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Public demo site: local mock data only.
+          - site: demo
+            demo_mock: 'true'
+            project_var: CLOUDFLARE_PAGES_PROJECT
+            url_var: CLOUDFLARE_PAGES_URL
+          # Real sign-in site with the school picker; skipped until its variables exist.
+          - site: live
+            demo_mock: 'false'
+            project_var: CLOUDFLARE_PAGES_LIVE_PROJECT
+            url_var: CLOUDFLARE_PAGES_LIVE_URL
+    concurrency:
+      group: gdeiassistant-pages-${{ matrix.site }}
+      cancel-in-progress: false
     env:
       VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API }}
-      VITE_ENABLE_DEMO_MOCK: 'true'
+      VITE_ENABLE_DEMO_MOCK: ${{ matrix.demo_mock }}
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars[matrix.project_var] }}
+      CLOUDFLARE_PAGES_URL: ${{ vars[matrix.url_var] }}
     steps:
+      - name: Decide whether this site is configured
+        id: site
+        env:
+          SITE: ${{ matrix.site }}
+        run: |
+          # The demo site must stay configured; the live site is optional until its project exists.
+          if [[ "$SITE" == demo || -n "${CLOUDFLARE_PAGES_PROJECT:-}" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Live site is not configured; skipping."
+          fi
+
       - name: Checkout repository
+        if: ${{ steps.site.outputs.enabled == 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
 
       - name: Set up Node.js
+        if: ${{ steps.site.outputs.enabled == 'true' }}
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: frontend/.nvmrc
@@ -49,21 +79,24 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
+        if: ${{ steps.site.outputs.enabled == 'true' }}
         run: npm ci --prefix frontend
 
       - name: Build frontend
+        if: ${{ steps.site.outputs.enabled == 'true' }}
         env:
           GITHUB_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         run: npm run build --prefix frontend
 
       - name: Install pinned publishing tool without deployment credentials
+        if: ${{ steps.site.outputs.enabled == 'true' }}
         run: npm install --prefix "$RUNNER_TEMP/cloudflare-tools" --no-audit --no-fund wrangler@4.152.0
 
       - name: Verify protected Cloudflare Pages configuration
+        if: ${{ steps.site.outputs.enabled == 'true' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           WRANGLER_SEND_METRICS: 'false'
         run: |
           set -euo pipefail
@@ -88,11 +121,10 @@ jobs:
           JS
 
       - name: Deploy to Cloudflare Pages
-        if: ${{ github.event_name == 'workflow_run' || !inputs.dry_run }}
+        if: ${{ steps.site.outputs.enabled == 'true' && (github.event_name == 'workflow_run' || !inputs.dry_run) }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           WRANGLER_SEND_METRICS: 'false'
         run: |
           set -euo pipefail
@@ -104,12 +136,10 @@ jobs:
           echo "Cloudflare Pages deployment completed."
 
       - name: Verify production deployment and HTTP response
-        if: ${{ github.event_name == 'workflow_run' || !inputs.dry_run }}
+        if: ${{ steps.site.outputs.enabled == 'true' && (github.event_name == 'workflow_run' || !inputs.dry_run) }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-          CLOUDFLARE_PAGES_URL: ${{ vars.CLOUDFLARE_PAGES_URL }}
           DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           WRANGLER_SEND_METRICS: 'false'
         run: |

@@ -112,6 +112,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 ## Deployment notes
 
 - Azure App Service 适合作为演示环境后端入口，保留 `*.azurewebsites.net` 域名；前端可部署在 Cloudflare Pages 或其他静态托管平台；数据库建议改为外部实例。
+- 网页端由 `cloudflare-pages.yml` 构建两个站点：演示站（`CLOUDFLARE_PAGES_PROJECT` / `CLOUDFLARE_PAGES_URL`，只用本地演示数据）和真实登录站（`CLOUDFLARE_PAGES_LIVE_PROJECT` / `CLOUDFLARE_PAGES_LIVE_URL`，带学校选择）。真实登录站的变量未设置时跳过；启用后需把它的地址加入后端 `CORS_ALLOWED_ORIGIN_PATTERNS`。
 - 本地根目录 `.env` 继续服务 `development`，建议保持 `SPRING_PROFILES_ACTIVE=development` 且默认指向 `localhost`。
 - 演示 / 生产建议改用各自独立的环境变量配置，不要和本地开发共用同一份真实凭据，也不要直接把本地 `.env` 上传到部署平台。
 - 当前 MySQL 仍按三套 schema（`DB_NAME` / `DB_NAME_LOG` / `DB_NAME_DATA`）组织；外部数据库也需要准备对应 schema，或者自行调整初始化策略。

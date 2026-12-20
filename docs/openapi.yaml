@@ -4534,6 +4534,9 @@
             },
             "type": "array"
           },
+          "experimental": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },

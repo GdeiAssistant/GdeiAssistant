@@ -3,6 +3,7 @@ package cn.gdeiassistant.integration.zfsoft;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -11,7 +12,8 @@ import java.util.List;
 public interface ZfsoftAdapterClient {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record School(String host, int port, boolean ssl, @JsonProperty("captcha_type") String captchaType,
+    record School(@JsonIgnore String id, String host, int port, boolean ssl,
+                  @JsonProperty("captcha_type") String captchaType,
                   @JsonProperty("login_url_path") String loginUrlPath) { }
 
     record Session(String canonicalUsername, String cookies, Integer cohortYear) {

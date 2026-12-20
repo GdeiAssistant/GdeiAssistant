@@ -1,0 +1,34 @@
+campus:
+  adapters:
+    zfsoft:
+      base-url: http://zfsoft-adapter:8000
+      token: ${ZFSOFT_ADAPTER_TOKEN}
+  schools:
+    gdei:
+      name: 广东第二师范学院
+      auth: gdei-cas
+      enabled: true
+      capabilities: [academic, card]
+    demo:
+      name: Demo
+      auth: demo
+      enabled: true
+      capabilities: [academic, card]
+    west:
+      name: 西校示例
+      auth: zfsoft
+      enabled: true
+      experimental: true
+      capabilities: [academic]
+      zfsoft:
+        host: west.example.invalid
+        ssl: true
+    east:
+      name: 东校示例
+      auth: zfsoft
+      enabled: true
+      experimental: true
+      capabilities: [academic]
+      zfsoft:
+        host: east.example.invalid
+        ssl: false

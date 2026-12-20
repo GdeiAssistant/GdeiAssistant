@@ -1,5 +1,8 @@
 package cn.gdeiassistant.integration.zfsoft;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
@@ -31,7 +34,7 @@ class OkHttpZfsoftAdapterClientTest {
     private static final String PRIVATE = "private-password";
     private final Call call = mock(Call.class);
     private final ZfsoftAdapterClient.School school =
-            new ZfsoftAdapterClient.School("school.invalid", 8443, true, "captcha", "/login");
+            new ZfsoftAdapterClient.School("west", "school.invalid", 8443, true, "captcha", "/login");
     private Request sent;
     private final ZfsoftAdapterClient client = new OkHttpZfsoftAdapterClient(BASE, TOKEN, request -> {
         sent = request;
@@ -96,6 +99,34 @@ class OkHttpZfsoftAdapterClientTest {
                     assertInstanceOf(ServerErrorException.class, failure).messageKey());
         }
         redacted(failure);
+    }
+
+    @Test
+    void logsOneSafeDiagnosticPerFailedCall() throws Exception {
+        var logger = (Logger) org.slf4j.LoggerFactory.getLogger(OkHttpZfsoftAdapterClient.class);
+        var logs = new ListAppender<ILoggingEvent>();
+        logs.start();
+        logger.addAppender(logs);
+        try {
+            reply(501, "{\"error_code\":\"CAPTCHA_UNSUPPORTED\",\"message\":\"" + PRIVATE + TOKEN + "\"}");
+            assertThrows(ServerErrorException.class, () -> client.login(school, "Student01", PRIVATE));
+            reply(500, "{\"error_code\":\"private-cookie\"}");
+            assertThrows(ServerErrorException.class, () -> client.grades(school, "private-cookie", 2025, 2));
+            doThrow(new SocketTimeoutException(PRIVATE)).when(call).execute();
+            assertThrows(NetWorkTimeoutException.class, () -> client.schedule(school, "private-cookie", 2025, 2));
+
+            assertThat(logs.list).extracting(ILoggingEvent::getFormattedMessage).containsExactly(
+                    "正方适配器调用失败 schoolId=west operation=session error=CAPTCHA_UNSUPPORTED",
+                    "正方适配器调用失败 schoolId=west operation=grades error=ServerErrorException",
+                    "正方适配器调用失败 schoolId=west operation=schedule error=SocketTimeoutException");
+            assertThat(logs.list).allSatisfy(event -> {
+                assertNull(event.getThrowableProxy());
+                assertThat(event.getFormattedMessage()).doesNotContain("Student01", PRIVATE, TOKEN, "private-cookie");
+            });
+        } finally {
+            logger.detachAppender(logs);
+            logs.stop();
+        }
     }
 
     @Test

@@ -1,7 +1,8 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { login } from '@/api/user.js'
+import { isLoginServiceFailure } from '@/utils/loadError.js'
 import { useToast } from '@/composables/useToast'
 import { resetSocialRealtimeOnAuthChange } from '@/composables/useSocialRealtime.js'
 import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD } from '@/constants/mock.js'
@@ -24,6 +25,8 @@ export function useLoginFlow({ school, focusSchoolPicker }) {
   const { t } = useI18n()
   const { error: showError, loading: showLoading, hideLoading } = useToast()
   const submitting = ref(false)
+  const showImportHint = ref(false)
+  watch(school.selectedSchool, () => { showImportHint.value = false })
 
   function resolveRedirectTarget() {
     const target = typeof route.query?.redirect === 'string' ? route.query.redirect : ''
@@ -45,6 +48,13 @@ export function useLoginFlow({ school, focusSchoolPicker }) {
   async function performLogin(account, secret, consentMetadata = {}, { trackSchool = false } = {}) {
     if (submitting.value) return
     submitting.value = true
+    showImportHint.value = false
+    const selected = trackSchool ? school.selectedSchool.value : null
+    function offerTimetableImport(error) {
+      if (selected?.experimental && selected === school.selectedSchool.value && isLoginServiceFailure(error)) {
+        showImportHint.value = true
+      }
+    }
     showLoading(t('loginPage.loading'))
     const schoolId = consentMetadata.schoolId
     try {
@@ -57,12 +67,14 @@ export function useLoginFlow({ school, focusSchoolPicker }) {
         resetSocialRealtimeOnAuthChange()
         router.push(resolveRedirectTarget())
       } else {
+        offerTimetableImport(res)
         showError(res?.message || t('loginPage.failed'))
       }
     } catch (err) {
       hideLoading()
-      // 错误提示由 request.js 全局拦截器统一展示（如账号或密码错误、网络连接失败等），此处仅关闭加载态
+      // 通用错误提示由 request.js 展示，登录页只补充与学校有关的提示。
       if (school.isSchoolUnavailableError(err)) await onSchoolUnavailable(schoolId)
+      else offerTimetableImport(err)
     } finally {
       submitting.value = false
     }
@@ -91,5 +103,5 @@ export function useLoginFlow({ school, focusSchoolPicker }) {
     await performLogin(MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD)
   }
 
-  return { submitting, submitCredentials, enterDemo }
+  return { submitting, showImportHint, submitCredentials, enterDemo }
 }

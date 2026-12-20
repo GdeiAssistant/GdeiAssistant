@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openTimetable(page, school) {
   await page.goto('/login')
-  await page.getByRole('combobox', { name: '学校', exact: true }).selectOption({ label: school })
+  await page.getByRole('combobox', { name: '学校', exact: true }).selectOption({ value: school })
   await page.locator('input[type="checkbox"]').first().check()
   await page.getByRole('button', { name: '登录' }).click()
   await expect(page).toHaveURL(/\/home$/)
@@ -48,7 +48,7 @@ test.describe('timetable for a school without a term calendar', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
   test('shows every course with week ranges and overlapping courses side by side', async ({ page }) => {
-    await openTimetable(page, 'Example University')
+    await openTimetable(page, 'example')
     const title = page.locator('.schedule-title__button')
     await expect(title).toHaveText('课表 · 全部周次')
     const courses = page.locator('.schedule-grid .schedule-course')
@@ -66,7 +66,7 @@ test.describe('timetable for a school without a term calendar', () => {
   })
 
   test('picking a week filters it and All weeks returns to the full list', async ({ page }) => {
-    await openTimetable(page, 'Example University')
+    await openTimetable(page, 'example')
     const title = page.locator('.schedule-title__button')
     await expect(title).toHaveText('课表 · 全部周次')
     await title.click()
@@ -87,7 +87,7 @@ test.describe('timetable for a school without a term calendar', () => {
   })
 
   test('a new custom course defaults to week 1 in the all-weeks view', async ({ page }) => {
-    await openTimetable(page, 'Example University')
+    await openTimetable(page, 'example')
     await expect(page.locator('.schedule-grid .schedule-course')).toHaveCount(5)
     await page.getByRole('button', { name: '更多' }).click()
     await page.getByRole('button', { name: '添加自定义课程' }).click()
@@ -96,7 +96,7 @@ test.describe('timetable for a school without a term calendar', () => {
   })
 
   test('the default school keeps its current week, dates and no All weeks option', async ({ page }) => {
-    await openTimetable(page, '广东第二师范学院')
+    await openTimetable(page, 'gdei')
     const title = page.locator('.schedule-title__button')
     await expect(title).toHaveText('课表 · 第 5 周')
     await expect(page.locator('.schedule-dayhead--today')).toHaveCount(1)
@@ -133,7 +133,7 @@ test.describe('timetable day list on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test('lists both overlapping Monday courses with their week ranges', async ({ page }) => {
-    await openTimetable(page, 'Example University')
+    await openTimetable(page, 'example')
     await expect(page.locator('.schedule-title__button')).toHaveText('课表 · 全部周次')
     await expect(page.locator('.schedule-strip__date')).toHaveText(Array(7).fill(''))
     await page.locator('.schedule-strip__day').first().click()

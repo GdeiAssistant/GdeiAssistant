@@ -27,11 +27,9 @@ const campusCredentialConsent = ref(false)
 const school = useSchoolPicker()
 const showSchoolPicker = school.showPicker
 const schoolPickerRef = ref(null)
-onMounted(() => {
-  if (!isDemoSite) school.loadSchools()
-})
+onMounted(() => { if (!isDemoSite) school.loadSchools() })
 
-const { submitting, submitCredentials, enterDemo } = useLoginFlow({
+const { submitting, showImportHint, submitCredentials, enterDemo } = useLoginFlow({
   school,
   focusSchoolPicker: () => schoolPickerRef.value?.focus()
 })
@@ -206,6 +204,7 @@ function handleLogin() {
           <button type="submit" class="login-submit" :disabled="submitting">
             {{ submitting ? t('loginPage.loading') : t('loginPage.submit') }}
           </button>
+          <div v-if="showImportHint" class="login-panel__notice" role="status">{{ t('loginPage.school.importHint') }}</div>
         </form>
 
         <div class="login-panel__notice">

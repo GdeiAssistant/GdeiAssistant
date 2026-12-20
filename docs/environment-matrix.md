@@ -47,7 +47,15 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 ## 多学校与正方适配器
 
-默认只有 GDEI（和启用演示账号时的演示学校）。接入其他学校是可选附加能力，默认关闭。**这些功能没有在任何真实校园系统上验证过**，只有离线测试覆盖，配套 Android、iOS 客户端的相关导入界面也没有在真机上运行验证；启用前必须自行验证，并读 [`../adapters/zfsoft/README.md`](../adapters/zfsoft/README.md)。
+默认只有 GDEI（和启用演示账号时的演示学校）。接入其他学校是可选附加能力，默认关闭。**这些功能没有在任何真实校园系统上验证过**，只有离线测试覆盖，配套 Android、iOS 客户端的相关导入界面也没有在真机上运行验证。启用前请阅读[适配器说明](../adapters/zfsoft/README.md)，核对教务系统身份和传输保护。
+
+生产环境按以下步骤启用实验性接入。
+
+1. 在部署目录执行 `cp config/campus.example.yml config/campus.yml`，保留 `gdei`、`demo`，替换示例学校的 ID、名称和主机，保留 `experimental: true`。优先用 HTTPS，`ssl: false` 会使用明文 HTTP。保护该文件并确保后端容器用户（UID 1000）可读。
+2. 在 `.env` 设置 `ZFSOFT_ADAPTER_TOKEN`（至少 32 个字符的随机令牌）、`ZFSOFT_ALLOWED_HOSTS`（与学校配置一致的精确主机名或主机名加端口，用英文逗号分隔），可选 `ZFSOFT_TIMEOUT_SECONDS`（默认 15 秒）。保持字段加密开启。
+3. 执行 `docker compose -f docker-compose-prod.yml --profile zfsoft up -d --build`。后端只读挂载 `./config`，通过 `SPRING_CONFIG_ADDITIONAL_LOCATION=optional:file:/etc/gdei/campus.yml` 加载目录文件；文件缺失时沿用内置学校。修改文件后需重启后端。
+
+托管平台（如 Azure App Service）没有挂载目录时，把同样的 `campus` 配置写成 JSON，放进后端的 `SPRING_APPLICATION_JSON` 应用设置，令牌仍写 `${ZFSOFT_ADAPTER_TOKEN}` 并单独设置该变量。适配器单独部署为 Python 应用（`adapters/zfsoft/`，启动命令与 `Dockerfile` 的 `CMD` 相同），`base-url` 填它的 HTTPS 地址；适配器必须只接受带令牌的请求，`ZFSOFT_ALLOWED_HOSTS` 只写已启用学校的主机。
 
 `application.yml` 没有为下表属性定义环境变量占位符，只能通过 Spring Boot 外部化配置提供（受保护的配置文件、平台 Secret 注入的配置等）。适配器令牌属于凭据，不要写入仓库。
 
@@ -56,6 +64,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 | `campus.default-school` | `gdei` | 必须等于 `gdei`，否则启动失败 |
 | `campus.schools.<id>` | 未设置 | 设置后整体替换内置目录，必须自行保留启用的 `gdei`，需要时保留 `demo`；`<id>` 为小写字母开头、2–8 位小写字母或数字 |
 | `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；正方学校为 `zfsoft`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
+| `campus.schools.<id>.experimental` | `false` | 布尔值，仅控制实验性标记和登录失败提示，不影响认证或权限 |
 | `campus.schools.<id>.zfsoft.host` | 无 | `auth: zfsoft` 时必填；即使 `enabled: false` 也要求配置有效 |
 | `campus.schools.<id>.zfsoft.port` | `ssl` 为 true 时 443，否则 80 | 范围 1–65535 |
 | `campus.schools.<id>.zfsoft.ssl` | `true` | 是否使用 TLS |

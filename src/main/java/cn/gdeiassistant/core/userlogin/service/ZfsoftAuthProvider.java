@@ -16,6 +16,8 @@ import cn.gdeiassistant.integration.zfsoft.OkHttpZfsoftAdapterClient;
 import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient;
 import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.School;
 import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.Session;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
@@ -27,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 @ConditionalOnProperty("campus.adapters.zfsoft.base-url")
 public class ZfsoftAuthProvider implements AuthProvider {
 
+    private static final Logger logger = LoggerFactory.getLogger(ZfsoftAuthProvider.class);
     public static final int GRADE_TERMS_PER_YEAR = 2;
     private static final long MARGIN_MS = 5_000L;
 
@@ -91,7 +94,7 @@ public class ZfsoftAuthProvider implements AuthProvider {
 
     private School school(String id) {
         var config = properties.schools().get(id).zfsoft();
-        return new School(config.host(), config.port(), config.ssl(), config.captchaType(), config.loginUrlPath());
+        return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(), config.loginUrlPath());
     }
 
     private Session login(School school, String raw, String password)
@@ -103,6 +106,8 @@ public class ZfsoftAuthProvider implements AuthProvider {
             throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
         }
         if (!raw.equals(session.canonicalUsername()) || session.cookies() == null || session.cookies().isBlank()) {
+            logger.warn("正方适配器调用失败 schoolId={} operation=session error={}", school.id(),
+                    PasswordIncorrectException.class.getSimpleName());
             throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
         }
         return session;

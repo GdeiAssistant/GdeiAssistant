@@ -5,7 +5,7 @@ vi.mock('@/utils/request', () => ({ default: { get: vi.fn() } }))
 import { normalizeSchools, REMEMBERED_SCHOOL_KEY, useSchoolPicker } from './useSchoolPicker.js'
 
 const gdei = { id: 'gdei', name: 'Default School', capabilities: ['academic'], isDefault: true }
-const example = { id: 'example', name: 'Example University', capabilities: [], isDefault: false }
+const example = { id: 'example', name: 'Example University', capabilities: [], isDefault: false, experimental: true }
 const other = { id: 'other', name: 'Other Example College', capabilities: ['academic'], isDefault: false }
 
 function memoryStorage(initial = {}) {
@@ -26,10 +26,10 @@ function picker(response, storage = memoryStorage()) {
 describe('normalizeSchools', () => {
   it('drops malformed and duplicate entries and fills missing names', () => {
     expect(normalizeSchools(null)).toEqual([])
-    expect(normalizeSchools([null, { id: '' }, { id: 'a', name: ' ', capabilities: 'x' }, { id: 'a', name: 'dup' }, { id: 'b', name: 'B', capabilities: ['x', 1], isDefault: 'yes' }]))
+    expect(normalizeSchools([null, { id: '' }, { id: 'a', name: ' ', capabilities: 'x' }, { id: 'a', name: 'dup' }, { id: 'b', name: 'B', capabilities: ['x', 1], isDefault: 'yes', experimental: 'true' }]))
       .toEqual([
-        { id: 'a', name: 'a', capabilities: [], isDefault: false },
-        { id: 'b', name: 'B', capabilities: ['x'], isDefault: false }
+        { id: 'a', name: 'a', capabilities: [], isDefault: false, experimental: false },
+        { id: 'b', name: 'B', capabilities: ['x'], isDefault: false, experimental: false }
       ])
   })
 })
@@ -115,6 +115,8 @@ describe('useSchoolPicker selection', () => {
     expect(p.isExperimental.value).toBe(true)
     expect(p.signInOnly.value).toBe(true)
     p.selectSchool('other')
+    expect(p.isExperimental.value).toBe(false)
+    expect(p.loginSchoolId()).toBe('other')
     expect(p.signInOnly.value).toBe(false)
     p.selectSchool('gdei')
     expect(p.loginSchoolId()).toBeUndefined()

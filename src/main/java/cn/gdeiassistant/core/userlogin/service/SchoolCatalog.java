@@ -53,7 +53,8 @@ public class SchoolCatalog {
             }
             if (SchoolId.DEMO.equals(id) && !demo.isEnabled()) continue;
             providers.put(id, matches.get(0));
-            enabled.add(new SchoolDTO(id, school.name(), school.capabilities(), SchoolId.GDEI.equals(id)));
+            enabled.add(new SchoolDTO(id, school.name(), school.capabilities(), SchoolId.GDEI.equals(id),
+                    school.experimental()));
         }
         if (!providers.containsKey(SchoolId.GDEI)) throw new IllegalStateException("Missing enabled default school");
         schools = List.copyOf(enabled);

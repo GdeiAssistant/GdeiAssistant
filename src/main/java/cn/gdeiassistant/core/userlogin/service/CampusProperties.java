@@ -71,7 +71,12 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
         }
     }
 
-    public record School(String name, String auth, boolean enabled, List<String> capabilities, ZfsoftSchool zfsoft) {
+    public record School(String name, String auth, boolean enabled, List<String> capabilities, ZfsoftSchool zfsoft,
+                         @DefaultValue("false") boolean experimental) {
+        public School(String name, String auth, boolean enabled, List<String> capabilities, ZfsoftSchool zfsoft) {
+            this(name, auth, enabled, capabilities, zfsoft, false);
+        }
+
         public School(String name, String auth, boolean enabled, List<String> capabilities) {
             this(name, auth, enabled, capabilities, null);
         }

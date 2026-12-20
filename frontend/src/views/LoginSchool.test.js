@@ -39,7 +39,7 @@ import LoginView from './Login.vue'
 import { REMEMBERED_SCHOOL_KEY } from '@/composables/useSchoolPicker.js'
 
 const gdei = { id: 'gdei', name: 'Default School', capabilities: ['academic'], isDefault: true }
-const example = { id: 'example', name: 'Example University', capabilities: [], isDefault: false }
+const example = { id: 'example', name: 'Example University', capabilities: [], isDefault: false, experimental: true }
 
 async function mountLogin() {
   const wrapper = mount(LoginView, {
@@ -104,7 +104,10 @@ describe('Login school picker', () => {
     expect(select.element.labels[0].textContent).toBe('loginPage.school.label')
     const fields = [...wrapper.element.querySelectorAll('select, input')].map((el) => el.id || el.getAttribute('autocomplete'))
     expect(fields.indexOf('login-school')).toBeLessThan(fields.indexOf('username'))
-    expect(wrapper.text()).not.toContain('loginPage.school.experimental')
+    expect(select.findAll('option').map((option) => option.text())).toEqual([
+      'Default School', 'Example University · loginPage.school.experimentalTag'
+    ])
+    expect(wrapper.find('#login-school-message').exists()).toBe(false)
   })
 
   it('omits schoolId for the default school and clears any remembered school', async () => {
@@ -135,6 +138,59 @@ describe('Login school picker', () => {
     await wrapper.find('#login-school').setValue('example')
     await submit(wrapper)
     expect(localStorage.getItem(REMEMBERED_SCHOOL_KEY)).toBeNull()
+    expect(wrapper.text()).not.toContain('loginPage.school.importHint')
+  })
+
+  it.each([
+    { status: 500, businessCode: 50001 }, // Adapter, unsupported captcha and upstream errors share this response.
+    { status: 502 },
+    { status: 503 },
+    { status: 504 },
+    { status: 200, businessCode: 50301 },
+    { code: 'ECONNABORTED' },
+    { code: 'ETIMEDOUT' }
+  ])('offers offline timetable import for an experimental school on %j', async (failure) => {
+    mocks.getSchools.mockResolvedValue({ data: [gdei, { ...example, capabilities: ['academic'] }] })
+    mocks.login.mockRejectedValue(failure)
+    const wrapper = await mountLogin()
+    const select = wrapper.find('#login-school')
+    await select.setValue('example')
+    expect(wrapper.find('#login-school-message').text()).toBe('loginPage.school.experimental')
+    expect(wrapper.text()).not.toContain('loginPage.school.importHint')
+    await submit(wrapper)
+    expect(wrapper.find('[role="status"]').text()).toBe('loginPage.school.importHint')
+    await select.setValue('gdei')
+    await select.setValue('example')
+    expect(wrapper.text()).not.toContain('loginPage.school.importHint')
+  })
+
+  it.each([
+    { status: 401, businessCode: 40017 },
+    { status: 429 },
+    { errorCode: 'LOGIN_THROTTLED' },
+    { status: 409, businessCode: 40901 },
+    { status: 400, errorCode: 'SCHOOL_NOT_AVAILABLE' },
+    { cancelled: true }
+  ])('clears an earlier import hint on retry with %j', async (failure) => {
+    mocks.getSchools.mockResolvedValue({ data: [gdei, example] })
+    mocks.login.mockResolvedValueOnce({ code: 50001 }).mockRejectedValueOnce(failure)
+    const wrapper = await mountLogin()
+    await wrapper.find('#login-school').setValue('example')
+    await submit(wrapper)
+    expect(wrapper.text()).toContain('loginPage.school.importHint')
+    await submit(wrapper)
+    expect(wrapper.text()).not.toContain('loginPage.school.importHint')
+  })
+
+  it('keeps an unflagged non-default school selectable without a tag or import hint', async () => {
+    mocks.getSchools.mockResolvedValue({ data: [gdei, { ...example, experimental: false }] })
+    mocks.login.mockRejectedValue({ status: 500, businessCode: 50001 })
+    const wrapper = await mountLogin()
+    await wrapper.find('#login-school').setValue('example')
+    expect(wrapper.find('option[value="example"]').text()).toBe('Example University')
+    await submit(wrapper)
+    expect(sentMetadata().schoolId).toBe('example')
+    expect(wrapper.text()).not.toContain('loginPage.school.importHint')
   })
 
   it('handles SCHOOL_NOT_AVAILABLE inline and refreshes the list once', async () => {

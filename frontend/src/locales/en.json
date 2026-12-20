@@ -328,8 +328,10 @@
     "hidePassword": "Hide password",
     "school": {
       "label": "School",
-      "experimental": "This school is an experimental integration. Only some features are available.",
-      "signInOnly": "This school is an experimental integration. Only sign-in is available for now.",
+      "experimentalTag": "Experimental",
+      "experimental": "Only some features are available for this school.",
+      "signInOnly": "Only sign-in is available for this school.",
+      "importHint": "Support for this school is experimental, and you can import your timetable in the GdeiAssistant mobile app without signing in.",
       "unavailable": "The selected school is not available for sign-in right now. Please choose another school or try again later.",
       "unavailableNamed": "\"{school}\" is not available for sign-in right now. Please choose another school."
     }

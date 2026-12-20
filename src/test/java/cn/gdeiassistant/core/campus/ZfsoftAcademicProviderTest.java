@@ -50,7 +50,7 @@ import static org.mockito.Mockito.*;
 
 class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
     private static final String OWNER = "west:Student01";
-    private static final School WEST = new School("west.invalid", 443, true, null, null);
+    private static final School WEST = new School("west", "west.invalid", 443, true, null, null);
     private final UserCertificateService certificates = mock(UserCertificateService.class);
     private final UserDataService data = mock(UserDataService.class);
     private final ZfsoftAdapterClient client = mock(ZfsoftAdapterClient.class);

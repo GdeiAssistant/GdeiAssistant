@@ -74,6 +74,17 @@ class SchoolCatalogTest {
         });
     }
 
+    @Test
+    void experimentalDefaultsToFalseAndBindsOnlyBooleanValues() {
+        school("gdei", "gdei-cas", true);
+        assertThat(start(cas).enabledSchools()).extracting(SchoolDTO::experimental).containsExactly(false);
+        environment.setProperty("campus.schools.gdei.experimental", "true");
+        assertThat(start(cas).enabledSchools()).extracting(SchoolDTO::experimental).containsExactly(true);
+        environment.setProperty("campus.schools.gdei.experimental", "unknown");
+        assertThatThrownBy(() -> start(cas)).isInstanceOf(BeansException.class)
+                .hasStackTraceContaining("campus.schools.gdei.experimental");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"x", "2west", "West", "west-2", "abcdefghi", "[bad_id]"})
     void rejectsInvalidIdEvenIfDisabled(String id) {

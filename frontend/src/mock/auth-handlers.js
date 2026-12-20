@@ -3,8 +3,8 @@ import { applyLoginCampusCredentialState } from './campus-credential-handlers.js
 
 // Default school plus one clearly synthetic school, so the login school picker can be exercised.
 export const MOCK_SCHOOLS = [
-  { id: 'gdei', name: '广东第二师范学院', capabilities: ['academic', 'card'], isDefault: true },
-  { id: 'example', name: 'Example University', capabilities: [], isDefault: false }
+  { id: 'gdei', name: '广东第二师范学院', capabilities: ['academic', 'card'], isDefault: true, experimental: false },
+  { id: 'example', name: 'Example University', capabilities: [], isDefault: false, experimental: true }
 ]
 
 export function handleSchools(utils) {

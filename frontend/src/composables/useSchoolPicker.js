@@ -27,7 +27,7 @@ const HIDDEN_SCHOOL_IDS = new Set(['demo'])
 /**
  * Keep only well-formed, unique, pickable entries from GET /api/schools.
  * @param {unknown} raw
- * @returns {Array<{ id: string, name: string, capabilities: string[], isDefault: boolean }>}
+ * @returns {Array<{ id: string, name: string, capabilities: string[], isDefault: boolean, experimental: boolean }>}
  */
 export function normalizeSchools(raw) {
   if (!Array.isArray(raw)) return []
@@ -41,7 +41,7 @@ export function normalizeSchools(raw) {
     const capabilities = Array.isArray(item.capabilities)
       ? item.capabilities.filter((value) => typeof value === 'string')
       : []
-    schools.push({ id, name, capabilities, isDefault: item.isDefault === true })
+    schools.push({ id, name, capabilities, isDefault: item.isDefault === true, experimental: item.experimental === true })
   }
   return schools
 }
@@ -58,8 +58,8 @@ export function useSchoolPicker({ fetchSchools = getSchools, storage = globalThi
 
   const showPicker = computed(() => schools.value.length > 1)
   const selectedSchool = computed(() => schools.value.find((school) => school.id === selectedId.value) || null)
-  const isExperimental = computed(() => showPicker.value && Boolean(selectedSchool.value) && !selectedSchool.value.isDefault)
-  const signInOnly = computed(() => isExperimental.value && selectedSchool.value.capabilities.length === 0)
+  const isExperimental = computed(() => selectedSchool.value?.experimental === true)
+  const signInOnly = computed(() => selectedSchool.value?.capabilities.length === 0)
   const unavailable = computed(() => Boolean(unavailableSchool.value))
   /** True while the rejected school is still the selected one. */
   const selectionInvalid = computed(() => unavailable.value && unavailableSchool.value.id === selectedId.value)
@@ -107,7 +107,7 @@ export function useSchoolPicker({ fetchSchools = getSchools, storage = globalThi
 
   /** `schoolId` for the login body, or undefined for the default school. */
   function loginSchoolId() {
-    return isExperimental.value ? selectedSchool.value.id : undefined
+    return showPicker.value && !selectedSchool.value?.isDefault ? selectedSchool.value?.id : undefined
   }
 
   /** Call after a successful login with the id that was sent (or undefined). */

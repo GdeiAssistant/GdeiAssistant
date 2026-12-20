@@ -1,6 +1,6 @@
 # =============================================================================
 # GdeiAssistant 生产环境全栈
-# 单一配置入口：项目根目录 .env
+# 配置入口：项目根目录 .env，可选学校目录 config/campus.yml
 # 使用：docker compose -f docker-compose-prod.yml up -d
 # =============================================================================
 
@@ -81,6 +81,22 @@ services:
       start_period: 15s
     restart: unless-stopped
 
+  zfsoft-adapter:
+    profiles: [zfsoft]
+    build: ./adapters/zfsoft
+    networks:
+      - gdei-network
+    environment:
+      ZFSOFT_ADAPTER_TOKEN: "${ZFSOFT_ADAPTER_TOKEN}"
+      ZFSOFT_ALLOWED_HOSTS: "${ZFSOFT_ALLOWED_HOSTS:-}"
+      ZFSOFT_TIMEOUT_SECONDS: "${ZFSOFT_TIMEOUT_SECONDS:-15}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
   gdeiassistant-backend:
     build:
       context: .
@@ -95,8 +111,12 @@ services:
       mongodb: { condition: service_healthy }
     env_file:
       - .env
+    volumes:
+      # 挂载目录，避免文件缺失时 Docker 创建同名目录。
+      - ./config:/etc/gdei:ro
     environment:
       SPRING_PROFILES_ACTIVE: production
+      SPRING_CONFIG_ADDITIONAL_LOCATION: optional:file:/etc/gdei/campus.yml
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: "${DB_NAME:-gdeiassistant}"

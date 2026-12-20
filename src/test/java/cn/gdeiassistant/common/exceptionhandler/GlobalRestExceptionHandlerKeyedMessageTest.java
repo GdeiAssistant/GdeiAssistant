@@ -10,6 +10,7 @@ import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException
 import cn.gdeiassistant.common.exception.databaseexception.NoAccessException;
 import cn.gdeiassistant.common.exception.deliveryexception.DeliveryOrderTakenException;
 import cn.gdeiassistant.common.exception.expressexception.CorrectRecordException;
+import cn.gdeiassistant.common.exception.queryexception.NotAvailableConditionException;
 import cn.gdeiassistant.common.exception.recognitionexception.RecognitionException;
 import cn.gdeiassistant.common.exception.verificationexception.SendEmailException;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
@@ -54,6 +55,7 @@ class GlobalRestExceptionHandlerKeyedMessageTest {
         ResponseEntity<JsonResult> featureError = handler.handleFeatureNotEnabledException(
                 FeatureNotEnabledException.ofKey("auth.userMissing"), requestWithLanguage("ja"));
         assertEquals(200, featureError.getStatusCode().value());
+        assertEquals("FEATURE_NOT_ENABLED", featureError.getBody().getErrorCode());
         assertEquals(MessageCatalog.get("auth.userMissing", "ja"), featureError.getBody().getMessage());
 
         ResponseEntity<JsonResult> chargeError = handler.handleChargeIdempotencyException(
@@ -61,6 +63,41 @@ class GlobalRestExceptionHandlerKeyedMessageTest {
         assertEquals(200, chargeError.getStatusCode().value());
         assertEquals(40901, chargeError.getBody().getCode());
         assertEquals(MessageCatalog.get("request.invalid", "en"), chargeError.getBody().getMessage());
+    }
+
+    @Test
+    void disabledCampusFeatureKeepsLocalizedMessage() {
+        ResponseEntity<JsonResult> response = handler.handleFeatureNotEnabledException(
+                new FeatureNotEnabledException(), requestWithLanguage("en"));
+        assertEquals(200, response.getStatusCode().value());
+        assertFalse(response.getBody().isSuccess());
+        assertNull(response.getBody().getCode());
+        assertEquals(MessageCatalog.get("feature.disabled", "en"), response.getBody().getMessage());
+        assertEquals("FEATURE_NOT_ENABLED", response.getBody().getErrorCode());
+    }
+
+    @Test
+    void onlyKeyedAcademicYearFailureGetsErrorCode() {
+        String key = "grade.currentYearUnavailable";
+        MockHttpServletRequest request = requestWithLanguage("en");
+        ResponseEntity<JsonResult> zfsoft = handler.handleBusinessMessageException(
+                NotAvailableConditionException.ofKey(key), request);
+        assertEquals(200, zfsoft.getStatusCode().value());
+        assertFalse(zfsoft.getBody().isSuccess());
+        assertNull(zfsoft.getBody().getCode());
+        assertEquals(MessageCatalog.get(key, "en"), zfsoft.getBody().getMessage());
+        assertEquals("ACADEMIC_YEAR_UNAVAILABLE", zfsoft.getBody().getErrorCode());
+
+        ResponseEntity<JsonResult> gdei = handler.handleBusinessMessageException(
+                new NotAvailableConditionException(Messages.get(key)), request);
+        assertEquals(200, gdei.getStatusCode().value());
+        assertFalse(gdei.getBody().isSuccess());
+        assertNull(gdei.getBody().getCode());
+        assertEquals(MessageCatalog.get(key, "en"), gdei.getBody().getMessage());
+        assertNull(gdei.getBody().getErrorCode());
+
+        assertNull(handler.handleBusinessMessageException(
+                NotAvailableConditionException.ofKey("query.conditionUnavailable"), request).getBody().getErrorCode());
     }
 
     @Test

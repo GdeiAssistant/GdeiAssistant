@@ -1,6 +1,9 @@
 package cn.gdeiassistant.common.interceptor;
 
+import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -13,6 +16,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ApiAuthInterceptorTest {
 
     private final ApiAuthInterceptor interceptor = new ApiAuthInterceptor(List.of("/api/auth", "/about"));
+
+    @ParameterizedTest
+    @CsvSource({
+            "/api/module, true",
+            "/api/module/, true",
+            "/api/module/state/detail, true",
+            "/api/modulex, false",
+            "/api/module-other/state, false",
+            "/api/Module, false",
+            "/api/%6Dodule/state, true",
+            "/api/module%78/state, false",
+            "/api//module//state, true",
+            "/api//modulex/state, false",
+            "/api/auth/loginX, false",
+            "/api/schools, true",
+            "/api/schools/, false",
+            "/api//schools, false",
+            "/api/%73chools, false"
+    })
+    void matchesOnlyWholeSegmentsAfterSpringLookup(String uri, boolean allowed) throws Exception {
+        var auth = new ApiAuthInterceptor(List.of(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST));
+        var request = new MockHttpServletRequest("GET", uri);
+        var response = new MockHttpServletResponse();
+        assertEquals(allowed, auth.preHandle(request, response, this));
+        assertEquals(allowed ? 200 : 401, response.getStatus());
+    }
 
     @Test
     void shouldAllowOptionsRequestsWithoutAuthentication() throws Exception {

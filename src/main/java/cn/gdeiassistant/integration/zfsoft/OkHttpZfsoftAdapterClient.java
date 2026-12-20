@@ -20,17 +20,24 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import okio.BufferedSink;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
 
+    private static final Logger logger = LoggerFactory.getLogger(OkHttpZfsoftAdapterClient.class);
+    // Only contract codes may enter logs, even if an upstream echoes credentials in error_code.
+    private static final Set<String> ERROR_CODES = Set.of("UNAUTHORIZED", "INVALID_REQUEST", "SCHOOL_NOT_ALLOWED",
+            "INVALID_CREDENTIALS", "SESSION_EXPIRED", "CAPTCHA_UNSUPPORTED", "UPSTREAM_UNAVAILABLE", "UPSTREAM_CHANGED");
     private static final ObjectMapper JSON = new ObjectMapper()
             .registerModule(new SimpleModule()
                     .addDeserializer(Double.class, optionalNumber(Double::valueOf))
@@ -75,11 +82,15 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
         this.calls = calls;
     }
 
-    record Login(School school, String username, String password) {
+    private interface Payload {
+        School school();
+    }
+
+    record Login(School school, String username, String password) implements Payload {
         @Override public String toString() { return "Login[redacted]"; }
     }
 
-    record Query(School school, String cookies, int year, int term) {
+    record Query(School school, String cookies, int year, int term) implements Payload {
         @Override public String toString() { return "Query[redacted]"; }
     }
 
@@ -108,15 +119,23 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
             throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException {
         JsonNode result = post(path, query);
         if (result.path("year").asInt() != query.year() || result.path("term").asInt() != query.term()
-                || !result.path(field).isArray()) throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
+                || !result.path(field).isArray()) {
+            logFailure(query, path, ServerErrorException.class.getSimpleName());
+            throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
+        }
         try {
             return JSON.convertValue(result.get(field), JSON.getTypeFactory().constructCollectionType(List.class, type));
         } catch (RuntimeException invalid) {
+            logFailure(query, path, invalid.getClass().getSimpleName());
             throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
         }
     }
 
-    private JsonNode post(String path, Object input)
+    private static void logFailure(Payload input, String path, String error) {
+        logger.warn("正方适配器调用失败 schoolId={} operation={} error={}", input.school().id(), path, error);
+    }
+
+    private JsonNode post(String path, Payload input)
             throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException {
         try {
             byte[] payload = JSON.writeValueAsBytes(input);
@@ -132,7 +151,9 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
             try (Response response = calls.newCall(request).execute()) {
                 JsonNode result = JSON.readTree(response.body().bytes());
                 if (!result.isObject() || result.has("error_code") || response.code() != 200) {
-                    switch (result.path("error_code").asText()) {
+                    String code = result.path("error_code").asText();
+                    logFailure(input, path, ERROR_CODES.contains(code) ? code : ServerErrorException.class.getSimpleName());
+                    switch (code) {
                         case "SESSION_EXPIRED" -> throw new SessionExpired();
                         case "INVALID_CREDENTIALS" -> throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
                         case "UPSTREAM_UNAVAILABLE" -> throw NetWorkTimeoutException.ofKey("userlogin.campusAuthTimeout");
@@ -142,8 +163,10 @@ public final class OkHttpZfsoftAdapterClient implements ZfsoftAdapterClient {
                 return result;
             }
         } catch (InterruptedIOException | SocketException | UnknownHostException unavailable) {
+            logFailure(input, path, unavailable.getClass().getSimpleName());
             throw NetWorkTimeoutException.ofKey("userlogin.campusAuthTimeout");
         } catch (IOException | RuntimeException invalid) {
+            logFailure(input, path, invalid.getClass().getSimpleName());
             throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
         }
     }

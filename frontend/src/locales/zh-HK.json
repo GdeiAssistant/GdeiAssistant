@@ -1437,8 +1437,10 @@
     "hidePassword": "隱藏密碼",
     "school": {
       "label": "學校",
-      "experimental": "此學校屬試行接入，暫時只提供部分功能。",
-      "signInOnly": "此學校屬試行接入，暫時只支援登入。",
+      "experimentalTag": "實驗性",
+      "experimental": "此學校暫時只提供部分功能。",
+      "signInOnly": "此學校暫時只支援登入。",
+      "importHint": "此學校的支援仍在試行階段，你可以在 GdeiAssistant 手機應用程式中免登入匯入課表。",
       "unavailable": "所選學校暫時未能登入，請選擇其他學校或稍後再試。",
       "unavailableNamed": "「{school}」暫時未能登入，請選擇其他學校。"
     }

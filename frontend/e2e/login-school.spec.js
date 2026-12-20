@@ -22,11 +22,11 @@ test('mock 模式可选择示例学校并登录进入首页', async ({ page }) =
   const schoolSelect = page.getByRole('combobox', { name: '学校', exact: true })
   await expect(schoolSelect).toBeVisible()
   await expect(schoolSelect).toHaveValue('gdei')
-  await expect(schoolSelect.locator('option')).toHaveText(['广东第二师范学院', 'Example University'])
-  await expect(page.getByText('该学校为试验性接入，目前仅支持登录。')).toHaveCount(0)
+  await expect(schoolSelect.locator('option')).toHaveText(['广东第二师范学院', 'Example University · 实验性'])
+  await expect(page.getByText('该校目前仅支持登录。')).toHaveCount(0)
 
-  await schoolSelect.selectOption({ label: 'Example University' })
-  await expect(page.getByText('该学校为试验性接入，目前仅支持登录。')).toBeVisible()
+  await schoolSelect.selectOption({ label: 'Example University · 实验性' })
+  await expect(page.getByText('该校目前仅支持登录。')).toBeVisible()
 
   await expect(page.locator('input[type="text"]')).toHaveValue('gdeiassistant')
   await page.locator('input[type="checkbox"]').first().check()

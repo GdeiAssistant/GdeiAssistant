@@ -37,7 +37,7 @@
 
 ## 登录与学校
 
-- `GET /api/schools` 无需登录，返回 `data` 数组，元素为 `id`、`name`、`capabilities`、`isDefault`。客户端只有一所学校时不需要选择。
+- `GET /api/schools` 无需登录，返回 `data` 数组，元素为 `id`、`name`、`capabilities`、`isDefault`、`experimental`。实验性标记仅供展示，缺省为 `false`。客户端只有一所学校时不需要选择。
 - `POST /api/auth/login` 可选带 `schoolId`；省略等同默认学校 `gdei`。演示账号用户名在默认学校下自动走演示登录。
 - 非 GDEI 学校的用户名在服务端内部为 `<schoolId>:<rawUsername>`（GDEI 与演示保持原始用户名）；客户端始终提交原始用户名。
 - 目录中的 `capabilities` 目前取值为 `academic`、`card`；适配器学校只会出现 `academic` 或为空。空数组表示只能登录。

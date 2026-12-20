@@ -85,6 +85,7 @@ class SchoolLoginTest {
         school("gdei", "gdei-cas", true);
         school("demo", "demo", true);
         school("west", "synthetic", true);
+        environment.setProperty("campus.schools.west.experimental", "true");
         school("east", "synthetic", false);
         install();
     }
@@ -145,8 +146,8 @@ class SchoolLoginTest {
             String id = school.get("id").asText();
             assertTrue(expected.remove(id));
             assertEquals(mapper.readTree("""
-                    {"id":"%s","name":"%s","capabilities":[],"isDefault":%s}
-                    """.formatted(id, id, id.equals("gdei"))), school);
+                    {"id":"%s","name":"%s","capabilities":[],"isDefault":%s,"experimental":%s}
+                    """.formatted(id, id, id.equals("gdei"), id.equals("west"))), school);
         }
         assertTrue(expected.isEmpty());
         for (String path : List.of("/api/schools/", "/api/schools/x", "/api/schoolsOther",

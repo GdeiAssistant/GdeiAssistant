@@ -149,8 +149,8 @@ class ZfsoftAuthProviderTest {
             var login = service.resolveClientLogin(id, " Student01 ");
             service.userLogin(session, login, "synthetic", false);
             var school = id.equals("west")
-                    ? new ZfsoftAdapterClient.School("west.invalid", 443, true, "captcha", "/login")
-                    : new ZfsoftAdapterClient.School("east.invalid", 80, false, null, null);
+                    ? new ZfsoftAdapterClient.School("west", "west.invalid", 443, true, "captcha", "/login")
+                    : new ZfsoftAdapterClient.School("east", "east.invalid", 80, false, null, null);
             verify(cache).save(eq(session), eq(id + ":Student01"), matches("zfsoft:[0-9a-f]{64}"), eq("opaque"), eq(2024));
             order.verify(fake).login(school, "Student01", "synthetic");
             order.verify(data).syncUserData(new User(id + ":Student01", "synthetic"), false);

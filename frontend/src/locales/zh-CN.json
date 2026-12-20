@@ -328,8 +328,10 @@
     "hidePassword": "隐藏密码",
     "school": {
       "label": "学校",
-      "experimental": "该学校为试验性接入，目前仅开放部分功能。",
-      "signInOnly": "该学校为试验性接入，目前仅支持登录。",
+      "experimentalTag": "实验性",
+      "experimental": "该校目前仅开放部分功能。",
+      "signInOnly": "该校目前仅支持登录。",
+      "importHint": "对该校的支持仍处于实验阶段，你可以在 GdeiAssistant 手机应用中免登录导入课表。",
       "unavailable": "所选学校暂时无法登录，请选择其他学校或稍后再试。",
       "unavailableNamed": "“{school}”暂时无法登录，请选择其他学校。"
     }

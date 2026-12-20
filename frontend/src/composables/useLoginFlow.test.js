@@ -20,6 +20,7 @@ import { MOCK_ACCOUNT_PASSWORD, MOCK_ACCOUNT_USERNAME } from '@/constants/mock.j
 
 function fakeSchool(schoolId) {
   return {
+    selectedSchool: ref(null),
     loginSchoolId: () => schoolId,
     rememberSchool: vi.fn(),
     isSchoolUnavailableError: () => false,

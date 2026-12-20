@@ -18,8 +18,8 @@ const unavailableName = computed(() => unavailableSchool.value?.name || '')
 
 const message = computed(() => {
   if (unavailableName.value) return t('loginPage.school.unavailableNamed', { school: unavailableName.value })
-  if (!isExperimental.value) return ''
-  return signInOnly.value ? t('loginPage.school.signInOnly') : t('loginPage.school.experimental')
+  if (signInOnly.value) return t('loginPage.school.signInOnly')
+  return isExperimental.value ? t('loginPage.school.experimental') : ''
 })
 
 function onChange(event) {
@@ -42,7 +42,9 @@ defineExpose({ focus: () => selectRef.value?.focus() })
         :aria-describedby="message ? messageId : undefined"
         @change="onChange"
       >
-        <option v-for="school in schools" :key="school.id" :value="school.id">{{ school.name }}</option>
+        <option v-for="school in schools" :key="school.id" :value="school.id">
+          {{ school.experimental ? `${school.name} · ${t('loginPage.school.experimentalTag')}` : school.name }}
+        </option>
       </select>
       <ChevronDown class="login-school__chevron" :size="18" aria-hidden="true" />
     </div>

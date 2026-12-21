@@ -3,7 +3,7 @@
 **EXPERIMENTAL — not verified against any live system.** This applies to
 both login variants, all page formats and the deployment instructions.
 This internal Python service targets student accounts on QiangZhi (强智)
-`jsxsd` installations. Java integration is pending.
+`jsxsd` installations. The backend routes `auth: qiangzhi` schools to it.
 
 ## Run
 
@@ -15,24 +15,46 @@ python -m pip install -r adapters/qiangzhi/requirements.txt
 python -m uvicorn adapters.qiangzhi.app.main:create_app --factory --no-access-log
 ```
 
-The [Dockerfile](Dockerfile) uses `adapters/qiangzhi/` as the build context
-and serves port 8000 as an unprivileged user.
+From `adapters/qiangzhi/`, run `docker build -f Dockerfile -t qiangzhi-adapter ..`.
+The parent context supplies `common/`. The image includes only the shared
+package and this service, using the same import paths as the tests.
+It serves port 8000 as an unprivileged user.
 
 | Variable | Meaning |
 | --- | --- |
 | `QIANGZHI_ADAPTER_TOKEN` | Secret, 32+ characters |
+| `QIANGZHI_HOST_POLICY` | `exact` (default) or `edu-cn`. |
+| `QIANGZHI_EXTRA_PORTS` | `edu-cn` only, comma-separated `host:port` pairs. |
 | `QIANGZHI_ALLOWED_HOSTS` | Comma-separated DNS allowlist |
 | `QIANGZHI_TIMEOUT_SECONDS` | 15 seconds including queueing by default |
 
+Invalid policy names prevent startup. In `edu-cn` mode, only ASCII DNS names
+below `.edu.cn` qualify. Ports 80 and 443 are allowed. For example,
+`QIANGZHI_EXTRA_PORTS=jw.example.edu.cn:8443`
+adds one port for that host alone. The exact allowlist is ignored in this mode.
+IP literals, userinfo, wildcards and trailing dots are rejected.
+
+Every new connection resolves the absolute name and rejects empty answers
+or any non-public address. The adapter connects to one checked address,
+verifies its peer and retains the DNS name for HTTP and TLS. It disables
+proxies and connection retries.
+
+Run one server process. All four operations share a rolling limit of 12 starts
+per minute and two concurrent operations per hostname, across ports and
+schemes. The global limit remains four workers. HTTP 429 `RATE_LIMITED`
+includes `Retry-After` in seconds. Exclude it from school health decisions.
+
 Keep the service private. Use protected transport on both hops. Enroll only
-trusted school origins and limit outbound access to those schools. An empty allowlist denies all.
+trusted school origins and limit outbound access to those schools.
+In `exact` mode, an empty allowlist denies all.
 
 Each exact `host` allows ports 80 and 443. Use `host:port` for one port.
 A sample allowlist is `campus.example.invalid,campus.example.invalid:8443`. IP literals
 and wildcards are rejected.
 
-Each redirect must preserve scheme, DNS name
-and effective port. Up to five redirects may leave the path prefix.
+Each redirect must preserve scheme, DNS name and effective port.
+For login and academic requests, up to five redirects per fetch may leave
+the path prefix. Login uses at most three fetches.
 
 Each request gets a fresh worker and HTTP client. Four workers can run per
 server process. The parent terminates overdue workers. Credentials and results
@@ -54,7 +76,8 @@ POST requests require `Content-Type: application/json` and one
 | Endpoint | Request | Success |
 | --- | --- | --- |
 | `GET /healthz` | None | `status`, `sdk` |
-| `POST /v1/session` | `school`, `username`, `password` | Session fields below |
+| `POST /v1/probe` | `school` only | `result.passed`, `result.reason` |
+| `POST /v1/session` | `school`, `username`, `password` | Session |
 | `POST /v1/schedule` | `school`, `cookies`, `year`, `term` | `year`, `term`, `courses` |
 | `POST /v1/grades` | Same as schedule | `year`, `term`, `grades` |
 
@@ -81,10 +104,28 @@ Errors use fixed `error_code` and `message` values. Invalid tokens, explicit
 credential rejection and expired sessions have distinct codes under HTTP 401.
 
 School policy failures return 403, invalid inputs including oversized requests
-return 422, and captchas return 501. Timeouts and transport failures return
+return 422, and captchas during login return 501. Timeouts and transport failures return
 `UPSTREAM_UNAVAILABLE` (502).
 
 Unknown, inconsistent or oversized pages return `UPSTREAM_CHANGED` (502).
+
+## Anonymous probe
+
+The token-protected probe accepts only the school descriptor. It sends an
+anonymous GET without cookies, follows at most two same-origin redirects
+and requires a final HTTP 200. The page limit is 256 KiB. DNS and connection
+timeouts are two seconds each, read inactivity is three seconds and the
+total deadline is the smaller of eight seconds and the configured timeout.
+
+The probe loads the same initial page as login. It checks for a password
+input, an input with ID `userPassword` or a form with ID `loginForm`.
+A recognized image challenge fails the probe. It never fetches a login key
+or submits the form.
+
+A successful check returns `{"result":{"passed":true,"reason":"OK"}}`.
+Negative results use `false` and one of `NO_FORM`, `CAPTCHA`, `HTTP_STATUS`,
+`REDIRECT_LIMIT` or `INVALID_PAGE`. Guard and transport errors retain the
+usual HTTP error responses. No page content is returned.
 
 ## Login assumptions
 
@@ -132,6 +173,7 @@ The parser reads Chinese weekday headers and expands merged cells.
 
 - Supported layouts include `#kbtable`, `#timetable` detail blocks and `.qz-weeklyTable` lists and tooltips.
 - Week formats include `1-8,10(周)[01-02节]`, `1-15周(单)` and `2-16(双)`.
+
 - A contiguous row range supplies missing sections. Explicit course sections must fit within it.
 - Each course has `name`, nullable `teacher` and `location`, `weekday` (Monday 1) and sorted positive `weeks`.
 - `start_section` and `section_count` describe one continuous interval including both endpoints.

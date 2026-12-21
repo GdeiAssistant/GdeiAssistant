@@ -285,3 +285,107 @@ def test_sdk_shapes_with_fake_transport(monkeypatch):
     course = worker.invoke("schedule", query, 3)["course_list"][0]
     assert course["place"] == "找不到上课地点"
     assert (course["section"], course["week_day"], course["weeks_arr"]) == ("3-4", "2", [1, 3, 5, 7])
+
+
+@pytest.mark.parametrize(("html", "reason"), [
+    ('<input id="yhm">', "OK"),
+    ("<input ID='yhm'><input hidden id=yzm>", "CAPTCHA"),
+    ('<div id=yhm></div><!-- zfdun_captcha -->', "CAPTCHA"),
+    ('<script>var x = \'<input id="yhm">\';</script>', "NO_FORM"),
+    ('<input name="yhm"><div id="YHM"></div>', "NO_FORM"),
+    ('<input id="yhm">' + ' ' * (256 * 1024), "INVALID_PAGE"),
+])
+def test_anonymous_probe(monkeypatch, html, reason):
+    import httpx
+
+    upstream = Mock(side_effect=[
+        httpx.Response(302, headers={"location": "/login", "set-cookie": "sid=sample; Path=/"}),
+        httpx.Response(200, text=html),
+    ])
+    monkeypatch.setattr("adapters.common.probe.GuardedTransport", lambda: httpx.MockTransport(upstream))
+    body = {"school": SCHOOL | {"path_prefix": "/portal"}}
+    assert worker.execute("probe", body, 8) == {"result": {"passed": reason == "OK", "reason": reason}}
+    first, second = [call.args[0] for call in upstream.call_args_list]
+    assert first.url.path == "/portal/xtgl/login_slogin.html"
+    assert second.url.path == "/login"
+    for request in (first, second):
+        assert request.method == "GET" and not request.content
+        assert "cookie" not in request.headers and "authorization" not in request.headers
+
+
+def test_probe_explicit_path_and_origin(monkeypatch):
+    import httpx
+
+    upstream = Mock(return_value=httpx.Response(302, headers={"location": "//other.example.invalid/"}))
+    monkeypatch.setattr("adapters.common.probe.GuardedTransport", lambda: httpx.MockTransport(upstream))
+    body = {"school": SCHOOL | {"path_prefix": "/portal", "login_url_path": "/start"}}
+    assert worker.execute("probe", body, 8) == {"error": "SCHOOL_NOT_ALLOWED"}
+    upstream.assert_called_once()
+    assert upstream.call_args.args[0].url.path == "/start"
+
+
+@pytest.mark.parametrize("scheme", ["http", "https"])
+def test_sdk_session_rechecks_dns_on_redirect(monkeypatch, scheme):
+    import socket
+    import ssl
+    from io import BytesIO
+
+    import requests
+
+    public = "93.184.216.34"
+    port = 8443
+    lookup = Mock(side_effect=[[(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port))]
+                               for ip in (public, "127.0.0.1")])
+    sock = Mock()
+    sock.getpeername.return_value = (public, port)
+    sock.makefile.return_value = BytesIO(
+        b"HTTP/1.1 302 Found\r\nLocation: /next\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+    )
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(socket, "socket", Mock(return_value=sock))
+    names = []
+
+    def wrap(context, connected, server_hostname):
+        assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+        names.append(server_hostname)
+        return connected
+
+    monkeypatch.setattr(ssl.SSLContext, "wrap_socket", wrap)
+    with requests.Session() as session:
+        worker.guard_transport(session, SCHOOL | {"ssl": scheme == "https", "port": port}, 3, False)
+        with pytest.raises(AdapterError) as exc:
+            session.get(scheme + "://campus.example.invalid:8443/", verify=False)
+    assert exc.value.code == Code.SCHOOL_NOT_ALLOWED
+    assert names == ([SCHOOL["host"]] if scheme == "https" else [])
+    assert lookup.call_count == 2
+    sock.connect.assert_called_once_with((public, port))
+    assert b"Host: campus.example.invalid:8443" in sock.sendall.call_args.args[0]
+
+
+def test_sdk_response_bound(monkeypatch):
+    import requests
+
+    response = Mock(headers={})
+    response.iter_content.return_value = iter([b"x" * (2 * 1024 * 1024), b"x"])
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", Mock(return_value=response))
+    with requests.Session() as session:
+        worker.guard_transport(session, SCHOOL, 3, False)
+        with pytest.raises(AdapterError) as exc:
+            session.get("https://campus.example.invalid/")
+    assert exc.value.code == Code.UPSTREAM_CHANGED
+    response.close.assert_called_once()
+
+
+def test_sdk_request_budget():
+    session = Mock()
+    send = session.send
+    send.return_value.status_code = 200
+    worker.guard_transport(session, SCHOOL, 3, True)
+    request = SimpleNamespace(url="https://campus.example.invalid/index")
+    for _ in range(18):
+        session.send(request)
+    with pytest.raises(AdapterError) as exc:
+        session.send(request)
+    assert exc.value.code == Code.UPSTREAM_UNAVAILABLE
+    assert session.max_redirects == 5
+    assert send.call_count == 18

@@ -18,6 +18,87 @@
     }
    }
   },
+  "/v1/probe": {
+   "post": {
+    "summary": "Probe",
+    "operationId": "probe_v1_probe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": { "$ref": "#/components/schemas/Probe" }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ProbeResponse" }
+       }
+      }
+     },
+     "401": {
+      "description": "UNAUTHORIZED, INVALID_CREDENTIALS, SESSION_EXPIRED",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
+     "403": {
+      "description": "SCHOOL_NOT_ALLOWED",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
+     "422": {
+      "description": "INVALID_REQUEST",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
+     "429": {
+      "description": "RATE_LIMITED",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds until retry",
+        "schema": { "type": "integer" }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
+     "501": {
+      "description": "CAPTCHA_UNSUPPORTED",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
+     "502": {
+      "description": "UPSTREAM_UNAVAILABLE, UPSTREAM_CHANGED",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     }
+    },
+    "security": [
+     { "APIKeyHeader": [] }
+    ]
+   }
+  },
   "/v1/session": {
    "post": {
     "summary": "Session",
@@ -57,6 +138,20 @@
      },
      "422": {
       "description": "INVALID_REQUEST",
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
+     "429": {
+      "description": "RATE_LIMITED",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds until retry",
+        "schema": { "type": "integer" }
+       }
+      },
       "content": {
        "application/json": {
         "schema": { "$ref": "#/components/schemas/ErrorBody" }
@@ -130,6 +225,20 @@
        }
       }
      },
+     "429": {
+      "description": "RATE_LIMITED",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds until retry",
+        "schema": { "type": "integer" }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
      "501": {
       "description": "CAPTCHA_UNSUPPORTED",
       "content": {
@@ -197,6 +306,20 @@
        }
       }
      },
+     "429": {
+      "description": "RATE_LIMITED",
+      "headers": {
+       "Retry-After": {
+        "description": "Seconds until retry",
+        "schema": { "type": "integer" }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": { "$ref": "#/components/schemas/ErrorBody" }
+       }
+      }
+     },
      "501": {
       "description": "CAPTCHA_UNSUPPORTED",
       "content": {
@@ -228,6 +351,7 @@
      "UNAUTHORIZED",
      "INVALID_REQUEST",
      "SCHOOL_NOT_ALLOWED",
+     "RATE_LIMITED",
      "INVALID_CREDENTIALS",
      "SESSION_EXPIRED",
      "CAPTCHA_UNSUPPORTED",
@@ -417,6 +541,40 @@
      "password"
     ],
     "title": "Login"
+   },
+   "Probe": {
+    "properties": {
+     "school": { "$ref": "#/components/schemas/School" }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "school"
+    ],
+    "title": "Probe"
+   },
+   "ProbeResponse": {
+    "properties": {
+     "result": { "$ref": "#/components/schemas/ProbeResult" }
+    },
+    "type": "object",
+    "required": [
+     "result"
+    ],
+    "title": "ProbeResponse"
+   },
+   "ProbeResult": {
+    "properties": {
+     "passed": { "type": "boolean", "title": "Passed" },
+     "reason": { "type": "string", "enum": [ "OK", "CAPTCHA", "NO_FORM", "HTTP_STATUS", "REDIRECT_LIMIT", "INVALID_PAGE" ], "title": "Reason" }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "passed",
+     "reason"
+    ],
+    "title": "ProbeResult"
    },
    "Query": {
     "properties": {

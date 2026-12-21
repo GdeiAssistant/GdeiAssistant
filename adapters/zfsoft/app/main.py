@@ -1,45 +1,34 @@
-import asyncio
-import hashlib
 import hmac
-import logging
 import math
 import os
 from importlib.metadata import version
 
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 
+from adapters.common.errors import AdapterError, Code, error, error_responses
+from adapters.common.guards import HostLimits, HostPolicy
+from adapters.common.probe import ProbeResponse, ProbeResult
+
 from . import mapping
-from .errors import ERRORS, AdapterError, Code, ErrorBody
-from .guards import check_school
-from .models import Grades, Health, Login, Query, Schedule, Session
+from .models import Grades, Health, Login, Probe, Query, Schedule, Session
 from .sdk import SDK, run_sdk
-
-
-def error(code: Code):
-    status, message = ERRORS[code]
-    return JSONResponse({"error_code": code, "message": message}, status_code=status)
 
 
 def create_app(sdk: SDK = run_sdk) -> FastAPI:
     token = os.getenv("ZFSOFT_ADAPTER_TOKEN", "")
     if len(token.strip()) < 32:
         raise RuntimeError("ZFSOFT_ADAPTER_TOKEN must contain at least 32 characters")
-    allowed = {item.strip().lower() for item in os.getenv("ZFSOFT_ALLOWED_HOSTS", "").split(",")}
+    policy = HostPolicy("ZFSOFT")
     timeout = float(os.getenv("ZFSOFT_TIMEOUT_SECONDS", "15"))
     if not math.isfinite(timeout) or timeout <= 0:
         raise RuntimeError("ZFSOFT_TIMEOUT_SECONDS must be positive and finite")
-    slots = asyncio.Semaphore(4)
+    limits = HostLimits()
     app = FastAPI(title="Experimental ZFSoft adapter", version="1.0.0",
                   openapi_url=None, redirect_slashes=False, debug=False)
     key = APIKeyHeader(name="X-Adapter-Token", auto_error=False)
-    router = APIRouter(prefix="/v1", dependencies=[Depends(key)], responses={
-        status: {"model": ErrorBody, "description": ", ".join(
-            code for code, (number, _) in ERRORS.items() if number == status
-        )} for status in (401, 403, 422, 501, 502)
-    })
+    router = APIRouter(prefix="/v1", dependencies=[Depends(key)], responses=error_responses())
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -64,17 +53,16 @@ def create_app(sdk: SDK = run_sdk) -> FastAPI:
 
     @app.exception_handler(AdapterError)
     async def failed(request, exc):
-        return error(exc.code)
+        return error(exc.code, exc.retry_after)
 
     async def call(operation, body):
-        check_school(body.school, allowed)
-        if isinstance(body, Login):
-            digest = hashlib.sha256(body.username.encode()).hexdigest()[:12]
-            logging.getLogger(__name__).info("Login request user_hash=%s", digest)
-        # Include queueing in the deadline so a stalled school cannot build a backlog.
-        async with asyncio.timeout(timeout), slots:
-            raw = await sdk(operation, body, timeout)
+        host = policy.check_school(body.school)
+        deadline = min(timeout, 8) if operation == "probe" else timeout
+        async with limits.operation(host, deadline):
+            raw = await sdk(operation, body, deadline)
         try:
+            if operation == "probe":
+                return ProbeResult.model_validate(raw)
             if operation == "session":
                 return Session.model_validate(raw)
             if operation == "grades":
@@ -86,6 +74,10 @@ def create_app(sdk: SDK = run_sdk) -> FastAPI:
     @app.get("/healthz")
     async def health() -> Health:
         return Health(status="ok", sdk=version("school-sdk"))
+
+    @router.post("/probe")
+    async def probe(body: Probe) -> ProbeResponse:
+        return ProbeResponse(result=await call("probe", body))
 
     @router.post("/session")
     async def session(body: Login) -> Session:

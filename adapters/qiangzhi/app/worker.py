@@ -7,31 +7,18 @@ from contextlib import redirect_stdout
 
 import httpx
 
+from adapters.common.network import GuardedTransport, read_page
+from adapters.common.probe import probe
+
 from .errors import AdapterError, Code
 from .grades import grades
-from .login import check_rejection, login, login_form
-from .models import Grades, Login, Query, Schedule
+from .login import captcha, check_rejection, login, login_form
+from .models import Grades, Login, Probe, Query, Schedule
 from .page import check_term, parse
 from .schedule import schedule
 
 
 MAX_RESPONSE = 2 * 1024 * 1024
-
-
-def read_page(response):
-    if response.headers.get("content-encoding", "identity").lower() != "identity":
-        raise ValueError
-    if int(response.headers.get("content-length", "0")) > MAX_RESPONSE:
-        raise ValueError
-    data = bytearray()
-    for chunk in response.iter_bytes():
-        if len(data) + len(chunk) > MAX_RESPONSE:
-            raise ValueError
-        data.extend(chunk)
-    encoding = response.charset_encoding or "utf-8"
-    if encoding.lower() not in {"utf-8", "utf8", "gb2312", "gbk", "gb18030"}:
-        raise ValueError
-    return data.decode(encoding)
 
 
 def fetch_page(client, origin, path, data, signing_in):
@@ -48,10 +35,10 @@ def fetch_page(client, origin, path, data, signing_in):
             if response.status_code == 401 and not signing_in:
                 raise AdapterError(Code.SESSION_EXPIRED)
             if signing_in and response.status_code in (401, 403):
-                check_rejection(parse(read_page(response)))
+                check_rejection(parse(read_page(response, MAX_RESPONSE)))
                 raise ValueError
             response.raise_for_status()
-            return read_page(response), request.url.path
+            return read_page(response, MAX_RESPONSE), request.url.path
         finally:
             response.close()
     raise AdapterError(Code.UPSTREAM_UNAVAILABLE)
@@ -76,13 +63,24 @@ def query(fetch, body, prefix, operation):
     return Schedule(year=body.year, term=body.term, courses=schedule(page))
 
 
+def inspect_login(html):
+    page = parse(html)
+    captcha(page)
+    return "OK" if login_form(page) else "NO_FORM"
+
+
 def invoke(operation, raw, timeout, transport=None):
+    if operation == "probe":
+        school = Probe.model_validate(raw).school
+        path = "/" if school.login_variant == "sess" else "/jsxsd/"
+        return probe(school, path, inspect_login, transport)
+
     signing_in = operation == "session"
     body = (Login if signing_in else Query).model_validate(raw)
     school = body.school
     prefix = school.path_prefix or ""
     origin = f"{'https' if school.ssl else 'http'}://{school.host}:{school.port}"
-    with httpx.Client(trust_env=False, timeout=timeout, transport=transport,
+    with httpx.Client(trust_env=False, timeout=timeout, transport=transport or GuardedTransport(),
                       headers={"Accept-Encoding": "identity"}) as client:
         def fetch(path, data=None):
             return fetch_page(client, origin, path, data, signing_in)

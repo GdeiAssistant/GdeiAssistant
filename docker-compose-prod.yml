@@ -83,13 +83,17 @@ services:
 
   zfsoft-adapter:
     profiles: [zfsoft]
-    build: ./adapters/zfsoft
+    build:
+      context: ./adapters
+      dockerfile: zfsoft/Dockerfile
     networks:
       - gdei-network
     environment:
       ZFSOFT_ADAPTER_TOKEN: "${ZFSOFT_ADAPTER_TOKEN}"
       ZFSOFT_ALLOWED_HOSTS: "${ZFSOFT_ALLOWED_HOSTS:-}"
       ZFSOFT_TIMEOUT_SECONDS: "${ZFSOFT_TIMEOUT_SECONDS:-15}"
+      ZFSOFT_HOST_POLICY: "${ZFSOFT_HOST_POLICY:-exact}"
+      ZFSOFT_EXTRA_PORTS: "${ZFSOFT_EXTRA_PORTS:-}"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
       interval: 30s

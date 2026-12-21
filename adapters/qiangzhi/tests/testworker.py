@@ -321,3 +321,56 @@ def test_duplicate_and_distinct_details():
     distinct = duplicate.replace("Example seminar", "Other seminar", 1)
     result, _ = run("schedule", QUERY, distinct)
     assert len(result["result"]["courses"]) == 3
+
+
+@pytest.mark.parametrize(("options", "html", "reason", "path"), [
+    ({}, page("login"), "OK", "/portal/jsxsd/"),
+    ({"login_variant": "sess"}, page("session"), "OK", "/portal/"),
+    ({"login_url_path": "/start"}, '<form id="loginForm">', "OK", "/start"),
+    ({}, '<input id="userPassword">', "OK", "/portal/jsxsd/"),
+    ({}, page("captcha"), "CAPTCHA", "/portal/jsxsd/"),
+    ({}, page("student"), "NO_FORM", "/portal/jsxsd/"),
+])
+def test_probe(options, html, reason, path):
+    result, (request,) = run("probe", {"school": SCHOOL | options}, html)
+    assert result == {"result": {"passed": reason == "OK", "reason": reason}}
+    assert request.url.path == path
+    assert request.method == "GET" and not request.content
+    assert request.extensions["timeout"]["read"] == 3
+    assert request.extensions["timeout"]["connect"] == 2
+
+
+@pytest.mark.parametrize("target", [
+    "//other.example.invalid/", "http://campus.example.invalid/", "https://campus.example.invalid:8443/",
+    "https://user@campus.example.invalid/",
+])
+def test_probe_redirect_origin(target):
+    redirect = httpx.Response(302, headers={"location": target})
+    result, _ = run("probe", {"school": SCHOOL}, redirect)
+    assert result == {"error": "SCHOOL_NOT_ALLOWED"}
+
+
+def test_probe_no_cookies_or_third_redirect():
+    body = {"school": SCHOOL}
+
+    def redirect():
+        return httpx.Response(302, headers={"location": "/again", "set-cookie": "sid=sample; Path=/"})
+
+    result, requests = run("probe", body, redirect(), redirect(), page("login"))
+    assert result == {"result": {"passed": True, "reason": "OK"}}
+    assert all("cookie" not in request.headers for request in requests)
+    assert requests[-1].url.path == "/again"
+    result, _ = run("probe", body, redirect(), redirect(), redirect())
+    assert result == {"result": {"passed": False, "reason": "REDIRECT_LIMIT"}}
+
+
+def test_probe_limit_and_status():
+    body = {"school": SCHOOL}
+    data = page("login").encode().ljust(256 * 1024)
+    assert run("probe", body, httpx.Response(200, content=data))[0]["result"]["passed"]
+    for response in (httpx.Response(200, content=iter([data, b"x"])),
+                     httpx.Response(200, headers={"Content-Length": str(len(data) + 1)}),
+                     httpx.Response(200, headers={"Content-Encoding": "gzip"}, content=iter([data]))):
+        assert run("probe", body, response)[0]["result"] == {"passed": False, "reason": "INVALID_PAGE"}
+    result, _ = run("probe", body, httpx.Response(201, text=page("login")))
+    assert result == {"result": {"passed": False, "reason": "HTTP_STATUS"}}

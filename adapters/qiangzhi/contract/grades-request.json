@@ -1,0 +1,13 @@
+{
+  "school": {
+    "host": "campus.example.invalid",
+    "port": 443,
+    "ssl": true,
+    "login_variant": "encoded",
+    "path_prefix": "/portal",
+    "login_url_path": "/portal/"
+  },
+  "cookies": "sid=sample==; route=example",
+  "year": 2025,
+  "term": 1
+}

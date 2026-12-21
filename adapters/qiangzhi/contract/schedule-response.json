@@ -1,0 +1,24 @@
+{
+  "year": 2025,
+  "term": 1,
+  "courses": [
+    {
+      "name": "Example seminar",
+      "teacher": "Example teacher",
+      "location": "Room A",
+      "weekday": 1,
+      "start_section": 3,
+      "section_count": 2,
+      "weeks": [1, 3, 5, 7]
+    },
+    {
+      "name": "Example workshop",
+      "teacher": null,
+      "location": null,
+      "weekday": 7,
+      "start_section": 10,
+      "section_count": 1,
+      "weeks": [2, 4]
+    }
+  ]
+}

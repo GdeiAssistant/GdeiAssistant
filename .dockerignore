@@ -4,6 +4,7 @@
 build
 logs
 .env
+deploy/adapter-host/.env
 config/campus.yml
 frontend/node_modules
 frontend/dist

@@ -1,0 +1,47 @@
+x-adapter: &adapter
+  restart: unless-stopped
+  mem_limit: 640m
+  read_only: true
+  tmpfs:
+    - /tmp:size=32m,mode=1777,nosuid,nodev,noexec
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 15s
+  logging:
+    driver: local
+
+services:
+  zfsoft:
+    <<: *adapter
+    build:
+      context: ../../adapters
+      dockerfile: zfsoft/Dockerfile
+      labels:
+        org.gdei.adapter-host: "true"
+    ports: ["127.0.0.1:18001:8000"]
+    environment:
+      ZFSOFT_ADAPTER_TOKEN: "${ZFSOFT_ADAPTER_TOKEN}"
+      ZFSOFT_ALLOWED_HOSTS: "${ZFSOFT_ALLOWED_HOSTS:-}"
+      ZFSOFT_TIMEOUT_SECONDS: "${ZFSOFT_TIMEOUT_SECONDS:-15}"
+      ZFSOFT_HOST_POLICY: "${ZFSOFT_HOST_POLICY:-exact}"
+      ZFSOFT_EXTRA_PORTS: "${ZFSOFT_EXTRA_PORTS:-}"
+
+  qiangzhi:
+    <<: *adapter
+    build:
+      context: ../../adapters
+      dockerfile: qiangzhi/Dockerfile
+      labels:
+        org.gdei.adapter-host: "true"
+    ports: ["127.0.0.1:18002:8000"]
+    environment:
+      QIANGZHI_ADAPTER_TOKEN: "${QIANGZHI_ADAPTER_TOKEN}"
+      QIANGZHI_ALLOWED_HOSTS: "${QIANGZHI_ALLOWED_HOSTS:-}"
+      QIANGZHI_TIMEOUT_SECONDS: "${QIANGZHI_TIMEOUT_SECONDS:-15}"
+      QIANGZHI_HOST_POLICY: "${QIANGZHI_HOST_POLICY:-exact}"
+      QIANGZHI_EXTRA_PORTS: "${QIANGZHI_EXTRA_PORTS:-}"

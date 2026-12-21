@@ -5,58 +5,59 @@ import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
 import cn.gdeiassistant.common.pojo.entity.User;
-import cn.gdeiassistant.common.redis.usercertificate.ZfsoftSessionCache;
-import cn.gdeiassistant.common.redis.usercertificate.ZfsoftSessionCache.Entry;
+import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache;
+import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache.Entry;
 import cn.gdeiassistant.common.spi.campus.AuthProvider;
 import cn.gdeiassistant.common.spi.campus.LegacyCampus;
 import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
-import cn.gdeiassistant.integration.zfsoft.OkHttpZfsoftAdapterClient;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.School;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.Session;
+import cn.gdeiassistant.integration.campusadapter.AdapterKind;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.School;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Bean;
-import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-@Component
-@ConditionalOnProperty("campus.adapters.zfsoft.base-url")
-public class ZfsoftAuthProvider implements AuthProvider {
+public final class AdapterAuthProvider implements AuthProvider {
 
-    private static final Logger logger = LoggerFactory.getLogger(ZfsoftAuthProvider.class);
     public static final int GRADE_TERMS_PER_YEAR = 2;
     private static final long MARGIN_MS = 5_000L;
 
+    private final Logger logger;
+    private final AdapterKind kind;
     private final CampusProperties properties;
-    private final ZfsoftAdapterClient client;
+    private final CampusAdapterClient client;
     private final UserDataService data;
     private final UserCertificateService certificates;
-    private final ZfsoftSessionCache cache;
+    private final AdapterSessionCache cache;
     private final long lockMs;
     private final long failureTtlMs;
 
-    @Bean
-    static ZfsoftAdapterClient zfsoftAdapterClient(CampusProperties properties) {
-        var adapter = properties.adapters().zfsoft();
-        return new OkHttpZfsoftAdapterClient(adapter.baseUrl(), adapter.token(), adapter.timeoutMs());
+    public AdapterAuthProvider(CampusProperties properties, CampusAdapterClient client,
+                               UserDataService data, UserCertificateService certificates,
+                               AdapterSessionCache cache, StringEncryptUtils encryption) {
+        this(AdapterKind.ZFSOFT, properties, client, data, certificates, cache, encryption);
     }
 
-    public ZfsoftAuthProvider(CampusProperties properties, ZfsoftAdapterClient client,
-                              UserDataService data, UserCertificateService certificates,
-                              ZfsoftSessionCache cache, StringEncryptUtils encryption) {
+    public AdapterAuthProvider(AdapterKind kind, CampusProperties properties, CampusAdapterClient client,
+                               UserDataService data, UserCertificateService certificates,
+                               AdapterSessionCache cache, StringEncryptUtils encryption) {
+        this.kind = kind;
+        // The logger category is part of the deployed log format.
+        this.logger = kind == AdapterKind.ZFSOFT
+                ? LoggerFactory.getLogger("cn.gdeiassistant.core.userlogin.service.ZfsoftAuthProvider")
+                : LoggerFactory.getLogger(AdapterAuthProvider.class);
         this.properties = properties;
         if (properties.schools() != null && properties.schools().keySet().stream().anyMatch(this::supports)
                 && !encryption.isActive()) {
-            throw new IllegalStateException("ZFSoft requires active field encryption");
+            throw new IllegalStateException(kind.name + " requires active field encryption");
         }
         this.cache = cache;
-        long timeoutMs = properties.adapters().zfsoft().timeoutMs();
+        long timeoutMs = properties.adapters().get(kind).timeoutMs();
         lockMs = timeoutMs + MARGIN_MS;
         // An old session can still expire on the last call of a full grade query.
         failureTtlMs = GRADE_TERMS_PER_YEAR * timeoutMs + lockMs + MARGIN_MS;
@@ -66,7 +67,7 @@ public class ZfsoftAuthProvider implements AuthProvider {
     }
 
     @Override
-    public String authType() { return "zfsoft"; }
+    public String authType() { return kind.auth; }
 
     @Override
     public boolean supports(String schoolId) {
@@ -93,9 +94,9 @@ public class ZfsoftAuthProvider implements AuthProvider {
     }
 
     private School school(String id) {
-        var config = properties.schools().get(id).zfsoft();
+        var config = properties.schools().get(id).connection();
         return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(),
-                config.loginUrlPath(), config.pathPrefix());
+                config.loginUrlPath(), config.pathPrefix(), config.loginVariant());
     }
 
     private Session login(School school, String raw, String password)
@@ -103,11 +104,11 @@ public class ZfsoftAuthProvider implements AuthProvider {
         Session session;
         try {
             session = client.login(school, raw, password);
-        } catch (ZfsoftAdapterClient.SessionExpired invalid) {
+        } catch (CampusAdapterClient.SessionExpired invalid) {
             throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
         }
         if (!raw.equals(session.canonicalUsername()) || session.cookies() == null || session.cookies().isBlank()) {
-            logger.warn("正方适配器调用失败 schoolId={} operation=session error={}", school.id(),
+            logger.warn(kind.label + "适配器调用失败 schoolId={} operation=session error={}", school.id(),
                     PasswordIncorrectException.class.getSimpleName());
             throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
         }
@@ -115,13 +116,13 @@ public class ZfsoftAuthProvider implements AuthProvider {
     }
 
     public interface Read<T, E extends Exception> {
-        T fetch(ZfsoftAdapterClient client, School school, Entry session)
+        T fetch(CampusAdapterClient client, School school, Entry session)
                 throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException, E;
     }
 
     private User owner(String id, String schoolId) {
         User user = LegacyCampus.academicUser(certificates, id, schoolId::equals);
-        if (user == null || !properties.academicEnabled(schoolId)
+        if (user == null || !supports(schoolId) || !properties.academicEnabled(schoolId)
                 || !schoolId.equals(SchoolPrincipal.parse(user.getUsername()).namespace())) throw new FeatureNotEnabledException();
         return user;
     }
@@ -135,14 +136,14 @@ public class ZfsoftAuthProvider implements AuthProvider {
         if (cached != null) {
             try {
                 return query.fetch(client, school, cached);
-            } catch (ZfsoftAdapterClient.SessionExpired expired) {
+            } catch (CampusAdapterClient.SessionExpired expired) {
                 // Restart the whole operation, including both grade terms, with one fresh session.
             }
         }
         Entry fresh = refresh(id, schoolId, school, principal, binding, cached);
         try {
             return query.fetch(client, school, fresh);
-        } catch (ZfsoftAdapterClient.SessionExpired expired) {
+        } catch (CampusAdapterClient.SessionExpired expired) {
             throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
         }
     }

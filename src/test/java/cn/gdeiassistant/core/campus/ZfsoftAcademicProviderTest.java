@@ -8,8 +8,8 @@ import cn.gdeiassistant.common.pojo.document.CustomScheduleDocument;
 import cn.gdeiassistant.common.pojo.entity.Schedule;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.entity.UserCertificateEntity;
-import cn.gdeiassistant.common.redis.usercertificate.ZfsoftSessionCache;
-import cn.gdeiassistant.common.redis.usercertificate.ZfsoftSessionCache.Entry;
+import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache;
+import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache.Entry;
 import cn.gdeiassistant.common.spi.campus.*;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
 import cn.gdeiassistant.core.grade.repository.GradeDao;
@@ -19,11 +19,11 @@ import cn.gdeiassistant.core.schedulequery.service.ScheduleService;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.service.CampusProperties;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
-import cn.gdeiassistant.core.userlogin.service.ZfsoftAuthProvider;
+import cn.gdeiassistant.core.userlogin.service.AdapterAuthProvider;
 import cn.gdeiassistant.integration.edu.EduSystemClient;
-import cn.gdeiassistant.integration.zfsoft.OkHttpZfsoftAdapterClient;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient;
-import cn.gdeiassistant.integration.zfsoft.ZfsoftAdapterClient.*;
+import cn.gdeiassistant.integration.campusadapter.OkHttpCampusAdapterClient;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,10 +53,10 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
     private static final School WEST = new School("west", "west.invalid", 443, true, null, null, null);
     private final UserCertificateService certificates = mock(UserCertificateService.class);
     private final UserDataService data = mock(UserDataService.class);
-    private final ZfsoftAdapterClient client = mock(ZfsoftAdapterClient.class);
-    private final ZfsoftSessionCache cache = mock(ZfsoftSessionCache.class);
+    private final CampusAdapterClient client = mock(CampusAdapterClient.class);
+    private final AdapterSessionCache cache = mock(AdapterSessionCache.class);
     private final EduSystemClient edu = mock(EduSystemClient.class);
-    private ZfsoftAuthProvider auth;
+    private AdapterAuthProvider auth;
     private CampusProperties properties;
 
     @Override protected String sessionId() { return "s"; }
@@ -64,7 +64,7 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
     @Override protected AcademicProvider provider() { return at("2026-01-15T00:00:00Z"); }
 
     private AcademicProvider at(String instant) {
-        return new ZfsoftAcademicProvider("west", auth, Clock.fixed(Instant.parse(instant), ZoneId.of("Asia/Shanghai")));
+        return new AdapterAcademicProvider("west", auth, Clock.fixed(Instant.parse(instant), ZoneId.of("Asia/Shanghai")));
     }
 
     private CampusProperties.School school(String host, boolean enabled) {
@@ -73,7 +73,7 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
 
     private CampusProperties.School school(String host, boolean enabled, List<String> capabilities) {
         return new CampusProperties.School(host, "zfsoft", enabled, capabilities,
-                new CampusProperties.ZfsoftSchool(host, 443, true, null, null, null));
+                new CampusProperties.AdapterSchool(host, 443, true, null, null, null));
     }
 
     private Entry entry(String cookie, Integer year) {
@@ -87,10 +87,10 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
                 "only", school("only.invalid", true, List.of("card")),
                 "empty", school("empty.invalid", true, List.of()),
                 "absent", school("absent.invalid", true, null)),
-                new CampusProperties.Adapters(new CampusProperties.ZfsoftAdapter("https://adapter.invalid", "x".repeat(32), 20000)));
+                new CampusProperties.Adapters(new CampusProperties.Adapter("https://adapter.invalid", "x".repeat(32), 20000)));
         var encryption = mock(StringEncryptUtils.class);
         when(encryption.isActive()).thenReturn(true);
-        auth = new ZfsoftAuthProvider(properties, client, data, certificates, cache, encryption);
+        auth = new AdapterAuthProvider(properties, client, data, certificates, cache, encryption);
         when(certificates.getUserLoginCertificate("s")).thenReturn(new User(OWNER, "synthetic"));
         when(certificates.academicEnabled(anyString())).thenAnswer(call -> properties.academicEnabled(call.getArgument(0)));
         when(cache.get("s", OWNER, properties.bindingFor("west"))).thenReturn(entry("cookie", 2023));
@@ -139,7 +139,7 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
 
     @Test
     void malformedNumbersBehaveLikeMissingFields() throws Exception {
-        var json = (ObjectMapper) ReflectionTestUtils.getField(OkHttpZfsoftAdapterClient.class, "JSON");
+        var json = (ObjectMapper) ReflectionTestUtils.getField(OkHttpCampusAdapterClient.class, "JSON");
         for (String text : List.of("", "   ", "NaN", "Infinity", "1e999", "--1", "１２", "١٢", "9".repeat(10000))) {
             var rows = json.convertValue(json.readTree("""
                     [{"credit":"%1$s","grade_point":4},{"credit":3,"grade_point":"%1$s","term":"%1$s"},
@@ -309,7 +309,7 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
     void loginOnlySchoolsHaveNoProviderAndRejectAllAcademicEntries(String id) {
         assertTrue(auth.supports(id));
         assertTrue(properties.schools().get(id).capabilities().isEmpty());
-        var providers = new ZfsoftAcademicProvider.Schools(properties, auth).providers();
+        var providers = new AdapterAcademicProvider.Schools(properties, auth).providers();
         var registry = new AcademicProviderRegistry(new DefaultSchoolResolver(certificates, "gdei"), providers);
         assertThrows(IllegalStateException.class, () -> registry.forSchool(id));
         when(certificates.getUserLoginCertificate("s")).thenReturn(new User(id + ":Student01"));
@@ -331,7 +331,7 @@ class ZfsoftAcademicProviderTest extends AcademicProviderContractTest {
             context.getBeanFactory().registerSingleton("auth", auth);
             context.getBeanFactory().registerSingleton("resolver", new DefaultSchoolResolver(certificates, "gdei"));
             context.getBeanFactory().registerSingleton("gdei", new GdeiAcademicProvider(certificates, edu));
-            context.register(AcademicProviderRegistry.class, ZfsoftAcademicProvider.Schools.class);
+            context.register(AcademicProviderRegistry.class, AdapterAcademicProvider.Schools.class);
             context.refresh();
             var registry = context.getBean(AcademicProviderRegistry.class);
             assertEquals(List.of("academic"), properties.schools().get("west").capabilities());

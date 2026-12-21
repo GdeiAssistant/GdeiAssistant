@@ -3,6 +3,7 @@ package cn.gdeiassistant.core.userlogin.service;
 import cn.gdeiassistant.common.spi.campus.SchoolId;
 import cn.gdeiassistant.common.spi.campus.SchoolLoginBinding;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
+import cn.gdeiassistant.integration.campusadapter.AdapterKind;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -28,12 +29,14 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
         if (schools != null) {
             schools = Collections.unmodifiableMap(new LinkedHashMap<>(schools));
             for (School school : schools.values()) {
-                if (!"zfsoft".equals(school.auth())) continue;
-                if (adapters == null || adapters.zfsoft() == null) {
-                    throw new IllegalStateException("Missing ZFSoft adapter");
+                var kind = AdapterKind.forAuth(school.auth());
+                if (kind == null) continue;
+                if (adapters == null || adapters.get(kind) == null) {
+                    throw new IllegalStateException("Missing " + kind.name + " adapter");
                 }
-                if (school.zfsoft() == null || school.zfsoft().host() == null || school.zfsoft().host().isBlank()) {
-                    throw new IllegalStateException("Missing ZFSoft school host");
+                var connection = school.connection();
+                if (connection == null || connection.host() == null || connection.host().isBlank()) {
+                    throw new IllegalStateException("Missing " + kind.name + " school host");
                 }
             }
         }
@@ -42,44 +45,77 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
     @Override
     public String bindingFor(String schoolId) {
         School school = schools == null ? null : schools.get(schoolId);
-        if (school == null || !"zfsoft".equals(school.auth())) return null;
-        return school.auth() + ":" + StringEncryptUtils.sha256HexString(JSON.valueToTree(school.zfsoft()).toString());
+        if (school == null || school.connection() == null) return null;
+        return school.auth() + ":" + StringEncryptUtils.sha256HexString(JSON.valueToTree(school.connection()).toString());
     }
 
     public boolean academicEnabled(String id) {
         School school = schools == null ? null : schools.get(id);
-        return school != null && school.enabled() && "zfsoft".equals(school.auth())
+        return school != null && school.enabled() && school.connection() != null
                 && school.capabilities().contains("academic");
     }
 
-    public record Adapters(ZfsoftAdapter zfsoft) { }
+    public record Adapters(Adapter zfsoft, Adapter qiangzhi) {
+        public Adapters(Adapter zfsoft) { this(zfsoft, null); }
 
-    public record ZfsoftAdapter(String baseUrl, String token, @DefaultValue("20000") int timeoutMs) {
-        public ZfsoftAdapter {
+        @ConstructorBinding
+        public Adapters {
+            if (zfsoft != null) zfsoft.validate(AdapterKind.ZFSOFT);
+            if (qiangzhi != null) qiangzhi.validate(AdapterKind.QIANGZHI);
+        }
+
+        Adapter get(AdapterKind kind) {
+            return switch (kind) {
+                case ZFSOFT -> zfsoft;
+                case QIANGZHI -> qiangzhi;
+            };
+        }
+    }
+
+    public record Adapter(String baseUrl, String token, @DefaultValue("20000") int timeoutMs) {
+        private void validate(AdapterKind kind) {
             if (baseUrl == null || baseUrl.isBlank() || token == null || token.strip().length() < 32 || timeoutMs <= 0) {
-                throw new IllegalStateException("Invalid ZFSoft adapter URL, token or timeout");
+                throw new IllegalStateException("Invalid " + kind.name + " adapter URL, token or timeout");
             }
         }
 
-        @Override public String toString() { return "ZfsoftAdapter[redacted]"; }
+        @Override public String toString() { return "Adapter[redacted]"; }
     }
 
-    public record ZfsoftSchool(String host, Integer port, @DefaultValue("true") boolean ssl,
-                               String captchaType, String loginUrlPath,
-                               @JsonInclude(JsonInclude.Include.NON_NULL) String pathPrefix) {
-        public ZfsoftSchool {
-            if (pathPrefix != null && !pathPrefix.matches("(?:/(?![.]{1,2}(?:/|$))[A-Za-z0-9._~-]+){1,4}")) {
-                throw new IllegalStateException("Invalid ZFSoft school path prefix");
-            }
+    // Null extension fields must stay absent from the JSON hashed for existing ZFSoft logins.
+    public record AdapterSchool(String host, Integer port, @DefaultValue("true") boolean ssl,
+                                String captchaType, String loginUrlPath,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String pathPrefix,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String loginVariant) {
+        public AdapterSchool(String host, Integer port, boolean ssl, String captchaType, String loginUrlPath,
+                             String pathPrefix) {
+            this(host, port, ssl, captchaType, loginUrlPath, pathPrefix, null);
+        }
+
+        @ConstructorBinding
+        public AdapterSchool {
             if (port == null) port = ssl ? 443 : 80;
-            if (port < 1 || port > 65535) throw new IllegalStateException("Invalid ZFSoft school port");
+        }
+
+        private AdapterSchool validated(AdapterKind kind) {
+            if (pathPrefix != null && !pathPrefix.matches("(?:/(?![.]{1,2}(?:/|$))[A-Za-z0-9._~-]+){1,4}")) {
+                throw new IllegalStateException("Invalid " + kind.name + " school path prefix");
+            }
+            if (port < 1 || port > 65535) throw new IllegalStateException("Invalid " + kind.name + " school port");
+            if (kind == AdapterKind.QIANGZHI && loginVariant == null) {
+                return new AdapterSchool(host, port, ssl, captchaType, loginUrlPath, pathPrefix, "encoded");
+            }
+            if (loginVariant != null && (kind != AdapterKind.QIANGZHI || !List.of("encoded", "sess").contains(loginVariant))) {
+                throw new IllegalStateException("Invalid " + kind.name + " school login variant");
+            }
+            return this;
         }
     }
 
-    public record School(String name, String auth, boolean enabled, List<String> capabilities, ZfsoftSchool zfsoft,
-                         @DefaultValue("false") boolean experimental) {
-        public School(String name, String auth, boolean enabled, List<String> capabilities, ZfsoftSchool zfsoft) {
-            this(name, auth, enabled, capabilities, zfsoft, false);
+    public record School(String name, String auth, boolean enabled, List<String> capabilities,
+                         AdapterSchool zfsoft, AdapterSchool qiangzhi, @DefaultValue("false") boolean experimental) {
+        public School(String name, String auth, boolean enabled, List<String> capabilities, AdapterSchool zfsoft) {
+            this(name, auth, enabled, capabilities, zfsoft, null, false);
         }
 
         public School(String name, String auth, boolean enabled, List<String> capabilities) {
@@ -88,8 +124,21 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
 
         @ConstructorBinding
         public School {
+            if (zfsoft != null) zfsoft = zfsoft.validated(AdapterKind.ZFSOFT);
+            if (qiangzhi != null) qiangzhi = qiangzhi.validated(AdapterKind.QIANGZHI);
             capabilities = capabilities == null ? List.of() : List.copyOf(capabilities);
-            if ("zfsoft".equals(auth)) capabilities = capabilities.contains("academic") ? List.of("academic") : List.of();
+            if (AdapterKind.forAuth(auth) != null) {
+                capabilities = capabilities.contains("academic") ? List.of("academic") : List.of();
+            }
+        }
+
+        AdapterSchool connection() {
+            var kind = AdapterKind.forAuth(auth);
+            if (kind == null) return null;
+            return switch (kind) {
+                case ZFSOFT -> zfsoft;
+                case QIANGZHI -> qiangzhi;
+            };
         }
     }
 }

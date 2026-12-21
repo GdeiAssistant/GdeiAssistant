@@ -1,4 +1,4 @@
-package cn.gdeiassistant.integration.zfsoft;
+package cn.gdeiassistant.integration.campusadapter;
 
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
@@ -9,13 +9,19 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-public interface ZfsoftAdapterClient {
+public interface CampusAdapterClient {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record School(@JsonIgnore String id, String host, int port, boolean ssl,
                   @JsonProperty("captcha_type") String captchaType,
                   @JsonProperty("login_url_path") String loginUrlPath,
-                  @JsonProperty("path_prefix") String pathPrefix) { }
+                  @JsonProperty("path_prefix") String pathPrefix,
+                  @JsonProperty("login_variant") String loginVariant) {
+        public School(String id, String host, int port, boolean ssl, String captchaType, String loginUrlPath,
+                      String pathPrefix) {
+            this(id, host, port, ssl, captchaType, loginUrlPath, pathPrefix, null);
+        }
+    }
 
     record Session(String canonicalUsername, String cookies, Integer cohortYear) {
         @Override public String toString() { return "Session[redacted]"; }

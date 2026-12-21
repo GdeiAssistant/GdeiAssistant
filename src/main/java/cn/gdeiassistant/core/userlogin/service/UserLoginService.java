@@ -6,6 +6,7 @@ import cn.gdeiassistant.common.spi.campus.SchoolId;
 import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.core.demo.DemoAccount;
 import cn.gdeiassistant.core.userlogin.service.SchoolCatalog.SchoolNotAvailableException;
+import cn.gdeiassistant.integration.campusadapter.AdapterKind;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -53,8 +54,8 @@ public class UserLoginService {
     public void loginWithStoredPrincipal(String sessionId, String principal, String password) throws Exception {
         SchoolPrincipal stored = SchoolPrincipal.parse(principal);
         ResolvedLogin login = resolve(stored.namespace(), stored.rawUsername(), stored);
-        // Batch credentials have no login certificate binding. Only session refresh can reuse a ZFSoft password.
-        if ("zfsoft".equals(login.provider.authType())) throw new SchoolNotAvailableException();
+        // Batch credentials have no login certificate binding. Only session refresh can reuse an adapter password.
+        if (AdapterKind.forAuth(login.provider.authType()) != null) throw new SchoolNotAvailableException();
         userLogin(sessionId, login, password, true);
     }
 

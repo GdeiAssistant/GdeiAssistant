@@ -49,10 +49,12 @@ jobs:
       statuses: write
     steps:
       - name: Record label head
-        uses: CodeGovernanceLab/PrGovernance/pr-governance@76d9b41b29165cd3d9569d8382cb78946e63e8de # v3.9.0
+        uses: CodeGovernanceLab/PrGovernance/pr-governance@d11c23cfd7f75e95381219d228105e51f931b88a # v3.10.0
         env:
           GOVERNANCE_OWNER_ID: ${{ vars.RISK_GATE_OWNER_ID }}
           GOVERNANCE_OWNER_LOGIN: ${{ vars.RISK_GATE_OWNER }}
+          GOVERNANCE_COORDINATOR_ID: ${{ vars.RISK_GATE_COORDINATOR_ID }}
+          GOVERNANCE_COORDINATOR_LOGIN: ${{ vars.RISK_GATE_COORDINATOR }}
         with:
           mode: gate
           record-label: 'true'
@@ -82,10 +84,12 @@ jobs:
       cancel-in-progress: true
     steps:
       - name: Evaluate
-        uses: CodeGovernanceLab/PrGovernance/pr-governance@76d9b41b29165cd3d9569d8382cb78946e63e8de # v3.9.0
+        uses: CodeGovernanceLab/PrGovernance/pr-governance@d11c23cfd7f75e95381219d228105e51f931b88a # v3.10.0
         env:
           GOVERNANCE_OWNER_ID: ${{ vars.RISK_GATE_OWNER_ID }}
           GOVERNANCE_OWNER_LOGIN: ${{ vars.RISK_GATE_OWNER }}
+          GOVERNANCE_COORDINATOR_ID: ${{ vars.RISK_GATE_COORDINATOR_ID }}
+          GOVERNANCE_COORDINATOR_LOGIN: ${{ vars.RISK_GATE_COORDINATOR }}
           # Optional: a repository that keeps account identifiers out of public
           # source configures the reviewer here instead of in policy.json.
           GOVERNANCE_REVIEWER_APP_ID: ${{ vars.RISK_GATE_REVIEWER_APP_ID }}

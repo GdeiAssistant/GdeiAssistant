@@ -16,13 +16,30 @@ Set these variables before starting the service. Restart it after changes.
 
 | Variable | Meaning |
 | --- | --- |
-| `ZFSOFT_ADAPTER_TOKEN` | Protected shared secret of at least 32 characters. |
-| `ZFSOFT_ALLOWED_HOSTS` | Exact DNS names separated by commas. Empty denies all. Names allow ports 80 and 443. `host:port` allows only that pair. |
-| `ZFSOFT_TIMEOUT_SECONDS` | Positive finite deadline including queue time, default 15 seconds. |
+| `ZFSOFT_ADAPTER_TOKEN` | Shared secret, 32+ characters. |
+| `ZFSOFT_HOST_POLICY` | `exact` (default) or `edu-cn`. |
+| `ZFSOFT_EXTRA_PORTS` | `edu-cn` only, comma-separated `host:port` pairs. |
+| `ZFSOFT_ALLOWED_HOSTS` | Comma-separated allowlist for `exact`. Empty denies all. |
+| `ZFSOFT_TIMEOUT_SECONDS` | Deadline including queueing, default 15 seconds. |
 
-To enable a school, verify its academic system's origin, add its DNS name to
-the allowlist and configure the caller to send that same school on each
-request. For example, `campus.example.invalid,campus.example.invalid:8443`
+Invalid policy names prevent startup. In `edu-cn` mode, only ASCII DNS names
+below `.edu.cn` qualify. Ports 80 and 443 are allowed. For example,
+`ZFSOFT_EXTRA_PORTS=jw.example.edu.cn:8443`
+adds one port for that host alone. The exact allowlist is ignored in this mode.
+IP literals, userinfo, wildcards and trailing dots are rejected.
+
+Every new connection resolves the absolute name and rejects empty answers
+or any non-public address. The adapter connects to one checked address,
+verifies its peer and retains the DNS name for HTTP and TLS. It disables
+proxies and connection retries.
+
+Run one server process. All four operations share a rolling limit of 12 starts
+per minute and two concurrent operations per hostname, across ports and
+schemes. The global limit remains four workers. HTTP 429 `RATE_LIMITED`
+includes `Retry-After` in seconds. Exclude it from school health decisions.
+
+In `exact` mode, each allowed name enables ports 80 and 443. A `host:port`
+entry only allows that pair. For example, `campus.example.invalid,campus.example.invalid:8443`
 allows ports 80, 443 and 8443 for the synthetic school. Prefer HTTPS.
 
 IP literals, wildcards and cross-origin redirects are rejected. Only enroll
@@ -104,15 +121,22 @@ python -m pip install -r adapters/zfsoft/requirements.txt
 python -m uvicorn adapters.zfsoft.app.main:create_app --factory --no-access-log
 ```
 
-Alternatively, build with `docker build -t zfsoft-adapter adapters/zfsoft`.
+From `adapters/zfsoft/`, run `docker build -f Dockerfile -t zfsoft-adapter ..`.
+The parent build context includes the shared `common/` package. The image
+uses the same package paths as the tests and includes only this service
+and the shared code.
+
 Run the image with the environment above and expose port 8000 only to trusted
-callers. Disable request and response logging at any proxy. The service logs
-a short username hash for login requests. Treat it as sensitive.
+callers. Disable request and response logging at any proxy.
 
 Each request gets a fresh SDK process and HTTP session. Up to four run
 concurrently per server process. The adapter passes credentials through
 memory pipes, limits SDK verification to one attempt, terminates overdue
 calls and persists no user state.
+
+SDK operations allow five same-origin redirects per request and 18 requests
+in total. Each uncompressed response is limited to 2 MiB. Compressed
+responses are rejected.
 
 ## Contract
 
@@ -121,10 +145,31 @@ All POSTs require `Content-Type: application/json` and `X-Adapter-Token`.
 
 | Method and path | Result |
 | --- | --- |
-| `GET /healthz` | Status and installed SDK version, without authentication or an upstream call |
-| `POST /v1/session` | Verified `canonical_username` with opaque `cookies` and nullable `cohort_year` |
-| `POST /v1/grades` | Requested year and term with normalized grades |
-| `POST /v1/schedule` | Requested year and term with the student's courses |
+| `GET /healthz` | Public status and SDK version, no upstream call |
+| `POST /v1/probe` | `school` only, returns `result.passed` and `result.reason` |
+| `POST /v1/session` | `canonical_username`, `cookies` and nullable `cohort_year` |
+| `POST /v1/grades` | `year`, `term`, `grades` |
+| `POST /v1/schedule` | `year`, `term`, `courses` |
+
+## Anonymous probe
+
+The token-protected probe accepts only the school descriptor. It sends an
+anonymous GET without cookies, follows at most two same-origin redirects
+and requires a final HTTP 200. The page limit is 256 KiB. DNS and connection
+timeouts are two seconds each, read inactivity is three seconds and the
+total deadline is the smaller of eight seconds and the configured timeout.
+
+The probe loads `/xtgl/login_slogin.html` under the configured prefix unless
+`login_url_path` overrides the full path. A passing page must contain an element
+with ID `yhm`. Any element with ID `yzm`, even if hidden, or any occurrence of
+`zfdun_captcha` in the decoded source fails the probe.
+
+A successful check returns `{"result":{"passed":true,"reason":"OK"}}`.
+Negative results use `false` and one of `NO_FORM`, `CAPTCHA`, `HTTP_STATUS`,
+`REDIRECT_LIMIT` or `INVALID_PAGE`. Guard and transport errors retain the
+usual HTTP error responses. No page content is returned.
+
+## Session and academic results
 
 After login the adapter reads the authenticated profile. Its student number
 must contain 4–20 ASCII letters or digits and match the submitted username

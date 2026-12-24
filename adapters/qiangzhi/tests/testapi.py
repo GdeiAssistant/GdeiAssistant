@@ -61,11 +61,12 @@ def assert_error(response, status, code):
 def test_contract(app, runner):
     schema = app.openapi()
     assert schema == example("openapi")
-    assert set(schema["paths"]) == {"/healthz", "/v1/session", "/v1/grades", "/v1/schedule"}
-    for route in RESULTS:
+    assert set(schema["paths"]) == {"/healthz", "/v1/probe", "/v1/session", "/v1/grades", "/v1/schedule"}
+    for route in (*RESULTS, "probe"):
         post = schema["paths"][f"/v1/{route}"]["post"]
         assert post["security"] == [{"APIKeyHeader": []}]
-        assert set(post["responses"]) == {"200", "401", "403", "422", "501", "502"}
+        assert set(post["responses"]) == {"200", "401", "403", "422", "429", "501", "502"}
+        assert "Retry-After" in post["responses"]["429"]["headers"]
     assert request(app, "/healthz", "GET", {}).json() == example("healthz-response")
     assert request(app, "/openapi.json", "GET").status_code != 200
     runner.assert_not_called()
@@ -287,3 +288,61 @@ def test_real_mapping_from_http(route):
     assert response.status_code == 200
     assert response.json() == example(f"{route}-response")
     assert not responses
+
+
+@pytest.mark.parametrize(("host", "port", "ok"), [
+    ("jw.example.edu.cn", 80, True), ("jw.example.edu.cn", 443, True),
+    ("JW.EXAMPLE.EDU.CN", 8443, True), ("other.example.edu.cn", 8443, False),
+    ("jw.example.edu.cn", 8080, False), (HOST, 443, False),
+])
+def test_probe_policy(monkeypatch, runner, host, port, ok):
+    monkeypatch.setenv("QIANGZHI_HOST_POLICY", "edu-cn")
+    monkeypatch.setenv("QIANGZHI_EXTRA_PORTS", "jw.example.edu.cn:8443")
+    runner.return_value = {"passed": False, "reason": "CAPTCHA"}
+    body = {"school": {"host": host, "port": port, "ssl": port != 80}}
+    response = request(create_app(runner), "/v1/probe", json=body)
+    if ok:
+        assert response.json() == {"result": runner.return_value}
+        assert runner.await_args.args[0] == "probe"
+        assert runner.await_args.args[2] == 8
+    else:
+        assert_error(response, 403, "SCHOOL_NOT_ALLOWED")
+        runner.assert_not_called()
+
+
+def test_probe_auth_and_school_only(app, runner):
+    assert_error(request(app, "/v1/probe", headers={}, content=b"{"), 401, "UNAUTHORIZED")
+    for route in RESULTS:
+        assert_error(request(app, "/v1/probe", json=example(route + "-request")), 422, "INVALID_REQUEST")
+    runner.assert_not_called()
+
+
+def test_host_concurrency():
+    async def exercise():
+        ready = asyncio.Event()
+        release = asyncio.Event()
+        calls = []
+
+        async def run(operation, body, timeout):
+            calls.append(operation)
+            if len(calls) == 2:
+                ready.set()
+            await release.wait()
+            return {"passed": True, "reason": "OK"}
+
+        transport = httpx.ASGITransport(app=create_app(run))
+        async with httpx.AsyncClient(transport=transport, base_url="http://adapter.example.invalid",
+                                     headers=AUTH) as client:
+            body = {"school": {"host": HOST.upper(), "port": 8443, "ssl": True}}
+            tasks = [asyncio.create_task(client.post("/v1/probe", json=body)) for _ in range(2)]
+            await asyncio.wait_for(ready.wait(), 2)
+            response = await client.post("/v1/session", json=example("session-request"))
+            assert_error(response, 429, "RATE_LIMITED")
+            assert response.headers["Retry-After"] == "1"
+            assert calls == ["probe", "probe"]
+            release.set()
+            for response in await asyncio.gather(*tasks):
+                assert response.status_code == 200
+            assert (await client.post("/v1/probe", json=body)).status_code == 200
+
+    asyncio.run(exercise())

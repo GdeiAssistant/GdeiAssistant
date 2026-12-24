@@ -19,6 +19,10 @@ class School(RequestBody):
 NonBlank = Annotated[str, Field(pattern=r"\S", repr=False)]
 
 
+class Probe(RequestBody):
+    school: School
+
+
 class Login(RequestBody):
     school: School
     username: NonBlank

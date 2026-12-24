@@ -59,7 +59,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 2. 在 `.env` 设置 `ZFSOFT_ADAPTER_TOKEN`（至少 32 个字符的随机令牌）、`ZFSOFT_ALLOWED_HOSTS`（与学校配置一致的精确主机名或主机名加端口，用英文逗号分隔），可选 `ZFSOFT_TIMEOUT_SECONDS`（默认 15 秒）。保持字段加密开启。
 3. 执行 `docker compose -f docker-compose-prod.yml --profile zfsoft up -d --build`。后端只读挂载 `./config`，通过 `SPRING_CONFIG_ADDITIONAL_LOCATION=optional:file:/etc/gdei/campus.yml` 加载目录文件；文件缺失时沿用内置学校。修改文件后需重启后端。
 
-托管平台（如 Azure App Service）没有挂载目录时，把同样的 `campus` 配置写成 JSON，放进后端的 `SPRING_APPLICATION_JSON` 应用设置，令牌仍写 `${ZFSOFT_ADAPTER_TOKEN}` 并单独设置该变量。适配器单独部署为 Python 应用（`adapters/zfsoft/`，启动命令与 `Dockerfile` 的 `CMD` 相同），`base-url` 填它的 HTTPS 地址；适配器必须只接受带令牌的请求，`ZFSOFT_ALLOWED_HOSTS` 只写已启用学校的主机。
+托管平台（如 Azure App Service）没有挂载目录时，把同样的 `campus` 配置写成 JSON，放进后端的 `SPRING_APPLICATION_JSON` 应用设置，令牌仍写 `${ZFSOFT_ADAPTER_TOKEN}` 并单独设置该变量。适配器单独部署为 Python 应用：打包时保留 `adapters/common/` 与对应服务目录的 `adapters/` 层级，启动命令与该服务 `Dockerfile` 的 `CMD` 相同，`base-url` 填它的 HTTPS 地址；适配器必须只接受带令牌的请求，`ZFSOFT_ALLOWED_HOSTS` 只写已启用学校的主机。
 
 `application.yml` 没有为下表属性定义环境变量占位符，只能通过 Spring Boot 外部化配置提供（受保护的配置文件、平台 Secret 注入的配置等）。适配器令牌属于凭据，不要写入仓库。
 

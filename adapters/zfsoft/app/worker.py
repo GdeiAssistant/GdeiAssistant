@@ -5,6 +5,7 @@ import re
 import sys
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from school_sdk import SchoolClient, UserClient
@@ -13,16 +14,28 @@ from school_sdk.client.exceptions import LoginException
 from school_sdk.client.utils import user_is_login
 from school_sdk.config import URL_ENDPOINT
 
+from adapters.common.probe import probe
+
 from .errors import AdapterError, Code
+from .models import Probe
+from .transport import GuardedAdapter
 
 
 def guard_transport(session, school, timeout, login):
     # All SDK crawlers share this session. Session.send also sees each redirect.
     session.trust_env = False
+    session.max_redirects = 5
+    session.mount("https://", GuardedAdapter(max_retries=0))
+    session.mount("http://", GuardedAdapter(max_retries=0))
     send = session.send
+    remaining = 18
     scheme = "https" if school["ssl"] else "http"
 
     def checked_send(request, **kwargs):
+        nonlocal remaining
+        if not remaining:
+            raise AdapterError(Code.UPSTREAM_UNAVAILABLE)
+        remaining -= 1
         url = urlsplit(request.url)
         port = url.port if url.port is not None else (443 if url.scheme == "https" else 80)
         if (url.scheme != scheme or url.hostname != school["host"].lower()
@@ -53,7 +66,47 @@ def prefix_endpoints(endpoints, prefix):
     return {key: prefix_endpoints(value, prefix) for key, value in endpoints.items()}
 
 
+class LoginPage(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+
+    def handle_starttag(self, tag, attrs):
+        self.ids.update(value for key, value in attrs if key == "id")
+
+
+def inspect_login(html):
+    page = LoginPage()
+    page.feed(html)
+    page.close()
+    if "yzm" in page.ids or "zfdun_captcha" in html:
+        return "CAPTCHA"
+    return "OK" if "yhm" in page.ids else "NO_FORM"
+
+
 def invoke(operation, body, timeout):
+    if operation == "probe":
+        school = Probe.model_validate(body).school
+        return probe(school, URL_ENDPOINT["LOGIN"]["INDEX"], inspect_login).model_dump()
+    return invoke_sdk(operation, body, timeout)
+
+
+def login_session(user, body):
+    user.login()
+    try:
+        profile = user.get_info()
+        number = profile["student_number"]
+    except (LookupError, TypeError, AttributeError, ValueError):
+        raise AdapterError(Code.INVALID_CREDENTIALS) from None
+    number = number.strip() if isinstance(number, str) else ""
+    if not re.fullmatch(r"[A-Za-z0-9]{4,20}", number) or number != body["username"].strip():
+        raise AdapterError(Code.INVALID_CREDENTIALS)
+    cookies = "; ".join(f"{key}={value}" for key, value in user.get_cookies().items())
+    return {"canonical_username": number, "cookies": cookies,
+            "cohort_year": cohort_year(profile.get("grade"))}
+
+
+def invoke_sdk(operation, body, timeout):
     school = body["school"].copy()
     prefix = school.pop("path_prefix", None)
     captcha = school.get("captcha_type")
@@ -70,18 +123,7 @@ def invoke(operation, body, timeout):
     with user._http as session:
         guard_transport(session, school, timeout, login)
         if login:
-            user.login()
-            try:
-                profile = user.get_info()
-                number = profile["student_number"]
-            except (LookupError, TypeError, AttributeError, ValueError):
-                raise AdapterError(Code.INVALID_CREDENTIALS) from None
-            number = number.strip() if isinstance(number, str) else ""
-            if not re.fullmatch(r"[A-Za-z0-9]{4,20}", number) or number != body["username"].strip():
-                raise AdapterError(Code.INVALID_CREDENTIALS)
-            cookies = "; ".join(f"{key}={value}" for key, value in user.get_cookies().items())
-            return {"canonical_username": number, "cookies": cookies,
-                    "cohort_year": cohort_year(profile.get("grade"))}
+            return login_session(user, body)
 
         # check_session() would attempt a password login on expiry.
         user.set_cookies(body["cookies"])

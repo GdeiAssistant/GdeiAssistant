@@ -87,11 +87,12 @@ def assert_error(response, status, code):
 def test_contract(app, sdk):
     schema = app.openapi()
     assert schema == example("openapi")
-    assert set(schema["paths"]) == {"/healthz", "/v1/session", "/v1/grades", "/v1/schedule"}
-    for route in RESULTS:
+    assert set(schema["paths"]) == {"/healthz", "/v1/probe", "/v1/session", "/v1/grades", "/v1/schedule"}
+    for route in (*RESULTS, "probe"):
         post = schema["paths"][f"/v1/{route}"]["post"]
         assert post["security"] == [{"APIKeyHeader": []}]
-        assert set(post["responses"]) == {"200", "401", "403", "422", "501", "502"}
+        assert set(post["responses"]) == {"200", "401", "403", "422", "429", "501", "502"}
+        assert "Retry-After" in post["responses"]["429"]["headers"]
     assert request(app, "/healthz", "GET", {}).json() == example("healthz-response")
     assert request(app, "/openapi.json", "GET").status_code != 200
     sdk.assert_not_called()
@@ -278,7 +279,7 @@ def test_redaction(app, sdk, caplog):
     ]
     assert [r.status_code for r in responses] == [502, 502, 422, 422]
     digest = hashlib.sha256(login["username"].encode()).hexdigest()[:12]
-    assert digest in caplog.text
+    assert digest not in caplog.text
     for value in secrets:
         assert value not in caplog.text + "".join(r.text for r in responses)
 
@@ -325,3 +326,40 @@ def test_deadline_interrupts_call(monkeypatch):
     response = request(create_app(stalled), "/v1/session", json=example("session-request"))
     assert_error(response, 502, "UPSTREAM_UNAVAILABLE")
     assert stopped == [True]
+
+
+def test_probe_auth_and_school_only(app, sdk):
+    body = {"school": example("session-request")["school"]}
+    assert_error(request(app, "/v1/probe", headers={}, content=b"{"), 401, "UNAUTHORIZED")
+    for extra in ({"username": "Stud"}, {"password": "sample"}, {"cookies": "sid=sample"}):
+        assert_error(request(app, "/v1/probe", json=body | extra), 422, "INVALID_REQUEST")
+    sdk.assert_not_called()
+    sdk.return_value = {"passed": True, "reason": "OK"}
+    assert request(app, "/v1/probe", json=body).json() == {"result": sdk.return_value}
+    operation, payload, timeout = sdk.await_args.args
+    assert (operation, timeout) == ("probe", 8)
+    assert payload.model_dump(exclude_none=True) == body
+    sdk.return_value = {"passed": False, "reason": "<private>"}
+    response = request(app, "/v1/probe", json=body)
+    assert_error(response, 502, "UPSTREAM_CHANGED")
+    assert "<private>" not in response.text
+
+
+def test_host_window_covers_all_operations(monkeypatch, sdk):
+    host = "jw.example.edu.cn"
+    monkeypatch.setenv("ZFSOFT_HOST_POLICY", "edu-cn")
+    monkeypatch.setenv("ZFSOFT_EXTRA_PORTS", host + ":8443")
+    app = create_app(sdk)
+    sdk.return_value = {"passed": True, "reason": "OK"}
+    school = {"host": host.upper(), "port": 8443, "ssl": True}
+    for _ in range(12):
+        assert request(app, "/v1/probe", json={"school": school}).status_code == 200
+    for route in RESULTS:
+        body = example(route + "-request")
+        body["school"].update(host=host, port=80, ssl=False)
+        response = request(app, "/v1/" + route, json=body)
+        assert_error(response, 429, "RATE_LIMITED")
+        assert 1 <= int(response.headers["Retry-After"]) <= 60
+    assert sdk.await_count == 12
+    school.update(host="other.example.edu.cn", port=443)
+    assert request(app, "/v1/probe", json={"school": school}).status_code == 200

@@ -1,8 +1,8 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -101,14 +101,7 @@ function confirmRenew() {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('libraryPage.borrow.title') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('libraryPage.borrow.title')" landmark="chenjiaci" @back="goBack" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <p class="text-center text-sm text-[var(--c-text-2)] mb-5">{{ t('libraryPage.borrow.intro') }}</p>
@@ -145,7 +138,7 @@ function confirmRenew() {
         </div>
 
         <template v-else>
-          <h3 class="text-xs font-semibold text-[var(--c-text-2)] uppercase tracking-wide mt-6 mb-2">{{ t('libraryPage.borrow.recordsTitle') }}</h3>
+          <h3 class="editorial-eyebrow mt-6 mb-2">{{ t('libraryPage.borrow.recordsTitle') }}</h3>
 
           <div class="space-y-3">
             <div

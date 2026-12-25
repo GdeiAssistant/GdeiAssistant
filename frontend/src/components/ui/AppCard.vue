@@ -16,7 +16,6 @@ const slots = useSlots()
 <style scoped>
 .app-card {
   overflow: hidden;
-  border: 1px solid var(--c-border);
   border-radius: var(--radius-card);
   background: var(--c-surface);
   box-shadow: none;
@@ -28,7 +27,7 @@ const slots = useSlots()
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
-  padding: 12px 20px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--c-divider);
 }
 </style>

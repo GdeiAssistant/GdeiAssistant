@@ -1,5 +1,6 @@
 import { getLocationCatalog } from '../catalog/locationCatalog'
 import { getProfileCatalog } from '../catalog/profileCatalog'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 
 export function formatProfileViewModel(payload, locale) {
   const data = payload || {}
@@ -12,7 +13,7 @@ export function formatProfileViewModel(payload, locale) {
   const hometown = data.hometown || null
 
   return {
-    avatar: data.avatar || '/img/login/qq.png',
+    avatar: data.avatar || DEFAULT_AVATAR,
     username: data.username || '-',
     nickname: data.nickname || '',
     birthday: data.birthday || '',

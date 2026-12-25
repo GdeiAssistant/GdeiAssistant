@@ -1,4 +1,5 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -7,7 +8,6 @@ import { useToast } from '@/composables/useToast'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
-import { ChevronLeft } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
@@ -46,14 +46,7 @@ onMounted(loadDetail)
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('libraryPage.detail.title') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('libraryPage.detail.title')" landmark="chenjiaci" @back="goBack" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <template v-if="!loading && !loadFailed && detail">

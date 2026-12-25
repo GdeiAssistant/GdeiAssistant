@@ -105,7 +105,7 @@ describe('useScheduleWeek', () => {
     const [shownEarly, shownLate, shownOther] = state.filteredList.value
     expect(state.getCourseStyle(shownEarly)).toMatchObject({ gridColumn: 2, justifySelf: 'start', marginLeft: 'calc(2px + 0 * (((100% - 6px) / 2) + 2px))' })
     expect(state.getCourseStyle(shownLate)).toMatchObject({ gridColumn: 2, marginLeft: 'calc(2px + 1 * (((100% - 6px) / 2) + 2px))' })
-    expect(Object.keys(state.getCourseStyle(shownOther))).toEqual(['gridColumn', 'gridRow'])
+    expect(Object.keys(state.getCourseStyle(shownOther))).toEqual(['--course-bg', '--course-ink', 'gridColumn', 'gridRow'])
   })
 
   it('filters an explicit week chosen from the all-weeks state and keeps the All weeks option', () => {
@@ -131,7 +131,7 @@ describe('useScheduleWeek', () => {
     expect(state.isCurrentWeek.value).toBe(true)
     expect(state.dayDateNumbers.value.every((day) => Number.isInteger(day))).toBe(true)
     expect(state.weekPickerOptions.value).toHaveLength(20)
-    expect(Object.keys(state.getCourseStyle(state.filteredList.value[0]))).toEqual(['gridColumn', 'gridRow'])
+    expect(Object.keys(state.getCourseStyle(state.filteredList.value[0]))).toEqual(['--course-bg', '--course-ink', 'gridColumn', 'gridRow'])
   })
 
   it('shows the plain page title before the first response', () => {

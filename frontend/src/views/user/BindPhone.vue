@@ -1,8 +1,8 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { postPhoneVerificationcodephone, postPhoneAttachcodephonerandomCode, postPhoneUnattach, getPhoneStatus } from "../../api/phoneEndpoints.js"
 
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { ChevronLeft } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -205,14 +205,7 @@ onUnmounted(() => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('about.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title">{{ t('profile.bindPhone') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.bindPhone')" landmark="frangipani" @back="router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <div v-if="loadingStatus" class="bg-[var(--c-surface)] rounded-xl shadow-sm p-8 text-center">
@@ -362,6 +355,7 @@ onUnmounted(() => {
 .bind-phone-primary-action {
   background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 
 .bind-phone-status--success {

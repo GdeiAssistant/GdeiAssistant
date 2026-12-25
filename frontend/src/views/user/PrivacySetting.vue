@@ -1,17 +1,10 @@
 <template>
   <div class="subpage privacy-setting-page min-h-screen">
     <!-- Sticky Header -->
-    <div class="subpage-bar privacy-setting-header">
-      <button type="button" class="subpage-bar__back privacy-setting-back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <div class="subpage-bar__title privacy-setting-title">{{ t('profile.privacySetting') }}</div>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.privacySetting')" landmark="frangipani" @back="goBack" />
 
     <!-- Content -->
-    <div class="max-w-lg mx-auto px-4 py-6 space-y-4">
+    <div class="subpage-body max-w-lg mx-auto px-4 py-6 space-y-4">
       <AppLoadFailed v-if="loadState === 'failed'" @retry="loadPrivacySettings" />
       <AppLoading v-else-if="loadState === 'loading'" :label="t('common.loading')" class="py-16" />
       <div v-else class="privacy-setting-card rounded-xl shadow-sm divide-y">
@@ -54,12 +47,13 @@
 </template>
 
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronRight, ChevronLeft } from 'lucide-vue-next'
+import { ChevronRight } from 'lucide-vue-next'
 import { getPrivacySettings, updatePrivacySettings } from '../../api/privacy.js'
 import { useToast } from '@/composables/useToast'
 import { createPrivacyItems } from './settingsContent'
@@ -152,8 +146,6 @@ onMounted(() => {
   background-color: var(--c-bg);
 }
 
-.privacy-setting-back,
-.privacy-setting-title,
 .privacy-setting-label {
   color: var(--c-text-1);
 }

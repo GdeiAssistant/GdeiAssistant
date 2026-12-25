@@ -118,7 +118,7 @@ afterEach(() => {
 })
 
 describe('Home.vue seasonal kapok accent', () => {
-  it('renders SeasonalAccent inside .home-today during 1 Feb – 31 Mar without overriding its date prop', async () => {
+  it('renders SeasonalAccent once in the home scenery during 1 Feb – 31 Mar without overriding its date prop', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 2, 15, 10, 0, 0))
 
@@ -129,23 +129,19 @@ describe('Home.vue seasonal kapok accent', () => {
     expect(accentComponent.exists()).toBe(true)
     expect(accentComponent.props('now')).toBeNull()
 
-    const todayCard = wrapper.find('.home-today')
-    expect(todayCard.exists()).toBe(true)
+    const accents = wrapper.findAll('.seasonal-accent')
+    expect(accents).toHaveLength(1)
+    expect(accents[0].attributes('aria-hidden')).toBe('true')
+    expect(wrapper.find('.home-hero__sky .seasonal-accent').exists()).toBe(true)
 
-    const accentInCard = todayCard.findAll('.seasonal-accent')
-    expect(accentInCard).toHaveLength(1)
-    expect(wrapper.findAll('.seasonal-accent')).toHaveLength(1)
-    expect(accentInCard[0].attributes('aria-hidden')).toBe('true')
-    expect(todayCard.find('[data-motif="kapok"]').exists()).toBe(true)
-
-    expect(todayCard.find('#home-today-title').exists()).toBe(true)
-    expect(todayCard.find('.home-week-link').exists()).toBe(true)
-    expect(todayCard.find('.home-ruler').exists()).toBe(true)
+    expect(wrapper.find('#home-today-title').exists()).toBe(true)
+    expect(wrapper.find('.home-week-link').exists()).toBe(true)
+    expect(wrapper.find('.home-ruler').exists()).toBe(true)
 
     wrapper.unmount()
   })
 
-  it('hides SeasonalAccent inside .home-today outside 1 Feb – 31 Mar', async () => {
+  it('hides SeasonalAccent outside 1 Feb – 31 Mar', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 12, 10, 0, 0))
 
@@ -159,26 +155,14 @@ describe('Home.vue seasonal kapok accent', () => {
   })
 })
 
-describe('Login.vue Lingnan skyline', () => {
-  it('renders LoginSkyline once inside .login-visual with aria-hidden and unique wave symbol id', () => {
+describe('Login.vue Lingnan scenery', () => {
+  it('draws the dusk scenery once and hides it from assistive technology', () => {
     const wrapper = mountLogin()
 
-    const skylines = wrapper.findAll('.login-skyline')
-    expect(skylines).toHaveLength(1)
-    expect(skylines[0].attributes('aria-hidden')).toBe('true')
-
-    const motifs = wrapper.findAll('[data-motif="skyline"]')
-    expect(motifs).toHaveLength(1)
-    expect(motifs[0].attributes('aria-hidden')).toBe('true')
-
-    // The SVG uses a fixed id="skyline-wave" for <use>; ensure only one exists on the page.
-    expect(wrapper.findAll('#skyline-wave')).toHaveLength(1)
-
-    const visual = wrapper.find('.login-visual')
-    expect(visual.exists()).toBe(true)
-    expect(visual.attributes('aria-hidden')).toBe('true')
-    expect(visual.find('.login-skyline').exists()).toBe(true)
-    expect(visual.find('.login-visual__grid').exists()).toBe(false)
+    const scenes = wrapper.findAll('.login-visual .lingnan-scene')
+    expect(scenes).toHaveLength(1)
+    expect(scenes[0].attributes('aria-hidden')).toBe('true')
+    expect(scenes[0].attributes('data-time')).toBe('dusk')
 
     // Existing language selector and form controls remain intact.
     expect(wrapper.find('.login-locale select').exists()).toBe(true)

@@ -1,7 +1,6 @@
 <template>
   <div class="social-page space-y-3">
-    <div class="flex items-center justify-between">
-      <h1 class="text-lg font-semibold">{{ $t('social.chatsTitle') }}</h1>
+    <div v-if="items.length" class="flex justify-end">
       <RouterLink to="/social/search" class="social-text-action text-sm text-[var(--c-primary)]">{{ $t('social.searchAction') }}</RouterLink>
     </div>
     <AppLoading v-if="loading" :label="$t('common.loading')" />
@@ -18,7 +17,7 @@
       category="messages"
       :title="$t('social.chatsEmpty')"
     >
-      <RouterLink to="/social/search" class="social-text-action mt-2 text-sm text-[var(--c-primary)]">{{ $t('social.searchAction') }}</RouterLink>
+      <RouterLink to="/social/search" class="ui-btn-primary mt-4 px-5">{{ $t('social.searchTitle') }}</RouterLink>
     </AppEmpty>
     <div v-if="items.length" class="social-inbox-list">
       <button v-for="item in items" :key="item.id" type="button" class="social-person-row w-full text-left" :aria-label="`${item.peer?.nickname || $t('social.unknownUser')}${item.unreadCount > 0 ? ' (' + item.unreadCount + ')' : ''}`" @click="router.push(`/social/chat/${item.id}`)">

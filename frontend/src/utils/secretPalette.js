@@ -52,33 +52,12 @@ export function getThemeMutedTextColor(theme, isDark = false) {
   return 'rgba(255, 255, 255, 0.75)'
 }
 
-export function getThemeAccentColor(theme, isDark = false) {
-  const note = resolveNoteTheme(theme)
-  if (!note) return 'var(--c-primary)'
-  return getThemeTextColor(theme, isDark)
-}
-
-export function getThemeCardChrome(theme, isDark = false) {
-  const note = resolveNoteTheme(theme)
-  if (!note) return isDark ? 'var(--c-border-light)' : 'var(--c-border-light)'
-  return note.light
-    ? (isDark ? 'rgba(230, 238, 235, 0.22)' : 'rgba(17, 32, 28, 0.14)')
-    : 'rgba(255, 255, 255, 0.18)'
-}
-
 export function getFooterBg(theme, isDark = false) {
   const note = resolveNoteTheme(theme)
   if (!note) return isDark ? 'var(--c-fill-2)' : 'var(--c-fill-2)'
   return note.light
     ? (isDark ? 'rgba(0, 0, 0, 0.16)' : 'rgba(17, 32, 28, 0.06)')
     : 'rgba(0, 0, 0, 0.12)'
-}
-
-export function getFooterTextColor(theme, isDark = false) {
-  const note = resolveNoteTheme(theme)
-  if (!note) return isDark ? 'var(--c-text-2)' : 'var(--c-text-2)'
-  if (note.light) return isDark ? 'rgba(230, 238, 235, 0.65)' : 'rgba(17, 32, 28, 0.55)'
-  return 'rgba(255, 255, 255, 0.7)'
 }
 
 /** 浅色便签上的语音图标用深色资源，深色便签及深色模式用白色资源 */

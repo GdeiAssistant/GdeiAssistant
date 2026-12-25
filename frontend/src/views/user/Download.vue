@@ -1,7 +1,7 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { getUserdataState, postUserdataExport, postUserdataDownload } from "../../api/userdataEndpoints.js"
 
-import { ChevronLeft } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -110,14 +110,7 @@ onUnmounted(() => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)] pb-6">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('about.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title">{{ t('profile.downloadData') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.downloadData')" landmark="frangipani" @back="router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <AppLoadFailed v-if="loadFailed" @retry="loadExportState" />
@@ -130,7 +123,7 @@ onUnmounted(() => {
           :description="statusDescription"
         />
         <template v-else>
-          <div class="flex justify-center items-center w-20 h-20 mx-auto mb-5">
+          <div class="flex justify-center items-center w-12 h-12 mx-auto mb-4 text-[var(--c-primary)]">
             <div v-if="loadingState || exportStatus === EXPORT_STATUS.EXPORTING" class="download-page-loading w-12 h-12 border-3 border-[var(--c-border)] rounded-full animate-spin"></div>
             <svg v-else class="w-full h-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -207,6 +200,7 @@ onUnmounted(() => {
 .download-page-primary-action {
   background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 
 .download-page-success-text {

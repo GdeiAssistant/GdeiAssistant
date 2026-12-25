@@ -52,10 +52,10 @@ describe('AppearancePage theme synchronization', () => {
 })
 
 describe('accent picker removal', () => {
-  it('the community sidebar no longer renders accent buttons', async () => {
+  it('the site header renders no accent buttons', async () => {
     const { readFileSync } = await import('node:fs')
     const { resolve } = await import('node:path')
-    const source = readFileSync(resolve(process.cwd(), 'src/layout/AppSidebar.vue'), 'utf8')
+    const source = readFileSync(resolve(process.cwd(), 'src/layout/AppHeader.vue'), 'utf8')
     expect(source).not.toMatch(/accent-btn|setThemeAccent|useThemeAccent/)
   })
 })

@@ -13,7 +13,6 @@ const tabs = computed(() => createCommunityTabs('dating', t))
     :title="t('feature.dating.name')"
     :subtitle="t('feature.dating.description')"
     basePath="/dating"
-    moduleColor="var(--c-dating)"
     publishPath="/dating/publish"
     :tabs="tabs"
   >

@@ -13,7 +13,6 @@ const tabs = computed(() => createCommunityTabs('marketplace', t))
     :title="t('marketplace.title')"
     :subtitle="t('feature.ershou.description')"
     basePath="/marketplace"
-    moduleColor="var(--c-ershou)"
     publishPath="/marketplace/publish"
     :tabs="tabs"
   >

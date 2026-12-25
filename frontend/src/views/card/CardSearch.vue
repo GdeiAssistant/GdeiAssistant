@@ -1,5 +1,5 @@
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -30,14 +30,7 @@ const doSearch = () => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('card.action.records.title') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('card.action.records.title')" landmark="qilou" @back="$router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <p class="text-center text-sm text-[var(--c-text-2)] mb-5">{{ t('card.search.description') }}</p>

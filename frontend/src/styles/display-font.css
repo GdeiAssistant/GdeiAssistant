@@ -1,0 +1,20 @@
+/* Display serif, used at weight 900 for page titles, course names and key figures only.
+   Body text stays on --font-sans. The faces are loaded by utils/displayFont.js. */
+html:lang(zh-HK),
+html:lang(zh-TW) {
+  --font-display: "Songti TC", "Noto Serif HK", "Source Han Serif TC", "Noto Serif CJK TC", serif;
+}
+
+html:lang(ja) {
+  --font-display: "Hiragino Mincho ProN", "Yu Mincho", "Source Han Serif JP", "Noto Serif CJK JP", serif;
+}
+
+html:lang(ko) {
+  --font-display: "Nanum Myeongjo", "AppleMyungjo", "Batang", "Source Han Serif KR", "Noto Serif CJK KR", serif;
+}
+
+.display-serif {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0;
+}

@@ -1,6 +1,6 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
-import { ChevronLeft } from 'lucide-vue-next'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -161,28 +161,26 @@ onUnmounted(() => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <!-- Header bar -->
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('gradePage.title') }}</span>
-      <button type="button" class="subpage-bar__action" @click="showOptionMenu">{{ t('gradePage.moreAction') }}</button>
-    </div>
+    <PageBar :title="t('gradePage.title')" landmark="lion" @back="goBack">
+      <template #action>
+        <button type="button" class="subpage-bar__action" @click="showOptionMenu">{{ t('gradePage.moreAction') }}</button>
+      </template>
+    </PageBar>
 
     <!-- Year/term selector pills -->
     <div
       v-if="isDesktopViewport"
-      class="grade-controls px-5 py-5"
+      class="grade-controls"
     >
-      <div class="flex flex-wrap gap-2">
+      <div class="feed-tabs grade-years">
         <button
           v-for="tab in yearTabs"
           :key="tab.value"
           type="button"
           @click="switchYear(tab.value)"
-          :class="[ 'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-all whitespace-nowrap cursor-pointer', activeYear === tab.value ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)]' : 'bg-[var(--c-surface)] text-[var(--c-text-2)] border border-[var(--c-border)] hover:text-[var(--c-text-1)]' ]"
+          class="feed-tabs__item"
+          :class="{ 'feed-tabs__item--active': activeYear === tab.value }"
+          :aria-pressed="activeYear === tab.value"
         >
           {{ tab.label }}
         </button>
@@ -202,13 +200,15 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div v-else class="flex gap-2 px-5 py-4 overflow-x-auto no-scrollbar">
+    <div v-else class="feed-tabs grade-years">
       <button
         v-for="tab in yearTabs"
         :key="tab.value"
         type="button"
         @click="switchYear(tab.value)"
-        :class="[ 'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-all whitespace-nowrap', activeYear === tab.value ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)]' : 'bg-[var(--c-surface)] text-[var(--c-text-2)] border border-[var(--c-border)]' ]"
+          class="feed-tabs__item"
+          :class="{ 'feed-tabs__item--active': activeYear === tab.value }"
+          :aria-pressed="activeYear === tab.value"
       >
         {{ tab.label }}
       </button>
@@ -217,7 +217,7 @@ onUnmounted(() => {
     <AppLoadFailed v-if="loadFailed" @retry="fetchGrade" />
 
     <!-- Loading skeleton -->
-    <div v-else-if="loading && isDesktopViewport" class="grade-desktop-layout px-5 pb-10">
+    <div v-else-if="loading && isDesktopViewport" class="grade-desktop-layout">
       <div class="grade-desktop-grid">
         <section class="grade-summary-card">
           <AppSkeleton class="h-4 w-20" />
@@ -235,7 +235,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div v-else-if="loading" class="px-5 space-y-4">
+    <div v-else-if="loading" class="px-4 pt-5 space-y-4">
       <AppCard>
         <div class="px-5 py-4 space-y-3">
           <AppSkeleton class="h-5 w-24 mx-auto" />
@@ -264,11 +264,11 @@ onUnmounted(() => {
     <!-- Grade data -->
     <template v-else-if="gradeResult">
       <!-- Desktop (>= 1024px): narrow summary card on left, course table on right -->
-      <div v-if="isDesktopViewport && activeTermData" class="grade-desktop-layout px-5 pb-10">
+      <div v-if="isDesktopViewport && activeTermData" class="grade-desktop-layout">
         <div class="grade-desktop-grid">
           <section class="grade-summary-card" :aria-label="t('gradePage.summary.termGpa')">
             <p class="grade-summary-card__label">{{ t('gradePage.summary.termGpa') }}</p>
-            <p class="grade-summary-card__gpa editorial-serif tabular-num">{{ activeTermData.summary.gpaDisplay }}</p>
+            <p class="grade-summary-card__gpa display-serif tabular-num">{{ activeTermData.summary.gpaDisplay }}</p>
             <p class="grade-summary-card__stats tabular-num">
               {{ t('gradePage.summary.stats', { credits: activeTermData.summary.totalCreditsDisplay, count: activeTermData.summary.courseCount }, activeTermData.summary.courseCount) }}
             </p>
@@ -290,13 +290,12 @@ onUnmounted(() => {
                   <span class="font-semibold text-[var(--c-text-1)]">{{ item.gradeName }}</span>
                   <span
                     v-if="item.gradeType"
-                    class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--c-fill-2)] text-[var(--c-text-2)]"
+                    class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--c-fill-2)] text-[var(--c-text-2)]"
                   >{{ item.gradeType }}</span>
                 </div>
                 <span class="tabular-num text-center text-sm text-[var(--c-text-2)]">{{ item.gradeCredit }}</span>
                 <span
-                  :class="['tabular-num text-right font-semibold text-base', scoreColorClass(item.gradeScore)]"
-                  style="font-family: var(--font-mono, ui-monospace, monospace)"
+                  :class="['tabular-num text-right text-lg display-serif', scoreColorClass(item.gradeScore)]"
                 >{{ item.gradeScore }}</span>
               </div>
             </template>
@@ -306,21 +305,17 @@ onUnmounted(() => {
       </div>
 
       <!-- Mobile (< 1024px): stacked term cards unchanged -->
-      <div v-else class="px-5 space-y-4 pb-8">
+      <div v-else class="px-4 pt-5 space-y-4 pb-8">
         <!-- 第一学期 -->
         <AppCard>
           <template #header>
-            <div class="flex items-center justify-between w-full">
-              <span class="text-sm font-semibold text-[var(--c-text-1)]">{{ t('gradePage.term.first') }}</span>
-              <span class="tabular-num font-mono text-xs text-[var(--c-text-2)]">
-                GPA: {{ gradeResult.firstTermGPA != null ? gradeResult.firstTermGPA : '—' }}
-              </span>
-            </div>
+            <h2 class="text-lg font-semibold text-[var(--c-text-1)]">{{ t('gradePage.term.first') }}</h2>
+            <p class="grade-term-gpa"><span>{{ t('gradePage.summary.termGpa') }}</span><strong class="display-serif tabular-num">{{ gradeResult.firstTermGPA != null ? gradeResult.firstTermGPA : '—' }}</strong></p>
           </template>
 
           <template v-if="(gradeResult.firstTermGradeList || []).length > 0">
             <!-- Table header -->
-            <div class="grid grid-cols-[1fr_56px_64px] text-[11px] font-semibold uppercase tracking-wide text-[var(--c-text-3)] bg-[var(--c-bg)] px-5 py-2.5 border-b border-[var(--c-divider)]">
+            <div class="grid grid-cols-[1fr_56px_64px] text-xs font-semibold text-[var(--c-text-3)] bg-[var(--c-bg)] px-5 py-2.5 border-b border-[var(--c-divider)]">
               <span>{{ tableHeaders.course }}</span>
               <span class="text-center">{{ tableHeaders.credit }}</span>
               <span class="text-right">{{ tableHeaders.score }}</span>
@@ -335,13 +330,12 @@ onUnmounted(() => {
                 <span class="font-semibold text-[var(--c-text-1)]">{{ item.gradeName }}</span>
                 <span
                   v-if="item.gradeType"
-                  class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--c-fill-2)] text-[var(--c-text-2)]"
+                  class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--c-fill-2)] text-[var(--c-text-2)]"
                 >{{ item.gradeType }}</span>
               </div>
               <span class="tabular-num text-center text-xs text-[var(--c-text-3)]">{{ item.gradeCredit }}</span>
               <span
-                :class="['tabular-num text-right font-semibold text-base', scoreColorClass(item.gradeScore)]"
-                style="font-family: var(--font-mono, ui-monospace, monospace)"
+                :class="['tabular-num text-right text-lg display-serif', scoreColorClass(item.gradeScore)]"
               >{{ item.gradeScore }}</span>
             </div>
           </template>
@@ -351,17 +345,13 @@ onUnmounted(() => {
         <!-- 第二学期 -->
         <AppCard>
           <template #header>
-            <div class="flex items-center justify-between w-full">
-              <span class="text-sm font-semibold text-[var(--c-text-1)]">{{ t('gradePage.term.second') }}</span>
-              <span class="tabular-num font-mono text-xs text-[var(--c-text-2)]">
-                GPA: {{ gradeResult.secondTermGPA != null ? gradeResult.secondTermGPA : '—' }}
-              </span>
-            </div>
+            <h2 class="text-lg font-semibold text-[var(--c-text-1)]">{{ t('gradePage.term.second') }}</h2>
+            <p class="grade-term-gpa"><span>{{ t('gradePage.summary.termGpa') }}</span><strong class="display-serif tabular-num">{{ gradeResult.secondTermGPA != null ? gradeResult.secondTermGPA : '—' }}</strong></p>
           </template>
 
           <template v-if="(gradeResult.secondTermGradeList || []).length > 0">
             <!-- Table header -->
-            <div class="grid grid-cols-[1fr_56px_64px] text-[11px] font-semibold uppercase tracking-wide text-[var(--c-text-3)] bg-[var(--c-bg)] px-5 py-2.5 border-b border-[var(--c-divider)]">
+            <div class="grid grid-cols-[1fr_56px_64px] text-xs font-semibold text-[var(--c-text-3)] bg-[var(--c-bg)] px-5 py-2.5 border-b border-[var(--c-divider)]">
               <span>{{ tableHeaders.course }}</span>
               <span class="text-center">{{ tableHeaders.credit }}</span>
               <span class="text-right">{{ tableHeaders.score }}</span>
@@ -376,13 +366,12 @@ onUnmounted(() => {
                 <span class="font-semibold text-[var(--c-text-1)]">{{ item.gradeName }}</span>
                 <span
                   v-if="item.gradeType"
-                  class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--c-fill-2)] text-[var(--c-text-2)]"
+                  class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--c-fill-2)] text-[var(--c-text-2)]"
                 >{{ item.gradeType }}</span>
               </div>
               <span class="tabular-num text-center text-xs text-[var(--c-text-3)]">{{ item.gradeCredit }}</span>
               <span
-                :class="['tabular-num text-right font-semibold text-base', scoreColorClass(item.gradeScore)]"
-                style="font-family: var(--font-mono, ui-monospace, monospace)"
+                :class="['tabular-num text-right text-lg display-serif', scoreColorClass(item.gradeScore)]"
               >{{ item.gradeScore }}</span>
             </div>
           </template>
@@ -449,96 +438,69 @@ onUnmounted(() => {
   transform: translateY(100%);
 }
 
-/* Hide scrollbar for pill container */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
 </style>
 
 <style scoped>
+.grade-term-gpa { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--c-text-2); font-size: 14px; }
+.grade-term-gpa strong { color: var(--c-kapok); font-size: 30px; line-height: 1.2; }
+
 .grade-controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 40px;
+  padding: 18px 40px 26px;
 }
 
-.grade-term-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px;
-  border: 1px solid var(--c-border);
-  border-radius: 999px;
-  background: var(--c-surface);
-}
+.grade-controls .grade-years { flex: 1; }
+.grade-term-switch { display: inline-flex; padding: 3px; border-radius: 6px; background: var(--c-surface-sunken); }
 
 .grade-term-switch__item {
+  min-height: 38px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
+  border-radius: 4px;
+  background: none;
   color: var(--c-text-2);
   cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 5px 14px;
+  font-size: 14px;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.grade-term-switch__item:hover {
-  color: var(--c-text-1);
-}
-
-.grade-term-switch__item--active {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-weight: 600;
-}
+.grade-term-switch__item:hover { color: var(--c-text-1); }
+.grade-term-switch__item--active { background: var(--c-surface); color: var(--c-text-1); font-weight: 600; }
+.grade-desktop-layout { padding: 0 40px 72px; }
 
 .grade-desktop-grid {
   display: grid;
   grid-template-columns: clamp(228px, 28%, 272px) minmax(0, 1fr);
-  gap: 20px;
+  gap: 48px;
   align-items: start;
 }
 
 .grade-summary-card {
   position: sticky;
   top: 84px;
-  min-height: 196px;
-  padding: 24px 22px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-surface);
+  padding: 8px 0;
 }
 
 .grade-summary-card__label {
   margin: 0;
   color: var(--c-text-2);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
 }
 
 .grade-summary-card__gpa {
   margin: 8px 0 12px;
-  color: var(--c-primary);
-  font-size: 46px;
-  font-weight: 700;
+  color: var(--c-kapok);
+  font-size: 68px;
   line-height: 1.1;
-  letter-spacing: -0.02em;
 }
 
 .grade-summary-card__stats {
   margin: 0;
   color: var(--c-text-2);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -549,9 +511,7 @@ onUnmounted(() => {
   padding: 13px 24px;
   border-bottom: 1px solid var(--c-divider);
   color: var(--c-text-3);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 14px;
 }
 
 .grade-desktop-table__row {

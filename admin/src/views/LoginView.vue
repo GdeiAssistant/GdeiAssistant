@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Eye, EyeOff, ShieldCheck } from 'lucide-vue-next'
+import { Eye, EyeOff } from 'lucide-vue-next'
 import { loginAdmin, setAdminToken, clearAdminToken, fetchAdminMe } from '../api/admin'
 
 const router = useRouter()
@@ -38,29 +38,12 @@ async function handleSubmit() {
 
 <template>
   <main class="admin-login">
-    <section class="admin-visual" aria-hidden="true">
-      <div class="admin-visual__top">
-        <span class="admin-visual__mark">
-          <ShieldCheck :size="22" />
-        </span>
-        <span class="admin-visual__edition">岭南书院版 · 运营控制台</span>
-      </div>
-
-      <div class="admin-visual__copy">
-        <p class="admin-visual__kicker">GdeiAssistant Governance</p>
-        <h2 class="editorial-serif">校园秩序与服务治理中心</h2>
-        <p class="admin-visual__sub">
-          统一承载内容举报处置、用户反馈回复、全站公告发布与管理员操作审计。
-        </p>
-      </div>
-    </section>
-
     <section class="admin-panel" aria-labelledby="admin-login-title">
       <div class="admin-panel__inner">
         <header class="admin-panel__head">
-          <p class="admin-panel__eyebrow">受控管理入口</p>
-          <h1 id="admin-login-title" class="editorial-serif">登录运营管理后台</h1>
-          <p class="admin-panel__desc">仅限已授予管理员角色的校园账号登录，所有写操作均会写入审计日志。</p>
+          <img src="/favicon.svg" alt="" width="44" height="44" />
+          <h1 id="admin-login-title" class="editorial-serif">广东二师助手运营后台</h1>
+          <p class="admin-panel__desc">仅限管理员账号登录，所有操作都会记入审计日志。</p>
         </header>
 
         <form class="admin-form" @submit.prevent="handleSubmit">
@@ -100,7 +83,7 @@ async function handleSubmit() {
           <p v-if="error" class="admin-form__error" role="alert">{{ error }}</p>
 
           <button type="submit" class="admin-submit" :disabled="loading">
-            {{ loading ? '正在验证权限…' : '验证并进入控制台' }}
+            {{ loading ? '正在验证权限…' : '登录' }}
           </button>
         </form>
       </div>
@@ -112,97 +95,31 @@ async function handleSubmit() {
 .admin-login {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: minmax(0, 1fr) minmax(380px, 520px);
+  place-items: center;
+  padding: 40px 20px;
   background: var(--c-bg);
 }
 
-.admin-visual {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  padding: 40px 48px;
-  background: var(--c-brand-deep);
-  color: var(--c-on-brand-deep);
-}
-
-.admin-visual__top {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.admin-visual__mark {
-  display: inline-flex;
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 14%);
-}
-
-.admin-visual__edition {
-  font-size: var(--ds-font-callout);
-  color: var(--c-on-band-muted);
-  letter-spacing: 0.04em;
-}
-
-.admin-visual__copy {
-  position: relative;
-  z-index: 1;
-  max-width: 440px;
-}
-
-.admin-visual__kicker {
-  margin: 0 0 10px;
-  font-size: var(--ds-font-caption);
-  color: var(--c-on-band-muted);
-  letter-spacing: 0.08em;
-}
-
-.admin-visual__copy h2 {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.admin-visual__sub {
-  margin: 14px 0 0;
-  font-size: var(--ds-font-body);
-  color: var(--c-on-band-muted);
-  line-height: 1.7;
-  text-wrap: balance;
-}
-
 .admin-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 32px;
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 36px;
+  border-radius: var(--radius-card);
   background: var(--c-surface);
-  border-left: 1px solid var(--c-border);
 }
 
 .admin-panel__inner {
   width: 100%;
-  max-width: 380px;
 }
 
-.admin-panel__eyebrow {
-  margin: 0 0 6px;
-  font-size: var(--ds-font-caption);
-  font-weight: 600;
-  color: var(--c-primary-ink);
+.admin-panel__head img {
+  border-radius: 10px;
 }
 
 .admin-panel__head h1 {
-  margin: 0;
-  font-size: var(--ds-font-title);
+  margin: 18px 0 0;
+  font-size: 26px;
+  line-height: 1.4;
   color: var(--c-text-1);
 }
 
@@ -306,19 +223,5 @@ async function handleSubmit() {
 .admin-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-@media (max-width: 900px) {
-  .admin-login {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-visual {
-    display: none;
-  }
-
-  .admin-panel {
-    border-left: 0;
-  }
 }
 </style>

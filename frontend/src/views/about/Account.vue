@@ -1,7 +1,7 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import { ChevronLeft } from 'lucide-vue-next'
 import { resetSocialRealtimeOnAuthChange } from '../../composables/useSocialRealtime.js'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -137,14 +137,7 @@ onMounted(() => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--color-surface)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title">{{ t('about.account.title') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('about.account.title')" @back="router.back()" />
 
     <div class="subpage-body max-w-2xl mx-auto px-4 py-6">
       <section class="bg-[var(--color-surface)] rounded-xl p-4 shadow-sm">
@@ -158,7 +151,7 @@ onMounted(() => {
             <p class="m-0 text-sm font-medium text-[var(--c-text-1)]">{{ t('about.account.statusTitle') }}</p>
             <button
               type="button"
-              class="shrink-0 rounded-full border border-[var(--c-border)] bg-transparent px-3 py-1 text-xs text-[var(--c-text-2)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              class="shrink-0 rounded-lg border border-[var(--c-border)] bg-transparent px-3 py-1 text-xs text-[var(--c-text-2)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               :disabled="loading || submitting"
               @click="loadStatus"
             >

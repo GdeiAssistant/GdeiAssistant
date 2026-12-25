@@ -21,7 +21,7 @@ function unreadCount(value, failed) {
  * @param {number} input.deliveryPending 待完成的快递代取单数
  * @param {object} [input.errors] useMessageUnread 的请求失败标记
  * @param {(key: string, params?: object) => string} t
- * @returns {Array<{ key: string, title: string, meta: string, tag: string, to: string }>}
+ * @returns {Array<{ key: string, count: number, title: string, meta: string, tag: string, to: string }>}
  */
 export function selectChecklistItems(input, t) {
   const source = input && typeof input === 'object' ? input : {}
@@ -32,6 +32,7 @@ export function selectChecklistItems(input, t) {
   if (deliveryPending > 0) {
     items.push({
       key: 'delivery',
+      count: deliveryPending,
       title: t('home.todoDelivery'),
       meta: t('home.todoDeliveryMeta', { count: deliveryPending }),
       tag: t('home.todoTagDelivery'),
@@ -43,6 +44,7 @@ export function selectChecklistItems(input, t) {
   if (interaction > 0) {
     items.push({
       key: 'interaction',
+      count: interaction,
       title: t('home.todoInteraction'),
       meta: t('home.todoUnread', { count: interaction }),
       tag: t('home.todoTagMessage'),
@@ -54,6 +56,7 @@ export function selectChecklistItems(input, t) {
   if (service > 0) {
     items.push({
       key: 'service',
+      count: service,
       title: t('home.todoService'),
       meta: t('home.todoUnread', { count: service }),
       tag: t('home.todoTagMessage'),
@@ -65,6 +68,7 @@ export function selectChecklistItems(input, t) {
   if (announcement > 0) {
     items.push({
       key: 'announcement',
+      count: announcement,
       title: t('home.todoAnnouncements'),
       meta: t('home.todoUnread', { count: announcement }),
       tag: t('home.todoTagNotice'),

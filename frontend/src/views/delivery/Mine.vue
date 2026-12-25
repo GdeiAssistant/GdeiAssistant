@@ -119,27 +119,13 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)] pb-16" style="--module-color: var(--c-delivery)">
-    <CommunityHeader :title="t('delivery.mine.title')" moduleColor="var(--c-delivery)" backTo="/" />
+  <div class="community-delivery-page min-h-screen pb-16">
+    <CommunityHeader landmark="rams" :title="t('delivery.mine.title')" backTo="/" />
 
     <!-- Tabs -->
-    <div class="flex bg-[var(--c-card)] border-b border-[var(--c-divider)] px-4">
-      <div
-        class="community-delivery-tab flex-1 text-center py-3 text-base cursor-pointer relative transition-all duration-300"
-        :class="{ 'community-delivery-tab--active': activeTab === 'published' }"
-        @click="switchTab('published')"
-      >
-        {{ t('delivery.mine.publishedTab') }}
-        <div v-if="activeTab === 'published'" class="community-delivery-tab__indicator absolute bottom-0 left-0 right-0 h-[3px] rounded-t"></div>
-      </div>
-      <div
-        class="community-delivery-tab flex-1 text-center py-3 text-base cursor-pointer relative transition-all duration-300"
-        :class="{ 'community-delivery-tab--active': activeTab === 'accepted' }"
-        @click="switchTab('accepted')"
-      >
-        {{ t('delivery.mine.acceptedTab') }}
-        <div v-if="activeTab === 'accepted'" class="community-delivery-tab__indicator absolute bottom-0 left-0 right-0 h-[3px] rounded-t"></div>
-      </div>
+    <div class="feed-tabs">
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeTab === 'published' }" :aria-pressed="activeTab === 'published'" @click="switchTab('published')">{{ t('delivery.mine.publishedTab') }}</button>
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeTab === 'accepted' }" :aria-pressed="activeTab === 'accepted'" @click="switchTab('accepted')">{{ t('delivery.mine.acceptedTab') }}</button>
     </div>
 
     <!-- Published list -->
@@ -152,7 +138,6 @@ watch(() => route.fullPath, () => {
           :title="t('delivery.mine.emptyPublished')"
           :description="t('feature.delivery.description')"
           :action-text="t('delivery.publish.title')"
-          accent="var(--c-delivery)"
           action-variant="primary"
           @action="router.push('/delivery/publish')"
         />
@@ -205,7 +190,6 @@ watch(() => route.fullPath, () => {
           :title="t('delivery.mine.emptyAccepted')"
           :description="t('feature.delivery.description')"
           :action-text="t('tab.home')"
-          accent="var(--c-delivery)"
           @action="router.push('/delivery/home')"
         />
       </div>
@@ -249,28 +233,17 @@ watch(() => route.fullPath, () => {
 </template>
 
 <style scoped>
-.community-delivery-tab {
-  color: var(--c-text-2);
-}
-
-.community-delivery-tab--active {
-  color: var(--c-primary);
-  font-weight: 700;
-}
-
-.community-delivery-tab__indicator {
-  background: var(--c-primary);
-}
-
 .community-delivery-reward-block {
-  color: var(--c-primary);
+  color: var(--c-kapok);
 }
 
 .community-delivery-pickup-badge {
+  color: var(--c-on-primary);
   background: var(--c-primary);
 }
 
 .community-delivery-dropoff-badge {
+  color: var(--c-on-primary);
   background: var(--c-primary);
 }
 
@@ -279,7 +252,7 @@ watch(() => route.fullPath, () => {
 }
 
 .community-delivery-status-badge--pending {
-  background: color-mix(in srgb, var(--c-delivery) 14%, var(--c-surface));
+  background: color-mix(in srgb, var(--c-primary) 14%, var(--c-surface));
   color: var(--c-primary);
 }
 
@@ -298,11 +271,5 @@ watch(() => route.fullPath, () => {
   border-radius: var(--radius-card);
   background: var(--c-primary-soft);
   box-shadow: none;
-}
-
-.community-delivery-empty-icon {
-  font-size: var(--ds-font-display);
-  font-weight: 900;
-  line-height: 1;
 }
 </style>

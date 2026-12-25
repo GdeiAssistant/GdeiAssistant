@@ -1,4 +1,5 @@
 <script setup>
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
@@ -34,7 +35,7 @@ function mapDetail(info) {
     images: Array.isArray(item.pictureURL) ? item.pictureURL : [],
     seller: {
       name: profile.nickname || profile.username || t('topic.anonymousUser'),
-      avatar: profile.avatarURL || '/img/avatar/default.png',
+      avatar: profile.avatarURL || DEFAULT_AVATAR,
       authorId: item.authorId || null
     },
     contact: {
@@ -85,9 +86,9 @@ function copyText(text) {
 </script>
 
 <template>
-  <div class="paper-canvas community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
+  <div class="community-lostandfound-page min-h-screen">
     <!-- 统一顶部导航栏 -->
-    <CommunityHeader :title="t('lostandfound.detail.title')" moduleColor="var(--c-lostandfound)" @back="router.back()" backTo="" />
+    <CommunityHeader landmark="diaolou" :title="t('lostandfound.detail.title')" @back="router.back()" backTo="" />
 
     <!-- Loading -->
     <div v-if="loading" class="community-lostandfound-detail-state-shell px-4 pt-4">
@@ -105,7 +106,7 @@ function copyText(text) {
             :key="index"
             :src="img"
             :alt="t('lostandfound.detail.imageAlt', { index: index + 1 })"
-            class="w-screen h-auto shrink-0 block"
+            class="w-full max-h-[420px] shrink-0 object-contain block"
           />
         </div>
       </div>
@@ -118,8 +119,8 @@ function copyText(text) {
 
       <!-- 地点信息 -->
       <p class="bg-[var(--c-surface)] p-4 border-b border-[var(--c-border)] text-sm text-[var(--c-text-2)] m-0 flex items-center rounded-none">
-        <span class="shrink-0">
-          <i class="community-lostandfound-detail-icon community-lostandfound-detail-icon--location inline-block w-2.5 h-3.5 mr-2 align-middle"></i>
+        <span class="flex shrink-0 items-center">
+          <i class="community-lostandfound-detail-icon community-lostandfound-detail-icon--location inline-block w-5 h-5 mr-[14px]"></i>
           {{ detail.type === 0 ? t('lostandfound.detail.lostLocation') : t('lostandfound.detail.foundLocation') }}
         </span>
         {{ detail.location }}
@@ -152,17 +153,17 @@ function copyText(text) {
         <span class="block mb-2.5">{{ t('lostandfound.detail.contact') }}</span>
         <div v-if="detail.contact?.qq" class="flex items-center justify-between py-2 border-b border-[var(--c-border)]">
           <span>{{ t('lostandfound.detail.qq') }}<b>{{ maskContactHandle(detail.contact.qq) }}</b></span>
-          <button class="community-lostandfound-contact-action px-3 py-1 text-callout bg-transparent border rounded cursor-pointer no-underline" @click="copyText(detail.contact.qq)">{{ t('lostandfound.detail.copyQQ') }}</button>
+          <button class="community-lostandfound-contact-action inline-flex min-h-10 items-center px-3 text-callout bg-transparent border rounded-md cursor-pointer no-underline" @click="copyText(detail.contact.qq)">{{ t('lostandfound.detail.copyQQ') }}</button>
         </div>
         <div v-if="detail.contact?.wechat" class="flex items-center justify-between py-2 border-b border-[var(--c-border)]">
           <span>{{ t('lostandfound.detail.wechat') }}<b>{{ maskContactHandle(detail.contact.wechat) }}</b></span>
-          <button class="community-lostandfound-contact-action px-3 py-1 text-callout bg-transparent border rounded cursor-pointer no-underline" @click="copyText(detail.contact.wechat)">{{ t('lostandfound.detail.copyWechat') }}</button>
+          <button class="community-lostandfound-contact-action inline-flex min-h-10 items-center px-3 text-callout bg-transparent border rounded-md cursor-pointer no-underline" @click="copyText(detail.contact.wechat)">{{ t('lostandfound.detail.copyWechat') }}</button>
         </div>
         <div v-if="detail.contact?.phone" class="flex items-center justify-between py-2">
           <span>{{ t('lostandfound.detail.phone') }}<a class="text-[var(--c-text-2)]">{{ maskPhone(detail.contact.phone) }}</a></span>
           <span class="flex gap-2">
-            <a :href="`tel:${detail.contact.phone}`" class="community-lostandfound-contact-action px-3 py-1 text-callout bg-transparent border rounded cursor-pointer no-underline">{{ t('lostandfound.detail.call') }}</a>
-            <a :href="`sms:${detail.contact.phone}`" class="community-lostandfound-contact-action px-3 py-1 text-callout bg-transparent border rounded cursor-pointer no-underline">{{ t('lostandfound.detail.sms') }}</a>
+            <a :href="`tel:${detail.contact.phone}`" class="community-lostandfound-contact-action inline-flex min-h-10 items-center px-3 text-callout bg-transparent border rounded-md cursor-pointer no-underline">{{ t('lostandfound.detail.call') }}</a>
+            <a :href="`sms:${detail.contact.phone}`" class="community-lostandfound-contact-action inline-flex min-h-10 items-center px-3 text-callout bg-transparent border rounded-md cursor-pointer no-underline">{{ t('lostandfound.detail.sms') }}</a>
           </span>
         </div>
       </div>
@@ -178,7 +179,6 @@ function copyText(text) {
           :title="t('common.noData')"
           :description="errorMessage || t('communityCommon.loadFailed')"
           :action-text="t('common.back')"
-          accent="var(--c-lostandfound)"
           action-variant="primary"
           @action="router.back()"
         />
@@ -200,14 +200,9 @@ function copyText(text) {
   box-shadow: none;
 }
 
-.community-lostandfound-detail-state-icon {
-  width: 30px;
-  height: 30px;
-}
-
 .community-lostandfound-detail-icon {
   display: block;
-  background-color: color-mix(in srgb, var(--c-lostandfound) 82%, var(--c-text-1));
+  background-color: color-mix(in srgb, var(--c-primary) 82%, var(--c-text-1));
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
@@ -238,6 +233,6 @@ function copyText(text) {
 }
 
 .community-lostandfound-contact-action:hover {
-  background: color-mix(in srgb, var(--c-lostandfound) 8%, transparent);
+  background: color-mix(in srgb, var(--c-primary) 8%, transparent);
 }
 </style>

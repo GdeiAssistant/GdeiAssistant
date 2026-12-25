@@ -144,8 +144,8 @@ onMounted(loadDetail)
 </script>
 
 <template>
-  <div class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-delivery)">
-    <CommunityHeader :title="t('delivery.detail.title')" moduleColor="var(--c-delivery)" @back="router.back()" backTo="" />
+  <div class="community-delivery-page min-h-screen">
+    <CommunityHeader landmark="rams" :title="t('delivery.detail.title')" @back="router.back()" backTo="" />
 
     <div v-if="loading" class="community-delivery-detail-state-shell p-4">
       <div class="community-delivery-detail-state-card">
@@ -252,7 +252,6 @@ onMounted(loadDetail)
           :title="t('common.noData')"
           :description="errorMessage || t('communityCommon.loadFailed')"
           :action-text="t('common.back')"
-          accent="var(--c-delivery)"
           action-variant="primary"
           @action="router.back()"
         />
@@ -295,20 +294,17 @@ onMounted(loadDetail)
   box-shadow: none;
 }
 
-.community-delivery-detail-state-icon {
-  width: 30px;
-  height: 30px;
-}
-
 .community-delivery-reward-block {
-  color: var(--c-primary);
+  color: var(--c-kapok);
 }
 
 .community-delivery-pickup-badge {
+  color: var(--c-on-primary);
   background: var(--c-primary);
 }
 
 .community-delivery-dropoff-badge {
+  color: var(--c-on-primary);
   background: var(--c-primary);
 }
 
@@ -317,7 +313,7 @@ onMounted(loadDetail)
 }
 
 .community-delivery-status-badge--pending {
-  background: color-mix(in srgb, var(--c-delivery) 14%, var(--c-surface));
+  background: color-mix(in srgb, var(--c-primary) 14%, var(--c-surface));
   color: var(--c-primary);
 }
 
@@ -344,11 +340,13 @@ onMounted(loadDetail)
 .community-delivery-action--primary {
   background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 
 .community-delivery-action--success {
   background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 
 .community-delivery-dialog-confirm {

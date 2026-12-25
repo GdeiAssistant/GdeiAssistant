@@ -1,13 +1,5 @@
 <template>
   <div class="social-page space-y-4" :aria-busy="loading || saving">
-    <button
-      type="button"
-      class="min-h-11 px-0 text-sm text-[var(--c-primary)] bg-transparent border-0 cursor-pointer"
-      @click="router.push('/user/privacy-setting')"
-    >
-      {{ $t('social.backToPrivacySettings') }}
-    </button>
-    <h1 class="text-lg font-semibold">{{ $t('social.dmPrivacyTitle') }}</h1>
     <p class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.dmPrivacyHint') }}</p>
     <AppLoading v-if="loading" :label="$t('common.loading')" />
     <button v-if="loadFailed" type="button" class="min-h-11 px-4 py-2 rounded-lg" @click="load">
@@ -22,7 +14,7 @@
         </div>
       </label>
     </div>
-    <button type="button" class="min-h-11 px-4 py-2 rounded-lg social-primary text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed" :disabled="formDisabled" @click="save">
+    <button type="button" class="min-h-11 w-full px-6 py-2 rounded-lg social-primary text-white text-sm font-semibold sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed" :disabled="formDisabled" @click="save">
       {{ $t('common.save') }}
     </button>
   </div>

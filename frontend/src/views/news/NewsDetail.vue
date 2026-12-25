@@ -1,8 +1,8 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { getInformationNewsById } from "../../api/informationEndpoints.js"
 
-import { ChevronLeft } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -114,14 +114,7 @@ onMounted(() => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ sourceLabel }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="sourceLabel" landmark="tower" @back="router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <!-- Loading -->

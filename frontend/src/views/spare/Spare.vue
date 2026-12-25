@@ -1,10 +1,11 @@
 <script setup>
+import { ChevronDown } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
 import AppButton from '@/components/ui/AppButton.vue'
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -104,33 +105,26 @@ const isEmpty = computed(() => !loading.value && spareList.value.length === 0)
     <!-- Search view -->
     <template v-if="!showResult">
       <!-- Sticky header -->
-      <div class="subpage-bar">
-        <button type="button" class="subpage-bar__back" @click="$router.back()">
-          <ChevronLeft :size="18" aria-hidden="true" />
-          <span>{{ t('common.back') }}</span>
-        </button>
-        <span class="subpage-bar__title">{{ t('spare.pageTitle') }}</span>
-        <span aria-hidden="true"></span>
-      </div>
+      <PageBar :title="t('spare.pageTitle')" landmark="rams" @back="$router.back()" />
 
       <div class="subpage-body max-w-lg mx-auto px-4 py-6">
-        <p class="text-center text-xs text-[var(--c-text-secondary)] mb-5">{{ t('about.appName') }}</p>
-
         <!-- Form card -->
         <div class="ui-panel bg-[var(--c-surface)] rounded-2xl border border-[var(--c-border)] divide-y divide-[var(--c-border)]">
           <!-- Campus -->
           <div class="flex items-center px-4 h-[52px]">
             <label class="w-24 shrink-0 text-sm text-[var(--c-text)]">{{ t('spare.field.campus') }}</label>
-            <select v-model.number="zone" class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
+            <select v-model.number="zone" class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
               <option v-for="opt in campusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
+            <ChevronDown :size="16" class="ml-1.5 shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
           </div>
           <!-- Room type -->
           <div class="flex items-center px-4 h-[52px]">
             <label class="w-24 shrink-0 text-sm text-[var(--c-text)]">{{ t('spare.field.roomType') }}</label>
-            <select v-model.number="type" class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
+            <select v-model.number="type" class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
               <option v-for="opt in roomTypeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
+            <ChevronDown :size="16" class="ml-1.5 shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
           </div>
           <!-- Seats min -->
           <div class="flex items-center px-4 h-[52px]">
@@ -141,7 +135,7 @@ const isEmpty = computed(() => !loading.value && spareList.value.length === 0)
               :placeholder="t('spare.optional')"
               v-model="seatsMin"
               @input="seatsMin = ($event.target.value || '').replace(/\D/g, '')"
-              class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
+              class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
             />
           </div>
           <!-- Seats max -->
@@ -153,29 +147,32 @@ const isEmpty = computed(() => !loading.value && spareList.value.length === 0)
               :placeholder="t('spare.optional')"
               v-model="seatsMax"
               @input="seatsMax = ($event.target.value || '').replace(/\D/g, '')"
-              class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
+              class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
             />
           </div>
           <!-- Day of week -->
           <div class="flex items-center px-4 h-[52px]">
             <label class="w-24 shrink-0 text-sm text-[var(--c-text)]">{{ t('spare.field.weekday') }}</label>
-            <select v-model.number="dayOfWeek" class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
+            <select v-model.number="dayOfWeek" class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
               <option v-for="opt in weekDayOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
+            <ChevronDown :size="16" class="ml-1.5 shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
           </div>
           <!-- Week type -->
           <div class="flex items-center px-4 h-[52px]">
             <label class="w-24 shrink-0 text-sm text-[var(--c-text)]">{{ t('spare.field.weekType') }}</label>
-            <select v-model.number="weekType" class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
+            <select v-model.number="weekType" class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
               <option v-for="opt in singleDoubleOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
+            <ChevronDown :size="16" class="ml-1.5 shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
           </div>
           <!-- Period -->
           <div class="flex items-center px-4 h-[52px]">
             <label class="w-24 shrink-0 text-sm text-[var(--c-text)]">{{ t('spare.field.period') }}</label>
-            <select v-model.number="classNumber" class="flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
+            <select v-model.number="classNumber" class="h-full min-w-0 flex-1 text-right text-sm bg-transparent text-[var(--c-text)] outline-none appearance-none pr-1">
               <option v-for="opt in periodOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
+            <ChevronDown :size="16" class="ml-1.5 shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
           </div>
         </div>
 
@@ -193,14 +190,7 @@ const isEmpty = computed(() => !loading.value && spareList.value.length === 0)
     <!-- Result view -->
     <template v-else>
       <!-- Sticky header -->
-      <div class="subpage-bar">
-        <button type="button" class="subpage-bar__back" @click="backToSearch">
-          <ChevronLeft :size="18" aria-hidden="true" />
-          <span>{{ t('common.back') }}</span>
-        </button>
-        <span class="subpage-bar__title">{{ t('spare.resultTitle') }}</span>
-        <span aria-hidden="true"></span>
-      </div>
+      <PageBar :title="t('spare.resultTitle')" landmark="rams" @back="backToSearch" />
 
       <div class="subpage-body max-w-lg mx-auto px-4 py-6">
         <!-- Loading -->

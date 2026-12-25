@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff } from 'lucide-vue-next'
-import LoginSkyline from '@/components/ui/LoginSkyline.vue'
+import LingnanScene from '@/components/scenery/LingnanScene.vue'
 import LoginSchoolPicker from '@/components/login/LoginSchoolPicker.vue'
 import { useLoginFlow } from '@/composables/useLoginFlow.js'
 import { useSchoolPicker } from '@/composables/useSchoolPicker.js'
@@ -73,29 +73,19 @@ function handleLogin() {
 
 <template>
   <main class="login-page">
-    <section class="login-visual" aria-hidden="true">
-      <LoginSkyline class="login-visual__skyline" />
+    <section class="login-visual">
+      <LingnanScene class="login-visual__scene" time="dusk" />
       <div class="login-visual__top">
-        <img class="login-visual__mark" src="/favicon.svg" alt="" width="40" height="40" />
-        <span class="login-visual__edition">{{ t('loginPage.editionLabel') }}</span>
+        <img src="/favicon.svg" alt="" width="34" height="34" />
+        <span class="display-serif">{{ t('loginPage.title') }}</span>
       </div>
-      <div class="login-visual__card">
-        <p class="login-visual__eyebrow editorial-eyebrow">{{ t('loginPage.subtitle') }}</p>
-        <h2 class="editorial-serif">{{ t('loginPage.title') }}</h2>
-      </div>
+      <p class="login-visual__headline display-serif">{{ t('loginPage.heroTitle') }}</p>
+      <p class="login-visual__lead">{{ t('loginPage.heroSubtitle') }}</p>
     </section>
 
     <section class="login-panel" aria-labelledby="login-title">
       <div class="login-panel__top">
-        <div class="login-panel__brand">
-          <img class="login-panel__logo" src="/favicon.svg" alt="" width="44" height="44" />
-          <div>
-            <p class="editorial-eyebrow login-panel__kicker">{{ t('loginPage.editionLabel') }}</p>
-            <h1 id="login-title" class="editorial-serif">{{ t('loginPage.title') }}</h1>
-            <p>{{ t('loginPage.subtitle') }}</p>
-          </div>
-        </div>
-
+        <h1 id="login-title" class="display-serif">{{ t('loginPage.submit') }}</h1>
         <label class="login-locale">
           <span class="sr-only">{{ t('appearance.language.label') }}</span>
           <select :value="locale" @change="onLocaleChange">
@@ -188,12 +178,10 @@ function handleLogin() {
 
           <label class="login-consent">
             <input v-model="policyConsent" type="checkbox" />
-            <span>
-              {{ t('loginPage.policyConsentLabel') }}
-              （<router-link to="/agreement">{{ t('loginPage.agreementLink') }}</router-link>
-              {{ t('loginPage.and') }}
-              <router-link to="/policy/privacy">{{ t('loginPage.privacyLink') }}</router-link>）
-            </span>
+            <i18n-t keypath="loginPage.policyConsentLabel" tag="span" scope="global">
+              <template #agreement><router-link to="/agreement">{{ t('loginPage.agreementLink') }}</router-link></template>
+              <template #privacy><router-link to="/policy/privacy">{{ t('loginPage.privacyLink') }}</router-link></template>
+            </i18n-t>
           </label>
 
           <label class="login-consent">
@@ -217,7 +205,8 @@ function handleLogin() {
           {{ t('loginPage.accountHelpPrefix') }}
           <router-link to="/about/account">{{ t('loginPage.accountHelpLink') }}</router-link>
         </p>
-        <p>
+        <!-- The form's consent row already links both documents. -->
+        <p v-if="isDemoSite">
           {{ t('loginPage.agreementPrefix') }}
           <router-link to="/agreement">{{ t('loginPage.agreementLink') }}</router-link>
           {{ t('loginPage.and') }}
@@ -230,92 +219,56 @@ function handleLogin() {
 
 <style scoped>
 .login-page {
-  position: relative;
   display: grid;
   min-height: 100vh;
-  grid-template-columns: minmax(0, 1fr) minmax(400px, 520px);
-  background-color: var(--c-bg);
-  background-image: var(--paper-noise);
-  background-repeat: repeat;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 540px);
+  background: var(--c-surface);
 }
 
-/* Brand column: solid deep brand green, faint Lingnan skyline anchored at the bottom */
 .login-visual {
   position: sticky;
   top: 0;
-  display: flex;
   height: 100vh;
-  flex-direction: column;
-  justify-content: space-between;
   overflow: hidden;
-  padding: 40px 48px clamp(176px, 25vh, 240px);
-  background: var(--c-brand-deep);
-  color: var(--c-on-brand-deep);
+  padding: 48px clamp(32px, 5vw, 76px);
+  color: #FFF6E8;
 }
 
-.login-visual__skyline {
-  z-index: 0;
-  opacity: 0.24;
-}
-
-[data-theme="dark"] .login-visual__skyline {
-  opacity: 0.55;
+.login-visual__scene {
+  --street-height: clamp(110px, 12vw, 190px);
+  --water-height: clamp(90px, 17vh, 170px);
+  --temple-x: 50%;
+  --rams-x: 5%;
+  --tower-x: 85%;
+  --sun-x: 61%;
+  --sun-y: 38%;
+  --sun-size: clamp(90px, 11vw, 160px);
 }
 
 .login-visual__top,
-.login-visual__card {
-  position: relative;
-  z-index: 1;
+.login-visual__headline,
+.login-visual__lead { position: relative; }
+
+.login-visual__top { display: flex; align-items: center; gap: 12px; font-size: 21px; }
+.login-visual__top img { border-radius: 8px; }
+
+.login-visual__headline {
+  margin: clamp(32px, 7vh, 72px) 0 0;
+  font-size: clamp(44px, 5.4vw, 82px);
+  line-height: 1.26;
+  white-space: pre-line;
 }
 
-.login-visual__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.login-visual__edition {
-  font-size: var(--ds-font-caption);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--c-on-band-muted);
-}
-
-.login-visual__mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-on-brand-deep) 18%, transparent);
-}
-
-.login-visual__card {
-  max-width: 480px;
-  padding-top: 24px;
-  border-top: 1px solid color-mix(in srgb, var(--c-on-brand-deep) 24%, transparent);
-}
-
-.login-visual__eyebrow {
-  margin: 0 0 10px;
-  color: var(--c-on-band-muted);
-}
-
-.login-visual h2 {
-  margin: 0;
-  color: var(--c-on-brand-deep);
-  font-size: clamp(36px, 4.4vw, 54px);
-  font-weight: 700;
-  line-height: 1.12;
-}
+.login-visual__headline:lang(en),
+.login-visual__headline:lang(ja),
+.login-visual__headline:lang(ko) { font-size: clamp(38px, 4.4vw, 66px); }
+.login-visual__lead { max-width: 26em; margin: 18px 0 0; font-size: 18px; line-height: 1.6; }
 
 .login-panel__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.login-panel__kicker {
-  margin: 0 0 4px;
 }
 
 /* Language switch, available before sign-in */
@@ -349,39 +302,10 @@ function handleLogin() {
   flex-direction: column;
   gap: 20px;
   justify-content: center;
-  padding: 48px clamp(24px, 4vw, 56px);
-  border-left: 1px solid var(--c-border);
-  background: var(--c-surface);
+  padding: 48px clamp(28px, 5vw, 80px);
 }
 
-.login-panel__brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.login-panel__logo {
-  display: none;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: 11px;
-}
-
-.login-panel h1 {
-  margin: 0;
-  color: var(--c-text-1);
-  font-size: clamp(20px, 5vw, 24px);
-  font-weight: 700;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.login-panel__brand p {
-  margin: 4px 0 0;
-  color: var(--c-text-2);
-  font-size: var(--ds-font-callout);
-}
+.login-panel h1 { margin: 0; color: var(--c-text-1); font-size: 34px; line-height: 1.3; }
 
 .login-panel__notice {
   padding: 12px 14px;
@@ -413,13 +337,13 @@ function handleLogin() {
 
 .login-field input {
   width: 100%;
-  min-height: 44px;
+  min-height: 50px;
   padding: 0 14px;
-  border: 1px solid var(--c-border);
+  border: 1px solid color-mix(in srgb, var(--c-text-2) 48%, var(--c-surface));
   border-radius: var(--radius-control);
-  background: var(--c-bg);
+  background: var(--c-surface);
   color: var(--c-text-1);
-  font-size: var(--ds-font-body);
+  font-size: 16px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
@@ -546,7 +470,7 @@ function handleLogin() {
   border-radius: 999px;
   background: var(--c-surface);
   color: var(--c-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
 }
@@ -583,7 +507,7 @@ function handleLogin() {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--c-on-brand-deep);
+  background: #FFFFFF;
   box-shadow: 0 1px 2px var(--c-shadow);
   transition: transform 0.15s ease;
 }
@@ -638,102 +562,38 @@ function handleLogin() {
   font-weight: 500;
 }
 
-.login-third-party {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--c-divider);
-  color: var(--c-text-3);
-  font-size: var(--ds-font-caption);
-}
-
-.login-third-party > div {
-  display: flex;
-  gap: 8px;
-}
-
-.login-third-party button {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-control);
-  background: var(--c-surface);
-  cursor: pointer;
-}
-
-.login-third-party button:hover {
-  border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-border));
-}
-
-.login-third-party img {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-}
-
-[data-theme="dark"] .login-third-party img {
-  filter: brightness(1.1);
-}
-
 @media (max-width: 900px) {
-  .login-page {
-    grid-template-columns: minmax(0, 1fr);
-    overflow-x: hidden;
-  }
+  .login-page { grid-template-columns: minmax(0, 1fr); align-content: start; }
 
   .login-visual {
-    position: absolute;
-    inset: 0;
-    top: 0;
-    height: auto;
-    padding: 0;
-    background: transparent;
-    /* The brand column's light foreground does not apply on the page background.
-       LoginSkyline sets its own light/dark palette either way. */
-    color: var(--c-text-1);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .login-visual__top,
-  .login-visual__card {
-    display: none;
-  }
-
-  .login-visual__skyline {
-    opacity: 0.9;
-  }
-
-  [data-theme="dark"] .login-visual__skyline {
-    opacity: 0.9;
-  }
-
-  .login-panel {
     position: relative;
-    z-index: 1;
-    justify-content: flex-start;
-    min-height: 100vh;
-    padding: 32px 16px calc(clamp(132px, 28.4vw + 24px, 256px) + env(safe-area-inset-bottom, 0px));
-    border-left: 0;
-    background: transparent;
+    height: 396px;
+    padding: 22px 22px 0;
   }
 
-  .login-panel__logo {
-    display: block;
+  .login-visual__scene {
+    --street-height: 82px;
+    --water-height: 46px;
+    --temple-x: 46%;
+    --rams-x: -4%;
+    --tower-x: 88%;
+    --sun-x: 70%;
+    --sun-y: 49%;
+    --sun-size: 50px;
   }
 
-  .login-field input {
-    background: var(--c-surface);
-  }
-}
-
-@media (min-width: 901px) and (max-height: 760px) {
-  .login-panel {
-    justify-content: flex-start;
-  }
+  .login-visual__top { font-size: 17px; }
+  .login-visual__top img { width: 28px; height: 28px; }
+  .login-visual__headline,
+  .login-visual__headline:lang(en),
+  .login-visual__headline:lang(ja),
+  .login-visual__headline:lang(ko) { margin-top: 20px; font-size: 38px; }
+  .login-visual__headline:lang(en),
+  .login-visual__headline:lang(ja),
+  .login-visual__headline:lang(ko) { font-size: 31px; }
+  /* Stay clear of Canton Tower on the right. */
+  .login-visual__lead { max-width: min(26em, calc(100% - 96px)); margin-top: 6px; font-size: 14px; }
+  .login-panel { justify-content: flex-start; padding: 26px 20px calc(36px + env(safe-area-inset-bottom, 0px)); }
+  .login-panel h1 { font-size: 28px; }
 }
 </style>

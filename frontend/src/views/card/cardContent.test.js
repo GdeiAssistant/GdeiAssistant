@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createCardActions, formatCardAmount } from './cardContent'
+import { formatCardAmount } from './cardContent'
 
 describe('card localized content', () => {
   const messages = {
@@ -9,15 +9,6 @@ describe('card localized content', () => {
   }
 
   const t = (key) => messages[key] ?? key
-
-  it('builds localized card actions', () => {
-    expect(createCardActions(t)[0]).toEqual({
-      id: 'info',
-      title: 'Basic Info',
-      description: 'View balance, status, and loss status',
-      path: '/card/info'
-    })
-  })
 
   it('formats transaction amounts with translated unit', () => {
     expect(formatCardAmount('100', t)).toBe('+100 CNY')

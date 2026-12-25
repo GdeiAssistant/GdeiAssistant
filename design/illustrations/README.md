@@ -1,21 +1,24 @@
 # Shared Lingnan Illustrations
 
-This directory holds the nine traced line-art SVGs shared across Web, Android, iOS, and WeChat Mini Program.
+This directory holds the nine traced line drawings shared across Web, Android, iOS, and WeChat Mini Program. They are the only source: never edit a coloured copy.
 
-Paths inherit `currentColor` so each client tints motifs with its theme tokens (`--c-illustration` or `--c-kapok`). Only `skyline.svg` keeps `var(--kapok, #C8553D)` on its kapok sprig.
+Paths inherit `currentColor`, so a client can tint a drawing with its theme tokens. Only `skyline.svg` keeps `var(--kapok, #C8553D)` on its kapok sprig.
 
 ## Files and Usage
 
-- `rams.svg` — Study empty states (`category="study"`, Five Rams sculpture).
-- `qilou.svg` — Campus life empty states (`category="life"`, Lingnan arcade).
-- `frangipani.svg` — Community empty states (`category="community"`, frangipani blossom).
-- `tower.svg` — Messages, notices, and news empty states (`category="messages"`, Canton Tower).
-- `chenjiaci.svg` — Search and lookup with no results (`category="no-results"`, Chen Clan Ancestral Hall).
-- `diaolou.svg` — Load and network failure states (`category="error"`, Kaiping diaolou).
-- `lion.svg` — Completed actions and done states (`category="done"`, Lingnan lion).
-- `kapok.svg` — Seasonal spring accent (1 Feb to 31 Mar, kapok sprig).
-- `skyline.svg` — Login background skyline (360x88 composite with kapok accent).
+- `rams.svg` — Five Rams sculpture: far landmark, delivery header, study empty states.
+- `qilou.svg` — Lingnan arcade: the street of the main scenery, marketplace header, campus life empty states.
+- `frangipani.svg` — Frangipani blossom: secrets header, community empty states.
+- `tower.svg` — Canton Tower: far landmark, topics header, message empty states.
+- `chenjiaci.svg` — Chen Clan Ancestral Hall: centre of the main scenery, photo header, no-result states.
+- `diaolou.svg` — Kaiping diaolou: lost and found header, load failures.
+- `lion.svg` — Lingnan lion: dating header, default avatar, completed states.
+- `kapok.svg` — Kapok sprig: confession wall header, spring accent from 1 Feb to 31 Mar.
+- `skyline.svg` — Skyline composite for clients that do not draw the layered scenery.
 
-Keep motifs faint and restrained. Function icons remain standard UI icons and must not be replaced by landmarks.
+## Rules
 
-Web bundles byte-identical copies from `frontend/src/assets/illustrations/` so Docker builds scoped to `frontend/` stay self-contained; unit tests verify parity with this directory.
+- Scenery belongs to page headers, the login page and empty states. Function entries use plain line icons and must not use landmarks.
+- Each module header has its own landmark; do not repeat one across modules.
+- Text never sits on a drawing. Keep copy in the sky or on a plain surface.
+- The Web colours the drawings with `design/generate-illustrations.mjs`; see `design/README.md`.

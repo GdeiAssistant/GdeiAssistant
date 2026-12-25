@@ -8,6 +8,7 @@
 - **school-sdk**：MIT License（[FarmerChillax/new-school-sdk](https://github.com/FarmerChillax/new-school-sdk)，实验性正方教务适配服务）
 - **Vue 3 / Vue Router / Vue I18n / Vite / Tailwind CSS / Reka UI**：MIT License
 - **Lucide Icons（`lucide-vue-next`）**：ISC License
+- **Noto Serif SC / Noto Serif HK（`@fontsource/noto-serif-sc`、`@fontsource/noto-serif-hk`）**：SIL Open Font License 1.1
 - **Ip2Region Java 查询库**：Apache License 2.0（[lionsoul2014/ip2region](https://github.com/lionsoul2014/ip2region)）
 - **OpenCC4j**：Apache License 2.0（离线生成简繁地名对照）
 - **GeoNames 地名快照数据**：[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)，署名 GeoNames（`https://www.geonames.org/`），详情见 [`docs/i18n/location-names.md`](docs/i18n/location-names.md)

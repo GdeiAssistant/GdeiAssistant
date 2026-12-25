@@ -88,12 +88,12 @@ async function submit() {
 </script>
 
 <template>
-  <div class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-16">
-    <CommunityHeader :title="t('topic.publish.title')" moduleColor="var(--c-topic)" @back="router.back()" backTo="">
+  <div class=" min-h-screen pb-16">
+    <CommunityHeader landmark="tower" :title="t('topic.publish.title')" @back="router.back()" backTo="">
       <template #right>
         <button
           type="button"
-          class="px-5 py-1.5 bg-[var(--c-topic)] text-white border-none rounded-full text-sm cursor-pointer transition-opacity duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+          class="ui-btn-primary border-none px-5 cursor-pointer"
           :disabled="submitting"
           @click="submit"
         >
@@ -105,10 +105,10 @@ async function submit() {
     <div class="p-4">
       <!-- 话题输入区 -->
       <div class="flex items-center bg-[var(--c-surface)] rounded-lg px-4 py-3 mb-4">
-        <span class="text-xl text-[var(--c-topic)] font-semibold mr-2">#</span>
+        <span class="text-xl text-[var(--c-primary)] font-semibold mr-2">#</span>
         <input
           type="text"
-          class="flex-1 border-none outline-none text-sm text-[var(--c-text-1)] bg-transparent"
+          class="h-10 flex-1 border-none outline-none text-sm text-[var(--c-text-1)] bg-transparent"
           :placeholder="t('topic.publish.topicPlaceholder')"
           v-model="topicTag"
           maxlength="15"
@@ -167,7 +167,7 @@ async function submit() {
       <div class="text-center font-semibold text-base text-[var(--c-text-1)] py-4">{{ t('common.hint') }}</div>
       <div class="px-5 pb-4 text-sm text-[var(--c-text-1)] text-center">{{ dialogMessage }}</div>
       <div class="flex border-t border-[var(--c-border)]">
-        <a href="javascript:;" class="flex-1 py-3 text-center text-sm text-[var(--c-topic)] font-semibold no-underline cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+        <a href="javascript:;" class="flex-1 py-3 text-center text-sm text-[var(--c-primary)] font-semibold no-underline cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
       </div>
     </div>
   </div>

@@ -155,17 +155,15 @@ async function submit() {
 </script>
 
 <template>
-  <div class="paper-canvas community-dating-page community-dating-publish-page min-h-screen bg-[var(--c-bg)] pb-10">
-    <CommunityHeader :title="copy.title" moduleColor="var(--c-dating)" backTo="/dating/home" />
+  <div class="community-dating-page community-dating-publish-page min-h-screen pb-10">
+    <CommunityHeader landmark="lion" :title="copy.title" backTo="/dating/home" />
 
     <div class="community-dating-shell w-[90%] mx-auto mt-4 p-6 rounded-xl shadow-sm overflow-hidden animate-[slide-up_0.4s_ease_both]">
-      <div class="community-dating-shell__title text-title font-bold mb-6 pl-2">{{ copy.title }}</div>
-
       <!-- Photo upload -->
       <div class="community-dating-upload w-full min-h-[200px] rounded-lg mb-6 flex items-center justify-center overflow-hidden relative cursor-pointer" @click="$refs.fileInput.click()">
         <img v-if="imagePreview" :src="imagePreview" class="w-full h-auto max-h-80 object-cover" />
         <div v-else class="absolute inset-0 flex items-center justify-center">
-          <span class="community-dating-upload__cta px-6 py-2.5 text-white rounded-full">{{ copy.uploadAction }}</span>
+          <span class="community-dating-upload__cta px-6 py-2.5 text-white rounded-lg">{{ copy.uploadAction }}</span>
         </div>
         <input ref="fileInput" type="file" accept="image/*" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" @change="onFileChange" />
       </div>
@@ -188,9 +186,9 @@ async function submit() {
       </div>
 
       <!-- Textarea + submit -->
-      <div class="border-t-2 border-dashed border-[var(--c-divider)] pt-6 text-center">
+      <div class="border-t border-[var(--c-divider)] pt-6 text-center">
         <textarea class="ui-control w-full max-w-xs mx-auto block p-4 border border-[var(--c-divider)] rounded-lg text-base min-h-[100px] box-border text-[var(--c-text-1)] placeholder:text-[var(--c-text-3)]" v-model="formData.content" :placeholder="copy.contentPlaceholder" rows="4"></textarea>
-        <button type="button" class="community-dating-submit mt-6 w-20 h-20 rounded-full text-white border-none text-xl cursor-pointer transition-opacity active:opacity-85 disabled:opacity-60" :disabled="submitting" @click="submit">
+        <button type="button" class="community-dating-submit mt-6 h-12 w-full max-w-xs rounded-lg text-white border-none text-base font-semibold cursor-pointer transition-opacity active:opacity-85 disabled:opacity-60" :disabled="submitting" @click="submit">
           {{ submitting ? copy.submitting : copy.submitAction }}
         </button>
       </div>
@@ -202,7 +200,7 @@ async function submit() {
       <div class="text-center font-bold text-base py-4 text-[var(--c-text-1)]">{{ copy.noticeTitle }}</div>
       <div class="px-6 pb-4 text-center text-sm text-[var(--c-text-2)] leading-relaxed">{{ dialogMessage }}</div>
       <div class="border-t border-[var(--c-border)] flex">
-        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-dating)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-primary)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
       </div>
     </div>
   </div>
@@ -214,21 +212,19 @@ async function submit() {
   border: 1px solid var(--c-border);
 }
 
-.community-dating-shell__title {
-  color: var(--c-primary);
-}
-
 .community-dating-upload {
-  background: color-mix(in srgb, var(--c-dating) 6%, var(--c-bg));
+  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-bg));
   border: 1px dashed var(--c-border);
 }
 
 .community-dating-upload__cta {
   background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 
 .community-dating-submit {
   background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 
 .community-dating-warning {

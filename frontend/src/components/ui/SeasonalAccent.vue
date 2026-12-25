@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import AppMotif from './AppMotif.vue'
+import { useThemeMode } from '@/composables/useThemeMode'
+import { sceneryUrl } from '@/components/scenery/scenery.js'
 import { isKapokSeason } from './motifs.js'
 
 const props = defineProps({
@@ -10,35 +11,32 @@ const props = defineProps({
   },
 })
 
+const isDark = useThemeMode()
 const visible = computed(() => isKapokSeason(props.now))
+const url = computed(() => sceneryUrl(isDark.value ? 'kapok-night' : 'kapok-day'))
 </script>
 
 <template>
-  <div v-if="visible" class="seasonal-accent" aria-hidden="true">
-    <AppMotif name="kapok" class="seasonal-accent__motif" />
-  </div>
+  <img v-if="visible" class="seasonal-accent" data-motif="kapok" :src="url" alt="" aria-hidden="true" />
 </template>
 
 <style scoped>
 .seasonal-accent {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
+  top: 56px;
+  right: -46px;
+  width: 210px;
+  max-width: none;
   pointer-events: none;
+  transform: rotate(10deg);
   user-select: none;
-  color: var(--c-kapok);
-  opacity: 0.16;
 }
 
-[data-theme="dark"] .seasonal-accent {
-  opacity: 0.2;
+@media (min-width: 1500px) {
+  .seasonal-accent { top: -40px; width: 300px; }
 }
 
-.seasonal-accent__motif {
-  position: absolute;
-  top: -32px;
-  right: -32px;
-  width: 184px;
-  height: 184px;
+@media (max-width: 767px) {
+  .seasonal-accent { top: 58px; right: -34px; width: 116px; }
 }
 </style>

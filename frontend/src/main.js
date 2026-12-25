@@ -1,10 +1,12 @@
 import { createApp } from 'vue'
 import './styles/community-theme.css'
 import './style.css'
+import './styles/display-font.css'
 import App from './App.vue'
 import router from './router'
 import i18n, { setLocale, detectBrowserLocale, getSavedLocale } from './i18n'
 import { initTheme } from './theme.js'
+import { loadDisplayFont } from './utils/displayFont'
 
 initTheme()
 
@@ -16,6 +18,8 @@ async function bootstrap() {
   // never flashes zh-CN when the user chose a different language.
   if (target !== 'zh-CN') {
     await setLocale(target)
+  } else {
+    loadDisplayFont(target)
   }
 
   const app = createApp(App)

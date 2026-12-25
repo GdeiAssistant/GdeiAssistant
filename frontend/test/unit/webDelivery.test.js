@@ -33,3 +33,10 @@ it('loads the theme synchronously in the head and keeps scripts external', () =>
     expect(script.textContent.trim()).toBe('')
   }
 })
+
+it('never inlines fonts, which the content security policy would block', async () => {
+  const { default: config } = await import('../../vite.config.js')
+  expect(config.build.assetsInlineLimit('noto-serif-sc-4-900-normal.woff2')).toBe(false)
+  expect(config.build.assetsInlineLimit('noto-serif-sc-4-900-normal.woff')).toBe(false)
+  expect(config.build.assetsInlineLimit('kapok-day.svg')).toBeUndefined()
+})

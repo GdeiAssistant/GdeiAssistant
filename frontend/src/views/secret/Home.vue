@@ -1,29 +1,20 @@
 <script setup>
 import { getSecretInfoPage, postSecretByIdLike } from "../../api/secretEndpoints.js"
 
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+import { AudioLines, MessageCircle, ThumbsUp } from 'lucide-vue-next'
+import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
-import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useThemeMode } from '../../composables/useThemeMode'
-import {
-  getThemeBg,
-  getThemeTextColor,
-  getFooterBg,
-  getFooterTextColor,
-  resolveNoteTheme
-} from '../../utils/secretPalette'
-import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import { getThemeBg, getThemeTextColor } from '../../utils/secretPalette'
+import CommunityFeed from '@/components/community/CommunityFeed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { createCommunityPullMessages } from '../community/communityContent'
 
 const router = useRouter()
 const { t } = useI18n()
-const scrollContainer = ref(null)
 const PAGE_SIZE = 10
-const pullMessages = computed(() => createCommunityPullMessages(t))
 
 function mapSecretItem(s) {
   return {
@@ -45,11 +36,7 @@ const fetchSecretData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleScroll, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchSecretData)
-
-function goDetail(id) {
-  router.push(`/secret/detail/${id}`)
-}
+const feed = useScrollLoad(fetchSecretData)
 
 function toggleLike(item) {
   if (item.liked) {
@@ -68,176 +55,60 @@ function toggleLike(item) {
 const isDark = useThemeMode()
 const noteBg = (theme) => getThemeBg(theme, isDark.value)
 const noteText = (theme) => getThemeTextColor(theme, isDark.value)
-const noteFooterBg = (theme) => getFooterBg(theme, isDark.value)
-const noteFooterText = (theme) => getFooterTextColor(theme, isDark.value)
-
-function getPregoodIcon(theme) {
-  return resolveNoteTheme(theme) ? '/img/secret/pregood.png' : '/img/secret/grayg.png'
-}
-
-function getCommentIcon(theme) {
-  return resolveNoteTheme(theme) ? '/img/secret/comment.png' : '/img/secret/grayc.png'
-}
 
 onMounted(() => {
-  loadData()
+  feed.loadData()
 })
 </script>
 
 <template>
-  <div class="paper-canvas community-stream-page community-stream-page--secret min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-secret)">
-    <CommunityHeader :title="t('secret.title')" moduleColor="var(--c-secret)" backTo="/" />
-
-    <!-- 顶部操作区 -->
-    <header class="community-secret-actionbar community-desktop-actionbar mx-auto my-4 w-[14.7rem] flex items-center gap-2.5">
-      <a
-        href="javascript:;"
-        class="community-secret-actionbar__publish inline-block leading-[3rem] rounded-full border border-[var(--c-border)] text-[var(--c-secret)] no-underline bg-[var(--c-surface)] text-[1.1rem] font-bold align-top px-6"
-        @click.prevent="router.push('/secret/publish')"
-      >
-        <i class="inline-block w-8 h-[3rem] align-top bg-[url('/img/secret/publish.png')] bg-[length:1.5rem] bg-no-repeat bg-center"></i>{{ t('secret.publishAction') }}
-      </a>
-      <a
-        href="javascript:;"
-        class="inline-block h-12 align-middle bg-[url('/img/secret/msg.png')] bg-[length:1.5rem] bg-no-repeat bg-center w-12 relative"
-        @click.prevent="router.push('/secret/profile')"
-      ></a>
-    </header>
-
-    <!-- 滚动容器 -->
-    <div
-      class="h-[calc(100vh-80px)] overflow-y-auto [-webkit-overflow-scrolling:touch] overscroll-y-contain"
-      ref="scrollContainer"
-      @scroll="handleScroll"
-      @touchstart="handleTouchStart"
-      @touchmove="handleTouchMove($event, scrollContainer)"
-      @touchend="handleTouchEnd"
-    >
-      <!-- 下拉刷新指示器 -->
-      <div class="flex items-center justify-center overflow-hidden text-xs text-[var(--c-text-3)]" :style="{ height: pullY + 'px' }">
-        <span v-if="refreshing" class="flex items-center gap-2">
-          <i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-secret)] rounded-full animate-spin"></i> {{ pullMessages.refreshing }}
-        </span>
-        <span v-else-if="pullY > 50">{{ pullMessages.releaseToRefresh }}</span>
-        <span v-else-if="pullY > 0">{{ pullMessages.pullToRefresh }}</span>
-      </div>
-
-      <!-- 树洞信息列表 -->
-      <div class="community-desktop-note-grid">
-        <div
-          v-for="(item, index) in list"
+  <CommunityFeed :feed="feed">
+    <template #default="{ items }">
+      <ul class="notes">
+        <li
+          v-for="item in items"
           :key="item.id"
-          :id="item.id"
-          class="community-desktop-note-card mx-2.5 my-5 text-center text-headline leading-[26px] relative h-[240px] px-3 rounded-[var(--radius-card)] border border-[var(--c-border)] border-l-[3px] border-l-[var(--c-secret)] animate-[community-slide-up_0.3s_ease_both]"
-          :style="{ backgroundColor: noteBg(item.theme), color: noteText(item.theme), animationDelay: index * 0.05 + 's' }"
+          class="note"
+          :style="{ backgroundColor: noteBg(item.theme), color: noteText(item.theme) }"
         >
-          <a href="javascript:;" class="community-secret-note-link block h-full no-underline text-inherit" @click.prevent="goDetail(item.id)">
-            <section class="flex flex-col items-center justify-center text-center min-h-[150px] p-5 box-border text-inherit">
-              <template v-if="item.type === 0">
-                {{ item.content }}
-              </template>
-              <template v-else>
-                <img
-                  v-if="item.theme === 1"
-                  width="50px"
-                  height="50px"
-                  src="/img/secret/voice_normal_white.png"
-                  class="w-12 h-12 mx-auto"
-                  :alt="t('secret.voiceAlt')"
-                />
-                <img
-                  v-else
-                  width="50px"
-                  height="50px"
-                  src="/img/secret/voice_normal.png"
-                  class="w-12 h-12 mx-auto"
-                  :alt="t('secret.voiceAlt')"
-                />
-              </template>
-            </section>
-          </a>
-          <footer
-            class="h-[42px] absolute bottom-0 left-0 w-full text-[0] rounded-b-lg"
-            :style="{ backgroundColor: noteFooterBg(item.theme) }"
-          >
-            <div
-              class="w-1/2 inline-block text-base leading-10 cursor-pointer"
-              :style="{ color: noteFooterText(item.theme) }"
-            >
-              <i
-                class="inline-block h-10 w-10 bg-no-repeat bg-[length:1.1rem] bg-center align-middle"
-                :style="{ backgroundImage: `url(${item.liked ? '/img/secret/good.png' : getPregoodIcon(item.theme || 1)})`, backgroundPosition: 'center 10px' }"
-                @click.stop="toggleLike(item)"
-              ></i>
-              <span>{{ item.likeCount || 0 }}</span>
-            </div>
-            <a href="javascript:;" class="no-underline" @click.stop="goDetail(item.id)">
-              <div
-                class="w-1/2 inline-block text-base leading-10 cursor-pointer"
-                :style="{ color: noteFooterText(item.theme) }"
-              >
-                <i
-                  class="inline-block h-10 w-10 bg-no-repeat bg-[length:1.1rem] bg-center align-middle"
-                  :style="{ backgroundImage: `url(${getCommentIcon(item.theme || 1)})` }"
-                ></i>
-                <span>{{ item.commentCount || 0 }}</span>
-              </div>
-            </a>
-          </footer>
-        </div>
-      </div>
-
-      <!-- 空状态 -->
-      <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
-
-      <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-secret-empty-shell">
-        <AppEmpty
-          category="community"
-          :title="t('secret.empty')"
-          :description="t('feature.secret.description')"
-          :action-text="t('secret.publishAction')"
-          @action="router.push('/secret/publish')"
-        />
-      </div>
-
-      <!-- 上拉加载更多 -->
-      <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
-        <i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-secret)] rounded-full animate-spin"></i>
-        <span>{{ pullMessages.loading }}</span>
-      </div>
-      <div v-if="finished && list.length > 0" class="flex items-center justify-center py-4 text-sm text-[var(--c-text-3)]">
-        <span>{{ pullMessages.noMore }}</span>
-      </div>
-    </div>
-  </div>
+          <RouterLink :to="`/secret/detail/${item.id}`" class="note__content">
+            <template v-if="item.type === 0">{{ item.content }}</template>
+            <AudioLines v-else :size="44" :stroke-width="1.6" role="img" :aria-label="t('secret.voiceAlt')" />
+          </RouterLink>
+          <div class="note__actions">
+            <button type="button" class="feed-action" :aria-pressed="item.liked" @click="toggleLike(item)">
+              <ThumbsUp :size="17" :fill="item.liked ? 'currentColor' : 'none'" aria-hidden="true" />{{ item.likeCount }}
+            </button>
+            <RouterLink :to="`/secret/detail/${item.id}`" class="feed-action">
+              <MessageCircle :size="17" aria-hidden="true" />{{ item.commentCount }}
+            </RouterLink>
+          </div>
+        </li>
+      </ul>
+    </template>
+    <template #empty>
+      <AppEmpty
+        category="community"
+        :title="t('secret.empty')"
+        :description="t('feature.secret.description')"
+        :action-text="t('secret.publishAction')"
+        @action="router.push('/secret/publish')"
+      />
+    </template>
+  </CommunityFeed>
 </template>
 
 <style scoped>
-.community-secret-note-link,
-.community-secret-note-link:hover {
-  color: inherit;
-}
+.notes { margin: 12px 0 0; padding: 0; columns: 3 280px; column-gap: 20px; list-style: none; }
+.note { break-inside: avoid; margin-bottom: 20px; padding: 24px 24px 8px; }
+.note__content { display: block; min-height: 84px; color: inherit; font-size: 17px; font-weight: 400; line-height: 1.8; overflow-wrap: anywhere; }
+.note__content:hover { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.note__actions { display: flex; gap: 18px; margin-top: 6px; }
+.note a.feed-action:hover { color: inherit; }
 
-.community-secret-actionbar__publish,
-.community-secret-actionbar__publish:hover {
-  color: var(--c-secret);
-}
-
-.community-desktop-note-card section {
-  color: inherit;
-}
-
-.community-secret-empty-shell {
-  margin: 10px 16px 0;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-primary-soft);
-  box-shadow: none;
-}
-
-.community-secret-empty-icon {
-  font-size: 30px;
-  font-weight: 900;
-  line-height: 1;
+@media (max-width: 767px) {
+  .notes { margin-top: 18px; padding: 0 16px; columns: 2; column-gap: 12px; }
+  .note { margin-bottom: 12px; padding: 16px 16px 2px; }
+  .note__content { min-height: 60px; font-size: 16px; line-height: 1.7; }
 }
 </style>

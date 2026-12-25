@@ -1,5 +1,6 @@
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import { ChevronDown } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref, computed, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -115,14 +116,7 @@ async function handleSubmit() {
 <template>
   <div class="subpage feedback-page min-h-screen pb-6">
     <!-- Sticky Header -->
-    <div class="subpage-bar feedback-header">
-      <button type="button" class="subpage-bar__back feedback-back-btn" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title feedback-header-title">{{ t('feedback.title') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('feedback.title')" landmark="kapok" @back="router.back()" />
 
     <!-- Tabs -->
     <div class="feedback-tabs flex">
@@ -140,7 +134,7 @@ async function handleSubmit() {
       >{{ t('feedback.tab.form') }}</button>
     </div>
 
-    <div class="max-w-lg mx-auto px-4 py-4">
+    <div class="subpage-body max-w-lg mx-auto px-4 py-4">
       <!-- FAQ section -->
       <section v-if="activeTab === 'faq'" class="space-y-3">
         <div
@@ -154,10 +148,7 @@ async function handleSubmit() {
             @click="toggleFaq(index)"
           >
             <span class="feedback-card__title text-body text-left">{{ item.title }}</span>
-            <span
-              class="feedback-card__chevron text-sm transition-transform duration-200"
-              :class="{ 'rotate-180': openedFaqIndex === index }"
-            >&#9662;</span>
+            <ChevronDown :size="18" class="feedback-card__chevron shrink-0 transition-transform duration-200" :class="{ 'rotate-180': openedFaqIndex === index }" aria-hidden="true" />
           </button>
           <div
             v-if="openedFaqIndex === index"
@@ -216,7 +207,7 @@ async function handleSubmit() {
             type="text"
             v-model="contact"
             :placeholder="t('feedback.form.contactPlaceholder')"
-            class="ui-control feedback-input w-full rounded-full border py-2.5 px-3.5 text-sm box-border focus:outline-none"
+            class="ui-control feedback-input w-full rounded-lg border py-2.5 px-3.5 text-sm box-border focus:outline-none"
           />
         </div>
 
@@ -260,7 +251,7 @@ async function handleSubmit() {
         <div class="mt-3">
           <button
             type="button"
-            class="feedback-submit w-full h-[46px] rounded-full border-none text-white text-base font-semibold cursor-pointer transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
+            class="feedback-submit w-full h-[46px] rounded-lg border-none text-white text-base font-semibold cursor-pointer transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
             :disabled="submitting"
             @click="handleSubmit"
           >{{ submitting ? t('feedback.form.submitting') : t('feedback.form.submit') }}</button>
@@ -275,14 +266,14 @@ async function handleSubmit() {
   background-color: var(--c-bg);
 }
 
-.feedback-header,
 .feedback-tabs {
-  background: color-mix(in srgb, var(--c-surface) 94%, var(--c-bg));
-  border-bottom: 1px solid var(--c-border-light);
+  border-bottom: 1px solid var(--c-border);
 }
 
-.feedback-back-btn,
-.feedback-header-title,
+@media (min-width: 1024px) {
+  .subpage > .feedback-tabs.feedback-tabs { width: calc(100% - 80px); max-width: 640px; margin-top: 10px; }
+}
+
 .feedback-section-title,
 .feedback-card__title {
   color: var(--c-text-1);
@@ -384,5 +375,6 @@ async function handleSubmit() {
 .feedback-submit {
   background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 </style>

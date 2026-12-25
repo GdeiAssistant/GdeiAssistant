@@ -6,8 +6,6 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps({
   /** 模块基础路径，如 '/marketplace' */
   basePath: { type: String, required: true },
-  /** 模块主色，如 'var(--c-ershou)' */
-  moduleColor: { type: String, default: 'var(--c-topic)' },
   /** Tab 配置列表 [{key, label, path, icon}] */
   /** ⚠️ icon 通过 v-html 渲染，必须为硬编码 SVG 字符串，禁止来自 API 或用户输入 */
   tabs: { type: Array, required: true }
@@ -31,13 +29,13 @@ function goTo(path) {
 </script>
 
 <template>
-  <nav class="community-tabbar" :style="{ '--module-color': moduleColor }" :aria-label="t('community.navAriaLabel')">
+  <nav class="community-tabbar" :aria-label="t('community.navAriaLabel')">
     <button
       v-for="tab in tabs"
       :key="tab.key"
       type="button"
       class="community-tabbar__item"
-      :class="{ 'community-tabbar__item--active': activeTab === tab.key }"
+      :class="{ 'community-tabbar__item--active': activeTab === tab.key, 'community-tabbar__item--publish': tab.key === 'publish' }"
       @click="goTo(tab.path)"
     >
       <i class="community-tabbar__icon" v-html="tab.icon" />
@@ -71,7 +69,7 @@ function goTo(path) {
   gap: 4px;
   border: 0;
   background: transparent;
-  color: var(--c-text-3);
+  color: var(--c-text-2);
   cursor: pointer;
   font: inherit;
   transition: color 0.15s ease;
@@ -116,7 +114,7 @@ function goTo(path) {
 .community-tabbar__item p {
   margin: 0;
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
@@ -129,8 +127,8 @@ function goTo(path) {
     margin: 0;
     padding: 0;
     border-top: 0;
-    border-bottom: 1px solid var(--c-border);
     background: transparent;
+    backdrop-filter: none;
   }
 
   .community-tabbar__item {
@@ -141,6 +139,11 @@ function goTo(path) {
     padding: 0 14px;
   }
 
+  /* Wide screens have a separate publish button next to the tabs. */
+  .community-tabbar__item--publish { display: none; }
+
+  .community-tabbar__item:first-child { padding-left: 0; }
+
   .community-tabbar__item:hover {
     color: var(--c-text-1);
   }
@@ -150,15 +153,7 @@ function goTo(path) {
     color: var(--c-primary);
   }
 
-  .community-tabbar__item--active::before {
-    top: auto;
-    bottom: -1px;
-    left: 14px;
-    right: 14px;
-    width: auto;
-    border-radius: 2px 2px 0 0;
-    transform: none;
-  }
+  .community-tabbar__item--active::before { display: none; }
 
   .community-tabbar__icon,
   .community-tabbar__icon :deep(svg),

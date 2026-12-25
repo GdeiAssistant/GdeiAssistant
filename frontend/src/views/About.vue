@@ -1,4 +1,5 @@
 <script setup>
+import AboutHero from '@/components/scenery/AboutHero.vue'
 import { useRouter } from 'vue-router'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -153,8 +154,8 @@ onMounted(() => {
   <div class="about-page" :class="{ 'has-cookie-banner': showCookieBanner }">
     <header class="about-topbar">
       <button type="button" class="about-brand" @click="goToLogin">
-        <img src="/img/about/application/logo.png" :alt="t('about.appName')" />
-        <span>{{ t('about.appName') }}</span>
+        <img src="/favicon.svg" alt="" />
+        <span class="display-serif">{{ t('about.appName') }}</span>
       </button>
       <button
         class="about-menu-button"
@@ -197,27 +198,9 @@ onMounted(() => {
       </div>
     </aside>
 
-    <main class="about-main">
-      <section class="about-hero campus-page-card">
-        <div class="about-hero__copy">
-          <h1>{{ t('about.appName') }}</h1>
-          <button type="button" class="about-primary-action" @click="goToLogin">
-            {{ t('about.enterSystem') }}
-          </button>
-        </div>
-        <div class="about-hero__visual" aria-hidden="true">
-          <div class="about-logo-orb">
-            <img src="/img/about/application/logo.png" :alt="t('about.appName')" />
-          </div>
-          <div class="about-phone-card about-phone-card--front">
-            <img src="/img/about/application/preview_0.jpg" :alt="t('about.screenshotAlt', { n: 1 })" />
-          </div>
-          <div class="about-phone-card about-phone-card--back">
-            <img src="/img/about/application/preview_1.jpg" :alt="t('about.screenshotAlt', { n: 2 })" />
-          </div>
-        </div>
-      </section>
+    <AboutHero @enter="goToLogin" />
 
+    <main class="about-main">
       <section class="about-section campus-page-card">
         <div class="about-section__heading">
           <h2>{{ t('about.appIntroTitle') }}</h2>
@@ -233,8 +216,9 @@ onMounted(() => {
           <img
             v-for="i in 5"
             :key="i"
-            :src="`/img/about/application/preview_${i - 1}.jpg`"
+            :src="`/img/about/application/preview_${i - 1}.webp`"
             :alt="t('about.screenshotAlt', { n: i })"
+            loading="lazy"
           />
         </div>
       </section>
@@ -287,8 +271,6 @@ onMounted(() => {
   overflow-x: clip;
   color: var(--c-text-1);
   background-color: var(--c-bg);
-  background-image: var(--paper-noise);
-  background-repeat: repeat;
 }
 
 .about-topbar {
@@ -306,8 +288,7 @@ onMounted(() => {
 
 .about-brand,
 .about-menu-button,
-.about-drawer button,
-.about-primary-action {
+.about-drawer button {
   font: inherit;
 }
 
@@ -462,112 +443,10 @@ onMounted(() => {
   margin: 0 auto;
 }
 
-.about-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  align-items: center;
-  gap: 48px;
-  padding: 72px 0 56px;
-  border: 0;
-  border-bottom: 1px solid var(--c-border);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.about-hero__copy h1 {
-  margin: 0;
-  font-size: clamp(32px, 4.6vw, 48px);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.about-hero__copy .about-primary-action {
-  margin-top: 28px;
-}
-
-.about-primary-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-  font-size: var(--ds-font-body);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.16s ease;
-}
-
-.about-primary-action:hover {
-  background: var(--c-primary-hover);
-}
-
-.about-primary-action:focus-visible,
 .about-menu-button:focus-visible,
 .about-brand:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
-}
-
-.about-hero__visual {
-  position: relative;
-  height: 380px;
-}
-
-.about-logo-orb {
-  position: absolute;
-  bottom: 8px;
-  left: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-surface);
-  box-shadow: var(--shadow-md);
-}
-
-.about-logo-orb img {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-control);
-}
-
-.about-phone-card {
-  position: absolute;
-  top: 0;
-  width: 180px;
-  height: 370px;
-  overflow: hidden;
-  border: 1px solid var(--c-border);
-  border-radius: 22px;
-  background: var(--c-surface);
-  box-shadow: var(--shadow-md);
-}
-
-.about-phone-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.about-phone-card--front {
-  left: 22%;
-  z-index: 2;
-}
-
-.about-phone-card--back {
-  top: 28px;
-  left: 54%;
-  z-index: 1;
-  opacity: 0.9;
 }
 
 .about-section {
@@ -607,7 +486,7 @@ onMounted(() => {
 .about-gallery img {
   flex: none;
   width: 160px;
-  aspect-ratio: 9 / 19;
+  aspect-ratio: 390 / 844;
   object-fit: cover;
   border: 1px solid var(--c-border);
   border-radius: var(--radius-card);
@@ -656,6 +535,9 @@ onMounted(() => {
 }
 
 .about-records a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
   color: var(--c-text-3);
   text-decoration: none;
 }
@@ -722,52 +604,6 @@ onMounted(() => {
 }
 
 @media (max-width: 860px) {
-  .about-hero {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 28px;
-    padding: 40px 0 36px;
-    text-align: center;
-  }
-
-  .about-hero__copy {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .about-hero__copy .about-primary-action {
-    margin-top: 22px;
-  }
-
-  .about-primary-action {
-    width: 100%;
-    max-width: 360px;
-  }
-
-  .about-hero__visual {
-    width: 100%;
-    max-width: 340px;
-    height: 300px;
-  }
-
-  .about-phone-card {
-    width: 140px;
-    height: 290px;
-  }
-
-  .about-phone-card--front {
-    left: calc(50% - 128px);
-  }
-
-  .about-phone-card--back {
-    left: calc(50% - 12px);
-  }
-
-  .about-logo-orb {
-    left: calc(50% - 160px);
-  }
 
   .about-section {
     grid-template-columns: 1fr;
@@ -786,8 +622,7 @@ onMounted(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .about-drawer,
-  .about-menu-group__chevron,
-  .about-primary-action {
+  .about-menu-group__chevron {
     transition: none;
   }
 }

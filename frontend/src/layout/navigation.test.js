@@ -4,9 +4,8 @@ import {
   USER_FEATURES_MIGRATION_KEY,
   USER_FEATURES_STORAGE_KEY,
   migrateLegacyFeatureConfig,
-  createFooterItems,
   createNavItems,
-  isSidebarItemActive,
+  isNavItemActive,
   readFeatureVisibilityConfig,
   resolveRouteTitle
 } from './navigation'
@@ -14,22 +13,22 @@ import {
 describe('layout navigation i18n', () => {
   const messages = {
     'tab.home': 'Home',
-    'sidebar.schedule': 'Schedule',
-    'sidebar.grade': 'Grades',
+    'navigation.schedule': 'Schedule',
+    'navigation.grade': 'Grades',
     'feature.collection.name': 'Library',
     'feature.card.name': 'Campus Card',
-    'sidebar.social': 'Social',
+    'navigation.social': 'Social',
     'tab.info': 'Info',
     'tab.profile': 'Profile',
-    'sidebar.settings': 'Settings',
-    'sidebar.about': 'About',
+    'navigation.settings': 'Settings',
+    'navigation.about': 'About',
     'profile.title': 'Profile',
     'profile.avatar': 'Avatar'
   }
 
   const t = (key) => messages[key] ?? key
 
-  it('creates sidebar labels and paths in the desktop order from translation keys', () => {
+  it('creates navigation labels and paths in the desktop order from translation keys', () => {
     const navItems = createNavItems(t)
     expect(navItems.map((item) => item.label)).toEqual([
       'Home',
@@ -61,10 +60,9 @@ describe('layout navigation i18n', () => {
       '/info',
       '/profile'
     ])
-    expect(createFooterItems(t).map((item) => item.label)).toEqual(['Settings', 'About'])
   })
 
-  it('filters desktop sidebar entries according to feature visibility settings', () => {
+  it('filters navigation entries according to feature visibility settings', () => {
     const hiddenAcademic = createNavItems(t, {
       schedule: false,
       grade: false,
@@ -133,8 +131,8 @@ describe('layout navigation i18n', () => {
     expect(resolveRouteTitle({ meta: { titleKey: 'profile.avatar', title: '头像管理' } }, t)).toBe('Avatar')
   })
 
-  it('highlights matching sidebar sections including new feature entries and community sub-routes', () => {
-    const sidebarPaths = [
+  it('highlights matching navigation entries including new feature entries and community sub-routes', () => {
+    const navPaths = [
       '/home',
       '/schedule',
       '/grade',
@@ -146,7 +144,7 @@ describe('layout navigation i18n', () => {
       '/settings',
       '/about'
     ]
-    const activeFor = (path) => sidebarPaths.filter((itemPath) => isSidebarItemActive(router.resolve(path), itemPath))
+    const activeFor = (path) => navPaths.filter((itemPath) => isNavItemActive(router.resolve(path), itemPath))
 
     expect(activeFor('/home')).toEqual(['/home'])
     expect(activeFor('/schedule')).toEqual(['/schedule'])
@@ -170,7 +168,7 @@ describe('layout navigation i18n', () => {
     ]) {
       expect(activeFor(socialPath), socialPath).toEqual(['/topic/home'])
     }
-    expect(isSidebarItemActive(router.resolve('/secret/home'), '/express/home')).toBe(true)
+    expect(isNavItemActive(router.resolve('/secret/home'), '/express/home')).toBe(true)
     for (const lifePath of ['/marketplace/home', '/marketplace/detail/101', '/lostandfound/home', '/delivery/home']) {
       expect(activeFor(lifePath), lifePath).toEqual([])
     }

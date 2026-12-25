@@ -1,6 +1,7 @@
 <script setup>
 import AppButton from '@/components/ui/AppButton.vue'
-import AppMotif from '@/components/ui/AppMotif.vue'
+import { useThemeMode } from '@/composables/useThemeMode'
+import { sceneryUrl } from '@/components/scenery/scenery.js'
 import { EMPTY_CATEGORIES, EMPTY_CATEGORY_MOTIFS } from '@/components/ui/motifs.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -43,6 +44,9 @@ const { t } = useI18n()
 
 const motifSpec = computed(() => (props.category ? EMPTY_CATEGORY_MOTIFS[props.category] || null : null))
 
+const isDark = useThemeMode()
+const motifUrl = computed(() => motifSpec.value && sceneryUrl(`${motifSpec.value.motif}-${isDark.value ? 'night' : 'day'}`))
+
 const actionStyle = computed(() => {
   if (props.actionVariant !== 'primary') return null
   return {
@@ -60,13 +64,12 @@ const actionStyle = computed(() => {
       :data-category="props.category"
       aria-hidden="true"
     >
-      <svg class="app-empty__arch" viewBox="0 0 200 170" aria-hidden="true">
-        <path d="M20 170V80a80 70 0 01160 0v90z" />
-      </svg>
-      <AppMotif
-        :name="motifSpec.motif"
+      <img
         class="app-empty__motif"
-        :style="{ width: motifSpec.width, height: motifSpec.height }"
+        :src="motifUrl"
+        :data-motif="motifSpec.motif"
+        :style="{ height: motifSpec.height }"
+        alt=""
       />
     </div>
     <div v-else class="app-empty__icon">
@@ -101,30 +104,14 @@ const actionStyle = computed(() => {
 }
 
 .app-empty__spot {
-  position: relative;
   display: flex;
-  width: 200px;
-  height: 170px;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  align-items: flex-end;
+  min-width: 168px;
+  margin-bottom: 22px;
   justify-content: center;
+  border-bottom: 1px solid var(--c-border);
 }
 
-.app-empty__arch {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: color-mix(in srgb, var(--c-illustration) 13%, var(--c-bg));
-}
-
-.app-empty__motif {
-  position: relative;
-  z-index: 1;
-  color: var(--c-illustration);
-  opacity: 0.85;
-}
+.app-empty__motif { width: auto; }
 
 .app-empty__icon {
   display: grid;
@@ -141,15 +128,19 @@ const actionStyle = computed(() => {
 .app-empty__title {
   margin: 0;
   color: var(--c-text-1);
-  font-size: var(--ds-font-body);
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
 .app-empty__description {
   max-width: 360px;
   margin: 6px 0 0;
   color: var(--c-text-2);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
+  text-wrap: balance;
 }
 </style>

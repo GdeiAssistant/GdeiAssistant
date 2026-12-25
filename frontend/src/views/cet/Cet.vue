@@ -1,8 +1,9 @@
 <script setup>
+import { ChevronRight } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { toBase64ImageDataUrl } from '@/utils/base64ImageDataUrl.js'
 import { getCetCheckcode } from "../../api/cetEndpoints.js"
 
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -126,14 +127,7 @@ onMounted(() => {
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
     <!-- 查询表单 -->
     <template v-if="!showResult">
-      <div class="subpage-bar">
-        <button type="button" class="subpage-bar__back" @click="$router.back()">
-          <ChevronLeft :size="18" aria-hidden="true" />
-          <span>{{ t('common.back') }}</span>
-        </button>
-        <span class="subpage-bar__title">{{ t('cetPage.title') }}</span>
-        <span aria-hidden="true"></span>
-      </div>
+      <PageBar :title="t('cetPage.title')" landmark="diaolou" @back="$router.back()" />
 
       <div class="subpage-body max-w-lg mx-auto px-4 py-6">
         <!-- Form card -->
@@ -214,15 +208,15 @@ onMounted(() => {
 
         <!-- 备用查询入口 -->
         <div class="mt-6">
-          <h3 class="text-xs font-semibold text-[var(--c-text-2)] uppercase tracking-wide mb-2">{{ t('cetPage.fallbackTitle') }}</h3>
+          <h3 class="editorial-eyebrow mb-2">{{ t('cetPage.fallbackTitle') }}</h3>
           <div class="ui-panel bg-[var(--c-surface)] rounded-xl border border-[var(--c-border)] divide-y divide-[var(--c-border)]">
             <a href="javascript:" class="flex items-center justify-between px-4 py-3 text-sm" @click.prevent="openChsi">
               <span>{{ t('cetPage.fallbackChsi') }}</span>
-              <span class="text-[var(--c-text-3)]">&rsaquo;</span>
+              <ChevronRight :size="18" class="shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
             </a>
             <a href="javascript:" class="flex items-center justify-between px-4 py-3 text-sm" @click.prevent="openNeea">
               <span>{{ t('cetPage.fallbackNeea') }}</span>
-              <span class="text-[var(--c-text-3)]">&rsaquo;</span>
+              <ChevronRight :size="18" class="shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -231,14 +225,7 @@ onMounted(() => {
 
     <!-- 查询结果 -->
     <template v-else>
-      <div class="subpage-bar">
-        <button type="button" class="subpage-bar__back" @click="$router.back()">
-          <ChevronLeft :size="18" aria-hidden="true" />
-          <span>{{ t('common.back') }}</span>
-        </button>
-        <span class="subpage-bar__title">{{ t('cetPage.resultTitle') }}</span>
-        <span aria-hidden="true"></span>
-      </div>
+      <PageBar :title="t('cetPage.resultTitle')" landmark="diaolou" @back="$router.back()" />
 
       <div class="subpage-body max-w-lg mx-auto px-4 py-6" v-if="cetResult">
         <p class="text-center text-sm text-[var(--c-text-2)] mb-5">{{ t('cetPage.resultDisclaimer') }}</p>

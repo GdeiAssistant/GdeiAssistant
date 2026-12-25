@@ -12,8 +12,6 @@ import {
   getThemeBg,
   getThemeTextColor,
   getThemeMutedTextColor,
-  getThemeAccentColor,
-  getThemeCardChrome,
   useLightVoiceAsset
 } from '../../utils/secretPalette'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
@@ -375,8 +373,6 @@ const remainingChars = computed(() => {
 const noteBg = (theme) => getThemeBg(theme, isDark.value)
 const noteText = (theme) => getThemeTextColor(theme, isDark.value)
 const noteMutedText = (theme) => getThemeMutedTextColor(theme, isDark.value)
-const noteAccent = (theme) => getThemeAccentColor(theme, isDark.value)
-const noteChrome = (theme) => getThemeCardChrome(theme, isDark.value)
 const noteVoiceAsset = (theme) => useLightVoiceAsset(theme, isDark.value)
 
 onMounted(() => {
@@ -398,22 +394,20 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="secret-page-root">
-    <div class="paper-canvas min-h-screen bg-[var(--c-bg)] relative" style="--module-color: var(--c-secret)">
-    <CommunityHeader :title="t('secret.publish.title')" moduleColor="var(--c-secret)" backTo="/secret/home" />
+    <div class="min-h-screen relative">
+    <CommunityHeader landmark="frangipani" :title="t('secret.publish.title')" backTo="/secret/home">
+      <template #right>
+        <button type="button" class="ui-btn-primary border-none px-5 cursor-pointer" :disabled="submitting" @click="submit">
+          {{ submitting ? t('secret.publish.submitting') : t('secret.publish.submitAction') }}
+        </button>
+      </template>
+    </CommunityHeader>
 
     <div
-      class="secret-note-editor relative rounded-lg mx-2.5 pb-5 border-l-4 border-[var(--c-secret)]"
+      class="secret-note-editor relative overflow-hidden rounded-lg mx-4 mt-2"
       :style="{ backgroundColor: noteBg(formData.theme), color: noteText(formData.theme) }"
     >
       <form>
-        <header class="leading-10 text-center font-bold text-base border-b relative" :style="{ borderColor: noteChrome(formData.theme) }">
-          <i
-            class="inline-block w-10 h-10 bg-[length:1rem] bg-center bg-no-repeat align-middle absolute left-0 cursor-pointer bg-[url('/img/secret/back1.png')] opacity-85"
-            @click="router.back()"
-          ></i>
-          <span class="inline-block">{{ t('secret.publish.cardTitle') }}</span>
-          <label class="absolute right-4 top-0 cursor-pointer" :style="{ color: noteAccent(formData.theme) }" @click="submit">{{ submitting ? t('secret.publish.submitting') : t('secret.publish.submitAction') }}</label>
-        </header>
         <div class="h-[284px] relative text-center">
           <div
             v-if="mode === 'voice'"
@@ -441,16 +435,16 @@ onBeforeUnmount(() => {
               maxlength="100"
               autofocus
               :placeholder="t('secret.publish.placeholder')"
-              class="text-center w-full mx-auto border-none text-lg overflow-x-hidden leading-6 bg-inherit text-inherit h-auto p-5 resize-none outline-none placeholder:text-inherit placeholder:leading-6 placeholder:opacity-60"
+              class="text-center w-full mx-auto border-none text-lg overflow-x-hidden leading-6 bg-inherit text-inherit h-[236px] p-6 resize-none outline-none placeholder:text-inherit placeholder:leading-6 placeholder:opacity-60"
             ></textarea>
-            <div class="absolute bottom-2.5 right-4 text-sm" :style="{ color: noteMutedText(formData.theme) }">{{ remainingChars }}</div>
+            <div class="absolute bottom-2.5 right-4 text-sm tabular-num">{{ remainingChars }}</div>
           </div>
         </div>
       </form>
     </div>
 
     <div class="relative z-10 bg-[var(--c-bg)]" style="pointer-events: auto;">
-      <div class="border-y border-[var(--c-border)] p-2.5 overflow-hidden bg-[var(--c-surface)]">
+      <div class="mx-4 mt-3 overflow-hidden rounded-lg bg-[var(--c-surface)] px-4 py-3">
         <div class="h-[30px]">
           <div v-if="mode === 'voice'" @click="togglePreviewAudio">
             <img
@@ -472,7 +466,7 @@ onBeforeUnmount(() => {
             v-if="mode === 'voice'"
             class="secret-voice-meter relative h-[25px] mt-[5px] right-[10px] w-[85px] float-right"
           >
-            <div :style="{ width: voiceVolume + '%', height: '100%', background: 'var(--c-secret)' }"></div>
+            <div :style="{ width: voiceVolume + '%', height: '100%', background: 'var(--c-primary)' }"></div>
           </div>
         </div>
         <div class="float-right mt-[15px]">
@@ -514,7 +508,7 @@ onBeforeUnmount(() => {
         class="mt-4 text-[var(--c-text-3)] text-center"
       >
         {{ switchCopy.text.prefix }}
-        <p class="inline text-[var(--c-secret)] cursor-pointer" @click="switchToWord">{{ switchCopy.text.action }}</p>
+        <p class="inline text-[var(--c-primary)] cursor-pointer" @click="switchToWord">{{ switchCopy.text.action }}</p>
         {{ switchCopy.text.suffix }}
       </div>
 
@@ -523,7 +517,7 @@ onBeforeUnmount(() => {
         class="mt-4 text-[var(--c-text-3)] text-center"
       >
         {{ switchCopy.voice.prefix }}
-        <p class="inline text-[var(--c-secret)] cursor-pointer" @click="switchToVoice">{{ switchCopy.voice.action }}</p>
+        <p class="inline text-[var(--c-primary)] cursor-pointer" @click="switchToVoice">{{ switchCopy.voice.action }}</p>
         {{ switchCopy.voice.suffix }}
       </div>
     </div>
@@ -531,11 +525,11 @@ onBeforeUnmount(() => {
 
   <div v-if="dialogVisible">
     <div class="ui-scrim fixed inset-0 bg-black/50 z-[1000]" @click="dialogVisible = false"></div>
-    <div class="ui-modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] max-w-[320px] bg-[var(--c-surface)] rounded-xl z-[1001] overflow-hidden" style="--module-color: var(--c-secret)">
+    <div class="ui-modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] max-w-[320px] bg-[var(--c-surface)] rounded-xl z-[1001] overflow-hidden">
       <div class="text-center font-semibold text-base text-[var(--c-text-1)] py-4">{{ t('common.hint') }}</div>
       <div class="px-5 pb-4 text-sm text-[var(--c-text-1)] text-center">{{ dialogMessage }}</div>
       <div class="flex border-t border-[var(--c-border)]">
-        <a href="javascript:" class="flex-1 py-3 text-center text-sm text-[var(--c-secret)] font-semibold no-underline cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+        <a href="javascript:" class="flex-1 py-3 text-center text-sm text-[var(--c-primary)] font-semibold no-underline cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
       </div>
     </div>
   </div>

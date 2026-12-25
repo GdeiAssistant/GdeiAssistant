@@ -1,8 +1,10 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
+import WeekRuler from '@/components/ui/WeekRuler.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
-import { ChevronDown, ChevronLeft } from 'lucide-vue-next'
+import { ChevronDown } from 'lucide-vue-next'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -92,6 +94,12 @@ function hasClassesOn(column) {
 const selectedDayCourses = computed(() => filteredList.value
   .filter((course) => courseColumn(course) === mobileDay.value)
   .sort((a, b) => courseRow(a) - courseRow(b)))
+
+// The day list only needs the colours; the grid placement stays with the wide timetable.
+function courseColors(course) {
+  const style = getCourseStyle(course)
+  return { '--course-bg': style['--course-bg'], '--course-ink': style['--course-ink'] }
+}
 
 function selectMobileDay(index) {
   mobileDay.value = index
@@ -306,24 +314,18 @@ onMounted(() => {
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)] pb-6">
     <!-- Header -->
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('schedule.pageTitle') }}</span>
-      <button type="button" class="subpage-bar__action" @click="showOptionMenu">{{ t('schedule.more') }}</button>
-    </div>
-
-    <!-- Page title / week picker -->
-    <header class="schedule-head">
+    <PageBar landmark="rams" @back="$router.back()">
+      <template #action>
+        <button type="button" class="subpage-bar__action" @click="showOptionMenu">{{ t('schedule.more') }}</button>
+      </template>
       <h1 class="schedule-title">
-        <button type="button" class="schedule-title__button" @click="openWeekPicker">
+        <button type="button" class="schedule-title__button display-serif" @click="openWeekPicker">
           <span>{{ weekTitle }}</span>
-          <ChevronDown :size="20" aria-hidden="true" />
+          <ChevronDown :size="24" aria-hidden="true" />
         </button>
       </h1>
-    </header>
+      <WeekRuler v-if="scheduleResult && !showsAllWeeks" :week="currentWeek" />
+    </PageBar>
 
     <!-- Loading: skeleton grid, no invented times or courses -->
     <div v-if="loading" class="schedule-loading" role="status" :aria-label="t('common.loading')">
@@ -411,6 +413,7 @@ onMounted(() => {
             class="schedule-course"
             :class="{ 'schedule-course--selected': selectedCourse === course }"
             :style="getCourseStyle(course)"
+            :title="course.scheduleName"
             @click="openCourseDetail(course)"
           >
             <span class="schedule-course__name">{{ course.scheduleName }}</span>
@@ -434,7 +437,7 @@ onMounted(() => {
             @click="selectMobileDay(idx)"
           >
             <span class="schedule-strip__weekday">{{ label }}</span>
-            <span class="schedule-strip__date tabular-num">{{ dayDateNumbers[idx] }}</span>
+            <span v-show="dayDateNumbers[idx]" class="schedule-strip__date tabular-num">{{ dayDateNumbers[idx] }}</span>
             <span
               class="schedule-strip__dot"
               :class="{ 'schedule-strip__dot--on': hasClassesOn(idx) }"
@@ -445,19 +448,16 @@ onMounted(() => {
 
         <ol v-if="selectedDayCourses.length" class="schedule-day-list">
           <li v-for="(course, index) in selectedDayCourses" :key="'day-' + index">
-            <button type="button" class="schedule-day-row" @click="openCourseDetail(course)">
-              <span class="schedule-day-row__section">
-                <span class="schedule-day-row__num tabular-num">{{ sectionLabel(course) }}</span>
-                <span class="schedule-day-row__unit">{{ t('home.sectionUnit') }}</span>
-              </span>
+            <button type="button" class="schedule-day-row" :style="courseColors(course)" @click="openCourseDetail(course)">
               <span class="schedule-day-row__course">
+                <span class="schedule-day-row__section tabular-num">{{ t('home.sectionText', { range: sectionLabel(course) }) }}</span>
                 <span class="schedule-day-row__name">{{ course.scheduleName }}</span>
-                <span v-if="course.scheduleTeacher" class="schedule-day-row__teacher">{{ course.scheduleTeacher }}</span>
-                <span v-if="showsAllWeeks && courseWeekRange(course, t)" class="schedule-day-row__teacher tabular-num">{{ courseWeekRange(course, t) }}</span>
+                <span v-if="course.scheduleTeacher" class="schedule-day-row__meta">{{ course.scheduleTeacher }}</span>
+                <span v-if="showsAllWeeks && courseWeekRange(course, t)" class="schedule-day-row__meta tabular-num">{{ courseWeekRange(course, t) }}</span>
               </span>
               <span v-if="roomPlate(course.scheduleLocation)" class="schedule-day-row__plate">
-                <span class="schedule-day-row__plate-label">{{ roomPlate(course.scheduleLocation).label || t('home.roomLabel') }}</span>
                 <span class="schedule-day-row__plate-code">{{ roomPlate(course.scheduleLocation).code }}</span>
+                <span class="schedule-day-row__meta">{{ roomPlate(course.scheduleLocation).label || t('home.roomLabel') }}</span>
               </span>
             </button>
           </li>
@@ -633,7 +633,7 @@ onMounted(() => {
               type="button"
               :disabled="addCustomSubmitting"
               @click="submitAddCustom"
-              class="w-full max-w-[200px] py-2.5 rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] text-sm font-semibold transition duration-[0.12s] active:scale-[0.98] disabled:opacity-50"
+              class="w-full max-w-[200px] py-2.5 rounded-lg bg-[var(--c-primary)] text-[var(--c-on-primary)] text-sm font-semibold transition duration-[0.12s] active:scale-[0.98] disabled:opacity-50"
             >
               {{ addCustomSubmitting ? t('schedule.addDialog.submitting') : t('schedule.addDialog.submit') }}
             </button>
@@ -674,145 +674,77 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.schedule-head {
-  padding: 20px 20px 10px;
-}
-
-.schedule-title {
-  margin: 0;
-}
+.schedule-title { margin: 0 0 8px; }
 
 .schedule-title__button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--c-text-1);
-  font: inherit;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.4;
   cursor: pointer;
+  font-size: 28px;
+  line-height: 1.35;
+  text-align: left;
+  text-wrap: balance;
 }
 
-.schedule-title__button:hover {
-  color: var(--c-primary);
-}
-
-.schedule-loading {
-  padding: 0 0 24px;
-}
+.schedule-title__button:hover { color: var(--c-primary); }
+.schedule-loading { padding: 16px 20px 24px; }
 
 .schedule-skeleton {
   display: grid;
   grid-template-columns: 64px repeat(7, minmax(0, 1fr));
   grid-auto-rows: 64px;
-  overflow: hidden;
-  border: 1px solid var(--c-border);
-  border-radius: 10px;
+  gap: 8px;
 }
 
-.schedule-skeleton__cell {
-  border-right: 1px solid var(--c-divider);
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-surface-sunken);
-  opacity: 0.55;
-}
+.schedule-skeleton__cell { background: var(--c-surface-sunken); }
+.schedule-skeleton-mobile { display: none; }
+.schedule-skeleton-mobile__strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.schedule-skeleton-mobile__day { height: 58px; background: var(--c-surface-sunken); }
+.schedule-skeleton-mobile__row { display: block; height: 58px; margin-top: 12px; background: var(--c-surface-sunken); }
 
-.schedule-skeleton-mobile {
-  display: none;
-}
-
-.schedule-skeleton-mobile__strip {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.schedule-skeleton-mobile__day {
-  height: 58px;
-  border-radius: 10px;
-  background: var(--c-surface-sunken);
-}
-
-.schedule-skeleton-mobile__row {
-  display: block;
-  height: 58px;
-  margin-top: 12px;
-  border-radius: 8px;
-  background: var(--c-surface-sunken);
-}
-
-.schedule-grid-wrap {
-  width: 100%;
-  overflow-x: auto;
-  background: var(--c-surface);
-}
+.schedule-grid-wrap { width: 100%; overflow-x: auto; padding: 14px 20px 24px; }
 
 .schedule-grid {
   display: grid;
-  min-width: 640px;
-  grid-template-columns: 64px repeat(7, minmax(0, 1fr));
-}
-
-.schedule-corner {
-  border-right: 1px solid var(--c-border);
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-surface);
+  min-width: 720px;
+  grid-template-columns: 76px repeat(7, minmax(0, 1fr));
+  column-gap: 6px;
 }
 
 .schedule-dayhead {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  gap: 4px;
-  border-right: 1px solid var(--c-divider);
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-surface);
-  color: var(--c-text-1);
-  font-size: 13px;
+  gap: 7px;
+  padding-top: 8px;
+  color: var(--c-text-2);
+  font-size: 14px;
   line-height: 1.2;
 }
 
-.schedule-dayhead__date {
-  font-weight: 600;
-}
-
-.schedule-dayhead--today {
-  color: var(--c-primary);
-  box-shadow: inset 0 -3px 0 var(--c-primary);
-}
+.schedule-dayhead__date { color: var(--c-text-1); font-family: var(--font-display); font-size: 22px; font-weight: 900; }
+.schedule-dayhead--today,
+.schedule-dayhead--today .schedule-dayhead__date { color: var(--c-kapok); }
 
 .schedule-section-label {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  overflow: hidden;
-  padding-right: 10px;
-  border-right: 1px solid var(--c-border);
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-surface);
-  color: var(--c-text-3);
-  font-size: 13px;
+  color: var(--c-text-2);
+  font-size: 14px;
   line-height: 1.2;
   white-space: nowrap;
 }
 
-.schedule-slot {
-  border-right: 1px solid var(--c-divider);
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-bg);
-}
-
-.schedule-slot--today {
-  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-bg));
-}
-
-.schedule-band {
-  background: var(--c-surface-sunken);
-}
+/* Each pair of periods reads as one pane; the hairline inside it marks the single period. */
+.schedule-slot { background: var(--c-surface); }
+.schedule-slot:nth-child(n) { border-bottom: 1px solid var(--c-bg); }
+.schedule-slot--today { background: var(--c-primary-soft); }
+.schedule-band { background: none; }
 
 .schedule-empty {
   z-index: 10;
@@ -820,62 +752,49 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: color-mix(in srgb, var(--c-bg) 72%, transparent);
   pointer-events: none;
-}
-
-.schedule-empty__text {
-  margin: 12px 0 0;
-  color: var(--c-text-3);
-  font-size: 15px;
 }
 
 .schedule-course {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 2px;
-  margin: 2px;
-  padding: 8px;
+  gap: 1px;
+  margin: 2px 0;
+  padding: 13px 13px 10px;
   overflow: hidden;
   border: 0;
-  border-left: 3px solid var(--c-primary);
   border-radius: 6px;
-  background: var(--c-surface-sunken);
-  color: var(--c-text-1);
-  font: inherit;
-  text-align: left;
+  background: var(--course-bg, var(--c-primary-soft));
+  color: var(--course-ink, var(--c-text-1));
   cursor: pointer;
-  transition: background-color 0.12s ease;
+  text-align: left;
+  transition: filter 0.12s ease;
 }
 
-.schedule-course:hover {
-  background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface-sunken));
-}
+.schedule-course:hover { filter: brightness(0.96); }
+[data-theme="dark"] .schedule-course:hover { filter: brightness(1.14); }
 
 .schedule-course__name {
-  color: var(--c-text-1);
+  display: -webkit-box;
+  overflow: hidden;
+  flex: none;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
   overflow-wrap: break-word;
   hyphens: auto;
 }
 
 /* Latin course names are long words; keep them whole in a narrow day column. */
-.schedule-course__name:lang(en) {
-  font-size: 14px;
-}
+.schedule-course__name:lang(en) { font-size: 14px; }
+.schedule-course__room { overflow: hidden; font-size: 14px; line-height: 1.4; text-overflow: ellipsis; }
 
-.schedule-course__room {
-  color: var(--c-text-2);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-/* Selection is a 2px primary-ink ring, never a fill. */
-.schedule-course--selected {
-  box-shadow: inset 0 0 0 2px var(--c-primary-ink);
-}
+/* Selection is a 2px ring, never a fill. */
+.schedule-course--selected { box-shadow: inset 0 0 0 2px currentColor; }
 
 .schedule-course-delete {
   border: 1px solid color-mix(in srgb, var(--c-danger) 42%, transparent);
@@ -888,172 +807,79 @@ onMounted(() => {
 }
 
 /* Mobile: seven-day strip + selected day list */
-.schedule-mobile {
-  display: none;
-  padding: 4px 20px 24px;
-}
+.schedule-mobile { display: none; padding: 16px 16px 24px; }
 
 .schedule-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px 0 16px;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 6px;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
 }
 
 .schedule-strip__day {
   display: flex;
-  min-height: 58px;
+  min-height: 68px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  padding: 6px 2px 4px;
-  border: 1px solid var(--c-border);
-  border-radius: 10px;
-  background: var(--c-surface);
+  gap: 2px;
+  padding: 6px 2px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   color: var(--c-text-2);
-  font: inherit;
   cursor: pointer;
 }
 
-.schedule-strip__weekday {
-  font-size: 13px;
-  line-height: 1.2;
-}
+.schedule-strip__weekday { font-size: 13px; line-height: 1.2; }
+.schedule-strip__date { min-height: 24px; color: var(--c-text-1); font-family: var(--font-display); font-size: 20px; font-weight: 900; line-height: 1.2; }
+.schedule-strip__dot { width: 5px; height: 5px; margin-top: 3px; border-radius: 50%; background: var(--c-kapok); visibility: hidden; }
+.schedule-strip__dot--on { visibility: visible; }
 
-.schedule-strip__date {
-  color: var(--c-text-1);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.2;
-}
+.schedule-strip__day--selected { background: var(--c-primary); color: var(--c-on-primary); }
+.schedule-strip__day--selected .schedule-strip__date { color: var(--c-on-primary); }
+.schedule-strip__day--selected .schedule-strip__dot { background: var(--c-on-primary); }
 
-.schedule-strip__dot {
-  width: 5px;
-  height: 5px;
-  margin-top: 3px;
-  border-radius: 50%;
-  background: var(--c-primary);
-  visibility: hidden;
-}
-
-.schedule-strip__dot--on {
-  visibility: visible;
-}
-
-.schedule-strip__day--selected {
-  border-color: var(--c-primary);
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-}
-
-.schedule-strip__day--selected .schedule-strip__date {
-  color: var(--c-on-primary);
-}
-
-.schedule-strip__day--selected .schedule-strip__dot {
-  background: var(--c-on-primary);
-}
-
-.schedule-day-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.schedule-day-list li:first-child .schedule-day-row {
-  border-top: 0;
-}
+.schedule-day-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 
 .schedule-day-row {
   display: grid;
   width: 100%;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) fit-content(46%);
   align-items: center;
-  gap: 12px;
-  padding: 18px 0;
+  gap: 16px;
+  padding: 16px 18px;
   border: 0;
-  border-top: 1px solid var(--c-divider);
-  background: transparent;
-  color: var(--c-text-1);
-  font: inherit;
-  text-align: left;
+  border-radius: var(--radius-card);
+  background: var(--course-bg, var(--c-primary-soft));
+  color: var(--course-ink, var(--c-text-1));
   cursor: pointer;
+  text-align: left;
 }
 
-.schedule-day-row__section {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.schedule-day-row__num {
-  color: var(--c-text-1);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.schedule-day-row__unit {
-  color: var(--c-text-2);
-  font-size: 15px;
-}
-
-.schedule-day-row__course {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.schedule-day-row__name {
-  color: var(--c-text-1);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.schedule-day-row__teacher {
-  color: var(--c-text-2);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.schedule-day-row__plate {
-  grid-column: 2;
-  justify-self: start;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 3px 10px;
-  border: 1px solid var(--c-text-2);
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-.schedule-day-row__plate-label {
-  color: var(--c-text-2);
-  font-size: 13px;
-}
-
-.schedule-day-row__plate-code {
-  color: var(--c-text-1);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.schedule-mobile-empty {
-  margin: 18px 0;
-  color: var(--c-text-2);
-  font-size: 16px;
-}
+.schedule-day-row__course,
+.schedule-day-row__plate { display: flex; min-width: 0; flex-direction: column; }
+.schedule-day-row__section { font-size: 14px; font-weight: 600; }
+.schedule-day-row__name { margin: 2px 0; font-size: 19px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.schedule-day-row__meta { font-size: 14px; line-height: 1.5; }
+.schedule-day-row__plate { align-items: flex-end; text-align: right; }
+.schedule-day-row__plate-code { font-family: var(--font-display); font-size: 25px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+.schedule-mobile-empty { margin: 56px 0; text-align: center; color: var(--c-text-2); font-size: 16px; }
 
 .schedule-title__button:focus-visible,
 .schedule-course:focus-visible,
 .schedule-strip__day:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .schedule-title__button { font-size: 36px; }
+  .schedule-grid-wrap,
+  .schedule-loading { padding-right: 40px; padding-left: 40px; }
 }
 
 @media (max-width: 759px) {
@@ -1071,11 +897,7 @@ onMounted(() => {
 
   .schedule-skeleton-mobile {
     display: block;
-    padding: 4px 20px 24px;
-  }
-
-  .schedule-head {
-    padding: 18px 20px 6px;
+    padding: 4px 0 24px;
   }
 }
 

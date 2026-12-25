@@ -4,10 +4,8 @@ import {
   CalendarDays,
   CreditCard,
   Home,
-  Info,
   Library,
   MessagesSquare,
-  Settings,
   UserRound
 } from 'lucide-vue-next'
 import {
@@ -51,26 +49,27 @@ export function isFeatureVisible(featureId, featureConfig = null) {
   return featureConfig[featureId] !== false
 }
 
-function resolveSocialPath(featureConfig) {
+function resolveSocialPath(featureConfig, isSupported) {
   const visible = SOCIAL_NAV_CANDIDATES.find((candidate) =>
-    isFeatureVisible(candidate.featureId, featureConfig)
+    isSupported(candidate.featureId) && isFeatureVisible(candidate.featureId, featureConfig)
   )
   return visible ? visible.path : null
 }
 
-export function createNavItems(t, featureConfig = null) {
+/** `isSupported` drops features the signed-in school does not offer. */
+export function createNavItems(t, featureConfig = null, isSupported = () => true) {
   const items = [
     { label: t('tab.home'), icon: Home, path: '/home' },
-    { label: t('sidebar.schedule'), icon: CalendarDays, path: '/schedule', featureId: 'schedule', desktopOnly: true },
-    { label: t('sidebar.grade'), icon: BarChart3, path: '/grade', featureId: 'grade', desktopOnly: true },
+    { label: t('navigation.schedule'), icon: CalendarDays, path: '/schedule', featureId: 'schedule', desktopOnly: true },
+    { label: t('navigation.grade'), icon: BarChart3, path: '/grade', featureId: 'grade', desktopOnly: true },
     { label: t('feature.collection.name'), icon: Library, path: '/library', featureId: 'collection', desktopOnly: true },
     { label: t('feature.card.name'), icon: CreditCard, path: '/card', featureId: 'card', desktopOnly: true }
   ]
 
-  const socialPath = resolveSocialPath(featureConfig)
+  const socialPath = resolveSocialPath(featureConfig, isSupported)
   if (socialPath) {
     items.push({
-      label: t('sidebar.social'),
+      label: t('navigation.social'),
       icon: MessagesSquare,
       path: socialPath,
       desktopOnly: true
@@ -82,14 +81,8 @@ export function createNavItems(t, featureConfig = null) {
     { label: t('tab.profile'), icon: UserRound, path: '/profile', desktopOnly: true }
   )
 
-  return items.filter((item) => !item.featureId || isFeatureVisible(item.featureId, featureConfig))
-}
-
-export function createFooterItems(t) {
-  return [
-    { label: t('sidebar.settings'), icon: Settings, path: '/settings' },
-    { label: t('sidebar.about'), icon: Info, path: '/about' }
-  ]
+  return items.filter((item) => !item.featureId
+    || (isSupported(item.featureId) && isFeatureVisible(item.featureId, featureConfig)))
 }
 
 export function resolveRouteTitle(route, t) {
@@ -99,9 +92,9 @@ export function resolveRouteTitle(route, t) {
   return route.meta?.title || route.name?.toString() || ''
 }
 
-export function isSidebarItemActive(route, itemPath) {
+export function isNavItemActive(route, itemPath) {
   if (!route || !itemPath) return false
-  const explicitActive = route.meta?.sidebarActive
+  const explicitActive = route.meta?.navActive
   if (explicitActive) {
     return explicitActive === itemPath
   }

@@ -1,11 +1,10 @@
 @import "../../frontend/src/styles/design-tokens.generated.css";
 
 :root {
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-display);
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
-  --radius-control: 10px;
-  --radius-card: 12px;
+  --radius-control: 6px;
   --c-brand-deep: var(--c-band);
   --c-on-brand-deep: var(--c-on-band);
   --c-scrim: rgb(13 19 17 / 48%);
@@ -34,11 +33,10 @@ body {
 
 .editorial-serif {
   font-family: var(--font-serif);
-  letter-spacing: -0.015em;
+  font-weight: 900;
 }
 
 .tabular-num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

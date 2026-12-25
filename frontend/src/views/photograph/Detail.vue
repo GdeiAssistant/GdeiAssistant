@@ -1,4 +1,6 @@
 <script setup>
+import { Heart, MessageCircle } from 'lucide-vue-next'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
@@ -56,7 +58,7 @@ const loadDetail = async () => {
         comments: (data.photographCommentList || []).map((c) => ({
           id: c.commentId,
           author: c.nickname || copy.value.anonymousUser,
-          avatar: '/img/avatar/default.png',
+          avatar: DEFAULT_AVATAR,
           text: c.comment,
           time: c.createTime || ''
         }))
@@ -98,7 +100,7 @@ const submitComment = () => {
     work.value.comments.unshift({
       id: Date.now(),
       author: copy.value.selfAuthor,
-      avatar: '/img/avatar/default.png',
+      avatar: DEFAULT_AVATAR,
       text: newComment.value.trim(),
       time: new Date().toLocaleString(locale.value || 'zh-CN')
     })
@@ -121,30 +123,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="paper-canvas community-stream-page community-stream-page--photograph min-h-screen bg-[var(--c-bg)]" :style="{ '--module-color': 'var(--c-photograph)' }">
-    <CommunityHeader :title="copy.detailTitle" moduleColor="var(--c-photograph)" @back="goBack" :backTo="''" :showBack="true" />
+  <div class="photograph-detail min-h-screen">
+    <CommunityHeader landmark="chenjiaci" :title="copy.detailTitle" @back="goBack" :backTo="''" :showBack="true" />
 
     <!-- Loading -->
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
     <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />
     <div v-else-if="work" class="pb-20">
-      <!-- Stats bar -->
-      <div class="community-photograph-detail-stats mx-4 mt-3 rounded-xl shadow-sm flex overflow-hidden animate-[slide-up_0.3s_ease_both]">
-        <div class="flex-1 text-center">
-          <div class="community-photograph-detail-stats__value text-2xl font-bold py-2 text-white">{{ work.photoCount || (images.length || 1) }}</div>
-          <div class="community-photograph-detail-stats__label text-base py-1 text-white">{{ copy.statsPhotos }}</div>
-        </div>
-        <div class="flex-1 text-center">
-          <div class="community-photograph-detail-stats__value text-2xl font-bold py-2 text-white">{{ work.commentCount || (work.comments ? work.comments.length : 0) }}</div>
-          <div class="community-photograph-detail-stats__label text-base py-1 text-white">{{ copy.statsComments }}</div>
-        </div>
-        <div class="flex-1 text-center">
-          <div class="community-photograph-detail-stats__value text-2xl font-bold py-2 text-white">{{ work.likeCount ?? work.likes }}</div>
-          <div class="community-photograph-detail-stats__label text-base py-1 text-white">{{ copy.statsLikes }}</div>
-        </div>
-      </div>
-
       <!-- Carousel -->
       <div class="overflow-x-auto snap-x snap-mandatory" style="-webkit-overflow-scrolling: touch;" @scroll.passive="onCarouselScroll">
         <div class="flex">
@@ -159,7 +145,7 @@ onMounted(async () => {
           v-for="(img, index) in images"
           :key="index"
           class="w-1.5 h-1.5 rounded-full mx-[3px] transition-colors"
-          :class="index === currentIndex ? 'bg-[var(--c-photograph)]' : 'bg-[var(--c-divider)]'"
+          :class="index === currentIndex ? 'bg-[var(--c-primary)]' : 'bg-[var(--c-divider)]'"
         ></span>
       </div>
 
@@ -181,7 +167,7 @@ onMounted(async () => {
             <span class="text-base text-[var(--c-primary)]">{{ work.authorName }}</span>
           </button>
           <div v-else class="flex items-center">
-            <img class="w-8 h-8 rounded-full mr-2" src="/img/avatar/default.png" :alt="copy.authorAvatarAlt" />
+            <img class="w-8 h-8 rounded-full mr-2" :src="DEFAULT_AVATAR" :alt="copy.authorAvatarAlt" />
             <span class="text-base text-[var(--c-text-2)]">{{ work.authorName || copy.anonymousAuthor }}</span>
           </div>
         </div>
@@ -190,19 +176,11 @@ onMounted(async () => {
 
         <!-- Action buttons -->
         <div class="py-3">
-          <div class="flex gap-2">
-            <a
-              class="community-photograph-action flex-1 text-center py-2 border-none rounded-lg cursor-pointer text-white text-base no-underline transition-opacity active:opacity-85"
-              :class="{ 'community-photograph-action--liked': work.isLiked }"
-              href="javascript:;"
-              role="button"
-              @click.stop="toggleLike"
-            >
-              {{ copy.formatLikeMetric(work.likeCount ?? work.likes ?? 0) }}
-            </a>
-            <a class="community-photograph-action flex-1 text-center py-2 border-none rounded-lg cursor-pointer text-white text-base no-underline transition-opacity active:opacity-85" href="javascript:;" role="button">
-              {{ copy.formatCommentMetric(work.commentCount || (work.comments ? work.comments.length : 0)) }}
-            </a>
+          <div class="photograph-metrics">
+            <button type="button" :class="{ 'photograph-metrics--on': work.isLiked }" :aria-pressed="Boolean(work.isLiked)" @click.stop="toggleLike">
+              <Heart :size="18" :fill="work.isLiked ? 'currentColor' : 'none'" aria-hidden="true" />{{ copy.formatLikeMetric(work.likeCount ?? work.likes ?? 0) }}
+            </button>
+            <span><MessageCircle :size="18" aria-hidden="true" />{{ copy.formatCommentMetric(work.commentCount || (work.comments ? work.comments.length : 0)) }}</span>
           </div>
         </div>
 
@@ -227,9 +205,9 @@ onMounted(async () => {
         type="text"
         :placeholder="copy.commentPlaceholder"
         @keyup.enter="submitComment"
-        class="ui-control community-photograph-commentbar__input flex-1 border border-[var(--c-divider)] rounded-full px-3 py-2 text-base mr-2 text-[var(--c-text-1)] transition-colors focus:outline-none focus:border-[var(--c-photograph)]"
+        class="ui-control community-photograph-commentbar__input flex-1 border border-[var(--c-divider)] rounded-lg px-3 py-2 text-base mr-2 text-[var(--c-text-1)] transition-colors focus:outline-none focus:border-[var(--c-primary)]"
       />
-      <button type="button" @click="submitComment" class="community-photograph-action px-4 py-2 border-none rounded-full text-white text-base font-medium cursor-pointer transition-opacity active:opacity-85">{{ copy.sendAction }}</button>
+      <button type="button" @click="submitComment" class="community-photograph-action px-4 py-2 border-none rounded-lg text-white text-base font-medium cursor-pointer transition-opacity active:opacity-85">{{ copy.sendAction }}</button>
     </div>
 
     <!-- Dialog -->
@@ -239,7 +217,7 @@ onMounted(async () => {
         <div class="text-center font-bold text-base py-4 text-[var(--c-text-1)]">{{ t('common.hint') }}</div>
         <div class="px-6 pb-4 text-center text-sm text-[var(--c-text-2)] leading-relaxed">{{ dialogMessage }}</div>
         <div class="border-t border-[var(--c-border)] flex">
-          <a href="javascript:" class="flex-1 text-center py-3 text-[var(--c-photograph)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+          <a href="javascript:" class="flex-1 text-center py-3 text-[var(--c-primary)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
         </div>
       </div>
     </div>
@@ -247,28 +225,11 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.community-photograph-detail-stats {
-  border: 1px solid var(--c-border);
-  background: color-mix(in srgb, var(--c-photograph) 4%, var(--c-surface));
-}
-
-.community-photograph-detail-stats {
-  box-shadow: none !important;
-}
-
-.community-photograph-detail-stats > * + * {
-  border-left: 1px solid var(--c-divider);
-}
-
-.community-photograph-detail-stats__value {
-  color: var(--c-text-1) !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.community-photograph-detail-stats__label {
-  color: var(--c-text-3) !important;
-  font-size: 13px !important;
-}
+.community-photograph-action { background: var(--c-primary); color: var(--c-on-primary) !important; }
+.photograph-metrics { display: flex; gap: 24px; color: var(--c-text-2); font-size: 15px; }
+.photograph-metrics > * { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+.photograph-metrics > button { cursor: pointer; }
+.photograph-metrics .photograph-metrics--on { color: var(--c-kapok); }
 
 .community-photograph-detail-card {
   border: 1px solid var(--c-border);
@@ -288,12 +249,12 @@ onMounted(async () => {
     bottom: calc(57px + env(safe-area-inset-bottom, 0px));
   }
 
-  .community-stream-page--photograph {
+  .photograph-detail {
     padding-bottom: 64px;
   }
 }
 
 .community-photograph-commentbar__input {
-  background: color-mix(in srgb, var(--c-photograph) 4%, var(--c-surface));
+  background: color-mix(in srgb, var(--c-primary) 4%, var(--c-surface));
 }
 </style>

@@ -1,8 +1,7 @@
 <template>
   <div class="social-page space-y-4">
-    <div class="px-1">
-      <h1 class="text-lg font-semibold text-[var(--c-text-primary)]">{{ $t('social.searchTitle') }}</h1>
-      <p class="text-sm text-[var(--c-text-tertiary)] mt-1">{{ $t('social.searchHint') }}</p>
+    <div>
+      <p class="text-sm text-[var(--c-text-tertiary)]">{{ $t('social.searchHint') }}</p>
     </div>
     <div class="flex gap-2">
       <input

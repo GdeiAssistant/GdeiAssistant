@@ -1,4 +1,5 @@
 <script setup>
+import { MessageCircle, ThumbsUp, UserRound } from 'lucide-vue-next'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
@@ -14,7 +15,6 @@ import {
   getThemeBg,
   getThemeTextColor,
   getFooterBg,
-  getFooterTextColor,
   resolveNoteTheme,
   useLightVoiceAsset
 } from '../../utils/secretPalette'
@@ -248,15 +248,6 @@ const isDark = useThemeMode()
 const noteBg = (theme) => getThemeBg(theme, isDark.value)
 const noteText = (theme) => getThemeTextColor(theme, isDark.value)
 const noteFooterBg = (theme) => getFooterBg(theme, isDark.value)
-const noteFooterText = (theme) => getFooterTextColor(theme, isDark.value)
-
-function getPregoodIcon(theme) {
-  return resolveNoteTheme(theme) ? '/img/secret/pregood.png' : '/img/secret/grayg.png'
-}
-
-function getCommentIcon(theme) {
-  return resolveNoteTheme(theme) ? '/img/secret/comment.png' : '/img/secret/grayc.png'
-}
 
 function getProgressBg(theme) {
   const note = resolveNoteTheme(theme)
@@ -284,8 +275,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="secret-page-root">
-    <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-14" style="--module-color: var(--c-secret)">
-    <CommunityHeader :title="t('secret.detail.title')" moduleColor="var(--c-secret)" backTo="/secret/home" />
+    <div class="min-h-screen pb-14">
+    <CommunityHeader landmark="frangipani" :title="t('secret.detail.title')" backTo="/secret/home" />
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
@@ -294,7 +285,7 @@ onBeforeUnmount(() => {
       <!-- 树洞卡片 -->
       <div
         :id="secret.id"
-        class="mx-2.5 mt-5 text-center text-headline leading-[26px] relative h-[240px] rounded-[var(--radius-card)] border border-[var(--c-border)] border-l-[3px] border-l-[var(--c-secret)]"
+        class="mx-4 mt-5 text-center text-headline leading-[26px] relative h-[240px] rounded-[var(--radius-card)] border border-[var(--c-border)]"
         :style="{ backgroundColor: noteBg(secret.theme), color: noteText(secret.theme) }"
       >
         <section class="flex flex-col items-center justify-center text-center min-h-[150px] p-5 box-border text-inherit cursor-pointer" @click="playAudio">
@@ -310,7 +301,7 @@ onBeforeUnmount(() => {
               :alt="t('secret.voiceAlt')"
             />
             <div class="mt-3 text-xs opacity-95">{{ audioStatusText }}</div>
-            <div class="mt-1.5 text-[10px] opacity-80">{{ audioTimeText }}</div>
+            <div class="mt-1.5 text-xs opacity-80">{{ audioTimeText }}</div>
             <div
               class="w-[min(220px,80%)] h-1.5 mt-3.5 rounded-full overflow-hidden cursor-pointer"
               :style="{ background: getProgressBg(secret.theme || 1) }"
@@ -321,30 +312,15 @@ onBeforeUnmount(() => {
           </template>
         </section>
         <footer
-          class="h-[42px] absolute bottom-0 left-0 w-full text-[0] rounded-b-lg"
+          class="absolute bottom-0 left-0 flex h-[44px] w-full rounded-b-lg text-sm"
           :style="{ backgroundColor: noteFooterBg(secret.theme) }"
         >
-          <div
-            class="w-1/2 inline-block text-base leading-10 cursor-pointer"
-            :style="{ color: noteFooterText(secret.theme) }"
-          >
-            <i
-              class="inline-block h-10 w-10 bg-no-repeat bg-[length:1.1rem] bg-center align-middle"
-              :style="{ backgroundImage: `url(${secret.liked ? '/img/secret/good.png' : getPregoodIcon(secret.theme || 1)})`, backgroundPosition: 'center 10px' }"
-              @click="toggleLike"
-            ></i>
-            <span>{{ secret.likeCount || 0 }}</span>
-          </div>
-          <div
-            class="w-1/2 inline-block text-base leading-10 cursor-pointer"
-            :style="{ color: noteFooterText(secret.theme) }"
-          >
-            <i
-              class="inline-block h-10 w-10 bg-no-repeat bg-[length:1.1rem] bg-center align-middle"
-              :style="{ backgroundImage: `url(${getCommentIcon(secret.theme || 1)})` }"
-            ></i>
-            <span>{{ secret.commentCount || 0 }}</span>
-          </div>
+          <button type="button" class="flex flex-1 items-center justify-center gap-2 border-none bg-transparent text-inherit cursor-pointer" :aria-pressed="Boolean(secret.liked)" @click="toggleLike">
+            <ThumbsUp :size="18" :fill="secret.liked ? 'currentColor' : 'none'" aria-hidden="true" />{{ secret.likeCount || 0 }}
+          </button>
+          <span class="flex flex-1 items-center justify-center gap-2">
+            <MessageCircle :size="18" aria-hidden="true" />{{ secret.commentCount || 0 }}
+          </span>
         </footer>
       </div>
 
@@ -353,13 +329,13 @@ onBeforeUnmount(() => {
       <div
         v-for="(comment, index) in comments"
         :key="comment.id"
-        class="leading-6 mx-2.5 mt-2 bg-[var(--c-surface)] p-2.5 border border-[var(--c-border)] border-l-[3px] border-l-[var(--c-secret)] rounded-[var(--radius-card)] flex gap-2.5 animate-[community-slide-up_0.3s_ease_both]"
+        class="leading-6 mx-4 mt-2 bg-[var(--c-surface)] p-2.5 border border-[var(--c-border)] rounded-[var(--radius-card)] flex gap-2.5 animate-[community-slide-up_0.3s_ease_both]"
         :style="{ animationDelay: index * 0.05 + 's' }"
       >
-        <img :src="`/img/avatar/${comment.avatarTheme || 1}.png`" alt="" class="w-10 h-10 rounded-full shrink-0" />
+        <span class="grid w-10 h-10 shrink-0 place-items-center rounded-full bg-[var(--c-primary-soft)] text-[var(--c-primary-ink)]"><UserRound :size="20" aria-hidden="true" /></span>
         <div class="flex-1">
           <p class="font-bold mb-1 text-[var(--c-text-1)]">{{ comment.comment }}</p>
-          <span class="text-[10px] text-[var(--c-text-3)]">{{ t('secret.detail.floor', { n: index + 1 }) }} {{ comment.publishTime }}</span>
+          <span class="text-xs text-[var(--c-text-3)]">{{ t('secret.detail.floor', { n: index + 1 }) }} {{ comment.publishTime }}</span>
         </div>
       </div>
     </div>
@@ -378,7 +354,7 @@ onBeforeUnmount(() => {
       />
       <div
         v-if="showSubmitBtn"
-        class="leading-9 border border-[var(--c-border)] w-[20%] rounded text-center text-[var(--c-secret)] cursor-pointer text-base"
+        class="leading-9 border border-[var(--c-border)] w-[20%] rounded text-center text-[var(--c-primary)] cursor-pointer text-base"
         @click="submitComment"
       >{{ t('secret.publish.submitAction') }}</div>
     </div>
@@ -387,11 +363,11 @@ onBeforeUnmount(() => {
   <!-- 对话框 -->
   <div v-if="dialogVisible">
     <div class="ui-scrim fixed inset-0 bg-black/50 z-[1000]" @click="dialogVisible = false"></div>
-    <div class="ui-modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] max-w-[320px] bg-[var(--c-surface)] rounded-xl z-[1001] overflow-hidden" style="--module-color: var(--c-secret)">
+    <div class="ui-modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] max-w-[320px] bg-[var(--c-surface)] rounded-xl z-[1001] overflow-hidden">
       <div class="text-center font-semibold text-base text-[var(--c-text-1)] py-4">{{ t('common.hint') }}</div>
       <div class="px-5 pb-4 text-sm text-[var(--c-text-1)] text-center">{{ dialogMessage }}</div>
       <div class="flex border-t border-[var(--c-border)]">
-        <a href="javascript:" class="flex-1 py-3 text-center text-sm text-[var(--c-secret)] font-semibold no-underline cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+        <a href="javascript:" class="flex-1 py-3 text-center text-sm text-[var(--c-primary)] font-semibold no-underline cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
       </div>
     </div>
   </div>

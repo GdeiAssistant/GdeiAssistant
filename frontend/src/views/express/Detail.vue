@@ -1,7 +1,7 @@
 <script setup>
 import { postExpressByIdLike, postExpressByIdGuess, postExpressByIdComment, getExpressById, getExpressByIdComment } from "../../api/expressEndpoints.js"
 
-import { Heart, Star, MessageCircle } from 'lucide-vue-next'
+import { Heart, CircleHelp, MessageCircle } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -168,48 +168,48 @@ onMounted(loadAll)
 </script>
 
 <template>
-  <div class="paper-canvas community-express-page bg-[var(--c-bg)] pb-[60px]">
-    <CommunityHeader :title="t('express.detail.title')" moduleColor="var(--c-express)" backTo="/express/home" />
+  <div class="community-express-page pb-[60px]">
+    <CommunityHeader landmark="kapok" :title="t('express.detail.title')" backTo="/express/home" />
 
     <!-- 主体容器 -->
     <div class="p-4 pb-[60px]">
       <!-- 表白卡片 -->
       <AppLoadFailed v-if="detailFailed" class="mb-4" @retry="loadAll" />
       <div v-else-if="item" class="ui-panel bg-[var(--c-surface)] rounded-xl shadow-sm overflow-hidden mb-4 animate-[community-slide-up_0.4s_ease_both]">
-        <div class="text-center text-lg px-4 pt-5 pb-2.5 leading-relaxed">
-          <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.senderGender), color: getGenderColor(item.senderGender) }">{{ item.senderName }}</span>
-          <span class="text-[var(--c-text-2)] mx-1.5"><Heart :size="14" class="inline-block align-[-2px]" aria-hidden="true" /></span>
-          <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.receiverGender), color: getGenderColor(item.receiverGender) }">{{ item.receiverName }}</span>
+        <div class="px-5 pt-5 text-body leading-relaxed">
+          <span class="border-b-2 text-[var(--c-text-2)]" :style="{ borderColor: getGenderColor(item.senderGender) }">{{ item.senderName }}</span>
+          <span class="mx-2 text-[var(--c-kapok)]"><Heart :size="14" class="inline-block align-[-2px]" aria-hidden="true" /></span>
+          <span class="border-b-2 text-[var(--c-text-2)]" :style="{ borderColor: getGenderColor(item.receiverGender) }">{{ item.receiverName }}</span>
         </div>
 
-        <div class="text-center text-base px-5 pt-2.5 pb-5 text-[var(--c-text-1)]">
+        <div class="display-serif break-words px-5 pb-4 pt-3 text-[22px] leading-relaxed text-[var(--c-text-1)]">
           {{ item.content }}
         </div>
 
-        <div class="text-right text-xs text-[var(--c-text-3)] px-4 pb-4">
+        <div class="px-5 pb-4 text-callout text-[var(--c-text-2)]">
           {{ item.time || t('express.justNow') }}
         </div>
 
         <div class="flex border-t border-[var(--c-border)] py-2.5">
           <button
             type="button"
-            class="flex-1 flex items-center justify-center gap-0.5 py-2.5 bg-transparent border-none border-r border-[var(--c-border)] text-sm cursor-pointer"
-            :class="item.isLiked ? 'text-[var(--c-express)] font-bold' : 'text-[var(--c-text-2)]'"
+            class="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-transparent border-none border-r border-[var(--c-border)] text-sm cursor-pointer"
+            :class="item.isLiked ? 'text-[var(--c-primary)] font-bold' : 'text-[var(--c-text-2)]'"
             @click.stop="handleLike"
           >
             <Heart :size="16" :fill="item.isLiked ? 'currentColor' : 'none'" aria-hidden="true" /> {{ item.likeCount || 0 }}
           </button>
           <button
             type="button"
-            class="flex-1 flex items-center justify-center gap-0.5 py-2.5 bg-transparent border-none border-r border-[var(--c-border)] text-sm text-[var(--c-text-2)] cursor-pointer"
+            class="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-transparent border-none border-r border-[var(--c-border)] text-sm text-[var(--c-text-2)] cursor-pointer"
             :style="{ opacity: item.canGuess ? 1 : 0.4 }"
             @click.stop="handleGuess"
           >
-            <span class="mr-1 relative"><Star :size="16" aria-hidden="true" /><sup class="text-[10px] absolute -top-1 -right-1.5">?</sup></span> {{ item.guessCount || 0 }}/{{ item.correctCount || 0 }}
+            <CircleHelp :size="16" aria-hidden="true" /> {{ item.correctCount || 0 }}/{{ item.guessCount || 0 }}
           </button>
           <button
             type="button"
-            class="flex-1 flex items-center justify-center gap-0.5 py-2.5 bg-transparent border-none text-sm text-[var(--c-text-2)] cursor-pointer"
+            class="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-transparent border-none text-sm text-[var(--c-text-2)] cursor-pointer"
             @click.stop
           >
             <MessageCircle :size="16" aria-hidden="true" /> {{ item.commentCount || 0 }}
@@ -248,7 +248,7 @@ onMounted(loadAll)
       <div class="px-5 pb-4">
         <input
           type="text"
-          class="ui-control w-full px-3 py-2.5 border border-[var(--c-border)] rounded-lg text-sm bg-[var(--c-surface)] outline-none focus:border-[var(--c-express)] focus:ring-2 focus:ring-[var(--c-express)]/10"
+          class="ui-control w-full px-3 py-2.5 border border-[var(--c-border)] rounded-lg text-sm bg-[var(--c-surface)] outline-none focus:border-[var(--c-primary)] focus:ring-2 focus:ring-[var(--c-primary)]/10"
           :placeholder="t('express.guessPlaceholder')"
           v-model="guessInputValue"
           @keyup.enter="confirmGuess"
@@ -256,7 +256,7 @@ onMounted(loadAll)
       </div>
       <div class="flex border-t border-[var(--c-border)]">
         <button class="flex-1 py-3 text-center text-sm text-[var(--c-text-2)] bg-transparent border-none border-r border-[var(--c-border)] cursor-pointer" @click="guessDialogVisible = false">{{ t('common.cancel') }}</button>
-        <button class="flex-1 py-3 text-center text-sm text-[var(--c-express)] font-semibold bg-transparent border-none cursor-pointer" @click="confirmGuess">{{ t('common.confirm') }}</button>
+        <button class="flex-1 py-3 text-center text-sm text-[var(--c-primary)] font-semibold bg-transparent border-none cursor-pointer" @click="confirmGuess">{{ t('common.confirm') }}</button>
       </div>
     </div>
 
@@ -264,14 +264,14 @@ onMounted(loadAll)
     <div class="express-detail-commentbar fixed bottom-0 left-0 right-0 flex items-center px-4 py-2.5 bg-[var(--c-surface)] border-t border-[var(--c-border)] z-[500]">
       <input
         type="text"
-        class="ui-control flex-1 h-9 px-3 border border-[var(--c-border)] rounded-full text-sm outline-none text-[var(--c-text-1)] bg-[var(--c-bg)] focus:border-[var(--c-express)]"
+        class="ui-control flex-1 h-9 px-3 border border-[var(--c-border)] rounded-lg text-sm outline-none text-[var(--c-text-1)] bg-[var(--c-bg)] focus:border-[var(--c-primary)]"
         :placeholder="t('express.detail.commentPlaceholder')"
         v-model="commentInput"
         @keyup.enter="submitComment"
       />
       <button
         type="button"
-        class="express-submit ml-2.5 px-5 h-9 text-white border-none rounded-full text-sm cursor-pointer transition-opacity duration-200 active:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed"
+        class="express-submit ml-2.5 px-5 h-9 text-white border-none rounded-lg text-sm cursor-pointer transition-opacity duration-200 active:opacity-85 disabled:opacity-60 disabled:cursor-not-allowed"
         :disabled="submitting"
         @click="submitComment"
       >
@@ -283,12 +283,13 @@ onMounted(loadAll)
 
 <style scoped>
 .community-express-page {
-  --express-gender-male: color-mix(in srgb, var(--c-info) 72%, var(--c-express));
-  --express-gender-female: color-mix(in srgb, var(--c-danger) 42%, var(--c-express));
+  --express-gender-male: color-mix(in srgb, var(--c-info) 72%, var(--c-primary));
+  --express-gender-female: color-mix(in srgb, var(--c-danger) 42%, var(--c-primary));
 }
 
 .express-submit {
   background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 
 /* 桌面端评论栏变为 sticky 卡片后会伸到侧栏下方：与内容卡片左右对齐 */

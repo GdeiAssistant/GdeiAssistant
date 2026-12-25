@@ -28,39 +28,39 @@ describe('generated Lingnan A design tokens CSS', () => {
     expect(darkBlock).toBeTruthy()
 
     // Core Lingnan A light tokens
-    expect(lightBlock).toContain('--c-bg: #FBF4EC;')
-    expect(lightBlock).toContain('--c-surface: #F1E7DE;')
-    expect(lightBlock).toContain('--c-surface-elevated: #FFFDF9;')
-    expect(lightBlock).toContain('--c-text-1: #1E1C19;')
-    expect(lightBlock).toContain('--c-text-2: #6F675D;')
-    expect(lightBlock).toContain('--c-primary: #2F6B4F;')
-    expect(lightBlock).toContain('--c-border: #E4D8CC;')
-    expect(lightBlock).toContain('--c-divider: #E4D8CC;')
+    expect(lightBlock).toContain('--c-bg: #F3F6F5;')
+    expect(lightBlock).toContain('--c-surface: #FFFFFF;')
+    expect(lightBlock).toContain('--c-surface-elevated: #FFFFFF;')
+    expect(lightBlock).toContain('--c-text-1: #17323A;')
+    expect(lightBlock).toContain('--c-text-2: #506469;')
+    expect(lightBlock).toContain('--c-primary: #1F6B5C;')
+    expect(lightBlock).toContain('--c-border: #DDE5E4;')
+    expect(lightBlock).toContain('--c-divider: #DDE5E4;')
 
     // New light roles
-    expect(lightBlock).toContain('--c-illustration: #2F6B4F;')
-    expect(lightBlock).toContain('--c-kapok: #C8553D;')
+    expect(lightBlock).toContain('--c-illustration: #3B6267;')
+    expect(lightBlock).toContain('--c-kapok: #B83F29;')
     expect(lightBlock).toMatch(/--c-kapok-ink: #[0-9A-F]{6};/)
 
     // Display-only serif stack
     expect(lightBlock).toContain(
-      '--font-display: "Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;'
+      '--font-display: "Songti SC","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC",serif;'
     )
 
     // Core Lingnan A dark tokens
-    expect(darkBlock).toContain('--c-bg: #15130F;')
-    expect(darkBlock).toContain('--c-surface: #211E19;')
-    expect(darkBlock).toContain('--c-surface-elevated: #2A2620;')
-    expect(darkBlock).toContain('--c-text-1: #F1E9DC;')
-    expect(darkBlock).toContain('--c-text-2: #ADA394;')
-    expect(darkBlock).toContain('--c-primary: #7DBF9E;')
-    expect(darkBlock).toContain('--c-on-primary: #12231B;')
-    expect(darkBlock).toContain('--c-border: #2E2923;')
-    expect(darkBlock).toContain('--c-divider: #2E2923;')
+    expect(darkBlock).toContain('--c-bg: #0E1D28;')
+    expect(darkBlock).toContain('--c-surface: #152936;')
+    expect(darkBlock).toContain('--c-surface-elevated: #1C3341;')
+    expect(darkBlock).toContain('--c-text-1: #EAF0EF;')
+    expect(darkBlock).toContain('--c-text-2: #A6B8BE;')
+    expect(darkBlock).toContain('--c-primary: #86CDB8;')
+    expect(darkBlock).toContain('--c-on-primary: #0E2620;')
+    expect(darkBlock).toContain('--c-border: #294250;')
+    expect(darkBlock).toContain('--c-divider: #243C48;')
 
     // New dark roles
-    expect(darkBlock).toContain('--c-illustration: #7DBF9E;')
-    expect(darkBlock).toContain('--c-kapok: #E07A5F;')
+    expect(darkBlock).toContain('--c-illustration: #7FA3A8;')
+    expect(darkBlock).toContain('--c-kapok: #F2917C;')
     expect(darkBlock).toMatch(/--c-kapok-ink: #[0-9A-F]{6};/)
 
     // All 8 course color triplets exist in both themes

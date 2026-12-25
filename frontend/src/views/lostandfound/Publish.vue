@@ -220,28 +220,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="paper-canvas community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
-    <CommunityHeader
+  <div class="community-lostandfound-page min-h-screen">
+    <CommunityHeader landmark="diaolou"
       :title="isEditMode ? t('lostandfound.publish.editTitle') : t('lostandfound.publish.title')"
-      moduleColor="var(--c-lostandfound)"
       @back="goBack()"
       backTo=""
     >
       <template #right>
-        <a href="javascript:;" class="community-lostandfound-submit-link text-sm no-underline font-medium" @click.prevent="submit">
+        <button type="button" class="ui-btn-primary border-none px-5 cursor-pointer" :disabled="submitting" @click="submit">
           {{ submitting ? t('lostandfound.publish.submitting') : (isEditMode ? t('common.save') : t('lostandfound.publish.finish')) }}
-        </a>
+        </button>
       </template>
     </CommunityHeader>
 
     <div class="p-0">
-      <div class="community-lostandfound-privacy-hint mx-4 mt-4 rounded-xl px-4 py-3 text-xs leading-6">
+      <div class="community-lostandfound-privacy-hint mx-4 my-4 rounded-xl px-4 py-3 text-xs leading-6">
         {{ t('lostandfound.publish.privacyHint') }}
       </div>
 
       <AppLoading v-if="pageLoading" :label="t('lostandfound.publish.loading')" class="mt-4" />
 
-      <section class="community-lostandfound-card mx-2.5 overflow-hidden rounded-2xl">
+      <section class="community-lostandfound-card mx-4 overflow-hidden rounded-2xl">
         <!-- 寻找类型 -->
         <div class="relative pl-[90px] text-base min-h-[70px] border-b border-[var(--c-border)] bg-[var(--c-surface)]">
           <p class="absolute left-0 text-[var(--c-text-1)] h-[70px] leading-[70px] pl-4 text-base">{{ t('lostandfound.publish.modeTitle') }}</p>
@@ -289,7 +288,7 @@ onMounted(() => {
         </div>
       </section>
 
-      <section class="community-lostandfound-card mx-2.5 mt-5 overflow-hidden rounded-2xl">
+      <section class="community-lostandfound-card mx-4 mt-5 overflow-hidden rounded-2xl">
         <!-- Contact tip -->
         <div class="community-lostandfound-contact-tip text-center text-sm py-3">{{ t('lostandfound.publish.contactTip') }}</div>
 
@@ -319,7 +318,7 @@ onMounted(() => {
       </section>
 
       <!-- 图片上传区 -->
-      <section class="community-lostandfound-upload-shell community-lostandfound-card mx-2.5 mt-5 overflow-hidden rounded-2xl">
+      <section class="community-lostandfound-upload-shell community-lostandfound-card mx-4 mt-5 overflow-hidden rounded-2xl">
         <div class="px-4 pt-6 mb-1.5">
           <div v-for="(img, index) in formData.images" :key="index" class="w-[70px] h-[70px] relative inline-block mx-1.5 mb-2.5 align-top">
             <a v-if="!isEditMode" href="javascript:;">
@@ -383,7 +382,6 @@ onMounted(() => {
   box-shadow: none;
 }
 
-.community-lostandfound-submit-link,
 .community-lostandfound-dialog-confirm {
   color: var(--c-primary);
 }
@@ -414,7 +412,7 @@ onMounted(() => {
 }
 
 .community-lostandfound-picker-arrow {
-  background-color: color-mix(in srgb, var(--c-lostandfound) 74%, var(--c-text-1));
+  background-color: color-mix(in srgb, var(--c-primary) 74%, var(--c-text-1));
   mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20512'%3E%3Cpath%20fill='currentColor'%20d='M224.3%20273l-136%20136c-9.4%209.4-24.6%209.4-33.9%200l-22.6-22.6c-9.4-9.4-9.4-24.6%200-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6%200-33.9L54.3%20103c9.4-9.4%2024.6-9.4%2033.9%200l136%20136c9.5%209.4%209.5%2024.6.1%2034z'/%3E%3C/svg%3E");
   mask-repeat: no-repeat;
   mask-position: center;

@@ -53,6 +53,8 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 正方（`zfsoft`）和强智（`qiangzhi`）可单独或同时启用。下表的 `<kind>` 与学校的 `auth` 一致。复制示例后移除不用的学校和适配器配置。强智服务需单独部署，替换示例中的 `base-url`，并通过 `QIANGZHI_ADAPTER_TOKEN` 注入与服务一致的令牌。
 
+独立部署两个适配器并从 Azure App Service 通过 HTTPS 调用，见[大陆适配器主机部署指南](../deploy/adapter-host/README.md)。
+
 以下生产部署步骤以[正方适配器](../adapters/zfsoft/README.md)为例。
 
 1. 在部署目录执行 `cp config/campus.example.yml config/campus.yml`，保留 `gdei`、`demo`，替换示例学校的 ID、名称和主机，保留 `experimental: true`。优先用 HTTPS，`ssl: false` 会使用明文 HTTP。保护该文件并确保后端容器用户（UID 1000）可读。

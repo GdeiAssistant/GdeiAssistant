@@ -1,3 +1,4 @@
+import { saveSessionSchool } from '@/services/schoolAccess'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -64,6 +65,7 @@ export function useLoginFlow({ school, focusSchoolPicker }) {
       if (res && res.code === 200 && res.data && res.data.token) {
         localStorage.setItem('token', res.data.token)
         if (trackSchool) school.rememberSchool(schoolId)
+        saveSessionSchool(schoolId ? selected : null)
         resetSocialRealtimeOnAuthChange()
         router.push(resolveRedirectTarget())
       } else {

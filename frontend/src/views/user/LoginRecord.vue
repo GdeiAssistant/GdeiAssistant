@@ -1,14 +1,7 @@
 <template>
   <div class="subpage login-record-page min-h-screen">
     <!-- Sticky Header -->
-    <div class="subpage-bar login-record-header">
-      <button type="button" class="subpage-bar__back login-record-back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <div class="subpage-bar__title login-record-title">{{ t('profile.loginRecord') }}</div>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.loginRecord')" landmark="frangipani" @back="goBack" />
 
     <!-- Content -->
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
@@ -40,12 +33,12 @@
 </template>
 
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { getIpPage020 } from "../../api/ipEndpoints.js"
 
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -119,13 +112,10 @@ onMounted(() => {
   background-color: var(--c-bg);
 }
 
-.login-record-back,
-.login-record-title,
 .login-record-time {
   color: var(--c-text-1);
 }
 
-.login-record-muted,
 .login-record-meta {
   color: var(--c-text-3);
 }

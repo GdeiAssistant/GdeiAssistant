@@ -13,7 +13,6 @@ const tabs = computed(() => createCommunityTabs('photograph', t))
     :title="t('feature.photograph.name')"
     :subtitle="t('feature.photograph.description')"
     basePath="/photograph"
-    moduleColor="var(--c-photograph)"
     publishPath="/photograph/publish"
     :tabs="tabs"
   >

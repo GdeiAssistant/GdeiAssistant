@@ -1,35 +1,11 @@
-import chenjiaciSvg from '@/assets/illustrations/chenjiaci.svg?raw'
-import diaolouSvg from '@/assets/illustrations/diaolou.svg?raw'
-import frangipaniSvg from '@/assets/illustrations/frangipani.svg?raw'
-import kapokSvg from '@/assets/illustrations/kapok.svg?raw'
-import lionSvg from '@/assets/illustrations/lion.svg?raw'
-import qilouSvg from '@/assets/illustrations/qilou.svg?raw'
-import ramsSvg from '@/assets/illustrations/rams.svg?raw'
-import skylineSvg from '@/assets/illustrations/skyline.svg?raw'
-import towerSvg from '@/assets/illustrations/tower.svg?raw'
-
-export const MOTIF_SOURCES = Object.freeze({
-  rams: ramsSvg,
-  qilou: qilouSvg,
-  frangipani: frangipaniSvg,
-  tower: towerSvg,
-  chenjiaci: chenjiaciSvg,
-  diaolou: diaolouSvg,
-  lion: lionSvg,
-  kapok: kapokSvg,
-  skyline: skylineSvg,
-})
-
-export const MOTIF_NAMES = Object.freeze(Object.keys(MOTIF_SOURCES))
-
 export const EMPTY_CATEGORY_MOTIFS = Object.freeze({
-  study: Object.freeze({ motif: 'rams', width: '104px', height: 'auto' }),
-  life: Object.freeze({ motif: 'qilou', width: '148px', height: 'auto' }),
-  community: Object.freeze({ motif: 'frangipani', width: '110px', height: 'auto' }),
-  messages: Object.freeze({ motif: 'tower', width: '40px', height: '150px' }),
-  'no-results': Object.freeze({ motif: 'chenjiaci', width: '150px', height: 'auto' }),
-  error: Object.freeze({ motif: 'diaolou', width: '70px', height: '138px' }),
-  done: Object.freeze({ motif: 'lion', width: '104px', height: 'auto' }),
+  study: Object.freeze({ motif: 'rams', height: '112px' }),
+  life: Object.freeze({ motif: 'qilou', height: '96px' }),
+  community: Object.freeze({ motif: 'frangipani', height: '100px' }),
+  messages: Object.freeze({ motif: 'tower', height: '132px' }),
+  'no-results': Object.freeze({ motif: 'chenjiaci', height: '104px' }),
+  error: Object.freeze({ motif: 'diaolou', height: '124px' }),
+  done: Object.freeze({ motif: 'lion', height: '112px' }),
 })
 
 export const EMPTY_CATEGORIES = Object.freeze(Object.keys(EMPTY_CATEGORY_MOTIFS))

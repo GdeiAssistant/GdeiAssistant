@@ -10,6 +10,7 @@ import {
   Truck, CornerDownLeft, ArrowUp, ArrowDown,
 } from 'lucide-vue-next'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
+import { supportsFeature } from '@/services/schoolAccess'
 
 const props = defineProps({
   open: Boolean,
@@ -33,7 +34,7 @@ const iconMap = {
 }
 
 const academicIds = ['grade', 'schedule', 'card', 'cet', 'kaoyan', 'collection', 'spare', 'pe', 'evaluate', 'data']
-const localizedFeatures = computed(() => getLocalizedFeatures(ALL_FEATURES, t))
+const localizedFeatures = computed(() => getLocalizedFeatures(ALL_FEATURES.filter((f) => supportsFeature(f.id)), t))
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
@@ -113,7 +114,7 @@ function getFlatIndex(item) {
                 />
                 <button
                   type="button"
-                  class="font-mono text-[10px] bg-[var(--c-bg)] border border-[var(--c-border)] rounded px-1.5 py-0.5 text-[var(--c-text-3)] cursor-pointer select-none"
+                  class="font-mono text-xs bg-[var(--c-bg)] border border-[var(--c-border)] rounded px-2.5 py-1.5 text-[var(--c-text-3)] cursor-pointer select-none"
                   @click="emit('close')"
                 >ESC</button>
               </div>
@@ -141,7 +142,6 @@ function getFlatIndex(item) {
                       :size="16"
                     />
                     <span class="text-sm font-medium">{{ item.name }}</span>
-                    <span class="ml-auto font-mono text-[11px] tabular-num text-[var(--c-text-3)]">{{ item.path }}</span>
                   </div>
                 </template>
 
@@ -166,7 +166,6 @@ function getFlatIndex(item) {
                       :size="16"
                     />
                     <span class="text-sm font-medium">{{ item.name }}</span>
-                    <span class="ml-auto font-mono text-[11px] tabular-num text-[var(--c-text-3)]">{{ item.path }}</span>
                   </div>
                 </template>
 
@@ -177,7 +176,7 @@ function getFlatIndex(item) {
               </div>
 
               <!-- Footer -->
-              <div class="px-4 py-3 border-t border-[var(--c-divider)] bg-[var(--c-bg)] flex gap-4 text-[10px] text-[var(--c-text-3)]">
+              <div class="px-4 py-3 border-t border-[var(--c-divider)] bg-[var(--c-bg)] hidden gap-4 text-xs lg:flex text-[var(--c-text-3)]">
                 <span class="flex items-center gap-1">
                   <kbd class="bg-[var(--c-bg)] border border-[var(--c-border)] rounded px-1 py-0.5"><ArrowUp :size="10" /></kbd>
                   <kbd class="bg-[var(--c-bg)] border border-[var(--c-border)] rounded px-1 py-0.5"><ArrowDown :size="10" /></kbd>
@@ -188,7 +187,7 @@ function getFlatIndex(item) {
                   {{ t('commandPalette.open') }}
                 </span>
                 <span class="flex items-center gap-1">
-                  <kbd class="bg-[var(--c-bg)] border border-[var(--c-border)] rounded px-1 py-0.5 text-[10px]">ESC</kbd>
+                  <kbd class="bg-[var(--c-bg)] border border-[var(--c-border)] rounded px-1 py-0.5 text-xs">ESC</kbd>
                   {{ t('commandPalette.close') }}
                 </span>
               </div>

@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js'
 
 for (const width of [320, 390, 1280]) {
-  test(`home keeps one inbox entry at ${width}px, including an open sidebar`, async ({ page }) => {
+  test(`home keeps one inbox entry at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.addInitScript(() => {
       localStorage.setItem('gdei_data_source_mode', 'mock')
@@ -23,14 +23,10 @@ for (const width of [320, 390, 1280]) {
       await expect(inbox).toBeVisible()
       await expect(inbox.locator('.message-unread-badge')).toBeVisible()
 
-      await page.locator('.campus-topbar__menu').click()
-      await expect(page.locator('.campus-sidebar--open')).toBeVisible()
-      await expect(inbox).toBeVisible()
       await expect(page.getByRole('button', { name: /消息/ })).toHaveCount(1)
 
       await inbox.click()
       await expect(page).toHaveURL(/\/info$/)
-      await expect(page.locator('.campus-sidebar--open')).toHaveCount(0)
       await page.locator('.campus-mobile-tabbar__item').filter({ hasText: '首页' }).click()
       await expect(page).toHaveURL(/\/home$/)
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
@@ -39,15 +35,15 @@ for (const width of [320, 390, 1280]) {
       expect(lastCard.y + lastCard.height).toBeLessThanOrEqual(bottomNav.y)
     } else {
       await expect(page.locator('.campus-mobile-tabbar')).toBeHidden()
-      const inbox = page.locator('.campus-sidebar__nav').getByRole('button', { name: /消息/ })
+      const inbox = page.locator('.campus-header__inbox')
       await expect(inbox).toHaveCount(1)
       await expect(inbox).toBeVisible()
-      await expect(inbox.locator('.campus-sidebar__badge')).toBeVisible()
+      await expect(inbox.locator('.campus-header__badge')).toBeVisible()
       await expect(page.getByRole('button', { name: /消息/ })).toHaveCount(1)
 
       await inbox.click()
       await expect(page).toHaveURL(/\/info$/)
-      await page.locator('.campus-sidebar__nav').getByRole('button', { name: /首页/ }).click()
+      await page.locator('.campus-header__nav').getByRole('button', { name: /首页/ }).click()
       await expect(page).toHaveURL(/\/home$/)
     }
 

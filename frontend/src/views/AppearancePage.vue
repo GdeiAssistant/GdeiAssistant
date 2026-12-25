@@ -1,4 +1,5 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { setLocale as setI18nLocale } from '@/i18n'
@@ -9,7 +10,7 @@ import {
   setFontScaleStep
 } from '@/theme'
 import { LOCALE_OPTIONS, resolveSupportedLocale } from '@/constants/localeOptions'
-import { Check, ChevronLeft } from 'lucide-vue-next'
+import { Check } from 'lucide-vue-next'
 
 const { t, locale } = useI18n()
 
@@ -80,18 +81,9 @@ function isLocaleSelected(code) {
 
 <template>
   <div class="appearance-page subpage">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title">{{ t('appearance.title') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('appearance.title')" landmark="frangipani" @back="$router.back()" />
 
-    <div class="appearance-body">
-      <div class="appearance-heading" aria-hidden="true">{{ t('appearance.title') }}</div>
-
+    <div class="appearance-body subpage-body max-w-lg mx-auto">
       <section class="appearance-section">
         <h3 class="section-title">{{ t('appearance.theme.label') }}</h3>
         <div class="theme-grid" role="radiogroup" :aria-label="t('appearance.theme.label')">
@@ -159,29 +151,10 @@ function isLocaleSelected(code) {
 </template>
 
 <style scoped>
-.subpage-bar__title {
-  margin: 0;
-}
-
 .appearance-page {
   min-height: 100vh;
   color: var(--c-text-1);
   background-color: var(--c-bg);
-}
-
-.appearance-body {
-  width: min(640px, 100%);
-  margin: 0 auto;
-  padding: 20px 16px 56px;
-}
-
-.appearance-heading {
-  display: none;
-  margin: 0 0 24px;
-  font-family: var(--font-serif);
-  font-size: var(--ds-font-display);
-  font-weight: 700;
-  letter-spacing: -0.015em;
 }
 
 .appearance-section + .appearance-section {
@@ -190,11 +163,9 @@ function isLocaleSelected(code) {
 
 .section-title {
   margin: 0 0 10px 2px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
 .theme-grid {
@@ -376,10 +347,6 @@ function isLocaleSelected(code) {
 @media (min-width: 1024px) {
   .appearance-body {
     padding: 40px 0 72px;
-  }
-
-  .appearance-heading {
-    display: block;
   }
 }
 

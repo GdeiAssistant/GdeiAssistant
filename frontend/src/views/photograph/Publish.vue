@@ -99,8 +99,8 @@ const submit = async () => {
 </script>
 
 <template>
-  <div class="paper-canvas community-photograph-page min-h-screen bg-[var(--c-bg)]" :style="{ '--module-color': 'var(--c-photograph)' }">
-    <CommunityHeader :title="t('feature.photograph.name')" moduleColor="var(--c-photograph)" @back="goBack" :backTo="''" :showBack="true" />
+  <div class="community-photograph-page min-h-screen">
+    <CommunityHeader landmark="chenjiaci" :title="copy.pageTitle" @back="goBack" :backTo="''" :showBack="true" />
 
     <!-- Upload form -->
     <section class="p-6">
@@ -110,7 +110,7 @@ const submit = async () => {
         <input
           type="text"
           maxlength="25"
-          class="ui-control w-full box-border px-3 py-2 border border-[var(--c-divider)] rounded-lg text-base text-[var(--c-text-1)] bg-[var(--c-card)] transition-colors focus:outline-none focus:border-[var(--c-photograph)]"
+          class="ui-control w-full box-border px-3 py-2 border border-[var(--c-divider)] rounded-lg text-base text-[var(--c-text-1)] bg-[var(--c-card)] transition-colors focus:outline-none focus:border-[var(--c-primary)]"
           :placeholder="copy.titlePlaceholder"
           v-model="form.title"
         />
@@ -153,10 +153,10 @@ const submit = async () => {
       <button class="community-photograph-clear w-full text-[var(--c-text-2)] border border-[var(--c-divider)] rounded-lg px-3 py-2 text-base cursor-pointer transition-colors active:bg-[var(--c-border)]" type="button" @click="clearImages">{{ copy.clearImagesAction }}</button>
 
       <!-- Content textarea -->
-      <div class="mt-4 mb-4">
+      <div class="mt-4 mb-4 flow-root">
         <label class="block text-base font-medium text-[var(--c-text-1)] mb-2">{{ copy.contentLabel }}</label>
         <textarea
-          class="ui-control w-full box-border px-3 py-2 border border-[var(--c-divider)] rounded-lg text-base text-[var(--c-text-1)] bg-[var(--c-card)] resize-y transition-colors focus:outline-none focus:border-[var(--c-photograph)]"
+          class="ui-control w-full box-border px-3 py-2 border border-[var(--c-divider)] rounded-lg text-base text-[var(--c-text-1)] bg-[var(--c-card)] resize-y transition-colors focus:outline-none focus:border-[var(--c-primary)]"
           rows="4"
           :placeholder="copy.contentPlaceholder"
           v-model="form.content"
@@ -184,8 +184,8 @@ const submit = async () => {
 
 <style scoped>
 .community-photograph-page {
-  --photograph-form-accent: var(--c-photograph);
-  --photograph-form-accent-soft: color-mix(in srgb, var(--c-photograph) 8%, var(--c-card));
+  --photograph-form-accent: var(--c-primary);
+  --photograph-form-accent-soft: color-mix(in srgb, var(--c-primary) 8%, var(--c-card));
   --photograph-form-action-end: var(--c-primary-hover);
 }
 
@@ -220,8 +220,9 @@ const submit = async () => {
 }
 
 .community-photograph-submit {
-  background: var(--c-surface);
+  background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 
 .community-photograph-confirm {

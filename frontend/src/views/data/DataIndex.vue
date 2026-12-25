@@ -1,42 +1,27 @@
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
+import { BookUser, ChevronRight, Zap } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
 const { t } = useI18n()
+const entries = [
+  { path: '/data/electricity', titleKey: 'electricityFees.title', icon: Zap },
+  { path: '/data/yellowpage', titleKey: 'yellowPage.title', icon: BookUser }
+]
 </script>
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('about.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('feature.data.name') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('feature.data.name')" landmark="qilou" @back="router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
-      <div class="ui-panel bg-[var(--c-surface)] rounded-[var(--radius-card)] border border-[var(--c-border)] divide-y divide-[var(--c-divider)]">
-        <button
-          type="button"
-          class="w-full flex items-center justify-between px-4 py-3.5 text-sm hover:bg-[var(--c-surface-hover)] transition-colors text-[var(--c-text)]"
-          @click="router.push('/data/electricity')"
-        >
-          <span>{{ t('electricityFees.title') }}</span>
-          <span class="text-[var(--c-text-3)]">›</span>
-        </button>
-        <button
-          type="button"
-          class="w-full flex items-center justify-between px-4 py-3.5 text-sm hover:bg-[var(--c-surface-hover)] transition-colors text-[var(--c-text)]"
-          @click="router.push('/data/yellowpage')"
-        >
-          <span>{{ t('yellowPage.title') }}</span>
-          <span class="text-[var(--c-text-3)]">›</span>
-        </button>
-      </div>
+      <button v-for="entry in entries" :key="entry.path" type="button" class="entry-row" @click="router.push(entry.path)">
+        <span class="entry-row__icon"><component :is="entry.icon" :size="22" aria-hidden="true" /></span>
+        <span class="entry-row__text"><strong>{{ t(entry.titleKey) }}</strong></span>
+        <ChevronRight :size="18" aria-hidden="true" />
+      </button>
     </div>
   </div>
 </template>

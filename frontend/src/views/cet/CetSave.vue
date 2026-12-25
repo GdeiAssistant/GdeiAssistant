@@ -1,5 +1,5 @@
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -55,14 +55,7 @@ onMounted(() => {
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('cetPage.saveTitle') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('cetPage.saveTitle')" landmark="diaolou" @back="$router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <div class="ui-panel bg-[var(--c-surface)] rounded-2xl p-5 shadow-sm border border-[var(--c-border)]">

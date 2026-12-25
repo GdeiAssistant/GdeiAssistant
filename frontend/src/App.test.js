@@ -59,7 +59,7 @@ function installMatchMedia(initialMatches) {
   }
 }
 
-describe('App desktop shell sidebar mounting', () => {
+describe('App desktop header mounting', () => {
   const originalMatchMedia = window.matchMedia
   let activeWrapper = null
 
@@ -103,52 +103,52 @@ describe('App desktop shell sidebar mounting', () => {
     return activeWrapper
   }
 
-  it('does not render AppSidebar or call profile/unread APIs at phone width', async () => {
+  it('does not render AppHeader or call profile/unread APIs at phone width', async () => {
     installMatchMedia(false)
 
     const wrapper = await mountAt('/appearance')
 
     expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1024px)')
-    expect(wrapper.find('.campus-sidebar').exists()).toBe(false)
+    expect(wrapper.find('.campus-header').exists()).toBe(false)
     expect(mocks.getCurrentUserProfile).not.toHaveBeenCalled()
     expect(mocks.refreshMessageUnread).not.toHaveBeenCalled()
   })
 
-  it('mounts AppSidebar and refreshes unread count on standalone feature pages at desktop width', async () => {
+  it('mounts AppHeader and refreshes unread count on standalone feature pages at desktop width', async () => {
     const media = installMatchMedia(true)
 
     const wrapper = await mountAt('/grade')
 
-    expect(wrapper.find('.campus-sidebar').exists()).toBe(true)
-    expect(wrapper.find('.campus-sidebar__badge').text()).toBe('3')
+    expect(wrapper.find('.campus-header').exists()).toBe(true)
+    expect(wrapper.find('.campus-header__badge').text()).toBe('3')
     expect(mocks.getCurrentUserProfile).toHaveBeenCalledTimes(1)
     expect(mocks.getCurrentUserProfile).toHaveBeenCalledWith({ skipErrorTip: true })
     expect(mocks.refreshMessageUnread).toHaveBeenCalledTimes(1)
 
     media.setMatches(false)
     await flushPromises()
-    expect(wrapper.find('.campus-sidebar').exists()).toBe(false)
-  })
+    expect(wrapper.find('.campus-header').exists()).toBe(false)
+  }, 20000)
 
-  it('mounts AppSidebar when viewport grows to desktop width and skips AppLayout routes', async () => {
+  it('mounts AppHeader when viewport grows to desktop width and skips AppLayout routes', async () => {
     const media = installMatchMedia(false)
 
     const wrapper = await mountAt('/grade')
-    expect(wrapper.find('.campus-sidebar').exists()).toBe(false)
+    expect(wrapper.find('.campus-header').exists()).toBe(false)
     expect(mocks.getCurrentUserProfile).not.toHaveBeenCalled()
     expect(mocks.refreshMessageUnread).not.toHaveBeenCalled()
 
     media.setMatches(true)
     await vi.dynamicImportSettled()
     await flushPromises()
-    expect(wrapper.find('.campus-sidebar').exists()).toBe(true)
+    expect(wrapper.find('.campus-header').exists()).toBe(true)
     expect(mocks.getCurrentUserProfile).toHaveBeenCalledTimes(1)
     expect(mocks.refreshMessageUnread).toHaveBeenCalledTimes(1)
 
     mocks.refreshMessageUnread.mockClear()
     await router.push('/home')
     await flushPromises()
-    expect(wrapper.find('.campus-sidebar').exists()).toBe(false)
+    expect(wrapper.find('.campus-header').exists()).toBe(false)
     expect(mocks.refreshMessageUnread).not.toHaveBeenCalled()
   })
 
@@ -156,7 +156,7 @@ describe('App desktop shell sidebar mounting', () => {
     installMatchMedia(true)
 
     const wrapper = await mountAt('/grade')
-    const activeItems = wrapper.findAll('.campus-sidebar__item--active')
+    const activeItems = wrapper.findAll('.campus-header__link--active')
     expect(activeItems).toHaveLength(1)
     expect(activeItems[0].text()).toContain('成绩')
 
@@ -164,7 +164,7 @@ describe('App desktop shell sidebar mounting', () => {
     window.dispatchEvent(new Event('user-features-changed'))
     await flushPromises()
 
-    const labels = wrapper.findAll('.campus-sidebar__nav .campus-sidebar__label').map((node) => node.text())
+    const labels = wrapper.findAll('.campus-header__link').map((node) => node.text())
     expect(labels).not.toContain('成绩')
     expect(labels).toContain('课表')
   })

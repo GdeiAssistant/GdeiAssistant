@@ -52,18 +52,14 @@ const loadMore = async () => {
   }
 }
 
-const goBack = () => {
-  router.back()
-}
-
 onMounted(() => {
   loadMySecrets()
 })
 </script>
 
 <template>
-  <div class="paper-canvas min-h-screen bg-[var(--c-bg)]" style="--module-color: var(--c-secret)">
-    <CommunityHeader :title="t('secret.profile.title')" moduleColor="var(--c-secret)" backTo="/secret/home" />
+  <div class="min-h-screen">
+    <CommunityHeader landmark="frangipani" :title="t('secret.profile.title')" backTo="/secret/home" />
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 
@@ -73,7 +69,7 @@ onMounted(() => {
       <div
         v-for="(secret, index) in secretList"
         :key="secret.id"
-        class="bg-[var(--c-surface)] mb-2 p-3 rounded-lg border-l-4 border-[var(--c-secret)] shadow-sm flex items-center justify-between min-h-[80px] animate-[community-slide-up_0.3s_ease_both]"
+        class="bg-[var(--c-surface)] mb-2 p-3 rounded-lg shadow-sm flex items-center justify-between min-h-[80px] animate-[community-slide-up_0.3s_ease_both]"
         :style="{ animationDelay: index * 0.05 + 's' }"
       >
         <a href="javascript:;" class="flex-1 no-underline text-[var(--c-text-1)]" @click.prevent="router.push(`/secret/detail/${secret.id}`)">
@@ -87,7 +83,6 @@ onMounted(() => {
           :title="t('secret.profile.empty')"
           :description="t('feature.secret.description')"
           :action-text="t('secret.publishAction')"
-          accent="var(--c-secret)"
           action-variant="primary"
           @action="router.push('/secret/publish')"
         />
@@ -95,7 +90,7 @@ onMounted(() => {
 
       <div v-if="secretList.length > 0 && hasMore" class="flex justify-center py-3">
         <button
-          class="px-8 py-2.5 border border-[var(--c-secret)] rounded-lg bg-transparent text-[var(--c-secret)] text-sm cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--c-secret)] hover:enabled:text-white disabled:opacity-60 disabled:cursor-not-allowed"
+          class="px-8 py-2.5 border border-[var(--c-primary)] rounded-lg bg-transparent text-[var(--c-primary)] text-sm cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--c-primary)] hover:enabled:text-white disabled:opacity-60 disabled:cursor-not-allowed"
           :disabled="loadingMore"
           @click="loadMore"
         >
@@ -116,11 +111,5 @@ onMounted(() => {
   border-radius: var(--radius-card);
   background: var(--c-primary-soft);
   box-shadow: none;
-}
-
-.community-secret-profile-empty-icon {
-  font-size: 30px;
-  font-weight: 900;
-  line-height: 1;
 }
 </style>

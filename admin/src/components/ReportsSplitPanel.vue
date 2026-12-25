@@ -84,7 +84,7 @@ function onDraftInput(event) {
     <aside v-if="activeItem" class="split-drawer" aria-label="举报工单详情">
       <header class="drawer-head">
         <div>
-          <p class="drawer-eyebrow tabular-num">CASE #{{ activeItem.id }}</p>
+          <p class="drawer-eyebrow tabular-num">举报 #{{ activeItem.id }}</p>
           <h2 class="editorial-serif drawer-title">{{ activeItem.reason }}</h2>
         </div>
         <span class="badge" :class="statusLabel(activeItem.status).cls">
@@ -301,7 +301,6 @@ function onDraftInput(event) {
   margin: 0 0 4px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--c-primary-ink);
 }
 

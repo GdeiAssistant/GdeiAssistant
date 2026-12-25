@@ -18,11 +18,11 @@ export function todayIndex(date = new Date()) {
   return todayColumn(date)
 }
 
-export function campusDateLabel(date = new Date(), locale) {
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', weekday: 'long'
-  }).format(date)
-}
+const campusFormat = (options) => (date = new Date(), locale) =>
+  new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Shanghai', ...options }).format(date)
+
+export const campusDayMonthLabel = campusFormat({ month: 'long', day: 'numeric' })
+export const campusWeekdayLabel = campusFormat({ weekday: 'long' })
 
 // Beijing calendar date key (`YYYY-MM-DD`), independent of browser time zone.
 export function campusDayKey(date = new Date()) {
@@ -123,10 +123,6 @@ export function firstCourse(courses) {
   return Array.isArray(courses) && courses.length > 0 ? courses[0] : null
 }
 
-export function isFirstCourse(courses, course) {
-  return Boolean(course) && firstCourse(courses) === course
-}
-
 /**
  * One-sentence headline for today.
  * @param {Array} courses selected today courses
@@ -136,9 +132,7 @@ export function headlineForCourses(courses, t) {
   const list = Array.isArray(courses) ? courses : []
   const count = list.length
   if (count === 0) return t('home.headlineNone')
-  const room = String(list[0]?.location ?? '').trim()
-  if (count === 1) return room ? t('home.headlineOneClassIn', { room }) : t('home.headlineOneClass')
-  return room ? t('home.headlineClassesIn', { count, room }) : t('home.headlineClasses', { count })
+  return count === 1 ? t('home.headlineOneClass') : t('home.headlineClasses', { count })
 }
 
 function parseSectionClock(raw) {
@@ -284,18 +278,8 @@ export function selectNextTodayClass(courses, sectionTimes, now = new Date()) {
  * One-sentence headline for the home course card, aware of next-class and all-ended states.
  */
 export function headlineForNextClass(todayCourses, selection, t) {
-  if (!selection || selection.status === 'fallback') {
-    return headlineForCourses(todayCourses, t)
-  }
-  if (selection.status === 'no-courses') return t('home.headlineNone')
-  if (selection.status === 'all-ended') return t('home.todayAllEnded')
-  const count = Array.isArray(todayCourses) ? todayCourses.length : 0
-  if (count === 0) return t('home.headlineNone')
-  const room = String(selection.course?.location ?? '').trim()
-  if (count === 1) {
-    return room ? t('home.headlineNextOneClassIn', { room }) : t('home.headlineOneClass')
-  }
-  return room ? t('home.headlineNextClassesIn', { count, room }) : t('home.headlineClasses', { count })
+  if (selection?.status === 'all-ended') return t('home.todayAllEnded')
+  return headlineForCourses(todayCourses, t)
 }
 
 let cachedSectionTimes = null

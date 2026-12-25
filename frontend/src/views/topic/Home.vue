@@ -2,22 +2,18 @@
 import { getTopicPage, postTopicByIdLike } from "../../api/topicEndpoints.js"
 
 import { Heart } from 'lucide-vue-next'
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
-import CommunityHeader from '../../components/community/CommunityHeader.vue'
-import { createCommunityPullMessages } from '../community/communityContent'
+import CommunityFeed from '@/components/community/CommunityFeed.vue'
 
 const router = useRouter()
 const { t } = useI18n()
-const scrollContainer = ref({ get scrollTop() { return window.pageYOffset || document.documentElement.scrollTop } })
 const previewImage = ref('')
 const previewVisible = ref(false)
-const pullMessages = computed(() => createCommunityPullMessages(t))
 
 const PAGE_SIZE = 10
 const fetchTopicData = async (page) => {
@@ -29,7 +25,6 @@ const fetchTopicData = async (page) => {
     topicTag: topicItem.topic,
     content: topicItem.content,
     userName: topicItem.username || t('topic.anonymousUser'),
-    userAvatar: '/img/avatar/default.png',
     time: topicItem.publishTime,
     images: topicItem.firstImageUrl ? [topicItem.firstImageUrl] : [],
     likeCount: topicItem.likeCount ?? 0,
@@ -38,7 +33,7 @@ const fetchTopicData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchTopicData)
+const feed = useScrollLoad(fetchTopicData)
 
 function handleLike(item) {
   if (item.isLiked) return
@@ -58,194 +53,66 @@ function closeImagePreview() {
   previewImage.value = ''
 }
 
-function getImageGridCols(count) {
-  if (count === 1) return 'grid-cols-1'
-  if (count === 2) return 'grid-cols-2'
-  return 'grid-cols-3'
-}
-
-function onWindowScroll() {
-  if (refreshing.value || loading.value || finished.value) return
-  const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-  const winH = window.innerHeight
-  const docH = document.documentElement.scrollHeight
-  if (scrollTop + winH >= docH - 80) loadData()
-}
-
 onMounted(() => {
-  loadData()
-  window.addEventListener('scroll', onWindowScroll)
-})
-onUnmounted(() => {
-  window.removeEventListener('scroll', onWindowScroll)
+  feed.loadData()
 })
 </script>
 
 <template>
-  <div
-    class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-16"
-    @touchstart="handleTouchStart"
-    @touchmove="handleTouchMove($event, scrollContainer)"
-    @touchend="handleTouchEnd"
-  >
-    <CommunityHeader :title="t('topic.title')" moduleColor="var(--c-topic)" />
-
-    <div class="flex items-center justify-center overflow-hidden text-xs text-[var(--c-text-3)]" :style="{ height: pullY + 'px' }">
-      <span v-if="refreshing" class="flex items-center gap-2"><i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-topic)] rounded-full animate-spin"></i> {{ pullMessages.refreshing }}</span>
-      <span v-else-if="pullY > 50">{{ pullMessages.releaseToRefresh }}</span>
-      <span v-else-if="pullY > 0">{{ pullMessages.pullToRefresh }}</span>
-    </div>
-
-    <div class="p-4 flex flex-col gap-4">
-      <div
-        v-for="(item, index) in list"
-        :key="item.id"
-        class="ui-panel bg-[var(--c-surface)] rounded-[var(--radius-card)] border border-[var(--c-border)] p-4 animate-[community-slide-up_0.3s_ease_both]"
-        :style="{ animationDelay: (index * 0.05) + 's' }"
-      >
-        <!-- 卡片头部 -->
-        <div class="flex items-center mb-3">
-          <img :src="item.userAvatar || '/img/avatar/default.png'" class="w-10 h-10 rounded-full object-cover mr-3" />
-          <div class="flex-1">
-            <div class="text-sm font-semibold text-[var(--c-text-1)] mb-1">{{ item.userName }}</div>
-            <div class="text-xs text-[var(--c-text-3)]">{{ item.time }}</div>
-          </div>
-        </div>
-
-        <!-- 卡片内容 -->
-        <div class="mb-3 leading-relaxed text-sm text-[var(--c-text-1)]">
-          <span class="text-[var(--c-topic)] text-base font-medium mr-1.5">{{ item.topicTag }}</span>
-          <span class="text-[var(--c-text-1)]">{{ item.content }}</span>
-        </div>
-
-        <!-- 图片网格 -->
-        <div v-if="item.images && item.images.length > 0" class="mb-3 grid gap-1.5" :class="[getImageGridCols(item.images.length)]">
-          <div
-            v-for="(img, idx) in item.images"
-            :key="idx"
-            class="relative rounded-md overflow-hidden cursor-pointer bg-[var(--c-fill-2)]"
-            :class="item.images.length === 1 ? 'max-w-[80%] mx-auto' : 'aspect-square'"
-          >
-            <img
-              :src="img"
-              :alt="t('topic.imageAlt', { index: idx + 1 })"
-              :class="item.images.length === 1 ? 'w-full h-auto max-h-[400px] object-contain' : 'w-full h-full object-cover'"
-              @click="openImagePreview(img)"
-            />
-          </div>
-        </div>
-
-        <!-- 互动区 -->
-        <div class="flex justify-end pt-2 border-t border-[var(--c-border)]">
-          <button
-            type="button"
-            class="flex items-center gap-1 bg-none border-none text-sm cursor-pointer px-2 py-1 rounded transition-all duration-200"
-            :class="item.isLiked ? 'text-[var(--c-topic)]' : 'text-[var(--c-text-2)]'"
-            @click="handleLike(item)"
-          >
-            <span class="text-xl transition-transform duration-200" :class="{ 'scale-120 animate-[community-like-bounce_0.3s_ease]': item.isLiked }"><Heart :size="20" :fill="item.isLiked ? 'currentColor' : 'none'" aria-hidden="true" /></span>
-            <span>{{ item.likeCount || 0 }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
-
-    <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-topic-empty">
-      <AppEmpty
-        category="community"
-        :title="t('topic.empty')"
-        :description="t('feature.topic.description')"
-        :action-text="t('topic.publish.title')"
-        accent="var(--c-topic)"
-        action-variant="primary"
-        @action="router.push('/topic/publish')"
-      />
-    </div>
-    <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]"><i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-topic)] rounded-full animate-spin"></i> {{ pullMessages.loading }}</div>
-    <div v-if="finished && list.length > 0" class="flex items-center justify-center py-4 text-sm text-[var(--c-text-3)]">{{ pullMessages.noMore }}</div>
+  <div>
+    <CommunityFeed :feed="feed">
+      <template #default="{ items }">
+        <ul class="topics">
+          <li v-for="item in items" :key="item.id" class="topic">
+            <p class="topic__tag">{{ item.topicTag }}</p>
+            <RouterLink :to="`/topic/detail/${item.id}`" class="topic__content">{{ item.content }}</RouterLink>
+            <button v-for="(img, idx) in item.images" :key="img" type="button" class="topic__image" @click="openImagePreview(img)">
+              <img :src="img" :alt="t('topic.imageAlt', { index: idx + 1 })" loading="lazy" />
+            </button>
+            <div class="topic__foot">
+              <span>{{ item.userName }}</span>
+              <span>{{ item.time }}</span>
+              <button type="button" class="feed-action" :class="{ 'feed-action--on': item.isLiked }" :aria-pressed="item.isLiked" @click="handleLike(item)">
+                <Heart :size="18" :fill="item.isLiked ? 'currentColor' : 'none'" aria-hidden="true" />{{ item.likeCount }}
+              </button>
+            </div>
+          </li>
+        </ul>
+      </template>
+      <template #empty>
+        <AppEmpty
+          category="community"
+          :title="t('topic.empty')"
+          :description="t('feature.topic.description')"
+          :action-text="t('topic.publish.title')"
+          action-variant="primary"
+          @action="router.push('/topic/publish')"
+        />
+      </template>
+    </CommunityFeed>
 
     <!-- 图片预览 Lightbox -->
     <div v-if="previewVisible" class="ui-scrim fixed inset-0 z-[2000] bg-black/90 flex items-center justify-center" @click="closeImagePreview">
-      <img :src="previewImage" class="max-w-[90%] max-h-[90vh] object-contain" />
+      <img :src="previewImage" alt="" class="max-w-[90%] max-h-[90vh] object-contain" />
     </div>
   </div>
 </template>
 
 <style scoped>
-.community-topic-empty {
-  display: grid;
-  min-height: 270px;
-  margin: 16px;
-  place-items: center;
-  align-content: center;
-  gap: 12px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-primary-soft);
-  color: var(--c-text-2);
-  text-align: center;
-}
-
-.community-topic-empty__mark {
-  display: grid;
-  width: 58px;
-  height: 58px;
-  place-items: center;
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--c-topic) 12%, transparent);
-  color: var(--c-topic);
-  font-size: 30px;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.community-topic-empty h2,
-.community-topic-empty p {
-  margin: 0;
-}
-
-.community-topic-empty h2 {
-  color: var(--c-text-1);
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-
-.community-topic-empty p {
-  max-width: 320px;
-  color: var(--c-text-2);
-  font-size: var(--ds-font-callout);
-  font-weight: 650;
-  line-height: 1.7;
-}
-
-.community-topic-empty button {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--ds-font-callout);
-  font-weight: 850;
-  box-shadow: none;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.community-topic-empty button:hover {
-  transform: translateY(-1px);
-  box-shadow: none;
-}
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 0 56px; margin: 0; padding: 0; list-style: none; }
+.topic { display: flex; flex-direction: column; align-items: flex-start; padding: 26px 0 12px; border-bottom: 1px solid var(--c-divider); }
+.topic__tag { margin: 0 0 4px; color: var(--c-primary-ink); font-size: 15px; font-weight: 600; }
+.topic__tag::before { content: '#'; }
+.topic__content { color: var(--c-text-1); font-size: 18px; font-weight: 400; line-height: 1.75; overflow-wrap: anywhere; }
+.topic__content:hover { color: var(--c-primary); }
+.topic__image { display: block; max-width: 420px; margin: 14px 0 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.topic__image img { width: 100%; max-height: 320px; border-radius: 4px; object-fit: cover; }
+.topic__foot { display: flex; width: 100%; align-items: center; gap: 16px; margin-top: auto; padding-top: 4px; color: var(--c-text-2); font-size: 14px; }
+.topic__foot .feed-action { margin-left: auto; }
 
 @media (max-width: 767px) {
-  .community-topic-empty {
-    min-height: 230px;
-    margin: 14px;
-    border-radius: var(--radius-card);
-  }
+  .topics { display: block; padding: 0 20px; }
+  .topic { padding-top: 20px; }
+  .topic__content { font-size: 17px; }
 }
 </style>

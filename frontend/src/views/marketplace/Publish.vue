@@ -52,10 +52,6 @@ const MAX_IMAGES = 4
 const MAX_SIZE = 5 * 1024 * 1024
 const ALLOW_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 
-function goBack() {
-  router.push(isEditMode.value ? '/marketplace/profile' : '/marketplace/home')
-}
-
 function triggerFileInput() {
   if (isEditMode.value) {
     showDialog(t('marketplace.publish.imageEditUnsupported'))
@@ -230,12 +226,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="marketplace-publish-page bg-[var(--c-surface)] min-h-screen">
-    <CommunityHeader :title="isEditMode ? t('marketplace.publish.editTitle') : t('marketplace.publish.title')" moduleColor="var(--c-ershou)" :showBack="true" :backTo="isEditMode ? '/marketplace/profile' : '/marketplace/home'">
+  <div class="marketplace-publish-page min-h-screen">
+    <CommunityHeader landmark="qilou" :title="isEditMode ? t('marketplace.publish.editTitle') : t('marketplace.publish.title')" :showBack="true" :backTo="isEditMode ? '/marketplace/profile' : '/marketplace/home'">
       <template #right>
-        <a href="javascript:;" class="marketplace-publish-submit text-sm no-underline font-medium" @click.prevent="submit">
+        <button type="button" class="ui-btn-primary border-none px-5 cursor-pointer" :disabled="submitting" @click="submit">
           {{ submitting ? t('marketplace.publish.submitting') : (isEditMode ? t('common.save') : t('marketplace.publish.finish')) }}
-        </a>
+        </button>
       </template>
     </CommunityHeader>
 
@@ -303,7 +299,7 @@ onMounted(() => {
         <div :class="formRowClass(frmErrors.type)" class="relative pl-[90px] text-base min-h-[70px] pb-2.5">
           <p class="absolute left-0 text-[var(--c-text-1)] h-[70px] leading-[70px]">{{ t('marketplace.publish.field.type') }}</p>
           <div class="pt-[18px]">
-            <b class="marketplace-form-picker h-[34px] leading-[34px] text-base w-full text-[var(--c-text-1)] block relative cursor-pointer" @click="openTypePicker">
+            <b class="marketplace-form-picker font-normal h-[34px] leading-[34px] text-base w-full text-[var(--c-text-1)] block relative cursor-pointer" @click="openTypePicker">
               <span>{{ typeNameDisplay || t('communityCommon.select') }}</span>
               <i class="marketplace-form-chevron absolute right-2.5 top-2.5 w-2 h-3 bg-no-repeat bg-center bg-contain"></i>
             </b>
@@ -367,14 +363,6 @@ onMounted(() => {
   border: 1px solid var(--c-border);
   background: var(--c-surface);
   box-shadow: none;
-}
-
-.marketplace-publish-submit {
-  color: var(--c-primary);
-}
-
-.marketplace-publish-submit:hover {
-  color: var(--c-primary);
 }
 
 .marketplace-publish-alert {

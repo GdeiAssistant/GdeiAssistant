@@ -26,7 +26,6 @@
     "logoutSuccess": "Logged out successfully",
     "unselected": "Not selected",
     "notFilled": "Fill in",
-    "filled": "Filled",
     "clickToSet": "Tap to set",
     "iKnow": "OK",
     "hint": "Notice",
@@ -163,78 +162,37 @@
     "confess": "Confess"
   },
   "home": {
-    "title": "GdeiAssistant",
-    "subtitle": "Timetable, grades, campus utilities and community in one place.",
+    "todayWeekUnknown": "The current week is unknown. Open the timetable to choose one.",
+    "campusLifeTitle": "Campus life",
+    "campusLifeMore": "View all",
+    "cardBalanceLabel": "Card balance",
     "sectionStudy": "Study",
-    "sectionStudyDesc": "Grades, schedule, CET, postgraduate exams, PE tests, course evaluation, tools and library",
     "sectionLife": "Life Services",
-    "sectionLifeDesc": "Campus card, utilities and yellow pages, marketplace, lost & found and errands",
     "sectionSocial": "Social",
-    "sectionSocialDesc": "Topics, love wall, secret notes, dating and campus photos",
-    "noFeatures": "No features to display",
-    "heroPrimary": "View campus services",
-    "heroSecondary": "Explore campus life",
-    "todayTitle": "Campus Today",
     "todayMore": "View more",
-    "todayScheduleTitle": "Today's schedule",
-    "todayScheduleDesc": "Open timetable for the next class",
-    "todayScheduleMeta": "Check",
-    "todayCardTitle": "Campus card",
-    "todayCardDesc": "Balance and spending records in one place",
-    "todayCardMeta": "Open",
-    "todayNoticeTitle": "Notices",
-    "todayNoticeDesc": "School notices and interaction messages",
-    "todayNoticeMeta": "Read",
-    "todayDeliveryTitle": "My delivery",
-    "todayDeliveryDesc": "Parcel pickup requests",
-    "todayDeliveryMeta": "Go",
-    "greetingMorning": "Good morning",
-    "greetingAfternoon": "Good afternoon",
-    "greetingEvening": "Good evening",
-    "todayCourseCount": "Classes today: {count}",
-    "todayOpenSchedule": "Full timetable",
-    "todayNoCourse": "No classes today. Enjoy the break.",
     "todayUnavailable": "Timetable is unavailable right now. Open the timetable to retry.",
-    "todayUnread": "Unread messages: {count}",
-    "todayAllRead": "No unread messages",
-    "openCommandPalette": "Quick Jump",
-    "weekLabel": "Week {week}",
-    "railShortcutsTitle": "Campus Desk",
-    "railNoticeTitle": "Today & Notices",
+    "openCommandPalette": "Search features",
+    "railNoticeTitle": "Notices",
     "weekPrefix": "Week ",
     "weekSuffix": " of {total}",
     "weekOfTotal": "Week {week} of {total}",
     "headlineNone": "No classes today",
     "headlineOneClass": "1 class today",
-    "headlineOneClassIn": "1 class today, the first in {room}",
     "headlineClasses": "{count} classes today",
-    "headlineClassesIn": "{count} classes today, the first in {room}",
-    "headlineNextOneClassIn": "1 class today, next in {room}",
-    "headlineNextClassesIn": "{count} classes today, next in {room}",
-    "sectionUnit": "sec.",
     "roomLabel": "Room",
     "firstToday": "First today",
     "firstTodayWithTime": "First today · {time}",
     "openWeek": "Open the week",
-    "balanceLabel": "Balance",
     "searchLabel": "Search campus services",
     "searchPlaceholder": "Search services or campus entries",
     "searchClear": "Clear search",
-    "categoryLabel": "Campus entry categories",
-    "categoryAll": "All",
-    "categoryStudy": "Study",
-    "categoryLife": "Life services",
-    "categorySocial": "Social",
     "entriesTitle": "Campus entries",
-    "entriesCount": "{count} entries",
     "entriesEmpty": "No matching entries",
     "nextClassTitle": "Your next class",
-    "nextClassBadge": "Next class",
     "nextClassWithTime": "Next class · {time}",
     "todayAllEnded": "All classes today have ended",
     "todayAllEndedDesc": "Open the full timetable to check upcoming classes.",
     "todoTitle": "Still to do",
-    "todoCount": "{count} items",
     "todoDelivery": "Parcel errands to finish",
     "todoDeliveryMeta": "{count} orders",
     "todoInteraction": "Unread direct messages",
@@ -244,7 +202,7 @@
     "todoTagDelivery": "Errands",
     "todoTagMessage": "Messages",
     "todoTagNotice": "Notices",
-    "todoOpen": "Open"
+    "sectionText": "Period {range}"
   },
   "profile": {
     "title": "Profile",
@@ -278,7 +236,7 @@
     "nicknamePlaceholder": "Enter new nickname",
     "editIntro": "Edit Bio",
     "introPlaceholder": "Describe yourself in one sentence...",
-    "passwordNotAvailable": "Password change is not available. Please visit the university's unified authentication platform or academic system to change your password.",
+    "passwordNotAvailable": "To change your password, use the university's unified authentication platform or academic system.",
     "selectBirthday": "Select Birthday",
     "selectFaculty": "Select Faculty",
     "selectMajor": "Select Major",
@@ -289,11 +247,14 @@
     "language": "Language",
     "unsavedChanges": "Unsaved changes",
     "unsavedLeave": "Leave without saving your changes?",
-    "avatarImmediate": "Avatar changes apply immediately. Save all other profile edits together."
+    "avatarImmediate": "Avatar changes apply immediately. Save all other profile edits together.",
+    "passwordUnavailableTitle": "Password changes are not available here",
+    "basicInfo": "Basic information"
   },
   "loginPage": {
+    "heroTitle": "Class is over.\nWhere to?",
+    "heroSubtitle": "Timetable, grades and campus card in one place.",
     "title": "GdeiAssistant",
-    "subtitle": "Sign in to the campus network system",
     "usernameLabel": "Account",
     "usernamePlaceholder": "Enter your campus network account",
     "passwordLabel": "Password",
@@ -309,20 +270,15 @@
     "privacyLink": "\"Privacy Policy\"",
     "and": " and ",
     "campusConsentLabel": "I have read and separately agree that the platform may process my campus credentials within the necessary scope for campus identity verification, quick authentication, campus data queries, and the required session synchronization with campus systems. I understand that I can disable quick authentication, revoke consent, or request deletion of saved campus credentials through account settings or feedback channels, and that some campus query or quick-auth features may become unavailable after disabling or deletion.",
-    "campusConsentRequired": "Please separately agree to the campus credential notice before signing in",
-    "otherLogin": "Other login methods",
     "incompleteFields": "Please complete all required fields",
     "loading": "Signing in...",
     "failed": "Login failed",
-    "thirdPartyUnavailable": "This login method is not available yet",
     "credentialNotice": "Campus credentials may be used for campus authentication, quick auth, and session sync. Use only your own account. If you refuse to save credentials or later delete them via account settings or feedback, some campus queries or quick auth may become unavailable.",
-    "mockCredentialHint": "Demo account: gdeiassistant / gdeiassistant",
     "fillMockAction": "Fill Demo",
-    "editionLabel": "Lingnan Academy · Campus Portal",
     "demoBadge": "Demo Data",
     "demoDescription": "You are in the local demo environment. All data is simulated locally with no real network requests, campus credentials, or authorization required.",
     "enterDemo": "Enter Demo",
-    "policyConsentLabel": "I have read and agree to the User Agreement and Privacy Policy",
+    "policyConsentLabel": "I have read and agree to the {agreement} and {privacy}",
     "policyConsentRequired": "Please read and agree to the User Agreement and Privacy Policy first",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -337,27 +293,18 @@
     }
   },
   "libraryPage": {
-    "title": "Library",
     "heroTitle": "Library",
-    "heroDescription": "Search the catalog and manage your current borrowing records.",
     "home": {
-      "searchTitle": "Catalog Search",
-      "searchDescription": "Search library holdings by title, author, and publisher",
       "borrowTitle": "My Borrowing",
       "borrowDescription": "Check your borrowing records and renew items with your library password"
     },
     "search": {
-      "title": "Catalog Search",
-      "description": "Search the library catalog by title, author, and publisher",
-      "keywordLabel": "Keyword",
       "keywordPlaceholder": "Enter a title, author, and more",
       "keywordRequired": "Please enter a search keyword",
       "submit": "Search"
     },
     "list": {
       "title": "Catalog Search",
-      "description": "Library catalog search results",
-      "resultTitle": "Search Results",
       "author": "Author: ",
       "publisher": "Publisher: ",
       "prevPage": "Previous",
@@ -497,8 +444,7 @@
   },
   "realname": {
     "unavailableTitle": "Identity Verification Not Available Yet",
-    "unavailableDescription": "Identity verification is still being integrated with the required public security data interface and is not open yet. It will be enabled after the backend and external verification flow are ready.",
-    "back": "Go Back"
+    "unavailableDescription": "Identity verification is still being integrated with the required public security data interface and is not open yet. It will be enabled after the backend and external verification flow are ready."
   },
   "deleteAccount": {
     "success": "Account deleted",
@@ -522,21 +468,11 @@
   },
   "info": {
     "news": "News",
-    "newsBadge": "Campus",
     "newsEntryTitle": "Campus News",
-    "newsDesc": "View publicly released campus news",
-    "systemNotice": "System Notices",
-    "noNotice": "No system notices",
+    "noNotice": "No announcements",
     "interaction": "Interactions",
-    "loadingInfo": "Loading information...",
     "noticeTitle": "Announcements",
     "expand": "Show more",
-    "collapse": "Show less",
-    "noticeTime": "Date: ",
-    "todayInWorld": "Today in the World",
-    "todayIntro": "Did you know? Every year on ",
-    "todayIs": " is ",
-    "interactionTitle": "Interaction Messages",
     "markAllRead": "Mark all read",
     "noInteraction": "No interaction messages",
     "defaultInteractionTitle": "Interaction",
@@ -557,24 +493,18 @@
     "targetReceived": "Received",
     "targetSent": "Sent",
     "targetPosts": "My Posts",
-    "targetPublished": "Published",
-    "targetAccepted": "Accepted",
-    "targetComment": "Comment",
-    "targetLike": "Like",
-    "targetGuess": "Guess Name",
     "announcementMissing": "This announcement does not exist or has been deleted.",
     "serviceTitle": "Service and system updates"
   },
   "router": {
     "siteTitle": "GdeiAssistant - Guangdong University of Education"
   },
-  "sidebar": {
+  "navigation": {
     "schedule": "Schedule",
     "grade": "Grades",
     "social": "Social",
     "settings": "Settings",
-    "about": "About",
-    "notLoggedIn": "Not signed in"
+    "about": "About"
   },
   "commandPalette": {
     "searchPlaceholder": "Search features...",
@@ -626,13 +556,8 @@
     "description": "Check your balance, view spending records, and manage card loss reporting.",
     "amountUnit": " CNY",
     "action": {
-      "info": {
-        "title": "Basic Info",
-        "description": "View balance, status, and current loss status, with online reporting support"
-      },
       "records": {
-        "title": "Transactions",
-        "description": "Check your campus card transactions by date"
+        "title": "Transactions"
       }
     },
     "search": {
@@ -650,27 +575,21 @@
       "invalidDate": "The selected date is invalid. Please choose again."
     },
     "info": {
-      "title": "Campus Card Info",
       "balanceTitle": "Campus Card Balance",
-      "interimBalance": "Transit Balance: ",
-      "basicInfoTitle": "Basic Info",
-      "statusTitle": "Card Status",
       "passwordRequired": "Password cannot be empty",
       "passwordDigitsOnly": "Password must contain digits only",
       "submitting": "Submitting",
       "reportSuccess": "Reported lost successfully",
       "reportedState": "Reported Lost",
-      "reportPromptPrefix": "Lost your campus card? Tap",
       "reportPromptLink": "Report Loss",
       "dialogTitle": "Verify Loss Report",
       "dialogDescription": "Enter the query password to continue",
       "dialogPlaceholder": "Campus card query password",
       "field": {
-        "name": "Name",
         "number": "Student ID",
-        "cardNumber": "Campus Card No.",
         "lostState": "Loss Status",
-        "freezeState": "Freeze Status"
+        "freezeState": "Freeze Status",
+        "interimBalance": "Pending Balance"
       }
     }
   },
@@ -684,14 +603,13 @@
     "field": {
       "campus": "Campus",
       "roomType": "Room Type",
-      "seatsMin": "Seats ≥",
-      "seatsMax": "Seats ≤",
+      "seatsMin": "Min. seats",
+      "seatsMax": "Max. seats",
       "weekday": "Weekday",
       "weekType": "Single/Double Week",
       "period": "Period"
     },
     "result": {
-      "number": "Number",
       "type": "Type",
       "campus": "Campus",
       "seats": "Seats"
@@ -849,12 +767,12 @@
     "empty": "No classes scheduled for this week",
     "noTeacher": "No teacher information",
     "weekLabel": "Week {week}",
-    "sectionLabel": "Section {section}",
-    "lengthLabel": "{count} section(s)",
+    "sectionLabel": "Period {section}",
+    "lengthLabel": "{count} period(s)",
     "weekRange": "Week {start} - Week {end}",
     "weekRangeShort": "Weeks {start}–{end}",
     "allWeeks": "All weeks",
-    "pageTitleAllWeeks": "Timetable · All weeks",
+    "pageTitleAllWeeks": "Schedule · All weeks",
     "emptyAllWeeks": "No classes scheduled",
     "day": {
       "monday": "Mon",
@@ -903,7 +821,7 @@
       "deleteConfirm": "Delete this custom course?",
       "deleteSuccess": "Custom course deleted"
     },
-    "pageTitleWithWeek": "Timetable · Week {week}",
+    "pageTitleWithWeek": "Schedule · Week {week}",
     "sectionRange": "{start}–{end}",
     "noClassesDay": "No classes this day",
     "dayStripLabel": "Week schedule"
@@ -962,12 +880,11 @@
   },
   "marketplace": {
     "title": "Marketplace",
-    "searchTitle": "Search Results",
+    "searchTitle": "Search listings",
     "searchPlaceholder": "Search items",
     "searchAction": "Search",
     "searchRequired": "Please enter a keyword",
     "searchEmpty": "No matching items found",
-    "searchPrompt": "Enter a keyword to search",
     "categoryTitle": "Category",
     "emptyByCategory": "No items in this category",
     "publish": {
@@ -1025,7 +942,6 @@
       "publishTime": "Posted at: ",
       "location": "Location: ",
       "publisher": "Seller: ",
-      "description": "Description: ",
       "qq": "QQ: ",
       "phone": "Phone: ",
       "call": "Call",
@@ -1038,22 +954,8 @@
       "loadFailed": "Failed to load. Please try again later.",
       "loadFailedOrMissing": "Failed to load or item does not exist"
     },
-    "category": {
-      "vehicle": "Campus Transportation",
-      "phone": "Phone",
-      "computer": "Computer",
-      "digitalAccessory": "Digital Accessories",
-      "digital": "Digital Devices",
-      "appliance": "Home Appliances",
-      "sports": "Sports & Fitness",
-      "clothing": "Clothing and Accessories",
-      "books": "Books & Textbooks",
-      "rental": "Rental",
-      "life": "Lifestyle and Entertainment",
-      "other": "Other"
-    },
     "profile": {
-      "title": "My Center",
+      "title": "My listings",
       "defaultNickname": "Marketplace User",
       "defaultIntroduction": "This person is lazy and left nothing here.",
       "tab": {
@@ -1091,8 +993,6 @@
     "searchAction": "Search",
     "searchRequired": "Please enter a search keyword",
     "searchEmpty": "No matching confessions found",
-    "searchPrompt": "Enter a keyword to search",
-    "bannerTitle": "Guangdong University of Education Confession Wall",
     "justNow": "Just now",
     "legend": "Blue underline: male / Red underline: female / Black underline: other or private",
     "empty": "No confessions yet",
@@ -1187,7 +1087,6 @@
     "voiceAlt": "Voice",
     "publish": {
       "title": "Share a Secret",
-      "cardTitle": "Secret",
       "submitAction": "Publish",
       "submitting": "Publishing",
       "placeholder": "Share something quietly",
@@ -1243,20 +1142,6 @@
     "title": "Lost & Found",
     "emptyLost": "No lost-item posts",
     "emptyFound": "No found-item posts",
-    "itemType": {
-      "phone": "Phone",
-      "campusCard": "Campus Card",
-      "idCard": "ID Card",
-      "bankCard": "Bank Card",
-      "book": "Book",
-      "key": "Key",
-      "bag": "Bag",
-      "clothing": "Clothing",
-      "vehicle": "Campus Transportation",
-      "sports": "Sports & Fitness",
-      "digitalAccessory": "Digital Accessories",
-      "other": "Other"
-    },
     "tab": {
       "lost": "Lost Items",
       "found": "Found Items"
@@ -1324,7 +1209,7 @@
       "sms": "Text"
     },
     "profile": {
-      "title": "My Center",
+      "title": "My posts",
       "defaultNickname": "User",
       "defaultIntroduction": "This person is lazy and left nothing here.",
       "tab": {
@@ -1382,26 +1267,21 @@
       "pickupCode": "Pickup Code / Voucher (Optional)",
       "pickupCodePlaceholder": "For example: 1-2-3456",
       "pickupImage": "Pickup Voucher Image (Optional)",
-      "uploadImage": "Upload Image",
       "deliverySection": "Delivery Info",
       "deliveryAddress": "Delivery Address",
       "deliveryPlaceholder": "For example: Nanyuan Building 1 Room 301",
       "contactPhone": "Contact Phone",
       "phonePlaceholder": "Enter phone number",
       "itemSection": "Item Details",
-      "sizeLabel": "Weight / Size",
       "descriptionLabel": "Notes (Optional)",
       "descriptionPlaceholder": "Add more details...",
       "rewardLabel": "Reward: ",
-      "invalidImageType": "Only image files are allowed",
-      "imageTooLarge": "Image size cannot exceed 5MB",
       "pickupRequired": "Please enter the pickup address",
       "deliveryRequired": "Please enter the delivery address",
       "phoneRequired": "Please enter the contact phone number",
       "rewardInvalid": "Please enter a valid reward amount (0.01-9999.99)",
       "publishSuccess": "Posted successfully",
       "payloadName": "Pickup Request",
-      "defaultCompany": "Package Pickup",
       "privacyHint": "Pickup codes, addresses, phone numbers and names are usually highly sensitive. Enter and display only what is necessary. Do not accept illegal, prohibited or dangerous tasks, tasks involving valuables, or tasks clearly beyond your abilities."
     },
     "detail": {
@@ -1461,7 +1341,6 @@
     "menuOpen": "Open menu",
     "menuClose": "Close menu",
     "closeCookie": "Close",
-    "back": "Back",
     "securityTitle": "Security Notice",
     "privacyPolicyTitle": "Privacy Policy",
     "userAgreementTitle": "User Agreement",
@@ -1631,7 +1510,6 @@
   },
   "graduateExam": {
     "title": "Graduate Exam Score Query",
-    "back": "Back",
     "name": "Name",
     "namePlaceholder": "Enter your name",
     "candidateNo": "Candidate No.",
@@ -1640,7 +1518,7 @@
     "idNoPlaceholder": "Enter ID number",
     "search": "Search",
     "fillAllFields": "Please fill in all query fields!",
-    "wish": "Best wishes to all 2019 graduate exam candidates!",
+    "wish": "Good luck with your graduate exam!",
     "altEntry": "Alternative Query Portal",
     "chsiLink": "CHSI Master Preliminary Score Query",
     "totalScore": "Preliminary Total",
@@ -1665,10 +1543,10 @@
     "imageLoadError": "Image could not be loaded",
     "imagesUnavailable": "Image messaging is not enabled in this environment",
     "sent": "Sent",
-    "chatsEmpty": "No conversations yet. Find a classmate to start chatting.",
+    "chatsEmpty": "No messages yet. Find a classmate to chat with",
     "searchEmpty": "No users found. Try another nickname or public ID.",
     "relationshipsEmpty": "No users in this list yet.",
-    "blocksEmpty": "Your block list is empty.",
+    "blocksEmpty": "Your block list is empty",
     "loadMore": "Load more",
     "searchTitle": "Find people",
     "searchHint": "Search by nickname or public ID, not campus account",
@@ -1714,20 +1592,11 @@
     "policyMutual": "Mutual follows",
     "policyMutualDesc": "Only mutual friends can message me (default)",
     "policyNone": "No one",
-    "policyNoneDesc": "Do not receive DMs; I can still send",
-    "backToPrivacySettings": "Back to privacy settings"
+    "policyNoneDesc": "Do not receive DMs; I can still send"
   },
   "community": {
     "navAriaLabel": "Community navigation",
-    "defaultPublish": "Post",
-    "backHome": "Back to home",
-    "railAriaLabel": "Campus life sidebar",
-    "todayCampus": "Campus today",
-    "goSee": "See more",
-    "myPosts": "My posts",
-    "latest": "Latest",
-    "safetyTitle": "Safety tip",
-    "safetyTip": "For trading and deliveries, prefer meeting on campus in person and avoid sharing private information."
+    "defaultPublish": "Post"
   },
   "evaluatePage": {
     "title": "Teaching Evaluation",
@@ -1740,11 +1609,9 @@
     "error": "Evaluation failed. Please try again later."
   },
   "navigationAccessibility": {
-    "sidebarNavigation": "Sidebar navigation",
+    "accountMenu": "Account menu",
     "primaryNavigation": "Primary navigation",
     "mainNavigation": "Main navigation",
-    "openSidebar": "Open sidebar",
-    "closeSidebar": "Close sidebar",
     "lightMode": "Switch to light mode",
     "darkMode": "Switch to dark mode"
   },

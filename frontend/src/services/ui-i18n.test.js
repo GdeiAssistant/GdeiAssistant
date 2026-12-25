@@ -66,7 +66,6 @@ describe('community and page i18n resources', () => {
   const REQUIRED_KEYS = [
     'community.navAriaLabel',
     'community.defaultPublish',
-    'community.safetyTip',
     'cetPage.resultTitle',
     'cetPage.resultDisclaimer',
     'cetPage.writingScore',
@@ -141,7 +140,7 @@ describe('community and page i18n resources', () => {
       for (const code of LOCALE_CODES) {
         i18n.global.locale.value = code
         await nextTick()
-        expect(host.querySelector('.community-header__back').getAttribute('aria-label')).toBe(LOCALES[code].common.back)
+        expect(host.querySelector('.community-header .subpage-bar__back').textContent.trim()).toBe(LOCALES[code].common.back)
         expect(host.querySelector('.community-tabbar').getAttribute('aria-label')).toBe(LOCALES[code].community.navAriaLabel)
         expect(host.textContent).toContain(LOCALES[code].evaluatePage.riskNotice)
         expect(document.body.textContent).toContain(LOCALES[code].evaluatePage.confirmMessage)

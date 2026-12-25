@@ -70,10 +70,7 @@
     <fieldset class="profile-editor" :disabled="saving || !profileLoaded">
     <AppCard>
       <template #header>
-        <div class="flex items-center gap-2">
-          <User class="w-4 h-4 text-[var(--c-text-3)]" />
-          <span class="editorial-eyebrow">{{ $t('profile.title') }}</span>
-        </div>
+        <h2 class="text-base font-semibold text-[var(--c-text-1)]">{{ $t('profile.basicInfo') }}</h2>
       </template>
 
       <button type="button" class="campus-list-row w-full flex items-center gap-3 px-4 py-3 border-b border-[var(--c-divider)] hover:bg-[var(--c-surface-hover)] cursor-pointer bg-transparent border-x-0 border-t-0 text-left font-inherit"
@@ -230,7 +227,6 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { buildProfilePatch } from '@/utils/profilePatch'
 import { useI18n } from 'vue-i18n'
-import { setLocale } from '../i18n'
 import {
   getCurrentUserProfile,
   getLocationList,
@@ -243,8 +239,9 @@ import AppDialog from '@/components/ui/AppDialog.vue'
 import LocationPicker from '@/components/ui/LocationPicker.vue'
 import { formatProfileOptions, getProfileCatalog } from '@/catalog/profileCatalog'
 import { getLocationCatalog } from '@/catalog/locationCatalog'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 import { formatProfileViewModel } from '@/formatters/profileFormatter'
-import { User, ChevronRight } from 'lucide-vue-next'
+import { ChevronRight } from 'lucide-vue-next'
 import { fetchSocialMe } from '../api/social.js'
 
 const { t, locale } = useI18n()
@@ -253,13 +250,8 @@ const { success: toastSuccess, error: toastError } = useToast()
 const socialMeId = ref('')
 const socialStats = ref({ followingCount: 0, followerCount: 0, friendCount: 0 })
 
-const selectedLocale = computed(() => locale.value)
-const changeLocale = () => {
-  setLocale(locale.value)
-}
-
 const userInfo = ref({
-  avatar: '/img/login/qq.png',
+  avatar: DEFAULT_AVATAR,
   username: '-',
   nickname: '',
   birthday: '',

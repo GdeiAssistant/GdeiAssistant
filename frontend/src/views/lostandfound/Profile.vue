@@ -1,4 +1,6 @@
 <script setup>
+import CommunityOwner from '@/components/community/CommunityOwner.vue'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { getLostFoundProfile, postLostFoundItemByIdDidfound } from "../../api/lostandfoundEndpoints.js"
 
@@ -14,7 +16,7 @@ const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 const activeStat = ref('lost')
-const avatar = ref('/img/avatar/default.png')
+const avatar = ref(DEFAULT_AVATAR)
 const nickname = ref('')
 const introduction = ref('')
 const lostList = ref([])
@@ -71,14 +73,14 @@ function mapItem(item) {
     id: item.id,
     name: item.name || '',
     publishTime: item.publishTime || '',
-    image: Array.isArray(item.pictureURL) && item.pictureURL.length > 0 ? item.pictureURL[0] : '/img/avatar/default.png'
+    image: Array.isArray(item.pictureURL) && item.pictureURL.length > 0 ? item.pictureURL[0] : DEFAULT_AVATAR
   }
 }
 
 async function loadUserInfo() {
   const res = await getCurrentUserProfile()
   const data = res?.data || {}
-  avatar.value = data.avatar || '/img/avatar/default.png'
+  avatar.value = data.avatar || DEFAULT_AVATAR
   nickname.value = data.nickname || data.username || defaultNickname.value
   introduction.value = data.introduction || defaultIntroduction.value
 }
@@ -158,48 +160,20 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="paper-canvas community-lostandfound-page min-h-screen bg-[var(--c-bg)]">
-    <CommunityHeader :title="t('lostandfound.profile.title')" moduleColor="var(--c-lostandfound)" backTo="/lostandfound/home" />
+  <div class="community-lostandfound-page min-h-screen">
+    <CommunityHeader landmark="diaolou" :title="t('lostandfound.profile.title')" backTo="/lostandfound/home" />
 
     <!-- Profile Header -->
-    <section class="community-lostandfound-profile-hero relative pt-8 pb-5 pl-[140px] pr-5 min-h-[90px]">
-      <i class="absolute left-[25px] top-[25px] w-16 h-16 rounded-full overflow-hidden block">
-        <img :src="avatar" :alt="t('profile.avatar')" class="w-16! h-16! rounded-full border-2 border-white object-cover shadow-[0_2px_8px_rgba(0,0,0,0.1)]" />
-      </i>
-      <span class="text-xl text-white block mb-1.5">{{ nickname }}</span>
-      <span class="text-white/90 leading-[21px] text-xs block">
-        <p class="m-0 p-0 overflow-hidden text-ellipsis">{{ introduction }}</p>
-      </span>
-    </section>
+    <CommunityOwner :avatar="avatar" :nickname="nickname" :introduction="introduction" />
 
     <!-- Status Section -->
-    <section class="mx-2.5">
-      <ul class="community-lostandfound-tabs-shell flex list-none p-0 my-2.5">
-        <li
-          class="community-lostandfound-profile-tab flex-1 block relative text-center h-8 leading-8 text-sm cursor-pointer bg-[var(--c-surface)] rounded-t mr-1.5"
-          :class="{ 'community-lostandfound-profile-tab--active': activeStat === 'lost' }"
-          @click="switchStat('lost')"
-        >
-          {{ t('lostandfound.profile.tab.lost') }}
-          <i class="community-lostandfound-profile-tab__indicator w-7 h-px absolute left-1/2 -ml-3.5 bottom-0" :class="activeStat === 'lost' ? 'block' : 'hidden'"></i>
-        </li>
-        <li
-          class="community-lostandfound-profile-tab flex-1 block relative text-center h-8 leading-8 text-sm cursor-pointer bg-[var(--c-surface)] rounded-t mr-1.5"
-          :class="{ 'community-lostandfound-profile-tab--active': activeStat === 'found' }"
-          @click="switchStat('found')"
-        >
-          {{ t('lostandfound.profile.tab.found') }}
-          <i class="community-lostandfound-profile-tab__indicator w-7 h-px absolute left-1/2 -ml-3.5 bottom-0" :class="activeStat === 'found' ? 'block' : 'hidden'"></i>
-        </li>
-        <li
-          class="community-lostandfound-profile-tab flex-1 block relative text-center h-8 leading-8 text-sm cursor-pointer bg-[var(--c-surface)] rounded-t"
-          :class="{ 'community-lostandfound-profile-tab--active': activeStat === 'didfound' }"
-          @click="switchStat('didfound')"
-        >
-          {{ t('lostandfound.profile.tab.didFound') }}
-          <i class="community-lostandfound-profile-tab__indicator w-7 h-px absolute left-1/2 -ml-3.5 bottom-0" :class="activeStat === 'didfound' ? 'block' : 'hidden'"></i>
-        </li>
-      </ul>
+    <div class="feed-tabs">
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeStat === 'lost' }" :aria-pressed="activeStat === 'lost'" @click="switchStat('lost')">{{ t('lostandfound.profile.tab.lost') }}</button>
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeStat === 'found' }" :aria-pressed="activeStat === 'found'" @click="switchStat('found')">{{ t('lostandfound.profile.tab.found') }}</button>
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeStat === 'didfound' }" :aria-pressed="activeStat === 'didfound'" @click="switchStat('didfound')">{{ t('lostandfound.profile.tab.didFound') }}</button>
+    </div>
+
+    <section class="mx-4 mt-4">
 
       <div class="relative">
         <!-- Lost list -->
@@ -215,7 +189,6 @@ watch(() => route.fullPath, () => {
                 :title="loadError ? t('common.loadFailed') : t('lostandfound.profile.empty.lost')"
                 :description="loadError ? t('common.loadFailedHint') : t('feature.lostandfound.description')"
                 :action-text="loadError ? t('common.retry') : t('lostandfound.publish.title')"
-                accent="var(--c-lostandfound)"
                 action-variant="primary"
                 @action="loadError ? loadItems() : router.push('/lostandfound/publish')"
               />
@@ -229,8 +202,8 @@ watch(() => route.fullPath, () => {
                 <p class="text-[var(--c-text-3)] text-xs m-0 p-0">{{ item.publishTime }}</p>
               </div>
               <p class="flex m-0">
-                <a class="flex-1 block py-[7px] no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] text-center leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
-                <a class="flex-1 block py-[7px] no-underline cursor-pointer" href="javascript:;" @click.prevent="confirmDidFound(item.id)"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] text-center leading-4 h-4 font-normal">{{ t('lostandfound.profile.action.didFound') }}</b></a>
+                <a class="flex-1 block py-3.5 no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] text-center leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
+                <a class="flex-1 block py-3.5 no-underline cursor-pointer" href="javascript:;" @click.prevent="confirmDidFound(item.id)"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] text-center leading-4 h-4 font-normal">{{ t('lostandfound.profile.action.didFound') }}</b></a>
               </p>
             </div>
           </template>
@@ -249,7 +222,6 @@ watch(() => route.fullPath, () => {
                 :title="loadError ? t('common.loadFailed') : t('lostandfound.profile.empty.found')"
                 :description="loadError ? t('common.loadFailedHint') : t('feature.lostandfound.description')"
                 :action-text="loadError ? t('common.retry') : t('lostandfound.publish.title')"
-                accent="var(--c-lostandfound)"
                 action-variant="primary"
                 @action="loadError ? loadItems() : router.push('/lostandfound/publish')"
               />
@@ -263,8 +235,8 @@ watch(() => route.fullPath, () => {
                 <p class="text-[var(--c-text-3)] text-xs m-0 p-0">{{ item.publishTime }}</p>
               </div>
               <p class="flex m-0">
-                <a class="flex-1 block py-[7px] no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] text-center leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
-                <a class="flex-1 block py-[7px] no-underline cursor-pointer" href="javascript:;" @click.prevent="confirmDidFound(item.id)"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] text-center leading-4 h-4 font-normal">{{ t('lostandfound.profile.action.didFound') }}</b></a>
+                <a class="flex-1 block py-3.5 no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] text-center leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
+                <a class="flex-1 block py-3.5 no-underline cursor-pointer" href="javascript:;" @click.prevent="confirmDidFound(item.id)"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] text-center leading-4 h-4 font-normal">{{ t('lostandfound.profile.action.didFound') }}</b></a>
               </p>
             </div>
           </template>
@@ -283,7 +255,6 @@ watch(() => route.fullPath, () => {
                 :title="loadError ? t('common.loadFailed') : t('lostandfound.profile.empty.didFound')"
                 :description="loadError ? t('common.loadFailedHint') : t('feature.lostandfound.description')"
                 :action-text="loadError ? t('common.retry') : t('lostandfound.profile.tab.lost')"
-                accent="var(--c-lostandfound)"
                 :action-variant="loadError ? 'primary' : 'secondary'"
                 @action="loadError ? loadItems() : switchStat('lost')"
               />
@@ -317,52 +288,12 @@ watch(() => route.fullPath, () => {
 </template>
 
 <style scoped>
-.community-lostandfound-profile-hero {
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-surface);
-}
-
-.community-lostandfound-profile-hero :is(.text-white, .text-white\/90) {
+.community-lostandfound-title {
   color: var(--c-text-1);
-}
-
-.community-lostandfound-profile-hero .text-white\/90 {
-  color: var(--c-text-2);
-}
-
-.community-lostandfound-profile-hero img {
-  border-color: var(--c-border) !important;
-}
-
-.community-lostandfound-tabs-shell {
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-fill-2);
-  box-shadow: none;
-  padding: 4px;
-  gap: 4px;
-}
-
-.community-lostandfound-profile-tab {
-  background: transparent !important;
-  color: var(--c-text-2);
-  transition: background 0.18s ease, color 0.18s ease;
-  border-radius: var(--radius-control) !important;
-  margin-right: 0 !important;
-}
-
-.community-lostandfound-profile-tab--active {
-  background: var(--c-surface) !important;
-  color: var(--c-text-1);
+  font-size: 16px;
   font-weight: 600;
-  box-shadow: 0 0 0 1px var(--c-border);
 }
 
-.community-lostandfound-profile-tab__indicator {
-  display: none !important;
-}
-
-.community-lostandfound-title,
 .community-lostandfound-dialog-confirm {
   color: var(--c-primary);
 }
@@ -373,11 +304,5 @@ watch(() => route.fullPath, () => {
   border-radius: var(--radius-card);
   background: var(--c-primary-soft);
   box-shadow: none;
-}
-
-.community-lostandfound-profile-empty-icon {
-  font-size: var(--ds-font-display);
-  font-weight: 900;
-  line-height: 1;
 }
 </style>

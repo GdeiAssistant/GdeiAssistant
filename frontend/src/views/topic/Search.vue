@@ -1,4 +1,6 @@
 <script setup>
+import CommunitySearchBar from '@/components/community/CommunitySearchBar.vue'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
@@ -54,7 +56,7 @@ function doSearch() {
         topicTag: item.topic,
         content: item.content,
         userName: item.username || t('topic.anonymousUser'),
-        userAvatar: '/img/avatar/default.png',
+        userAvatar: DEFAULT_AVATAR,
         time: item.publishTime,
         images: item.firstImageUrl ? [item.firstImageUrl] : [],
         likeCount: item.likeCount ?? 0,
@@ -78,23 +80,10 @@ function getImageGridCols(count) {
 </script>
 
 <template>
-  <div class="paper-canvas bg-[var(--c-bg)] min-h-screen pb-16">
-    <CommunityHeader :title="t('topic.searchTitle')" moduleColor="var(--c-topic)" @back="router.back()" backTo="" showBack />
+  <div class=" min-h-screen pb-16">
+    <CommunityHeader landmark="tower" :title="t('topic.searchTitle')" @back="router.back()" backTo="" showBack />
 
-    <div class="flex gap-2.5 p-4 bg-[var(--c-surface)] border-b border-[var(--c-border)]">
-      <input
-        type="text"
-        class="ui-control flex-1 h-9 px-3 border border-[var(--c-border)] rounded-full text-sm outline-none focus:border-[var(--c-topic)]"
-        :placeholder="t('topic.searchPlaceholder')"
-        v-model="keyword"
-        @keyup.enter="doSearch"
-      />
-      <button
-        type="button"
-        class="px-5 h-9 bg-[var(--c-topic)] text-white border-none rounded-full text-sm cursor-pointer"
-        @click="doSearch"
-      >{{ t('topic.searchAction') }}</button>
-    </div>
+    <CommunitySearchBar v-model="keyword" :placeholder="t('topic.searchPlaceholder')" :action="t('topic.searchAction')" @search="doSearch" />
 
     <AppLoading v-if="searching" :label="t('topic.searching')" class="py-4" />
     <AppLoadFailed v-else-if="searchError" @retry="doSearch" />
@@ -111,14 +100,14 @@ function getImageGridCols(count) {
         :style="{ animationDelay: (index * 0.05) + 's' }"
       >
         <div class="flex items-center mb-3">
-          <img :src="item.userAvatar || '/img/avatar/default.png'" class="w-10 h-10 rounded-full object-cover mr-3" />
+          <img :src="item.userAvatar || DEFAULT_AVATAR" class="w-10 h-10 rounded-full object-cover mr-3" />
           <div class="flex-1">
             <div class="text-sm font-semibold text-[var(--c-text-1)] mb-1">{{ item.userName }}</div>
             <div class="text-xs text-[var(--c-text-3)]">{{ item.time }}</div>
           </div>
         </div>
         <div class="mb-3 leading-relaxed text-sm text-[var(--c-text-1)]">
-          <span class="text-[var(--c-topic)] text-base font-medium mr-1.5">{{ item.topicTag }}</span>
+          <span class="text-[var(--c-primary)] text-base font-medium mr-1.5">{{ item.topicTag }}</span>
           <span class="text-[var(--c-text-1)]">{{ item.content }}</span>
         </div>
         <div v-if="item.images && item.images.length > 0" class="mb-3 grid gap-1.5" :class="[getImageGridCols(Math.min(item.images.length, 3))]">
@@ -134,7 +123,7 @@ function getImageGridCols(count) {
           <button
             type="button"
             class="flex items-center gap-1 bg-none border-none text-sm cursor-pointer px-2 py-1 rounded transition-all duration-200"
-            :class="item.isLiked ? 'text-[var(--c-topic)]' : 'text-[var(--c-text-2)]'"
+            :class="item.isLiked ? 'text-[var(--c-primary)]' : 'text-[var(--c-text-2)]'"
             @click="handleLike(item)"
           >
             <span class="text-xl transition-transform duration-200" :class="{ 'scale-120 animate-[community-like-bounce_0.3s_ease]': item.isLiked }"><Heart :size="20" :fill="item.isLiked ? 'currentColor' : 'none'" aria-hidden="true" /></span>

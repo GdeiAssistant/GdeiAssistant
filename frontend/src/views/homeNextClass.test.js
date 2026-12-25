@@ -27,10 +27,6 @@ vi.mock('vue-i18n', () => ({
     t: (key, params) => {
       if (key === 'home.nextClassWithTime') return `下一节课 · ${params?.time ?? ''}`
       if (key === 'home.firstTodayWithTime') return `今天第一节 · ${params?.time ?? ''}`
-      if (key === 'home.headlineNextOneClassIn') return `今天 1 节课，下一节在${params?.room ?? ''}`
-      if (key === 'home.headlineNextClassesIn') return `今天 ${params?.count ?? ''} 节课，下一节在${params?.room ?? ''}`
-      if (key === 'home.headlineOneClassIn') return `今天 1 节课，第一节在${params?.room ?? ''}`
-      if (key === 'home.headlineClassesIn') return `今天 ${params?.count ?? ''} 节课，第一节在${params?.room ?? ''}`
       return key
     },
     locale: ref('zh-CN'),
@@ -167,9 +163,10 @@ describe('Home.vue next-class presentation and re-evaluation', () => {
     await flushPromises()
 
     expect(wrapper.find('.home-today__eyebrow').text()).toBe('下一节课 · 10:20')
-    expect(wrapper.find('#home-today-title').text()).toBe('今天 3 节课，下一节在教学楼 C102')
+    expect(wrapper.find('#home-today-title').text()).toBe('home.headlineClasses')
     expect(wrapper.findAll('.home-today__name').map((el) => el.text())).toEqual(['大学英语', '数据结构'])
-    expect(wrapper.find('.home-today__first').text()).toBe('home.nextClassBadge')
+    // The eyebrow already says "next class"; the badge is only for the fallback.
+    expect(wrapper.find('.home-today__first').exists()).toBe(false)
 
     wrapper.unmount()
 
@@ -314,7 +311,8 @@ describe('Home.vue next-class presentation and re-evaluation', () => {
 
     expect(mocks.getSectionTimes).toHaveBeenCalledTimes(2)
     expect(wrapper.find('.home-today__eyebrow').text()).toBe('下一节课 · 10:20')
-    expect(wrapper.find('.home-today__first').text()).toBe('home.nextClassBadge')
+    // The eyebrow already says "next class"; the badge is only for the fallback.
+    expect(wrapper.find('.home-today__first').exists()).toBe(false)
     expect(wrapper.findAll('.home-today__name').map((el) => el.text())).toEqual(['大学英语', '数据结构'])
     expect(vi.getTimerCount()).toBe(1)
 

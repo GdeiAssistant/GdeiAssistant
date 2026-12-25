@@ -3,8 +3,8 @@
 `tokens.json` (version 2) defines the single designed **Lingnan A** palette (light and dark) across Web, Android, iOS, and WeChat Mini Program:
 
 - `colors`: 29 light/dark roles: surfaces (`bg`, `surface`, `surface-sunken`, `surface-elevated`, `border`, `divider`), text (`text-1..3`), primary (`primary`, `primary-hover`, `primary-soft`, `primary-ink`, `on-primary`, `band`, `on-band`, `on-band-muted`), Lingnan accent/motif (`illustration`, `kapok`, `kapok-ink`), and status (`danger`, `warning`, `success`, each with `-ink` and `-soft`). Fills, badges, and stripes use the plain role; any text uses the `-ink` role (WCAG AA on both its `-soft` tint and `surface`). `illustration` is intended for motifs at 50–60% opacity.
-- `course`: eight muted timetable/category pairs tuned for warm paper and dark ink. `course-N-bg` and `course-N-ink` are the fill and its AA text; `course-N-stripe` is the 4px stripe (hue in light, ink in dark).
-- `font` & `fontFamily`: 6 reference font sizes (`28/22/17/15/14/12`), a display-only serif stack (`--font-display`: `"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif`), `10`-unit card radius, and `16`-unit page spacing.
+- `course`: eight muted timetable/category pairs tuned for the light and night grounds. `course-N-bg` and `course-N-ink` are the fill and its AA text; `course-N-stripe` is the 4px stripe (hue in light, ink in dark).
+- `font` & `fontFamily`: 6 reference font sizes (`28/22/17/15/14/12`), a display-only serif stack (`--font-display`: `"Songti SC","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC",serif`), `8`-unit card radius, and `16`-unit page spacing.
 
 Run `node design/generate-tokens.mjs` from any working directory to regenerate:
 
@@ -15,8 +15,12 @@ Run `node design/generate-tokens.mjs` from any working directory to regenerate:
 
 Run `node design/generate-tokens.mjs --check` to verify parity without rewriting files. Frontend CI enforces this check on every pull request.
 
-The generated `light` palette models warm Lingnan paper: `#FBF4EC` canvas, `#F1E7DE` card surface, `#FFFDF9` elevated surface, `#2F6B4F` banyan primary and `#C8553D` kapok highlight.
+The generated `light` palette is quiet, so the coloured scenery carries the character: `#F3F6F5` canvas, `#FFFFFF` card surface, `#1F6B5C` primary and `#B83F29` kapok accent.
 
-The `dark` palette models nocturnal ink: `#15130F` canvas, `#211E19` card surface, `#2A2620` elevated surface, `#7DBF9E` jade primary and `#E07A5F` kapok highlight.
+The `dark` palette is a night over the Pearl River: `#0E1D28` canvas, `#152936` card surface, `#86CDB8` primary and `#F2917C` kapok accent.
 
 There is one designed palette (light and dark); selectable accent themes are intentionally absent. Clients layer native Dynamic Type / font scaling on top of these shared roles without hand-editing any generated file.
+
+## Coloured scenery
+
+`illustration-colors.json` assigns a colour role to every enclosed region of the drawings in `illustrations/`, with day, dusk and night palettes. `node design/generate-illustrations.mjs` writes the coloured SVGs to `frontend/src/assets/scenery/`; add `--check` to verify them without writing. The frontend unit tests run this check.

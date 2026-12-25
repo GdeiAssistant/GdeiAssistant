@@ -1,14 +1,7 @@
 <template>
   <div class="subpage feature-manage-page min-h-screen">
     <!-- Sticky Header -->
-    <div class="subpage-bar feature-manage-header">
-      <button type="button" class="subpage-bar__back feature-manage-back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <div class="subpage-bar__title feature-manage-title">{{ t('profile.featureManage') }}</div>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.featureManage')" landmark="frangipani" @back="goBack" />
 
     <!-- Content -->
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
@@ -50,7 +43,7 @@
 </template>
 
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -122,8 +115,6 @@ onMounted(() => {
   background-color: var(--c-bg);
 }
 
-.feature-manage-back,
-.feature-manage-title,
 .feature-manage-label {
   color: var(--c-text-1);
 }

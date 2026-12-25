@@ -89,15 +89,15 @@ defineExpose({ focus: () => selectRef.value?.focus() })
 .login-school select {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: 50px;
   padding: 0 44px 0 14px;
   overflow: hidden;
-  border: 1px solid var(--c-border);
+  border: 1px solid color-mix(in srgb, var(--c-text-2) 48%, var(--c-surface));
   border-radius: var(--radius-control);
-  background: var(--c-bg);
+  background: var(--c-surface);
   color: var(--c-text-1);
   font: inherit;
-  font-size: var(--ds-font-body);
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
   appearance: none;

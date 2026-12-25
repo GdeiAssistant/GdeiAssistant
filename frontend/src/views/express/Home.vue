@@ -1,25 +1,20 @@
 <script setup>
 import { getExpressPage, postExpressByIdLike, postExpressByIdGuess } from "../../api/expressEndpoints.js"
 
-import { Heart, Star, MessageCircle } from 'lucide-vue-next'
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { CircleHelp, Heart, MessageCircle } from 'lucide-vue-next'
+import { ref, onMounted } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { useToast } from '@/composables/useToast'
 import { showErrorTopTips } from '@/utils/toast.js'
-import CommunityHeader from '../../components/community/CommunityHeader.vue'
-import { createCommunityPullMessages } from '../community/communityContent'
+import CommunityFeed from '@/components/community/CommunityFeed.vue'
 
 const router = useRouter()
 const { t } = useI18n()
 const { success: toastSuccess } = useToast()
-const pullMessages = computed(() => createCommunityPullMessages(t))
-// 用于下拉刷新：模拟 scrollTop 为 window 的滚动位置
-const scrollContainer = ref({ get scrollTop() { return window.pageYOffset || document.documentElement.scrollTop } })
 
 const PAGE_SIZE = 10
 function mapGender(g) {
@@ -49,7 +44,7 @@ const fetchExpressData = async (page) => {
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchExpressData)
+const feed = useScrollLoad(fetchExpressData)
 
 function getGenderColor(gender) {
   if (gender === 'male') return 'var(--express-gender-male)'
@@ -116,129 +111,50 @@ function handleGuess(item) {
   openGuessDialog(item)
 }
 
-function handleComment(item) {
-  router.push(`/express/detail/${item.id}`)
-}
-
-function goToDetail(id) {
-  router.push(`/express/detail/${id}`)
-}
-
-function onWindowScroll() {
-  if (refreshing.value || loading.value || finished.value) return
-  const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-  const winH = window.innerHeight
-  const docH = document.documentElement.scrollHeight
-  if (scrollTop + winH >= docH - 80) loadData()
-}
-
 onMounted(() => {
-  loadData()
-  window.addEventListener('scroll', onWindowScroll)
-})
-onUnmounted(() => {
-  window.removeEventListener('scroll', onWindowScroll)
+  feed.loadData()
 })
 </script>
 
 <template>
-  <div
-    class="paper-canvas community-express-page bg-[var(--c-bg)] pb-5"
-    @touchstart="handleTouchStart"
-    @touchmove="handleTouchMove($event, scrollContainer)"
-    @touchend="handleTouchEnd"
-  >
-    <CommunityHeader :title="t('express.title')" moduleColor="var(--c-express)" />
-
-    <!-- 导航栏正下方：居中的浅粉色粗体标题 -->
-    <h2 class="express-banner-title editorial-serif text-center text-title font-semibold mx-4 mt-4 mb-5 leading-tight">{{ t('express.bannerTitle') }}</h2>
-
-    <!-- 下拉刷新指示器 -->
-    <div class="flex items-center justify-center overflow-hidden text-xs text-[var(--c-text-3)]" :style="{ height: pullY + 'px' }">
-      <span v-if="refreshing" class="flex items-center gap-2">
-        <i class="w-5 h-5 border-2 border-[var(--c-border)] express-spinner-accent rounded-full animate-spin"></i> {{ pullMessages.refreshing }}
-      </span>
-      <span v-else-if="pullY > 50">{{ pullMessages.releaseToRefresh }}</span>
-      <span v-else-if="pullY > 0">{{ pullMessages.pullToRefresh }}</span>
-    </div>
-
-    <!-- 表白卡片列表 -->
-    <div class="pb-5">
-      <div
-        v-for="(item, index) in list"
-        :key="item.id"
-        class="ui-panel bg-[var(--c-surface)] rounded-[var(--radius-card)] border border-[var(--c-border)] mx-4 mt-4 overflow-hidden animate-[community-slide-up_0.4s_ease_both]"
-        :style="{ animationDelay: (index % 10) * 0.05 + 's' }"
-        @click="goToDetail(item.id)"
-      >
-        <div class="text-center text-lg px-4 pt-5 pb-2.5 leading-relaxed">
-          <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.senderGender), color: getGenderColor(item.senderGender) }">{{ item.senderName }}</span>
-          <span class="text-[var(--c-text-2)] mx-1.5"><Heart :size="14" class="inline-block align-[-2px]" aria-hidden="true" /></span>
-          <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.receiverGender), color: getGenderColor(item.receiverGender) }">{{ item.receiverName }}</span>
-        </div>
-
-        <div class="text-center text-base px-5 pt-2.5 pb-5 text-[var(--c-text-1)]">
-          {{ item.content }}
-        </div>
-
-        <div class="text-right text-xs text-[var(--c-text-3)] px-4 pb-4">
-          {{ item.time || t('express.justNow') }}
-        </div>
-
-        <div class="flex border-t border-[var(--c-border)] py-2.5">
-          <button
-            type="button"
-            class="flex-1 flex items-center justify-center gap-0.5 py-2.5 bg-transparent border-none border-r border-[var(--c-border)] text-sm cursor-pointer"
-            :class="item.isLiked ? 'text-[var(--c-express)] font-bold' : 'text-[var(--c-text-2)]'"
-            @click.stop="handleLike(item)"
-          >
-            <Heart :size="16" :fill="item.isLiked ? 'currentColor' : 'none'" aria-hidden="true" /> {{ item.likeCount || 0 }}
-          </button>
-          <button
-            type="button"
-            class="flex-1 flex items-center justify-center gap-0.5 py-2.5 bg-transparent border-none border-r border-[var(--c-border)] text-sm text-[var(--c-text-2)] cursor-pointer"
-            :style="{ opacity: item.canGuess ? 1 : 0.4 }"
-            @click.stop="handleGuess(item)"
-          >
-            <span class="mr-1 relative"><Star :size="16" aria-hidden="true" /><sup class="text-[10px] absolute -top-1 -right-1.5">?</sup></span> {{ item.guessCount || 0 }}/{{ item.correctCount || 0 }}
-          </button>
-          <button
-            type="button"
-            class="flex-1 flex items-center justify-center gap-0.5 py-2.5 bg-transparent border-none text-sm text-[var(--c-text-2)] cursor-pointer"
-            @click.stop="handleComment(item)"
-          >
-            <MessageCircle :size="16" aria-hidden="true" /> {{ item.commentCount || 0 }}
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 底部图例 -->
-    <div class="text-center text-xs text-[var(--c-text-3)] px-4 pt-4 pb-5 leading-relaxed">
-      {{ t('express.legend') }}
-    </div>
-
-    <!-- 空状态 -->
-    <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
-
-    <AppEmpty
-      v-if="!error && !loading && !refreshing && list.length === 0"
-      category="community"
-      :title="t('express.empty')"
-      :action-text="t('express.emptyAction')"
-      accent="var(--c-express)"
-      action-variant="primary"
-      @action="router.push('/express/publish')"
-    />
-
-    <!-- 上拉加载更多 -->
-    <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
-      <i class="w-5 h-5 border-2 border-[var(--c-border)] express-spinner-accent rounded-full animate-spin"></i>
-      <span>{{ pullMessages.loading }}</span>
-    </div>
-    <div v-if="finished && list.length > 0" class="flex items-center justify-center py-4 text-sm text-[var(--c-text-3)]">
-      <span>{{ pullMessages.noMore }}</span>
-    </div>
+  <div class="letters-page">
+    <CommunityFeed :feed="feed">
+      <template #default="{ items }">
+        <ul class="letters">
+          <li v-for="item in items" :key="item.id" class="letter">
+            <p class="letter__names">
+              <span class="letter__name" :style="{ '--gender': getGenderColor(item.senderGender) }">{{ item.senderName }}</span>
+              <Heart :size="14" aria-hidden="true" />
+              <span class="letter__name" :style="{ '--gender': getGenderColor(item.receiverGender) }">{{ item.receiverName }}</span>
+            </p>
+            <RouterLink :to="`/express/detail/${item.id}`" class="letter__content display-serif">{{ item.content }}</RouterLink>
+            <div class="letter__foot">
+              <span>{{ item.time || t('express.justNow') }}</span>
+              <button type="button" class="feed-action" :class="{ 'feed-action--on': item.isLiked }" :aria-pressed="item.isLiked" @click="handleLike(item)">
+                <Heart :size="17" :fill="item.isLiked ? 'currentColor' : 'none'" aria-hidden="true" />{{ item.likeCount }}
+              </button>
+              <button type="button" class="feed-action" :class="{ 'letter__guess--off': !item.canGuess }" :title="t('express.guessDialogTitle')" @click="handleGuess(item)">
+                <CircleHelp :size="17" aria-hidden="true" />
+                <span class="sr-only">{{ t('express.guessDialogTitle') }}</span>{{ item.correctCount }}/{{ item.guessCount }}
+              </button>
+              <RouterLink :to="`/express/detail/${item.id}`" class="feed-action">
+                <MessageCircle :size="17" aria-hidden="true" />{{ item.commentCount }}
+              </RouterLink>
+            </div>
+          </li>
+        </ul>
+        <p v-if="items.length" class="letters__legend">{{ t('express.legend') }}</p>
+      </template>
+      <template #empty>
+        <AppEmpty
+          category="community"
+          :title="t('express.empty')"
+          :action-text="t('express.emptyAction')"
+          action-variant="primary"
+          @action="router.push('/express/publish')"
+        />
+      </template>
+    </CommunityFeed>
 
     <!-- 猜名字 Dialog -->
     <div v-if="guessDialogVisible" class="ui-scrim fixed inset-0 bg-black/50 z-[1000]" @click="guessDialogVisible = false"></div>
@@ -247,7 +163,7 @@ onUnmounted(() => {
       <div class="px-5 pb-4">
         <input
           type="text"
-          class="ui-control w-full px-3 py-2.5 border border-[var(--c-border)] rounded-lg text-sm bg-[var(--c-surface)] outline-none focus:border-[var(--c-express)] focus:ring-2 focus:ring-[var(--c-express)]/10"
+          class="ui-control w-full px-3 py-2.5 border border-[var(--c-border)] rounded-lg text-sm bg-[var(--c-surface)] outline-none focus:border-[var(--c-primary)] focus:ring-2 focus:ring-[var(--c-primary)]/10"
           :placeholder="t('express.guessPlaceholder')"
           v-model="guessInputValue"
           @keyup.enter="confirmGuess"
@@ -255,32 +171,34 @@ onUnmounted(() => {
       </div>
       <div class="flex border-t border-[var(--c-border)]">
         <button class="flex-1 py-3 text-center text-sm text-[var(--c-text-2)] bg-transparent border-none border-r border-[var(--c-border)] cursor-pointer" @click="guessDialogVisible = false">{{ t('common.cancel') }}</button>
-        <button class="flex-1 py-3 text-center text-sm text-[var(--c-express)] font-semibold bg-transparent border-none cursor-pointer" @click="confirmGuess">{{ t('common.confirm') }}</button>
+        <button class="flex-1 py-3 text-center text-sm text-[var(--c-primary)] font-semibold bg-transparent border-none cursor-pointer" @click="confirmGuess">{{ t('common.confirm') }}</button>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.community-express-page {
-  --express-gender-male: color-mix(in srgb, var(--c-info) 72%, var(--c-express));
-  --express-gender-female: color-mix(in srgb, var(--c-danger) 42%, var(--c-express));
+.letters-page {
+  --express-gender-male: var(--c-course-3-stripe);
+  --express-gender-female: var(--c-course-6-stripe);
 }
 
-.express-banner-title {
-  color: color-mix(in srgb, var(--c-express) 78%, var(--c-text-1));
-}
+.letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 0 56px; margin: 0; padding: 0; list-style: none; }
+.letter { display: flex; flex-direction: column; padding: 26px 0 10px; border-bottom: 1px solid var(--c-divider); }
+.letter__names { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; color: var(--c-text-2); font-size: 15px; }
+.letter__name { border-bottom: 2px solid var(--gender); }
+.letter__names svg { color: var(--c-kapok); }
+.letter__content { flex: 1; margin: 12px 0 8px; color: var(--c-text-1); font-size: 23px; line-height: 1.6; overflow-wrap: anywhere; }
+.letter__content:hover { color: var(--c-kapok-ink); }
+.letter__foot { display: flex; align-items: center; gap: 16px; color: var(--c-text-2); font-size: 14px; }
+.letter__foot > span:first-child { margin-right: auto; }
+.letter__foot a:hover { color: var(--c-primary); }
+.letter__guess--off { opacity: 0.55; }
+.letters__legend { margin: 22px 0 0; color: var(--c-text-2); font-size: 13px; }
 
-.express-spinner-accent {
-  border-top-color: color-mix(in srgb, var(--c-express) 86%, var(--c-text-1)) !important;
-}
-
-[data-theme="dark"] .community-express-page {
-  --express-gender-male: color-mix(in srgb, var(--c-info) 68%, var(--c-text-1));
-  --express-gender-female: color-mix(in srgb, var(--c-express) 56%, var(--c-text-1));
-}
-
-[data-theme="dark"] .express-banner-title {
-  color: color-mix(in srgb, var(--c-express) 52%, var(--c-text-1));
+@media (max-width: 767px) {
+  .letters { display: block; padding: 0 22px; }
+  .letter__content { font-size: 21px; }
+  .letters__legend { padding: 0 22px; }
 }
 </style>

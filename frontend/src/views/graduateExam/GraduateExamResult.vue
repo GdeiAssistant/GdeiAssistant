@@ -1,4 +1,5 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
@@ -8,7 +9,6 @@ import { useI18n } from 'vue-i18n'
 import { queryKaoyanScore } from '@/api/graduateExam'
 import { useToast } from '@/composables/useToast'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { ChevronLeft } from 'lucide-vue-next'
 import AppButton from '@/components/ui/AppButton.vue'
 
 const router = useRouter()
@@ -70,14 +70,7 @@ onMounted(loadScore)
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
     <!-- Sticky header -->
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('graduateExam.title') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('graduateExam.title')" landmark="diaolou" @back="$router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <!-- Loading -->

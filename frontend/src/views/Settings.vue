@@ -182,9 +182,7 @@ function confirmLogout() {
 
 <style scoped>
 .settings-page {
-  width: min(720px, calc(100% - 32px));
-  margin: 0 auto;
-  padding-top: 24px;
+  width: 100%;
 }
 
 .settings-page :deep(.app-card) {
@@ -198,11 +196,9 @@ function confirmLogout() {
 }
 
 .settings-page :deep(.app-card__header) span {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--c-text-2);
 }
 
 .settings-page .campus-list-row {

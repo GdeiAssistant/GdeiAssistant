@@ -1,4 +1,6 @@
 <script setup>
+import CommunityOwner from '@/components/community/CommunityOwner.vue'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { getMarketplaceProfile, postMarketplaceItemStateById } from "../../api/marketplaceEndpoints.js"
 
@@ -14,7 +16,7 @@ const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 
-const avatar = ref('/img/avatar/default.png')
+const avatar = ref(DEFAULT_AVATAR)
 const nickname = ref('')
 const introduction = ref('')
 const activeStat = ref('doing')
@@ -79,14 +81,14 @@ function mapProfileItem(item) {
     name: item.name || '',
     price: item.price || 0,
     publishTime: item.publishTime || '',
-    preview: Array.isArray(item.pictureURL) && item.pictureURL.length > 0 ? item.pictureURL[0] : '/img/avatar/default.png'
+    preview: Array.isArray(item.pictureURL) && item.pictureURL.length > 0 ? item.pictureURL[0] : DEFAULT_AVATAR
   }
 }
 
 async function loadUserInfo() {
   const res = await getCurrentUserProfile()
   const data = res?.data || {}
-  avatar.value = data.avatar || '/img/avatar/default.png'
+  avatar.value = data.avatar || DEFAULT_AVATAR
   nickname.value = data.nickname || data.username || defaultNickname.value
   introduction.value = data.introduction || defaultIntroduction.value
 }
@@ -165,48 +167,20 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-16">
-    <CommunityHeader :title="t('marketplace.profile.title')" moduleColor="var(--c-ershou)" backTo="/marketplace/home" />
+  <div class="min-h-screen pb-16">
+    <CommunityHeader landmark="qilou" :title="t('marketplace.profile.title')" backTo="/marketplace/home" />
 
     <!-- Profile Header -->
-    <section class="community-marketplace-profile-hero relative pt-8 pb-5 pl-[140px] pr-5 min-h-[90px]">
-      <i class="absolute left-[25px] top-[25px] w-16 h-16 rounded-full overflow-hidden block">
-        <img :src="avatar" :alt="t('profile.avatar')" class="w-16! h-16! rounded-full object-cover border-2 border-white/30">
-      </i>
-      <span class="text-xl text-white block mb-1.5">{{ nickname }}</span>
-      <span class="text-white/90 leading-[21px] text-xs block">
-        <p class="m-0 overflow-hidden text-ellipsis">{{ introduction }}</p>
-      </span>
-    </section>
+    <CommunityOwner :avatar="avatar" :nickname="nickname" :introduction="introduction" />
 
     <!-- Status Tabs & Lists -->
-    <section class="mx-2.5">
-      <ul class="marketplace-tabs-shell flex mb-2.5 mt-2.5 bg-[var(--c-surface)] rounded overflow-hidden shadow-sm list-none p-0">
-        <li
-          class="marketplace-tab-item flex-1 block relative text-center h-8 leading-8 text-sm cursor-pointer"
-          :class="{ 'font-semibold': activeStat === 'doing' }"
-          @click="setStat('doing')"
-        >
-          {{ t('marketplace.profile.tab.doing') }}
-          <i class="marketplace-tab-indicator w-7 h-0.5 absolute left-1/2 -ml-3.5 bottom-0 rounded-sm" :class="activeStat === 'doing' ? 'block' : 'hidden'"></i>
-        </li>
-        <li
-          class="marketplace-tab-item flex-1 block relative text-center h-8 leading-8 text-sm cursor-pointer"
-          :class="{ 'font-semibold': activeStat === 'sold' }"
-          @click="setStat('sold')"
-        >
-          {{ t('marketplace.profile.tab.sold') }}
-          <i class="marketplace-tab-indicator w-7 h-0.5 absolute left-1/2 -ml-3.5 bottom-0 rounded-sm" :class="activeStat === 'sold' ? 'block' : 'hidden'"></i>
-        </li>
-        <li
-          class="marketplace-tab-item flex-1 block relative text-center h-8 leading-8 text-sm cursor-pointer"
-          :class="{ 'font-semibold': activeStat === 'off' }"
-          @click="setStat('off')"
-        >
-          {{ t('marketplace.profile.tab.off') }}
-          <i class="marketplace-tab-indicator w-7 h-0.5 absolute left-1/2 -ml-3.5 bottom-0 rounded-sm" :class="activeStat === 'off' ? 'block' : 'hidden'"></i>
-        </li>
-      </ul>
+    <div class="feed-tabs">
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeStat === 'doing' }" :aria-pressed="activeStat === 'doing'" @click="setStat('doing')">{{ t('marketplace.profile.tab.doing') }}</button>
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeStat === 'sold' }" :aria-pressed="activeStat === 'sold'" @click="setStat('sold')">{{ t('marketplace.profile.tab.sold') }}</button>
+      <button type="button" class="feed-tabs__item" :class="{ 'feed-tabs__item--active': activeStat === 'off' }" :aria-pressed="activeStat === 'off'" @click="setStat('off')">{{ t('marketplace.profile.tab.off') }}</button>
+    </div>
+
+    <section class="mx-4 mt-4">
 
       <!-- Doing List -->
       <div v-show="activeStat === 'doing'">
@@ -218,13 +192,13 @@ watch(() => route.fullPath, () => {
                 <img :src="item.preview" :alt="item.name" class="w-full h-full object-cover">
               </i>
               <h5 class="marketplace-title-accent text-sm leading-5 m-0 mb-1">{{ item.name }}</h5>
-              <em class="marketplace-price leading-[18px] not-italic block">{{ item.price }}</em>
+              <em class="marketplace-price leading-[18px] not-italic block">¥{{ item.price }}</em>
               <p class="text-[var(--c-text-3)] text-xs m-0">{{ item.publishTime }}</p>
             </div>
             <p class="flex m-0">
-              <a class="flex-1 block py-[7px] text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
-              <a class="flex-1 block py-[7px] text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="updateItemState(item.id, 0, t('marketplace.profile.confirm.off'), t('marketplace.profile.success.off'))"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] leading-4 h-4 font-normal">{{ t('marketplace.profile.action.off') }}</b></a>
-              <a class="flex-1 block py-[7px] text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="updateItemState(item.id, 2, t('marketplace.profile.confirm.sold'), t('marketplace.profile.success.sold'))"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] leading-4 h-4 font-normal">{{ t('marketplace.profile.action.markSold') }}</b></a>
+              <a class="flex-1 block py-3.5 text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
+              <a class="flex-1 block py-3.5 text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="updateItemState(item.id, 0, t('marketplace.profile.confirm.off'), t('marketplace.profile.success.off'))"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] leading-4 h-4 font-normal">{{ t('marketplace.profile.action.off') }}</b></a>
+              <a class="flex-1 block py-3.5 text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="updateItemState(item.id, 2, t('marketplace.profile.confirm.sold'), t('marketplace.profile.success.sold'))"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] leading-4 h-4 font-normal">{{ t('marketplace.profile.action.markSold') }}</b></a>
             </p>
           </div>
 <div v-if="doingList.length === 0" class="community-marketplace-empty-shell">
@@ -233,7 +207,6 @@ watch(() => route.fullPath, () => {
               :title="loadError ? t('common.networkError') : emptyText"
               :description="t('feature.ershou.description')"
               :action-text="loadError ? t('common.retry') : t('marketplace.publish.title')"
-              accent="var(--c-ershou)"
               action-variant="primary"
               @action="loadError ? loadItems() : router.push('/marketplace/publish')"
             />
@@ -252,11 +225,11 @@ watch(() => route.fullPath, () => {
                 <img :src="item.preview" :alt="item.name" class="w-full h-full object-cover">
               </i>
               <h5 class="marketplace-title-accent text-sm leading-5 m-0 mb-1">{{ item.name }}</h5>
-              <em class="marketplace-price leading-[18px] not-italic block">{{ item.price }}</em>
+              <em class="marketplace-price leading-[18px] not-italic block">¥{{ item.price }}</em>
               <p class="text-[var(--c-text-3)] text-xs m-0">{{ item.publishTime }}</p>
             </div>
             <p class="flex m-0">
-              <span class="flex-1 block py-[7px] text-center"><b class="block text-[var(--c-text-3)] text-xs font-normal">{{ t('marketplace.profile.soldHint') }}</b></span>
+              <span class="flex-1 block py-3.5 text-center"><b class="block text-[var(--c-text-3)] text-xs font-normal">{{ t('marketplace.profile.soldHint') }}</b></span>
             </p>
           </div>
           <div v-if="soldList.length === 0" class="community-marketplace-empty-shell">
@@ -265,7 +238,6 @@ watch(() => route.fullPath, () => {
               :title="loadError ? t('common.networkError') : emptyText"
               :description="t('feature.ershou.description')"
               :action-text="t('marketplace.profile.tab.doing')"
-              accent="var(--c-ershou)"
               @action="setStat('doing')"
             />
           </div>
@@ -283,12 +255,12 @@ watch(() => route.fullPath, () => {
                 <img :src="item.preview" :alt="item.name" class="w-full h-full object-cover">
               </i>
               <h5 class="marketplace-title-accent text-sm leading-5 m-0 mb-1">{{ item.name }}</h5>
-              <em class="marketplace-price leading-[18px] not-italic block">{{ item.price }}</em>
+              <em class="marketplace-price leading-[18px] not-italic block">¥{{ item.price }}</em>
               <p class="text-[var(--c-text-3)] text-xs m-0">{{ item.publishTime }}</p>
             </div>
             <p class="flex m-0">
-              <a class="flex-1 block py-[7px] text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
-              <a class="flex-1 block py-[7px] text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="updateItemState(item.id, 1, '', t('marketplace.profile.success.relist'))"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] leading-4 h-4 font-normal">{{ t('marketplace.profile.action.relist') }}</b></a>
+              <a class="flex-1 block py-3.5 text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="editItem(item.id)"><b class="block text-[var(--c-text-3)] leading-4 h-4 font-normal">{{ t('common.edit') }}</b></a>
+              <a class="flex-1 block py-3.5 text-center no-underline cursor-pointer" href="javascript:;" @click.prevent="updateItemState(item.id, 1, '', t('marketplace.profile.success.relist'))"><b class="block text-[var(--c-text-3)] border-l border-[var(--c-border)] leading-4 h-4 font-normal">{{ t('marketplace.profile.action.relist') }}</b></a>
             </p>
           </div>
           <div v-if="offList.length === 0" class="community-marketplace-empty-shell">
@@ -297,7 +269,6 @@ watch(() => route.fullPath, () => {
               :title="loadError ? t('common.networkError') : emptyText"
               :description="t('feature.ershou.description')"
               :action-text="t('marketplace.profile.tab.doing')"
-              accent="var(--c-ershou)"
               @action="setStat('doing')"
             />
           </div>
@@ -323,49 +294,15 @@ watch(() => route.fullPath, () => {
 </template>
 
 <style scoped>
-.community-marketplace-profile-hero {
-  border-bottom: 1px solid var(--c-divider);
-  background: var(--c-surface);
-}
-
-.community-marketplace-profile-hero :is(.text-white, .text-white\/90) {
-  color: var(--c-text-1);
-}
-
-.community-marketplace-profile-hero .text-white\/90 {
-  color: var(--c-text-2);
-}
-
-.community-marketplace-profile-hero img {
-  border-color: var(--c-border) !important;
-}
-
-.marketplace-tabs-shell {
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--c-ershou) 3%, var(--c-surface));
-  box-shadow: none;
-}
-
 .marketplace-price {
-  color: var(--c-warning-ink);
-}
-
-.marketplace-tab-item {
-  color: var(--c-primary);
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.marketplace-tab-item.font-semibold {
-  background: var(--c-surface);
-}
-
-.marketplace-tab-indicator {
-  background: color-mix(in srgb, var(--c-ershou) 88%, var(--c-text-1));
+  color: var(--c-kapok);
+  font-weight: 600;
 }
 
 .marketplace-title-accent {
-  color: var(--c-primary);
+  color: var(--c-text-1);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .marketplace-dialog-confirm {
@@ -378,11 +315,5 @@ watch(() => route.fullPath, () => {
   border-radius: var(--radius-card);
   background: var(--c-primary-soft);
   box-shadow: none;
-}
-
-.community-marketplace-empty-icon {
-  font-size: 26px;
-  font-weight: 900;
-  line-height: 1;
 }
 </style>

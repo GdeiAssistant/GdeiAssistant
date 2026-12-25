@@ -1,21 +1,17 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, computed } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getDeliveryOrders } from '../../api/delivery'
 import { useScrollLoad } from '../../composables/useScrollLoad'
-import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
-import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import CommunityFeed from '@/components/community/CommunityFeed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { createCommunityPullMessages, createDeliveryStatusMap, createDeliveryTypeMap } from '../community/communityContent'
+import { createDeliveryStatusMap } from '../community/communityContent'
 import { maskAddress } from '@/utils/mask'
 
 const router = useRouter()
 const { t } = useI18n()
-const scrollContainer = ref({ get scrollTop() { return window.pageYOffset || document.documentElement.scrollTop } })
-const pullMessages = computed(() => createCommunityPullMessages(t))
 const deliveryStatusMap = computed(() => createDeliveryStatusMap(t))
-const deliveryTypeMap = computed(() => createDeliveryTypeMap(t))
 
 const PAGE_SIZE = 10
 const fetchDeliveryData = async (page) => {
@@ -28,175 +24,76 @@ const fetchDeliveryData = async (page) => {
     reward: o.price ?? 0,
     time: o.orderTime,
     size: t('delivery.smallSize'),
-    type: 'express',
-    pickupAddress: o.pickupLocation ? t('delivery.pickupAddressWithCompany', { company: o.pickupLocation }) : t('delivery.pickupShort'),
+    pickup: o.pickupLocation || t('delivery.pickupShort'),
     deliveryAddress: maskAddress(o.deliveryAddress || '')
   })) : []
   return { list, hasMore: list.length >= PAGE_SIZE }
 }
 
-const { items: list, error, retry, loading, finished, refreshing, pullY, loadData, handleTouchStart, handleTouchMove, handleTouchEnd } = useScrollLoad(fetchDeliveryData)
-
-function goDetail(id) {
-  router.push(`/delivery/detail/${id}`)
-}
+const feed = useScrollLoad(fetchDeliveryData)
 
 function getStatusText(status) {
   return deliveryStatusMap.value[status] || t('delivery.unknownStatus')
 }
 
-function getStatusClass(status) {
-  if (status === 0) return 'community-delivery-status-badge community-delivery-status-badge--pending'
-  if (status === 1) return 'community-delivery-status-badge community-delivery-status-badge--active'
-  if (status === 2) return 'community-delivery-status-badge community-delivery-status-badge--completed'
-  return 'community-delivery-status-badge'
-}
-
-function getTypeText(type) {
-  return deliveryTypeMap.value[type] || t('delivery.type.other')
-}
-
-function onWindowScroll() {
-  if (refreshing.value || loading.value || finished.value) return
-  const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-  const winH = window.innerHeight
-  const docH = document.documentElement.scrollHeight
-  if (scrollTop + winH >= docH - 80) loadData()
-}
-
 onMounted(() => {
-  loadData()
-  window.addEventListener('scroll', onWindowScroll)
-})
-onUnmounted(() => {
-  window.removeEventListener('scroll', onWindowScroll)
+  feed.loadData()
 })
 </script>
 
 <template>
-  <div
-    class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)]"
-    style="--module-color: var(--c-delivery)"
-    @touchstart="handleTouchStart"
-    @touchmove="handleTouchMove($event, scrollContainer)"
-    @touchend="handleTouchEnd"
-  >
-    <CommunityHeader :title="t('delivery.title')" moduleColor="var(--c-delivery)" backTo="/" />
-
-    <!-- Pull refresh -->
-    <div class="flex items-center justify-center overflow-hidden text-sm text-[var(--c-text-3)]" :style="{ height: pullY + 'px' }">
-      <span v-if="refreshing" class="flex items-center gap-2"><i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-delivery)] rounded-full animate-spin"></i> {{ pullMessages.refreshing }}</span>
-      <span v-else-if="pullY > 50">{{ pullMessages.releaseToRefresh }}</span>
-      <span v-else-if="pullY > 0">{{ pullMessages.pullToRefresh }}</span>
-    </div>
-
-    <!-- Task cards -->
-    <div class="p-4 flex flex-col gap-4">
-      <div
-        v-for="(item, index) in list"
-        :key="item.id"
-        class="ui-panel bg-[var(--c-surface)] rounded-[var(--radius-card)] border border-[var(--c-border)] p-5 cursor-pointer animate-[slide-up_0.4s_ease_both]"
-        :style="{ animationDelay: (index * 0.05) + 's' }"
-        @click="goDetail(item.id)"
-      >
-        <!-- Header -->
-        <div class="flex justify-between items-center mb-4">
-          <div class="text-lg font-semibold text-[var(--c-text-1)]">{{ getTypeText(item.type) }}</div>
-          <div class="community-delivery-reward-block flex items-baseline tabular-num">
-            <span class="text-lg font-bold mr-0.5">&#xffe5;</span>
-            <span class="text-2xl font-bold">{{ item.reward.toFixed(2) }}</span>
-          </div>
-        </div>
-
-        <!-- Route -->
-        <div class="mb-4 p-3 bg-[var(--c-bg)] rounded-lg">
-          <div class="flex items-center mb-2.5">
-            <span class="community-delivery-pickup-badge w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white mr-2.5 shrink-0">{{ t('delivery.pickupBadge') }}</span>
-            <span class="flex-1 text-base text-[var(--c-text-1)] leading-relaxed">{{ item.pickupAddress }}</span>
-          </div>
-          <div class="flex items-center">
-            <span class="community-delivery-dropoff-badge w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white mr-2.5 shrink-0">{{ t('delivery.deliveryBadge') }}</span>
-            <span class="flex-1 text-base text-[var(--c-text-1)] leading-relaxed">{{ item.deliveryAddress }}</span>
-          </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="flex justify-between items-center pt-3 border-t border-[var(--c-border)]">
-          <div class="flex gap-3 text-base text-[var(--c-text-3)]">
-            <span>{{ item.time }}</span>
-            <span>{{ item.size || t('delivery.smallSize') }}</span>
-          </div>
-          <div class="px-3 py-1 rounded-full text-sm font-medium" :class="getStatusClass(item.status)">
-            {{ getStatusText(item.status) }}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty -->
-    <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
-
-    <div v-if="!error && !loading && !refreshing && list.length === 0" class="community-delivery-empty-shell">
+  <CommunityFeed :feed="feed">
+    <template #default="{ items }">
+      <ul class="errands">
+        <li v-for="item in items" :key="item.id">
+          <RouterLink :to="`/delivery/detail/${item.id}`" class="errand">
+            <span class="errand__place">{{ item.pickup }}</span>
+            <span class="errand__reward display-serif tabular-num">¥{{ Number(item.reward).toFixed(2) }}</span>
+            <span class="errand__meta">
+              <span>{{ item.size }}</span>
+              <span>{{ item.time }}</span>
+              <span v-if="item.deliveryAddress">{{ t('delivery.deliveryBadge') }} {{ item.deliveryAddress }}</span>
+            </span>
+            <span class="errand__status" :class="{ 'errand__status--open': item.status === 0 }">{{ getStatusText(item.status) }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </template>
+    <template #empty>
       <AppEmpty
         category="life"
         :title="t('delivery.empty')"
         :action-text="t('delivery.publish.title')"
-        accent="var(--c-delivery)"
         action-variant="primary"
         @action="router.push('/delivery/publish')"
       />
-    </div>
-
-    <!-- Loading -->
-    <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
-      <i class="w-5 h-5 border-2 border-[var(--c-border)] border-t-[var(--c-delivery)] rounded-full animate-spin"></i> {{ pullMessages.loading }}
-    </div>
-    <div v-if="finished && list.length > 0" class="text-center py-4 text-sm text-[var(--c-text-3)]">{{ pullMessages.noMore }}</div>
-  </div>
+    </template>
+  </CommunityFeed>
 </template>
 
 <style scoped>
-.community-delivery-reward-block {
-  color: var(--c-primary);
+.errands { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); column-gap: 56px; margin: 0; padding: 0; list-style: none; }
+
+.errand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--c-divider);
+  color: var(--c-text-1);
+  font-weight: 400;
 }
 
-.community-delivery-pickup-badge {
-  background: var(--c-primary);
-}
+.errand__place { font-size: 19px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.errand:hover .errand__place { color: var(--c-primary); }
+.errand__reward { color: var(--c-kapok); font-size: 27px; line-height: 1.2; }
+.errand__meta { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--c-text-2); font-size: 14px; }
+.errand__status { color: var(--c-text-2); font-size: 14px; text-align: right; }
+.errand__status--open { color: var(--c-primary-ink); font-weight: 600; }
 
-.community-delivery-dropoff-badge {
-  background: var(--c-primary);
-}
-
-.community-delivery-status-badge {
-  border: 1px solid var(--c-border);
-}
-
-.community-delivery-status-badge--pending {
-  background: color-mix(in srgb, var(--c-delivery) 14%, var(--c-surface));
-  color: var(--c-primary);
-}
-
-.community-delivery-status-badge--active {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-
-.community-delivery-status-badge--completed {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-
-.community-delivery-empty-shell {
-  margin: 16px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--c-delivery) 3%, var(--c-surface));
-  box-shadow: none;
-}
-
-.community-delivery-empty-icon {
-  width: 28px;
-  height: 28px;
+@media (max-width: 767px) {
+  .errands { display: block; padding: 4px 20px 0; }
+  .errand { padding: 18px 0; }
 }
 </style>

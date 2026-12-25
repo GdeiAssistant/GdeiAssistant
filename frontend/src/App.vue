@@ -1,24 +1,31 @@
 <script setup>
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { MODULE_BANNERS } from '@/components/scenery/scenery.js'
 import AppToast from '@/components/ui/AppToast.vue'
 import { refreshMessageUnread, resetMessageUnread } from '@/composables/useMessageUnread'
 import { isCommunityPath, shouldUseDesktopShell } from '@/router'
 
-const DESKTOP_SIDEBAR_MEDIA_QUERY = '(min-width: 1024px)'
+const DESKTOP_HEADER_MEDIA_QUERY = '(min-width: 1024px)'
 
 const route = useRoute()
-const AppSidebar = defineAsyncComponent(() => import('@/layout/AppSidebar.vue'))
+const AppHeader = defineAsyncComponent(() => import('@/layout/AppHeader.vue'))
 
 const isCommunityRoute = computed(() => isCommunityPath(route.path))
+const isCommunityDetail = computed(() => isCommunityRoute.value && route.matched.length === 1)
+// Community pages keep the tint of their module's banner.
+const skyStyle = computed(() => {
+  const tint = MODULE_BANNERS[route.path.split('/')[1]]?.tint
+  return tint ? { '--sky-tint': tint } : undefined
+})
 const usesDesktopShell = computed(() => shouldUseDesktopShell(route))
 
 const desktopMediaQuery =
   typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia(DESKTOP_SIDEBAR_MEDIA_QUERY)
+    ? window.matchMedia(DESKTOP_HEADER_MEDIA_QUERY)
     : null
 const isDesktopViewport = ref(Boolean(desktopMediaQuery?.matches))
-const showDesktopSidebar = computed(() => usesDesktopShell.value && isDesktopViewport.value)
+const showDesktopHeader = computed(() => usesDesktopShell.value && isDesktopViewport.value)
 
 let unreadTimer
 
@@ -27,7 +34,7 @@ function handleDesktopViewportChange(event) {
 }
 
 function refreshVisibleUnread() {
-  if (showDesktopSidebar.value && !document.hidden) {
+  if (showDesktopHeader.value && !document.hidden) {
     refreshMessageUnread()
   }
 }
@@ -51,7 +58,7 @@ function stopDesktopUnreadSync() {
 }
 
 watch(
-  [showDesktopSidebar, () => route.path],
+  [showDesktopHeader, () => route.path],
   ([active], [wasActive] = []) => {
     if (active) {
       if (!wasActive) {
@@ -92,9 +99,9 @@ const transitionName = computed(() => {
 </script>
 
 <template>
-  <div :class="{ 'desktop-route-shell': usesDesktopShell }">
-    <AppSidebar v-if="showDesktopSidebar" class="desktop-route-shell__sidebar" />
-    <div :class="{ 'desktop-route-shell__content': usesDesktopShell }">
+  <div :class="{ 'desktop-route-shell': usesDesktopShell, 'page-sky': isCommunityRoute }" :style="skyStyle">
+    <AppHeader v-if="showDesktopHeader" />
+    <div :class="{ 'desktop-route-shell__content': usesDesktopShell, 'desktop-route-shell__content--detail': isCommunityDetail }">
       <router-view v-slot="{ Component }">
         <transition :name="transitionName" mode="out-in">
           <component :is="Component" />
@@ -114,29 +121,19 @@ const transitionName = computed(() => {
 }
 
 .desktop-route-shell {
-  --rail-width: 232px;
   min-height: 100vh;
   background-color: var(--c-bg);
 }
 
-@media (min-width: 1024px) {
-  .desktop-route-shell {
-    min-height: 100vh;
-    padding-left: var(--rail-width);
-    background-color: var(--c-bg);
-    background-image: var(--paper-noise);
-    background-repeat: repeat;
-  }
-
-  .desktop-route-shell__content {
-    min-height: 100vh;
-    min-width: 0;
-  }
+.desktop-route-shell__content {
+  min-width: 0;
 }
 
-@media (max-width: 1023px) {
-  .desktop-route-shell__sidebar {
-    display: none;
+@media (min-width: 768px) {
+  .desktop-route-shell__content--detail {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 0 64px;
   }
 }
 

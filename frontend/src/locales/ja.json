@@ -26,7 +26,6 @@
     "logoutSuccess": "ログアウトしました",
     "unselected": "未選択",
     "notFilled": "入力する",
-    "filled": "入力済み",
     "clickToSet": "タップして設定",
     "iKnow": "了解",
     "hint": "お知らせ",
@@ -89,78 +88,37 @@
     "confess": "告白"
   },
   "home": {
-    "title": "広東二師アシスタント",
-    "subtitle": "時間割・成績・キャンパスコミュニティを、ひとつのアプリで。",
+    "todayWeekUnknown": "現在の授業週がわかりません。時間割で週を選択してください。",
+    "campusLifeTitle": "キャンパス生活",
+    "campusLifeMore": "すべて見る",
+    "cardBalanceLabel": "カード残高",
     "sectionStudy": "学業",
-    "sectionStudyDesc": "成績照会、時間割、英語試験、大学院入試、体力測定、授業評価、ツール、図書館",
     "sectionLife": "生活サービス",
-    "sectionLifeDesc": "キャンパスカード、光熱費・電話帳、フリマ、落とし物、配達代行",
     "sectionSocial": "キャンパスSNS",
-    "sectionSocialDesc": "トピック、告白ウォール、秘密の相談、ルームメイト募集、フォト",
-    "noFeatures": "表示できる機能がありません",
-    "heroPrimary": "サービスを見る",
-    "heroSecondary": "キャンパス生活へ",
-    "todayTitle": "今日のキャンパス",
     "todayMore": "もっと見る",
-    "todayScheduleTitle": "今日の時間割",
-    "todayScheduleDesc": "次の授業予定を時間割で確認",
-    "todayScheduleMeta": "確認",
-    "todayCardTitle": "キャンパスカード",
-    "todayCardDesc": "残高と利用履歴をまとめて確認",
-    "todayCardMeta": "開く",
-    "todayNoticeTitle": "お知らせ",
-    "todayNoticeDesc": "学内通知とメッセージを確認",
-    "todayNoticeMeta": "読む",
-    "todayDeliveryTitle": "宅配代取",
-    "todayDeliveryDesc": "宅配の受け取り代行を確認",
-    "todayDeliveryMeta": "移動",
-    "greetingMorning": "おはようございます",
-    "greetingAfternoon": "こんにちは",
-    "greetingEvening": "こんばんは",
-    "todayCourseCount": "今日の授業 {count} コマ",
-    "todayOpenSchedule": "時間割を開く",
-    "todayNoCourse": "今日は授業がありません。",
     "todayUnavailable": "時間割を取得できません。時間割ページで再試行してください。",
-    "todayUnread": "未読メッセージ {count} 件",
-    "todayAllRead": "未読メッセージはありません",
-    "openCommandPalette": "クイック移動",
-    "weekLabel": "第 {week} 週",
-    "railShortcutsTitle": "学内ショートカット",
-    "railNoticeTitle": "本日の連絡・お知らせ",
+    "openCommandPalette": "機能を検索",
+    "railNoticeTitle": "お知らせ",
     "weekPrefix": "第 ",
     "weekSuffix": " 週（全 {total} 週）",
     "weekOfTotal": "第 {week} 週（全 {total} 週）",
     "headlineNone": "今日は授業がありません",
     "headlineOneClass": "今日は 1 コマです",
-    "headlineOneClassIn": "今日は 1 コマ、最初は {room} です",
     "headlineClasses": "今日は {count} コマです",
-    "headlineClassesIn": "今日は {count} コマ、最初は {room} です",
-    "headlineNextOneClassIn": "今日は 1 コマ、次は {room} です",
-    "headlineNextClassesIn": "今日は {count} コマ、次は {room} です",
-    "sectionUnit": "コマ",
     "roomLabel": "教室",
     "firstToday": "今日の最初",
     "firstTodayWithTime": "今日の最初 · {time}",
     "openWeek": "週間時間割を開く",
-    "balanceLabel": "残高",
     "searchLabel": "キャンパス機能を検索",
     "searchPlaceholder": "サービスやキャンパス入口を検索",
     "searchClear": "検索をクリア",
-    "categoryLabel": "キャンパス入口の分類",
-    "categoryAll": "すべて",
-    "categoryStudy": "学業",
-    "categoryLife": "生活サービス",
-    "categorySocial": "キャンパスSNS",
     "entriesTitle": "キャンパス入口",
-    "entriesCount": "全 {count} 件",
     "entriesEmpty": "一致する入口がありません",
     "nextClassTitle": "次の授業",
-    "nextClassBadge": "次の授業",
     "nextClassWithTime": "次の授業 · {time}",
     "todayAllEnded": "今日の授業はすべて終わりました",
     "todayAllEndedDesc": "週間時間割で今後の授業予定を確認できます。",
     "todoTitle": "まだやること",
-    "todoCount": "{count} 件",
     "todoDelivery": "未完了の荷物受け取り",
     "todoDeliveryMeta": "全 {count} 件",
     "todoInteraction": "未読のダイレクトメッセージ",
@@ -170,7 +128,7 @@
     "todoTagDelivery": "受け取り",
     "todoTagMessage": "メッセージ",
     "todoTagNotice": "お知らせ",
-    "todoOpen": "開く"
+    "sectionText": "{range} コマ"
   },
   "profile": {
     "title": "マイページ",
@@ -203,7 +161,7 @@
     "nicknamePlaceholder": "新しいニックネームを入力",
     "editIntro": "自己紹介を編集",
     "introPlaceholder": "一言で自分を紹介...",
-    "passwordNotAvailable": "パスワード変更機能は現在ご利用いただけません。変更が必要な場合は、大学の統一認証プラットフォームまたは教務システムで操作してください。",
+    "passwordNotAvailable": "変更する場合は、大学の統一認証プラットフォームまたは教務システムで操作してください。",
     "selectBirthday": "誕生日を選択",
     "selectFaculty": "学部を選択してください",
     "selectMajor": "専攻を選択してください",
@@ -215,25 +173,17 @@
     "campusCredentialManage": "キャンパス認証情報の管理",
     "unsavedChanges": "未保存の変更があります",
     "unsavedLeave": "変更を保存せずに移動しますか？",
-    "avatarImmediate": "アバターは変更後すぐに反映されます。他のプロフィール変更は「保存」でまとめて反映します。"
+    "avatarImmediate": "アバターは変更後すぐに反映されます。他のプロフィール変更は「保存」でまとめて反映します。",
+    "passwordUnavailableTitle": "ここではパスワードを変更できません",
+    "basicInfo": "基本情報"
   },
   "info": {
     "news": "ニュース",
-    "newsBadge": "キャンパス",
     "newsEntryTitle": "キャンパスニュース",
-    "newsDesc": "学校が公開したキャンパスニュースを閲覧",
-    "systemNotice": "システム通知",
-    "noNotice": "システム通知はありません",
+    "noNotice": "お知らせはありません",
     "interaction": "インタラクション",
-    "loadingInfo": "情報を読み込み中...",
     "noticeTitle": "お知らせ",
     "expand": "もっと見る",
-    "collapse": "閉じる",
-    "noticeTime": "日時：",
-    "todayInWorld": "今日は何の日",
-    "todayIntro": "ご存知ですか？毎年",
-    "todayIs": "は",
-    "interactionTitle": "インタラクションメッセージ",
     "markAllRead": "すべて既読にする",
     "noInteraction": "インタラクションメッセージはありません",
     "defaultInteractionTitle": "インタラクション",
@@ -254,24 +204,18 @@
     "targetReceived": "受信",
     "targetSent": "送信",
     "targetPosts": "投稿",
-    "targetPublished": "公開済み",
-    "targetAccepted": "受注",
-    "targetComment": "コメント",
-    "targetLike": "いいね",
-    "targetGuess": "名前当て",
     "announcementMissing": "お知らせが存在しないか、削除されています。",
     "serviceTitle": "サービス・システム通知"
   },
   "router": {
     "siteTitle": "広東第二師範学院キャンパスアシスタント"
   },
-  "sidebar": {
+  "navigation": {
     "schedule": "時間割",
     "grade": "成績",
     "social": "キャンパスSNS",
     "settings": "設定",
-    "about": "このアプリについて",
-    "notLoggedIn": "未ログイン"
+    "about": "このアプリについて"
   },
   "about": {
     "appName": "広東二師アシスタント",
@@ -302,7 +246,6 @@
     "menuOpen": "メニューを開く",
     "menuClose": "メニューを閉じる",
     "closeCookie": "閉じる",
-    "back": "戻る",
     "securityTitle": "セキュリティ説明",
     "privacyPolicyTitle": "プライバシーポリシー",
     "userAgreementTitle": "利用規約",
@@ -477,7 +420,6 @@
     "voiceAlt": "音声",
     "publish": {
       "title": "秘密を投稿",
-      "cardTitle": "秘密",
       "submitAction": "投稿",
       "submitting": "投稿中",
       "placeholder": "ちょっとした秘密を話してみてください",
@@ -531,7 +473,7 @@
   },
   "marketplace": {
     "profile": {
-      "title": "マイページ",
+      "title": "出品した商品",
       "defaultNickname": "フリマユーザー",
       "defaultIntroduction": "この人は何も書いていません。",
       "tab": {
@@ -560,26 +502,11 @@
       },
       "soldHint": "販売済みの商品は編集や再出品ができません"
     },
-    "category": {
-      "appliance": "家電",
-      "books": "書籍・教材",
-      "clothing": "衣類・小物",
-      "computer": "PC",
-      "digital": "デジタル",
-      "digitalAccessory": "デジタル小物",
-      "life": "生活・娯楽",
-      "other": "その他",
-      "phone": "スマートフォン",
-      "rental": "レンタル",
-      "sports": "スポーツ",
-      "vehicle": "キャンパス移動"
-    },
     "categoryTitle": "カテゴリ",
     "detail": {
       "call": "電話",
       "copyFailed": "コピーに失敗しました。手動でコピーしてください",
       "copyQQ": "QQをコピー",
-      "description": "商品説明：",
       "imageAlt": "商品画像{index}",
       "itemNotFound": "商品が存在しません",
       "loadFailed": "読み込みに失敗しました。しばらくしてから再試行してください",
@@ -647,15 +574,14 @@
     "searchAction": "検索",
     "searchEmpty": "該当する商品が見つかりません",
     "searchPlaceholder": "検索してみる",
-    "searchPrompt": "キーワードを入力して検索",
     "searchRequired": "検索キーワードを入力してください",
-    "searchTitle": "検索結果",
+    "searchTitle": "商品を検索",
     "title": "フリマ",
     "emptyAction": "商品を出品する"
   },
   "lostandfound": {
     "profile": {
-      "title": "マイページ",
+      "title": "自分の投稿",
       "defaultNickname": "ユーザー",
       "defaultIntroduction": "この人は何も書いていません。",
       "tab": {
@@ -701,20 +627,6 @@
     },
     "emptyFound": "拾得情報はありません",
     "emptyLost": "紛失情報はありません",
-    "itemType": {
-      "bag": "かばん",
-      "bankCard": "銀行カード",
-      "book": "本",
-      "campusCard": "キャンパスカード",
-      "clothing": "衣類・帽子",
-      "digitalAccessory": "デジタル小物",
-      "idCard": "身分証",
-      "key": "鍵",
-      "other": "その他",
-      "phone": "スマートフォン",
-      "sports": "スポーツ",
-      "vehicle": "キャンパス移動"
-    },
     "publish": {
       "contactRequired": "連絡先を1つ以上入力してください",
       "contactTip": "QQ／WeChat／電話のいずれか1つで可",
@@ -768,7 +680,6 @@
   },
   "graduateExam": {
     "title": "大学院入試成績照会",
-    "back": "戻る",
     "name": "氏名",
     "namePlaceholder": "氏名を入力してください",
     "candidateNo": "受験番号",
@@ -777,7 +688,7 @@
     "idNoPlaceholder": "証明書番号を入力してください",
     "search": "検索",
     "fillAllFields": "すべての項目を入力してください！",
-    "wish": "2019年大学院受験生の合格をお祈りします",
+    "wish": "大学院入試の合格をお祈りします",
     "altEntry": "代替照会ポータル",
     "chsiLink": "CHSI修士初試成績照会",
     "totalScore": "初試合計点",
@@ -802,10 +713,10 @@
     "imageLoadError": "画像を読み込めませんでした",
     "imagesUnavailable": "この環境では画像メッセージを利用できません",
     "sent": "送信済み",
-    "chatsEmpty": "まだ会話がありません。同級生を検索して交流を始めましょう。",
+    "chatsEmpty": "まだメッセージはありません。同級生を探して話してみましょう",
     "searchEmpty": "ユーザーが見つかりません。別のニックネームまたは公開 ID をお試しください。",
     "relationshipsEmpty": "このリストにはまだユーザーがいません。",
-    "blocksEmpty": "ブロックリストは空です。",
+    "blocksEmpty": "ブロックリストは空です",
     "loadMore": "もっと見る",
     "searchTitle": "ユーザー検索",
     "searchHint": "ニックネームまたは公開IDで検索（学内アカウントでは検索しません）",
@@ -851,8 +762,7 @@
     "policyMutual": "相互フォロー",
     "policyMutualDesc": "相互フォローの友達のみ（既定）",
     "policyNone": "受信しない",
-    "policyNoneDesc": "DMを受け取りません（送信は可能）",
-    "backToPrivacySettings": "プライバシー設定に戻る"
+    "policyNoneDesc": "DMを受け取りません（送信は可能）"
   },
   "avatarEdit": {
     "change": "アバターを変更",
@@ -899,12 +809,7 @@
   },
   "card": {
     "action": {
-      "info": {
-        "description": "キャンパスカードの残高・状態・紛失状況を確認し、オンラインで紛失届けできます",
-        "title": "基本情報"
-      },
       "records": {
-        "description": "日付を指定してキャンパスカードの当日利用明細を照会",
         "title": "利用明細"
       }
     },
@@ -912,27 +817,21 @@
     "description": "残高照会、利用履歴、紛失届けができます。",
     "info": {
       "balanceTitle": "キャンパスカード残高",
-      "basicInfoTitle": "基本情報",
       "dialogDescription": "照会パスワードを入力して認証してください",
       "dialogPlaceholder": "キャンパスカード照会パスワード",
       "dialogTitle": "紛失届けの認証",
       "field": {
-        "cardNumber": "キャンパスカード番号",
         "freezeState": "凍結状態",
         "lostState": "紛失状態",
-        "name": "氏名",
-        "number": "学籍番号"
+        "number": "学籍番号",
+        "interimBalance": "仮残高"
       },
-      "interimBalance": "仮残高: ",
       "passwordDigitsOnly": "パスワードは数字のみ使用できます",
       "passwordRequired": "パスワードを入力してください",
       "reportPromptLink": "キャンパスカード紛失届",
-      "reportPromptPrefix": "カードを紛失しましたか？",
       "reportSuccess": "紛失届けが完了しました",
       "reportedState": "紛失届け済み",
-      "statusTitle": "カード状態",
-      "submitting": "送信中",
-      "title": "キャンパスカード情報"
+      "submitting": "送信中"
     },
     "list": {
       "empty": "この日の利用履歴はありません",
@@ -1063,15 +962,12 @@
     "pickupShort": "受取",
     "publish": {
       "contactPhone": "連絡先電話",
-      "defaultCompany": "宅配代取",
       "deliveryAddress": "届先住所",
       "deliveryPlaceholder": "例：南苑1棟301",
       "deliveryRequired": "届先住所を入力してください",
       "deliverySection": "届先情報",
       "descriptionLabel": "備考（任意）",
       "descriptionPlaceholder": "補足説明...",
-      "imageTooLarge": "画像は5MB以下にしてください",
-      "invalidImageType": "画像ファイルのみアップロードできます",
       "itemSection": "物品の説明",
       "payloadName": "代受取",
       "phonePlaceholder": "携帯番号を入力",
@@ -1086,11 +982,9 @@
       "publishSuccess": "投稿しました",
       "rewardInvalid": "有効な謝礼（0.01〜9999.99元）を入力してください",
       "rewardLabel": "謝礼：",
-      "sizeLabel": "重量／サイズ",
       "submitAction": "投稿を確定",
       "submitting": "送信中...",
       "title": "依頼を投稿",
-      "uploadImage": "画像をアップロード",
       "privacyHint": "受取コード、住所、電話番号、氏名などは通常、機微な情報です。入力・表示は必要最小限にしてください。違法行為や規則違反を伴う依頼、危険な依頼、貴重品を扱う依頼、または明らかに自分の能力を超える依頼は引き受けないでください。"
     },
     "size": {
@@ -1148,7 +1042,6 @@
     }
   },
   "express": {
-    "bannerTitle": "広東第二師範学院 告白板",
     "detail": {
       "commentEmpty": "コメントはまだありません。最初のコメントをどうぞ！",
       "commentList": "コメント",
@@ -1200,7 +1093,6 @@
     "searchAction": "検索",
     "searchEmpty": "該当する告白が見つかりません",
     "searchPlaceholder": "送信者／相手／内容で検索",
-    "searchPrompt": "キーワードを入力して検索",
     "searchRequired": "検索キーワードを入力してください",
     "searchTitle": "告白を検索",
     "title": "告白板",
@@ -1371,36 +1263,29 @@
       "title": "蔵書詳細",
       "emptyDescription": "この本の所蔵詳細が見つかりません。前の画面で選び直すか、しばらくしてからご確認ください。"
     },
-    "heroDescription": "蔵書を検索し、現在の貸出を管理できます。",
-    "heroTitle": "図書館",
+    "heroTitle": "授業が終わった。\nどこへ行く？",
     "home": {
       "borrowDescription": "図書館パスワードで貸出記録の確認・延長",
-      "borrowTitle": "マイ貸出",
-      "searchDescription": "書名・著者・出版社で蔵書検索",
-      "searchTitle": "蔵書検索"
+      "borrowTitle": "マイ貸出"
     },
     "list": {
       "author": "著者: ",
-      "description": "図書館蔵書検索結果",
       "empty": "該当する蔵書がありません",
       "nextPage": "次へ",
       "pageText": "{page} ページ",
       "prevPage": "前へ",
       "publisher": "出版社: ",
-      "resultTitle": "検索結果",
       "title": "蔵書検索"
     },
     "search": {
-      "description": "書名・著者・出版社で蔵書を検索",
-      "keywordLabel": "キーワード",
       "keywordPlaceholder": "書名・著者などを入力",
       "keywordRequired": "検索キーワードを入力してください",
-      "submit": "照会",
-      "title": "蔵書検索"
-    },
-    "title": "図書館"
+      "submit": "照会"
+    }
   },
   "loginPage": {
+    "heroTitle": "授業が終わった。どこへ行く？",
+    "heroSubtitle": "時間割も成績もキャンパスカードも、ここに。",
     "accountHelpLink": "「キャンパスネットアカウント説明」",
     "accountHelpPrefix": "ログインアカウントについては",
     "agreementLink": "「利用規約」",
@@ -1408,30 +1293,24 @@
     "and": " と ",
     "autoFilledSuffix": "（自動入力済み）",
     "campusConsentLabel": "キャンパスアカウントの認証情報が、キャンパス本人確認・クイック認証・キャンパスデータ照会および学校システムとの必要なセッション同期のために必要な範囲で処理されることに、別途同意します。アカウント設定またはフィードバックからクイック認証の停止・同意撤回・保存済みログイン情報の削除ができ、停止・削除後は一部のキャンパス照会・クイック認証が使えなくなる場合があることを理解します。",
-    "campusConsentRequired": "ログイン前にキャンパス認証情報の処理への同意が必要です",
     "failed": "ログインに失敗しました",
     "incompleteFields": "必要項目をすべて入力してください",
     "loading": "ログイン中...",
     "mockActive": "オン",
     "mockMode": "ローカルデモデータ",
-    "otherLogin": "その他のログイン方法",
     "passwordLabel": "パスワード",
     "passwordPlaceholder": "キャンパスネットのパスワードを入力",
     "privacyLink": "「プライバシーポリシー」",
     "submit": "ログイン",
-    "subtitle": "キャンパスネットワークにログイン",
-    "thirdPartyUnavailable": "このログイン方法はまだ利用できません",
     "title": "GdeiAssistant",
     "usernameLabel": "アカウント",
     "usernamePlaceholder": "キャンパスネットのアカウントを入力",
     "credentialNotice": "キャンパス認証情報は、キャンパス認証・クイック認証・セッション同期に使われる場合があります。本人のアカウントのみを使用してください。保存を拒否したり、設定やフィードバックから削除したりすると、一部の照会やクイック認証が使えなくなることがあります。",
-    "mockCredentialHint": "デモ用アカウント：gdeiassistant / gdeiassistant",
     "fillMockAction": "自動入力",
-    "editionLabel": "嶺南書院版 · キャンパスポータル",
     "demoBadge": "デモデータ",
     "demoDescription": "現在はローカルデモ環境です。すべてのデータはローカルで生成されたデモデータであり、学内ネットワークへの接続や実通信は行われません。実際のアカウント入力や同意は不要です。",
     "enterDemo": "デモを開始",
-    "policyConsentLabel": "利用規約とプライバシーポリシーを読み、同意します",
+    "policyConsentLabel": "{agreement}と{privacy}を読み、同意します",
     "policyConsentRequired": "先に利用規約とプライバシーポリシーに同意してください",
     "showPassword": "パスワードを表示",
     "hidePassword": "パスワードを隠す",
@@ -1488,7 +1367,6 @@
     "partialSuccess": "設定は保存しましたが、古いキャッシュの削除に時間がかかる場合があります。"
   },
   "realname": {
-    "back": "前のページに戻る",
     "unavailableDescription": "実名認証は公安データ連携の準備中のため、現在は公開していません。バックエンドと外部検証が整い次第提供します。",
     "unavailableTitle": "実名認証はまだ利用できません"
   },
@@ -1576,8 +1454,8 @@
       "campus": "キャンパス",
       "period": "時限",
       "roomType": "教室種別",
-      "seatsMax": "座席数≤",
-      "seatsMin": "座席数≥",
+      "seatsMax": "最大席数",
+      "seatsMin": "最少席数",
       "weekType": "単週／双週",
       "weekday": "曜日"
     },
@@ -1601,7 +1479,6 @@
     },
     "result": {
       "campus": "キャンパス",
-      "number": "番号",
       "seats": "座席",
       "type": "種別"
     },
@@ -1719,15 +1596,7 @@
   },
   "community": {
     "navAriaLabel": "コミュニティナビゲーション",
-    "defaultPublish": "情報を投稿",
-    "backHome": "機能ホームに戻る",
-    "railAriaLabel": "キャンパスライフサイドバー",
-    "todayCampus": "今日のキャンパス",
-    "goSee": "もっと見る",
-    "myPosts": "自分の投稿",
-    "latest": "最新の動向",
-    "safetyTitle": "安全のヒント",
-    "safetyTip": "取引や代理受取は、できるだけ学内で対面確認し、個人情報の漏えいを避けてください。"
+    "defaultPublish": "情報を投稿"
   },
   "evaluatePage": {
     "title": "授業評価",
@@ -1740,11 +1609,9 @@
     "error": "評価の提出に失敗しました。しばらくしてから再試行してください"
   },
   "navigationAccessibility": {
-    "sidebarNavigation": "サイドナビゲーション",
+    "accountMenu": "アカウントメニュー",
     "primaryNavigation": "主要ナビゲーション",
     "mainNavigation": "メインナビゲーション",
-    "openSidebar": "サイドバーを開く",
-    "closeSidebar": "サイドバーを閉じる",
     "lightMode": "ライトモードに切り替える",
     "darkMode": "ダークモードに切り替える"
   },

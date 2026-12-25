@@ -156,12 +156,12 @@ describe('topic/Search.vue pre-submit, empty, and error states', () => {
       global: { stubs: { CommunityHeader: true } },
     })
 
-    await wrapper.find('input[type="text"]').setValue('kapok')
+    await wrapper.find('input[type="search"]').setValue('kapok')
     expect(wrapper.find('[data-category="no-results"]').exists()).toBe(false)
     expect(wrapper.find('[data-category="error"]').exists()).toBe(false)
 
     mocks.getTopicKeywordPage050.mockRejectedValueOnce(new Error('timeout'))
-    await wrapper.find('button').trigger('click')
+    await wrapper.find('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.find('[data-category="error"]').exists()).toBe(true)
@@ -174,8 +174,8 @@ describe('topic/Search.vue pre-submit, empty, and error states', () => {
     expect(wrapper.find('[data-category="error"]').exists()).toBe(false)
     expect(wrapper.find('[data-category="no-results"]').exists()).toBe(true)
 
-    await wrapper.find('input[type="text"]').setValue('  ')
-    await wrapper.find('button').trigger('click')
+    await wrapper.find('input[type="search"]').setValue('  ')
+    await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(wrapper.find('[data-category="no-results"]').exists()).toBe(false)
     expect(wrapper.find('[data-category="error"]').exists()).toBe(false)

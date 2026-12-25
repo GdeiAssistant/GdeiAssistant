@@ -22,13 +22,13 @@
       >
         <div class="flex items-start justify-between gap-3">
           <span class="text-callout font-semibold text-[var(--c-text-1)] flex-1 leading-snug">{{ item.title }}</span>
-          <span class="text-[11px] text-[var(--c-text-3)] shrink-0 mt-0.5">{{ item.createdAt }}</span>
+          <span class="text-xs text-[var(--c-text-3)] shrink-0 mt-0.5">{{ item.createdAt }}</span>
         </div>
         <p class="mt-1 text-callout text-[var(--c-text-2)] line-clamp-2">{{ item.content }}</p>
         <div class="mt-2 flex items-center justify-between">
-          <span class="text-[11px] text-[var(--c-text-3)]">{{ getModuleLabel(item.module) }}</span>
+          <span class="text-xs text-[var(--c-text-3)]">{{ getModuleLabel(item.module) }}</span>
           <span
-            :class="['text-[11px] font-semibold flex items-center gap-1', item.isRead ? 'text-[var(--c-text-3)]' : 'text-[var(--c-primary)]']"
+            :class="['text-xs font-semibold flex items-center gap-1', item.isRead ? 'text-[var(--c-text-3)]' : 'text-[var(--c-primary)]']"
           >
             <span v-if="!item.isRead" class="w-1.5 h-1.5 rounded-full bg-[var(--c-primary)]"></span>
             {{ item.isRead ? t('info.read') : t('info.unread') }}

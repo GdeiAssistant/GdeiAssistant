@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({ json: { success: true, data: true } })
       return
     }
-    await route.fulfill({ json: { success: true, data: '/img/login/qq.png' } })
+    await route.fulfill({ json: { success: true, data: '/logo.png' } })
   })
   await page.route('**/api/upload/presignedUrl**', async route => {
     uploadIndex += 1

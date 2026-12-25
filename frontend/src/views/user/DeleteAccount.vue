@@ -1,4 +1,5 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { postCloseSubmit } from "../../api/closeEndpoints.js"
 
 import { ref } from 'vue'
@@ -7,7 +8,7 @@ import { useI18n } from 'vue-i18n'
 
 import { useToast } from '@/composables/useToast'
 import AppDialog from '@/components/ui/AppDialog.vue'
-import { AlertTriangle, ChevronLeft } from 'lucide-vue-next'
+import { AlertTriangle } from 'lucide-vue-next'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -52,25 +53,18 @@ async function handleConfirmDelete() {
 <template>
   <div class="subpage delete-account-page min-h-screen pb-6">
     <!-- Sticky Header -->
-    <div class="subpage-bar delete-account-page__header">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title">{{ t('profile.deleteAccount') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.deleteAccount')" landmark="frangipani" @back="router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <!-- Warning header -->
-      <div class="delete-account-card rounded-xl p-8 text-center mb-3">
+      <div class="delete-account-card rounded-xl p-6 text-center mb-4">
         <div class="delete-account-card__alert text-6xl mb-5"><AlertTriangle class="w-16 h-16 mx-auto" /></div>
         <h2 class="text-lg font-semibold text-[var(--c-text-1)] leading-snug">{{ t('deleteAccount.warningTitle') }}</h2>
       </div>
 
-      <label class="block mb-3">
-        <span>{{ t('loginPage.passwordLabel') }}</span>
-        <input v-model="password" type="password" autocomplete="current-password" class="w-full rounded-lg p-3" />
+      <label class="block mb-4">
+        <span class="mb-2 block text-sm font-medium text-[var(--c-text-1)]">{{ t('loginPage.passwordLabel') }}</span>
+        <input v-model="password" type="password" autocomplete="current-password" class="ui-control w-full px-3" />
       </label>
       <!-- Risk list -->
       <div class="delete-account-card rounded-xl p-5 mb-3">

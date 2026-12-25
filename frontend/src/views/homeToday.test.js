@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   roomPlate,
-  campusDateLabel, campusDayKey, campusTimeMsOfDay, campusWeekDayNumbers,
+  campusDayKey, campusDayMonthLabel, campusTimeMsOfDay, campusWeekDayNumbers, campusWeekdayLabel,
   defaultCampusPeriodClocks, delayUntilCampusTimeMs, firstCourse, getCachedSectionTimes,
-  headlineForCourses, headlineForNextClass, isFirstCourse, loadSectionTimes,
+  headlineForCourses, headlineForNextClass, loadSectionTimes,
   resetSectionTimesCache, sectionLabel, selectNextTodayClass, selectTodayCourses,
   todayColumn, todayIndex
 } from './homeToday'
@@ -26,8 +26,8 @@ describe('todayColumn', () => {
     expect(todayColumn(new Date('2026-10-11T16:00:00Z'))).toBe(0)
     expect(todayColumn(new Date('2026-10-11T23:59:59Z'))).toBe(0)
     expect(todayColumn(new Date('2026-10-12T00:00:00Z'))).toBe(0)
-    expect(campusDateLabel(new Date('2026-10-11T16:30:00Z'), 'en')).toContain('Monday')
-    expect(campusDateLabel(new Date('2026-10-11T16:30:00Z'), 'en')).toContain('12')
+    expect(campusWeekdayLabel(new Date('2026-10-11T16:30:00Z'), 'en')).toBe('Monday')
+    expect(campusDayMonthLabel(new Date('2026-10-11T16:30:00Z'), 'en')).toBe('October 12')
   })
 })
 
@@ -124,10 +124,7 @@ describe('firstCourse', () => {
   it('finds the first class of the day', () => {
     const courses = [{ key: 'b' }, { key: 'a' }]
     expect(firstCourse(courses)).toBe(courses[0])
-    expect(isFirstCourse(courses, courses[0])).toBe(true)
-    expect(isFirstCourse(courses, courses[1])).toBe(false)
     expect(firstCourse([])).toBeNull()
-    expect(isFirstCourse(null, courses[0])).toBe(false)
   })
 })
 
@@ -136,17 +133,15 @@ describe('headlineForCourses', () => {
     const templates = {
       'home.headlineNone': '今天没有课',
       'home.headlineOneClass': '今天 1 节课',
-      'home.headlineOneClassIn': '今天 1 节课，第一节在 {room}',
-      'home.headlineClasses': '今天 {count} 节课',
-      'home.headlineClassesIn': '今天 {count} 节课，第一节在 {room}'
+      'home.headlineClasses': '今天 {count} 节课'
     }
     return (templates[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''))
   }
 
   it('covers no class, one class and two or more classes', () => {
     expect(headlineForCourses([], t)).toBe('今天没有课')
-    expect(headlineForCourses([{ location: 'D202' }], t)).toBe('今天 1 节课，第一节在 D202')
-    expect(headlineForCourses([{ location: 'D202' }, { location: 'B305' }], t)).toBe('今天 2 节课，第一节在 D202')
+    expect(headlineForCourses([{ location: 'D202' }], t)).toBe('今天 1 节课')
+    expect(headlineForCourses([{ location: 'D202' }, { location: 'B305' }], t)).toBe('今天 2 节课')
   })
 
   it('leaves the room clause out when the first room is empty', () => {
@@ -373,25 +368,21 @@ describe('headlineForNextClass', () => {
     const templates = {
       'home.headlineNone': '今天没有课',
       'home.headlineOneClass': '今天 1 节课',
-      'home.headlineOneClassIn': '今天 1 节课，第一节在{room}',
       'home.headlineClasses': '今天 {count} 节课',
-      'home.headlineClassesIn': '今天 {count} 节课，第一节在{room}',
-      'home.headlineNextOneClassIn': '今天 1 节课，下一节在{room}',
-      'home.headlineNextClassesIn': '今天 {count} 节课，下一节在{room}',
       'home.todayAllEnded': '今天的课已全部结束'
     }
     return (templates[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''))
   }
 
-  it('uses next class room, ended message, or fallback headline per selection status', () => {
+  it('counts the courses, or says that all of them have ended', () => {
     const nextSel = selectNextTodayClass(sampleCourses, SECTION_TIMES_FIXTURE, beijingTime(10, 15))
-    expect(headlineForNextClass(sampleCourses, nextSel, t)).toBe('今天 3 节课，下一节在教学楼 C102')
+    expect(headlineForNextClass(sampleCourses, nextSel, t)).toBe('今天 3 节课')
 
     const endedSel = selectNextTodayClass(sampleCourses, SECTION_TIMES_FIXTURE, beijingTime(18, 0))
     expect(headlineForNextClass(sampleCourses, endedSel, t)).toBe('今天的课已全部结束')
 
     const fallbackSel = selectNextTodayClass(sampleCourses, null, beijingTime(18, 0))
-    expect(headlineForNextClass(sampleCourses, fallbackSel, t)).toBe('今天 3 节课，第一节在教学楼 A201')
+    expect(headlineForNextClass(sampleCourses, fallbackSel, t)).toBe('今天 3 节课')
   })
 })
 

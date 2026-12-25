@@ -32,11 +32,9 @@ const Grade = lazyView('grade/Grade')
 const Cet = lazyView('cet/Cet')
 const CetSave = lazyView('cet/CetSave')
 const Collection = lazyView('collection/Collection')
-const CollectionSearch = lazyView('collection/CollectionSearch')
 const CollectionList = lazyView('collection/CollectionList')
 const CollectionDetail = lazyView('collection/CollectionDetail')
 const Book = lazyView('book/Book')
-const CardHub = lazyView('card/CardHub')
 const CardSearch = lazyView('card/CardSearch')
 const CardList = lazyView('card/CardList')
 const CardInfo = lazyView('card/CardInfo')
@@ -141,7 +139,7 @@ const routes = [
     path: '/appearance',
     name: 'Appearance',
     component: () => import('../views/AppearancePage.vue'),
-    meta: { titleKey: 'appearance.title', desktopShell: true, sidebarActive: '/settings' }
+    meta: { titleKey: 'appearance.title', desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/grade',
@@ -169,7 +167,7 @@ const routes = [
   },
   // 旧路由兼容重定向：/collection/* → /library/*, /book → /library/borrow
   { path: '/collection', redirect: '/library' },
-  { path: '/collection/search', redirect: '/library/search' },
+  { path: '/collection/search', redirect: '/library' },
   { path: '/collection/list', redirect: '/library/list' },
   { path: '/collection/detail', redirect: '/library/detail' },
   { path: '/book', redirect: '/library/borrow' },
@@ -179,12 +177,7 @@ const routes = [
     component: Collection,
     meta: { desktopShell: true }
   },
-  {
-    path: '/library/search',
-    name: 'CollectionSearch',
-    component: CollectionSearch,
-    meta: { desktopShell: true }
-  },
+  { path: '/library/search', redirect: '/library' },
   {
     path: '/library/list',
     name: 'CollectionList',
@@ -205,8 +198,8 @@ const routes = [
   },
   {
     path: '/card',
-    name: 'CardHub',
-    component: CardHub,
+    name: 'CardInfo',
+    component: CardInfo,
     meta: { desktopShell: true }
   },
   {
@@ -221,12 +214,8 @@ const routes = [
     component: CardList,
     meta: { desktopShell: true }
   },
-  {
-    path: '/card/info',
-    name: 'CardInfo',
-    component: CardInfo,
-    meta: { desktopShell: true }
-  },
+  // The balance is the card's landing page now.
+  { path: '/card/info', redirect: '/card' },
   {
     path: '/evaluate',
     name: 'Evaluate',
@@ -265,80 +254,80 @@ const routes = [
     path: '/news',
     name: 'NewsList',
     component: NewsList,
-    meta: { desktopShell: true, sidebarActive: '/info' }
+    meta: { desktopShell: true, navActive: '/info' }
   },
   {
     path: '/news/id/:id',
     name: 'NewsDetail',
     component: NewsDetail,
-    meta: { desktopShell: true, sidebarActive: '/info' }
+    meta: { desktopShell: true, navActive: '/info' }
   },
   // 用户相关页面
   {
     path: '/user/privacy-setting',
     name: 'UserPrivacySetting',
     component: UserPrivacySetting,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/feature-manage',
     name: 'UserFeatureManage',
     component: UserFeatureManage,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/password',
     name: 'UserPassword',
     component: UserPassword,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/login-record',
     name: 'UserLoginRecord',
     component: UserLoginRecord,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/realname',
     name: 'UserRealname',
     component: UserRealname,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/bind-phone',
     name: 'UserBindPhone',
     component: UserBindPhone,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/bind-email',
     name: 'UserBindEmail',
     component: UserBindEmail,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/delete',
     name: 'UserDelete',
     component: UserDelete,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/feedback',
     name: 'UserFeedback',
     component: UserFeedback,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/download',
     name: 'UserDownload',
     component: UserDownload,
-    meta: { desktopShell: true, sidebarActive: '/settings' }
+    meta: { desktopShell: true, navActive: '/settings' }
   },
   {
     path: '/user/avatar-edit',
     name: 'AvatarEdit',
     component: () => import('../views/user/AvatarEdit.vue'),
-    meta: { titleKey: 'profile.avatar', desktopShell: true, sidebarActive: '/profile' }
+    meta: { titleKey: 'profile.avatar', desktopShell: true, navActive: '/profile' }
   },
   // 数据查询模块（对应后端 Data 模块）
   {
@@ -556,86 +545,88 @@ const routes = [
         path: 'home',
         name: 'Home',
         component: Home,
-        meta: { titleKey: 'tab.home' }
+        // The page draws its own scenery behind the header and spans the full width.
+        meta: { titleKey: 'tab.home', scenic: true }
       },
       {
         path: 'info',
         name: 'InfoList',
         component: Info,
-        meta: { titleKey: 'tab.info' }
+        meta: { titleKey: 'tab.info', landmark: 'tower' }
       },
       {
         path: 'profile',
         name: 'Profile',
         component: Profile,
-        meta: { titleKey: 'profile.title' }
+        meta: { titleKey: 'profile.title', landmark: 'kapok' }
       },
       {
         path: 'settings',
         name: 'SettingsPage',
         component: Settings,
-        meta: { titleKey: 'sidebar.settings' }
+        meta: { titleKey: 'navigation.settings', landmark: 'frangipani', backTo: '/profile' }
       },
       {
         path: 'info/announcements',
         name: 'AnnouncementList',
         component: AnnouncementList,
-        meta: { titleKey: 'info.noticeTitle' }
+        meta: { titleKey: 'info.noticeTitle', landmark: 'tower', backTo: '/info' }
       },
       {
         path: 'info/announcements/:id',
         name: 'AnnouncementDetail',
         component: AnnouncementDetail,
-        meta: { titleKey: 'info.noticeTitle' }
+        meta: { titleKey: 'info.noticeTitle', landmark: 'tower', backTo: '/info' }
       },
-      { path: 'info/services', name: 'ServiceMessages', component: InteractionList, meta: { titleKey: 'info.serviceTitle' } },
+      { path: 'info/services', name: 'ServiceMessages', component: InteractionList, meta: { titleKey: 'info.serviceTitle', landmark: 'tower', backTo: '/info' } },
       {
         path: 'info/interactions',
         name: 'InteractionList',
         component: InteractionList,
-        meta: { titleKey: 'info.interactionTitle' }
+        meta: { titleKey: 'info.interaction', landmark: 'tower', backTo: '/info' }
       },
       {
         path: 'social/search',
         name: 'SocialUserSearch',
         component: SocialUserSearch,
-        meta: { titleKey: 'social.searchTitle' }
+        meta: { titleKey: 'social.searchTitle', landmark: 'kapok', backTo: '/profile' }
       },
       {
         path: 'social/users/:id',
         name: 'SocialUserHome',
         component: SocialUserHome,
-        meta: { titleKey: 'social.userHomeTitle' }
+        meta: { titleKey: 'social.userHomeTitle', backTo: '/profile' }
       },
       {
         path: 'social/users/:id/relationships',
         name: 'SocialRelationshipList',
         component: SocialRelationshipList,
-        meta: { titleKey: 'social.relationshipsTitle' }
+        meta: { titleKey: 'social.relationshipsTitle', backTo: '/profile' }
       },
       {
         path: 'social/blocks',
         name: 'SocialBlockList',
         component: SocialBlockList,
-        meta: { titleKey: 'social.blocksTitle' }
+        meta: { titleKey: 'social.blocksTitle', landmark: 'frangipani', backTo: '/user/privacy-setting' }
       },
       {
         path: 'social/chats',
         name: 'SocialConversationList',
         component: SocialConversationList,
-        meta: { titleKey: 'social.chatsTitle' }
+        meta: { titleKey: 'social.chatsTitle', landmark: 'tower', backTo: '/info' }
       },
       {
         path: 'social/chat/:id',
         name: 'SocialChatRoom',
         component: SocialChatRoom,
-        meta: { titleKey: 'social.chatTitle' }
+        // The conversation draws its own bar with the other person's name.
+        meta: { titleKey: 'social.chatTitle', ownBar: true }
       },
       {
         path: 'social/privacy',
         name: 'SocialDmPrivacy',
         component: SocialDmPrivacy,
-        meta: { titleKey: 'social.dmPrivacyTitle' }
+        meta: { titleKey: 'social.dmPrivacyTitle', landmark: 'frangipani', backTo: '/user/privacy-setting' }
       }
     ]
   },
@@ -676,16 +667,6 @@ export function shouldUseDesktopShell(route) {
   return route.meta?.desktopShell === true
 }
 
-export function hasDesktopSidebar(route) {
-  if (!route) return false
-  if (shouldUseDesktopShell(route)) return true
-  const path = route.path || ''
-  if (isWhitelisted(path)) return false
-  if (Array.isArray(route.matched) && route.matched.length > 0) {
-    return route.matched.some(record => record.meta?.usesAppLayout === true)
-  }
-  return route.meta?.usesAppLayout === true
-}
 
 export function hasToken(storage = globalThis?.localStorage) {
   const token = storage?.getItem?.('token')

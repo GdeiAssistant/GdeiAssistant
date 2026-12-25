@@ -129,8 +129,8 @@ onMounted(loadDetail)
 </script>
 
 <template>
-  <div class="paper-canvas community-dating-page community-dating-detail-page min-h-screen bg-[var(--c-bg)] pb-10">
-    <CommunityHeader :title="t('feature.dating.name')" moduleColor="var(--c-dating)" backTo="/dating/home" />
+  <div class="community-dating-page community-dating-detail-page min-h-screen pb-10">
+    <CommunityHeader landmark="lion" :title="t('feature.dating.name')" backTo="/dating/home" />
 
     <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="mt-4" />
     <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />
@@ -147,17 +147,17 @@ onMounted(loadDetail)
       </div>
       <div class="py-4 leading-relaxed text-[var(--c-text-1)] text-base">{{ item.bio || item.content }}</div>
       <ul class="list-none m-0 p-0 w-[90%] mx-auto">
-        <li class="h-11 leading-[44px] border-b border-dashed border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.gradeLabel }}</span>{{ getGradeText(item.grade) }}</li>
-        <li class="h-11 leading-[44px] border-b border-dashed border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.facultyLabel }}</span>{{ item.faculty }}</li>
-        <li class="h-11 leading-[44px] border-b border-dashed border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.hometownLabel }}</span>{{ item.hometown }}</li>
-        <li class="h-11 leading-[44px] border-b border-dashed border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.qqLabel }}</span>{{ item.contactVisible ? item.qq : copy.hiddenContact }}</li>
+        <li class="h-11 leading-[44px] border-b border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.gradeLabel }}</span>{{ getGradeText(item.grade) }}</li>
+        <li class="h-11 leading-[44px] border-b border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.facultyLabel }}</span>{{ item.faculty }}</li>
+        <li class="h-11 leading-[44px] border-b border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.hometownLabel }}</span>{{ item.hometown }}</li>
+        <li class="h-11 leading-[44px] border-b border-[var(--c-divider)] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.qqLabel }}</span>{{ item.contactVisible ? item.qq : copy.hiddenContact }}</li>
         <li class="h-11 leading-[44px] text-base text-[var(--c-text-1)]"><span class="font-bold mr-2 text-[var(--c-text-1)]">{{ copy.wechatLabel }}</span>{{ item.contactVisible ? item.wechat : copy.hiddenContact }}</li>
       </ul>
 
       <!-- Pick section -->
-      <div class="border-t-2 border-dashed border-[var(--c-divider)] pt-6 mt-6 text-center">
+      <div class="border-t border-[var(--c-divider)] pt-6 mt-6 text-center">
         <textarea v-model="pickContent" class="ui-control w-full p-4 border border-[var(--c-divider)] rounded-lg text-base min-h-[80px] box-border mb-4 text-[var(--c-text-1)] placeholder:text-[var(--c-text-3)]" :placeholder="copy.placeholder" rows="3"></textarea>
-        <button type="button" class="community-dating-submit px-7 py-2.5 text-white border-none rounded-full text-lg cursor-pointer transition-opacity active:opacity-85 disabled:opacity-60" :disabled="pickSubmitting" @click="submitPick">{{ copy.submitAction }}</button>
+        <button type="button" class="community-dating-submit px-7 py-2.5 text-white border-none rounded-lg text-lg cursor-pointer transition-opacity active:opacity-85 disabled:opacity-60" :disabled="pickSubmitting" @click="submitPick">{{ copy.submitAction }}</button>
       </div>
     </div>
 
@@ -167,7 +167,6 @@ onMounted(loadDetail)
       class="mt-4"
       :title="t('dating.detail.notFound')"
       :action-text="t('common.back')"
-      accent="var(--c-dating)"
       action-variant="primary"
       @action="router.push('/dating/home')"
     />
@@ -184,7 +183,7 @@ onMounted(loadDetail)
       <div class="text-center font-bold text-base py-4 text-[var(--c-text-1)]">{{ copy.noticeTitle }}</div>
       <div class="px-6 pb-4 text-center text-sm text-[var(--c-text-2)] leading-relaxed">{{ dialogMessage }}</div>
       <div class="border-t border-[var(--c-border)] flex">
-        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-dating)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-primary)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
       </div>
     </div>
   </div>
@@ -202,5 +201,6 @@ onMounted(loadDetail)
 
 .community-dating-submit {
   background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 </style>

@@ -64,15 +64,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="paper-canvas min-h-screen bg-[var(--c-bg)]">
-    <CommunityHeader :title="t('topic.detail.title')" moduleColor="var(--c-topic)" @back="router.back()" backTo="" />
+  <div class="min-h-screen">
+    <CommunityHeader landmark="tower" :title="t('topic.detail.title')" @back="router.back()" backTo="" />
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-4" />
 
     <div v-else-if="topic" class="p-4">
       <div class="ui-panel bg-[var(--c-surface)] rounded-xl p-4 shadow-sm">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-[var(--c-topic)] text-base font-semibold">#{{ topic.topic || t('topic.detail.defaultTopic') }}</span>
+          <span class="text-[var(--c-primary)] text-base font-semibold">#{{ topic.topic || t('topic.detail.defaultTopic') }}</span>
           <span class="text-[var(--c-text-3)] text-xs shrink-0">{{ topic.publishTime || t('common.recentUpdate') }}</span>
         </div>
         <button
@@ -94,8 +94,8 @@ onMounted(async () => {
         <div class="mt-4 flex justify-end">
           <button
             type="button"
-            class="border-none rounded-full px-3.5 py-2 text-sm cursor-pointer transition-all duration-200"
-            :class="topic.liked ? 'text-[var(--c-text-3)] bg-[var(--c-bg)]' : 'text-[var(--c-topic)] bg-[color-mix(in_srgb,var(--c-topic)_10%,white)]'"
+            class="border-none rounded-lg px-3.5 py-2 text-sm cursor-pointer transition-all duration-200"
+            :class="topic.liked ? 'text-[var(--c-text-3)] bg-[var(--c-bg)]' : 'text-[var(--c-primary)] bg-[color-mix(in_srgb,var(--c-primary)_10%,var(--c-surface))]'"
             @click="handleLike"
           >
             {{ topic.liked ? t('topic.detail.liked') : t('topic.detail.like') }} {{ topic.likeCount || 0 }}

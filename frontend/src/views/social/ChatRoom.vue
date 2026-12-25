@@ -12,6 +12,7 @@
     <div ref="listEl" class="social-message-list min-h-0 flex-1 overflow-y-auto" @scroll="onScroll">
       <div v-if="loadingOlder" class="text-center text-xs text-[var(--c-text-tertiary)] py-2">{{ $t('common.loading') }}</div>
       <AppLoading v-if="loading" :label="$t('common.loading')" class="social-chat-empty" />
+      <AppLoadFailed v-else-if="loadFailed" compact class="social-chat-empty" @retry="resetSession" />
       <AppEmpty v-else-if="!messages.length" category="messages" :title="$t('social.noMessages')" class="social-chat-empty" />
       <template v-for="(msg, index) in messages" :key="msg.localKey || msg.id">
         <div v-if="showDate(msg, index)" class="social-date-separator">{{ messageDate(msg.createdAt) }}</div>
@@ -51,6 +52,7 @@
 
 <script setup>
 import AppEmpty from '@/components/ui/AppEmpty.vue'
+import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import { refreshMessageUnread } from '@/composables/useMessageUnread'
 import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
@@ -80,6 +82,7 @@ const conversation = ref(null)
 const messages = ref([])
 const draft = ref('')
 const loading = ref(false)
+const loadFailed = ref(false)
 const loadingOlder = ref(false)
 const hasMoreOlder = ref(false)
 const meId = ref('')
@@ -397,6 +400,7 @@ async function resetSession() {
   hasMoreOlder.value = false
   draft.value = ''
   loading.value = true
+  loadFailed.value = false
   ensureConnected()
   try {
     const me = await fetchSocialMe()
@@ -407,6 +411,11 @@ async function resetSession() {
     await nextTick()
     if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight
     await safeMarkRead()
+  } catch (_) {
+    if (!alive || epoch !== loadEpoch) return
+    // For example a conversation that no longer exists; polling it would only repeat the error.
+    loadFailed.value = true
+    return
   } finally {
     if (alive && epoch === loadEpoch) loading.value = false
   }

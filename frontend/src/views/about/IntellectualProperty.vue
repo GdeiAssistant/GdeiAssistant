@@ -1,5 +1,5 @@
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -9,14 +9,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
 
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('about.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('about.menuIPDeclaration') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('about.menuIPDeclaration')" @back="$router.back()" />
 
     <div class="subpage-body max-w-3xl mx-auto px-4 py-6">
       <div class="ui-panel rounded-xl bg-[var(--c-surface)] border border-[var(--c-border)] p-5 md:p-6">

@@ -1,14 +1,7 @@
 <template>
   <div class="subpage avatar-edit-page min-h-screen" :class="{ 'bg-black': isCropping }">
     <!-- Sticky Header -->
-    <div class="subpage-bar avatar-edit-header">
-      <button type="button" class="subpage-bar__back avatar-edit-back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <div class="subpage-bar__title avatar-edit-title">{{ t('avatarEdit.title') }}</div>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('avatarEdit.title')" @back="goBack" />
 
     <!-- Display mode: current avatar + buttons -->
     <template v-if="!isCropping">
@@ -18,7 +11,7 @@
             {{ t('avatarEdit.privacyHint') }}
           </div>
           <div class="flex items-center justify-center min-h-[320px] w-full">
-            <img :src="currentAvatar" class="w-[92%] max-w-[92%] h-auto max-h-[70vh] object-contain block" :alt="t('avatarEdit.currentAvatar')" />
+            <img :src="currentAvatar" class="block aspect-square w-60 max-w-full rounded-full object-cover" :alt="t('avatarEdit.currentAvatar')" />
           </div>
           <div class="flex flex-col items-center gap-4 mt-8 px-2">
             <button
@@ -61,9 +54,9 @@
 </template>
 
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { postProfileAvatar, deleteProfileAvatar, getProfileAvatar } from "../../api/profileEndpoints.js"
 
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -71,11 +64,12 @@ import Cropper from 'cropperjs'
 
 import { uploadFileByPresignedUrl } from '@/utils/presignedUpload'
 import { useToast } from '@/composables/useToast'
+import { DEFAULT_AVATAR } from '@/components/scenery/scenery.js'
 
 const router = useRouter()
 const { t } = useI18n()
 const { success: toastSuccess, error: toastError, loading: toastLoading, hideLoading } = useToast()
-const defaultAvatar = '/img/login/qq.png'
+const defaultAvatar = DEFAULT_AVATAR
 
 const currentAvatar = ref(defaultAvatar)
 const isCropping = ref(false)
@@ -217,11 +211,6 @@ onMounted(async () => {
   background-color: var(--c-bg);
 }
 
-.avatar-edit-back,
-.avatar-edit-title {
-  color: var(--c-text-1);
-}
-
 .avatar-edit-card {
   background: var(--c-surface);
   border: 1px solid var(--c-border);
@@ -238,5 +227,6 @@ onMounted(async () => {
   background: var(--c-primary);
   border: 1px solid transparent;
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 </style>

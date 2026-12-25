@@ -1,5 +1,6 @@
 <script setup>
-import { ChevronLeft } from 'lucide-vue-next'
+import { ChevronRight } from 'lucide-vue-next'
+import PageBar from '@/components/ui/PageBar.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -28,14 +29,7 @@ function doQuery() {
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
     <!-- Sticky header -->
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('graduateExam.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('graduateExam.title') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('graduateExam.title')" landmark="diaolou" @back="$router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <!-- Form card -->
@@ -47,7 +41,7 @@ function doQuery() {
             v-model="name"
             type="text"
             :placeholder="t('graduateExam.namePlaceholder')"
-            class="flex-1 text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
+            class="h-full flex-1 text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
           />
         </div>
         <!-- Candidate No -->
@@ -58,7 +52,7 @@ function doQuery() {
             type="text"
             maxlength="15"
             :placeholder="t('graduateExam.candidateNoPlaceholder')"
-            class="flex-1 text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
+            class="h-full flex-1 text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
           />
         </div>
         <!-- ID No -->
@@ -69,7 +63,7 @@ function doQuery() {
             type="text"
             maxlength="18"
             :placeholder="t('graduateExam.idNoPlaceholder')"
-            class="flex-1 text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
+            class="h-full flex-1 text-sm bg-transparent text-[var(--c-text)] placeholder:text-[var(--c-text-tertiary)] outline-none"
           />
         </div>
       </div>
@@ -95,7 +89,7 @@ function doQuery() {
           class="ui-panel flex items-center justify-between bg-[var(--c-surface)] rounded-[var(--radius-card)] border border-[var(--c-border)] px-4 py-3.5 text-sm text-[var(--c-text)] hover:bg-[var(--c-surface-hover)] transition-colors"
         >
           <span>{{ t('graduateExam.chsiLink') }}</span>
-          <span class="text-[var(--c-text-tertiary)]">&rsaquo;</span>
+          <ChevronRight :size="18" class="shrink-0 text-[var(--c-text-3)]" aria-hidden="true" />
         </a>
       </div>
     </div>

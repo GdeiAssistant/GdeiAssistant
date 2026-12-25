@@ -74,8 +74,8 @@ watch(
 </script>
 
 <template>
-  <div class="paper-canvas min-h-screen bg-[var(--c-bg)] pb-5">
-    <CommunityHeader :title="typeName" moduleColor="var(--c-ershou)" :showBack="true" @back="router.back()" backTo="" />
+  <div class="min-h-screen pb-5">
+    <CommunityHeader landmark="qilou" :title="typeName" :showBack="true" @back="router.back()" backTo="" />
 
     <!-- 滚动容器 -->
     <div
@@ -121,7 +121,6 @@ watch(
         category="life"
         :title="t('marketplace.emptyByCategory')"
         :action-text="t('marketplace.emptyAction')"
-        accent="var(--c-ershou)"
         action-variant="primary"
         @action="router.push('/marketplace/publish')"
       />
@@ -139,20 +138,8 @@ watch(
 </template>
 
 <style scoped>
-.marketplace-action-link {
-  color: color-mix(in srgb, var(--c-ershou) 86%, var(--c-primary));
-}
-
-.marketplace-action-link:hover {
-  color: var(--c-primary-hover);
-}
-
-.marketplace-action-icon {
-  color: color-mix(in srgb, var(--c-ershou) 82%, var(--c-primary));
-}
-
 .marketplace-spinner-accent {
-  border-top-color: color-mix(in srgb, var(--c-ershou) 86%, var(--c-text-1)) !important;
+  border-top-color: color-mix(in srgb, var(--c-primary) 86%, var(--c-text-1)) !important;
 }
 
 .marketplace-price {

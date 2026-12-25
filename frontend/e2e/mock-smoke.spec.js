@@ -37,7 +37,7 @@ test.describe('mock 模式 UI smoke', () => {
     await expect(page.getByRole('heading', { name: '生活服务', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: '校园社交', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: '成绩查询' })).toBeVisible()
-    await expect(page.getByRole('link', { name: '二手交易' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '二手交易', exact: true })).toBeVisible()
   })
 
   test('首页成绩入口可以打开成绩页并渲染 mock 成绩', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('mock 模式 UI smoke', () => {
     await page.getByRole('link', { name: '成绩查询' }).click()
 
     await expect(page).toHaveURL(/\/grade$/)
-    await expect(page.getByText('成绩查询')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '成绩查询' })).toBeVisible()
     await expect(page.getByText('第一学期')).toBeVisible()
     await expect(page.getByText('第二学期')).toBeVisible()
     await expect(page.getByText('高等数学')).toBeVisible()
@@ -58,14 +58,14 @@ test.describe('mock 模式 UI smoke', () => {
     await page.goto('/info')
     const categories = page.locator('.message-categories')
     await expect(categories.getByRole('link', { name: '私信', exact: true })).toBeVisible()
-    await expect(categories.getByRole('link', { name: '系统公告 6', exact: true })).toBeVisible()
+    await expect(categories.getByRole('link', { name: '通知公告 6', exact: true })).toBeVisible()
     await expect(categories.getByRole('link', { name: '互动消息 4', exact: true })).toBeVisible()
     await expect(categories.getByRole('link', { name: '服务与系统提醒 2', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: '校园新闻', exact: true })).toBeVisible()
     await page.getByRole('link', { name: /系统维护通知/ }).click()
     await expect(page.getByRole('heading', { name: '系统维护通知' })).toBeVisible()
     await page.goto('/info')
-    await expect(categories.getByRole('link', { name: '系统公告 5', exact: true })).toBeVisible()
+    await expect(categories.getByRole('link', { name: '通知公告 5', exact: true })).toBeVisible()
     await categories.getByRole('link', { name: '服务与系统提醒 2', exact: true }).click()
     await expect(page.getByText('你发布的订单已被接单', { exact: false })).toBeVisible()
     await page.getByRole('button', { name: '全部已读', exact: true }).click()
@@ -99,7 +99,7 @@ test.describe('mock 模式 UI smoke', () => {
     await expect(page.getByText('请至少选择一张图片')).not.toBeVisible()
   })
 
-  test('独立功能页在 1440px 显示桌面侧栏与成绩双栏布局，在 390px 恢复移动端布局', async ({ page }) => {
+  test('独立功能页在 1440px 显示顶部导航与成绩双栏布局，在 390px 恢复移动端布局', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await loginAsMockUser(page)
 
@@ -107,13 +107,13 @@ test.describe('mock 模式 UI smoke', () => {
     await expect(page).toHaveURL(/\/grade$/)
     await expect(page.getByText('高等数学')).toBeVisible()
 
-    const sidebar = page.locator('.campus-sidebar')
-    await expect(sidebar).toHaveCount(1)
-    await expect(sidebar).toBeVisible()
-    await expect(sidebar.getByRole('button', { name: '成绩', exact: true })).toBeVisible()
-    await expect(sidebar.locator('.campus-sidebar__item--active')).toHaveCount(1)
-    await expect(sidebar.locator('.campus-sidebar__item--active')).toContainText('成绩')
-    await expect(sidebar.locator('.campus-sidebar__badge')).toBeVisible()
+    const header = page.locator('.campus-header')
+    await expect(header).toHaveCount(1)
+    await expect(header).toBeVisible()
+    await expect(header.getByRole('button', { name: '成绩', exact: true })).toBeVisible()
+    await expect(header.locator('.campus-header__link--active')).toHaveCount(1)
+    await expect(header.locator('.campus-header__link--active')).toContainText('成绩')
+    await expect(header.locator('.campus-header__badge')).toBeVisible()
 
     const summaryCard = page.locator('.grade-summary-card')
     const tableCard = page.locator('.grade-table-card')
@@ -132,14 +132,13 @@ test.describe('mock 模式 UI smoke', () => {
     await expect(summaryCard).toContainText('3.65')
     await expect(page.getByText('数据结构')).toBeVisible()
 
-    const sidebarBox = await sidebar.boundingBox()
+    const headerBox = await header.boundingBox()
     const subpageBarBox = await page.locator('.subpage-bar').boundingBox()
-    expect(sidebarBox.width).toBeGreaterThanOrEqual(220)
-    expect(subpageBarBox.x).toBeGreaterThanOrEqual(sidebarBox.width - 1)
+    expect(subpageBarBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(sidebar).toHaveCount(0)
+    await expect(header).toHaveCount(0)
     await expect(summaryCard).toHaveCount(0)
     await expect(page.getByText('第一学期')).toBeVisible()
     await expect(page.getByText('第二学期')).toBeVisible()
@@ -150,34 +149,34 @@ test.describe('mock 模式 UI smoke', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 
-  test('社区详情页在 1440px 将底部操作栏收进内容列而不覆盖侧栏', async ({ page }) => {
+  test('社区详情页在 1440px 将底部操作栏收进内容列而不铺满页面', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await loginAsMockUser(page)
 
     await page.goto('/express/detail/401')
     await expect(page).toHaveURL(/\/express\/detail\/401$/)
 
-    const sidebar = page.locator('.campus-sidebar')
+    const header = page.locator('.campus-header')
     const commentBar = page.locator('.express-detail-commentbar')
-    await expect(sidebar).toBeVisible()
+    await expect(header).toBeVisible()
     await expect(commentBar).toBeVisible()
 
-    const sidebarBox = await sidebar.boundingBox()
     const commentBarBox = await commentBar.boundingBox()
-    expect(commentBarBox.x).toBeGreaterThanOrEqual(sidebarBox.x + sidebarBox.width)
+    expect(commentBarBox.x).toBeGreaterThan(200)
+    expect(commentBarBox.width).toBeLessThanOrEqual(800)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 
-  test('校园新闻页在 1440px 显示顶部标签栏与消息侧栏高亮，在 390px 保留底部标签栏', async ({ page }) => {
+  test('校园新闻页在 1440px 显示顶部标签栏与消息入口高亮，在 390px 保留底部标签栏', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await loginAsMockUser(page)
 
     await page.goto('/news')
     await expect(page).toHaveURL(/\/news$/)
 
-    const sidebar = page.locator('.campus-sidebar')
-    await expect(sidebar).toBeVisible()
-    await expect(sidebar.locator('.campus-sidebar__item--active')).toContainText('消息')
+    const header = page.locator('.campus-header')
+    await expect(header).toBeVisible()
+    await expect(header.locator('.campus-header__inbox')).toHaveAttribute('aria-current', 'page')
 
     const headerBox = await page.locator('.subpage-bar').boundingBox()
     const tabsLocator = page.locator('.news-tabs')
@@ -192,7 +191,7 @@ test.describe('mock 模式 UI smoke', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(sidebar).toBeHidden()
+    await expect(header).toBeHidden()
     const mobileTabsBox = await tabsLocator.boundingBox()
     const mobileScrollBox = await scrollLocator.boundingBox()
     expect(mobileTabsBox.y).toBeGreaterThanOrEqual(mobileScrollBox.y + mobileScrollBox.height - 1)

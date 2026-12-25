@@ -1,8 +1,9 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { getInformationNewsTypePage } from "../../api/informationEndpoints.js"
 
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { Building2, ChevronLeft, GraduationCap, Megaphone, Newspaper } from 'lucide-vue-next'
+import { Building2, GraduationCap, Megaphone, Newspaper } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -110,16 +111,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="news-page paper-canvas h-screen w-full overflow-hidden flex flex-col bg-[var(--c-bg)]">
+  <div class="news-page page-sky h-screen w-full overflow-hidden flex flex-col">
     <!-- Sticky header -->
-    <div class="subpage-bar news-page__header">
-      <button type="button" class="subpage-bar__back" @click="goBack">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('info.news') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar class="news-page__header" :title="t('info.news')" landmark="tower" @back="goBack" />
 
     <!-- Category tabs: under page header at >= 1024px, bottom bar on phones -->
     <nav class="news-tabs" role="tablist" :aria-label="t('info.news')">
@@ -250,19 +244,26 @@ onMounted(() => {
 }
 
 .news-tabs__label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
+  /* Title, tabs and list share one column. */
+  .news-page__header.subpage-bar { width: 100%; max-width: 720px; margin: 0 auto; }
+  .news-page__scroll > div { max-width: 720px; padding: 20px 40px 48px; }
+
   .news-tabs {
     order: 2;
-    justify-content: center;
-    gap: 4px;
+    width: 100%;
+    max-width: 640px;
+    justify-content: flex-start;
+    gap: 28px;
+    margin: 8px auto 0;
     overflow-x: auto;
-    padding: 0 32px;
+    padding: 0;
     border-top: 0;
     border-bottom: 1px solid var(--c-border);
     background: transparent;
@@ -278,7 +279,7 @@ onMounted(() => {
     min-height: 48px;
     flex-direction: row;
     gap: 8px;
-    padding: 0 14px;
+    padding: 0;
   }
 
   .news-tabs__item:hover {
@@ -293,8 +294,8 @@ onMounted(() => {
   .news-tabs__item--active::before {
     top: auto;
     bottom: 0;
-    left: 14px;
-    right: 14px;
+    left: 0;
+    right: 0;
     width: auto;
     border-radius: 2px 2px 0 0;
     transform: none;

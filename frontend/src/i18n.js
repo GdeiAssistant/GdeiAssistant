@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
 import zhCN from './locales/zh-CN.json'
 import { resolveSupportedLocale } from './constants/localeOptions'
+import { loadDisplayFont } from './utils/displayFont'
 
 export function detectBrowserLocale() {
   const lang = (typeof navigator !== 'undefined' && navigator.language) || 'zh-CN'
@@ -38,6 +39,7 @@ export async function setLocale(locale) {
     document.title = i18n.global.t('router.siteTitle')
   }
   localStorage.setItem('locale', normalizedLocale)
+  loadDisplayFont(normalizedLocale)
 }
 
 export default i18n

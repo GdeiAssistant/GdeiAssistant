@@ -1,8 +1,8 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { postEmailVerificationemail, postEmailBindemailrandomCode, postEmailUnbind, getEmailStatus } from "../../api/emailEndpoints.js"
 
 import AppEmpty from '@/components/ui/AppEmpty.vue'
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -160,14 +160,7 @@ onUnmounted(() => {
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
     <!-- Sticky Header -->
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <h1 class="subpage-bar__title">{{ t('profile.bindEmail') }}</h1>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('profile.bindEmail')" landmark="frangipani" @back="router.back()" />
 
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">
       <!-- Bound status -->
@@ -306,6 +299,7 @@ onUnmounted(() => {
 .bind-email-primary-action {
   background: var(--c-primary);
   box-shadow: none;
+  color: var(--c-on-primary);
 }
 
 .bind-email-status--success {

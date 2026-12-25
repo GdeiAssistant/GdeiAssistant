@@ -58,14 +58,8 @@ function submit() {
 </script>
 
 <template>
-  <div class="paper-canvas community-delivery-page min-h-screen bg-[var(--c-bg)] pb-20" style="--module-color: var(--c-delivery)">
-    <CommunityHeader :title="t('delivery.publish.title')" moduleColor="var(--c-delivery)" :showBack="false">
-      <template #right>
-        <button type="button" class="community-delivery-submit-chip px-5 py-1.5 text-white border-none rounded-full text-base cursor-pointer transition-opacity disabled:opacity-60 disabled:cursor-not-allowed" :disabled="submitting" @click="submit">
-          {{ submitting ? t('delivery.publish.submitting') : t('delivery.publish.submitAction') }}
-        </button>
-      </template>
-    </CommunityHeader>
+  <div class="community-delivery-page min-h-screen pb-20">
+    <CommunityHeader landmark="rams" :title="t('delivery.publish.title')" backTo="/delivery/home" />
 
     <div class="p-4 animate-[slide-up_0.4s_ease_both]">
       <div class="community-delivery-warning mb-4 rounded-xl px-4 py-3 text-xs leading-6">
@@ -110,7 +104,7 @@ function submit() {
     </div>
 
     <!-- Fixed bottom bar -->
-    <div class="community-delivery-bottom-bar fixed bottom-14 left-0 right-0 flex items-center px-4 py-3 bg-[var(--c-card)] border-t border-[var(--c-border)] z-[100] shadow-[0_-2px_8px_rgba(0,0,0,0.04)]">
+    <div class="community-delivery-bottom-bar flex items-center px-4 py-3">
       <div class="flex items-center mr-4">
         <span class="text-base text-[var(--c-text-2)] mr-1">{{ t('delivery.publish.rewardLabel') }}</span>
         <span class="community-delivery-reward text-lg font-bold">&#xffe5;</span>
@@ -141,10 +135,6 @@ function submit() {
   box-shadow: none;
 }
 
-.community-delivery-upload-placeholder {
-  box-shadow: none;
-}
-
 .community-delivery-input {
   background: var(--c-surface);
   box-shadow: none;
@@ -154,10 +144,9 @@ function submit() {
   color: var(--c-text-3);
 }
 
-.community-delivery-submit-chip,
-.community-delivery-submit-button,
-.community-delivery-size-chip--active {
+.community-delivery-submit-button {
   background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 
 .community-delivery-submit-button {
@@ -168,8 +157,7 @@ function submit() {
   color: var(--c-primary);
 }
 
-.community-delivery-input:focus,
-.community-delivery-upload-placeholder:active {
+.community-delivery-input:focus {
   border-color: var(--c-primary) !important;
 }
 
@@ -184,7 +172,24 @@ function submit() {
 }
 
 .community-delivery-bottom-bar {
+  position: fixed;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  z-index: 100;
+  border-top: 1px solid var(--c-border);
   background: var(--c-surface);
+}
+
+/* The bar only floats on phones; on wide screens it closes the form. */
+@media (min-width: 768px) {
+  .community-delivery-bottom-bar {
+    position: static;
+    margin: 0 16px 16px;
+    border: 0;
+    border-radius: var(--radius-card);
+    box-shadow: none;
+  }
 }
 
 .community-delivery-dialog-shell {

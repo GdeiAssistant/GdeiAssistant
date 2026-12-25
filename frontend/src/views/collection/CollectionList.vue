@@ -1,6 +1,6 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { useLatestRequest } from '@/composables/useLatestRequest'
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -80,20 +80,9 @@ onMounted(() => {
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
     <template v-if="keyword">
-      <div class="subpage-bar">
-        <button type="button" class="subpage-bar__back" @click="goBack">
-          <ChevronLeft :size="18" aria-hidden="true" />
-          <span>{{ t('common.back') }}</span>
-        </button>
-        <span class="subpage-bar__title">{{ t('libraryPage.list.title') }}</span>
-        <span aria-hidden="true"></span>
-      </div>
+      <PageBar :title="t('libraryPage.list.title')" landmark="chenjiaci" @back="goBack" />
 
       <div class="subpage-body max-w-lg mx-auto px-4 py-6">
-        <p class="text-center text-sm text-[var(--c-text-2)] mb-5">{{ t('libraryPage.list.description') }}</p>
-
-        <h3 class="editorial-eyebrow mb-2.5">{{ t('libraryPage.list.resultTitle') }}</h3>
-
         <div class="ui-panel bg-[var(--c-surface)] border border-[var(--c-border)] divide-y divide-[var(--c-divider)]">
           <a
             v-for="item in list"

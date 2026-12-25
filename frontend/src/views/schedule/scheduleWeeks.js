@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { campusWeekDayNumbers } from '../homeToday'
-import { blockGridRow } from './courseColors'
+import { assignCoursePairs, blockGridRow } from './courseColors'
 import { createWeekOptions } from './scheduleContent'
 
 /**
@@ -114,6 +114,8 @@ export function useScheduleWeek(scheduleResult, t) {
 
   const showsAllWeeks = computed(() => isAllWeeks(currentWeek.value))
   const filteredList = computed(() => filterCoursesForWeek(scheduleResult.value?.scheduleList, currentWeek.value))
+  // Pairs come from the whole term, so a course keeps its colour from week to week.
+  const coursePairs = computed(() => assignCoursePairs(scheduleResult.value?.scheduleList))
   const lanes = computed(() => (showsAllWeeks.value ? overlapLanes(filteredList.value) : null))
   const dayDateNumbers = computed(() => (serverWeek.value == null
     ? Array(7).fill('')
@@ -138,7 +140,10 @@ export function useScheduleWeek(scheduleResult, t) {
   }
 
   function getCourseStyle(course) {
+    const pair = coursePairs.value.get(String(course.scheduleName ?? '').trim()) ?? 1
     return {
+      '--course-bg': `var(--c-course-${pair}-bg)`,
+      '--course-ink': `var(--c-course-${pair}-ink)`,
       gridColumn: courseColumn(course) + 2,
       gridRow: blockGridRow(courseRow(course), course.scheduleLength || 1),
       ...laneStyle(lanes.value?.get(course))

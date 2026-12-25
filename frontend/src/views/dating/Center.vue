@@ -204,21 +204,20 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <div class="paper-canvas community-dating-page min-h-screen bg-[var(--c-bg)] pb-6">
-    <CommunityHeader :title="copy.title" moduleColor="var(--c-dating)" backTo="/dating/home" />
+  <div class="community-dating-page min-h-screen pb-6">
+    <CommunityHeader landmark="lion" :title="copy.title" backTo="/dating/home" />
 
     <!-- Tabs -->
-    <div class="flex bg-[var(--c-card)] border-b border-[var(--c-border)]">
-      <div
+    <div class="feed-tabs">
+      <button
         v-for="(label, idx) in tabLabels"
         :key="idx"
-        class="flex-1 text-center py-3 text-base cursor-pointer relative transition-all duration-300"
-        :class="activeTab === idx ? 'text-[var(--c-dating)] font-bold' : 'text-[var(--c-text-2)]'"
+        type="button"
+        class="feed-tabs__item"
+        :class="{ 'feed-tabs__item--active': activeTab === idx }"
+        :aria-pressed="activeTab === idx"
         @click="switchTab(idx)"
-      >
-        {{ label }}
-        <div v-if="activeTab === idx" class="absolute bottom-0 left-0 right-0 h-[3px] bg-[var(--c-dating)]"></div>
-      </div>
+      >{{ label }}</button>
     </div>
 
     <!-- Tab 1: Received -->
@@ -242,10 +241,10 @@ watch(() => route.fullPath, () => {
           </div>
           <div class="p-3 bg-[var(--c-bg)] rounded-lg text-sm text-[var(--c-text-2)] leading-relaxed mb-3">{{ item.content }}</div>
           <div v-if="item.status === 0" class="flex gap-3 mt-2">
-            <button type="button" class="flex-1 py-2 border-none rounded-lg text-sm cursor-pointer transition-opacity active:opacity-70 bg-[var(--c-dating)] text-white" @click="handleAccept(item)">{{ copy.acceptAction }}</button>
+            <button type="button" class="flex-1 py-2 border-none rounded-lg text-sm cursor-pointer transition-opacity active:opacity-70 bg-[var(--c-primary)] text-white" @click="handleAccept(item)">{{ copy.acceptAction }}</button>
             <button type="button" class="flex-1 py-2 border-none rounded-lg text-sm cursor-pointer transition-opacity active:opacity-70 bg-[var(--c-border)] text-[var(--c-text-2)]" @click="handleReject(item)">{{ copy.rejectAction }}</button>
           </div>
-          <div v-else-if="item.status === 1" class="mt-2 text-center text-sm font-medium text-[var(--c-dating)]">{{ copy.acceptedShown }}</div>
+          <div v-else-if="item.status === 1" class="mt-2 text-center text-sm font-medium text-[var(--c-primary)]">{{ copy.acceptedShown }}</div>
           <div v-else-if="item.status === -1 || item.status === 2" class="mt-2 text-center text-sm font-medium text-[var(--c-text-3)]">{{ copy.rejected }}</div>
         </div>
       </div>
@@ -273,9 +272,9 @@ watch(() => route.fullPath, () => {
             </div>
           </div>
           <div class="p-3 bg-[var(--c-bg)] rounded-lg text-sm text-[var(--c-text-2)] leading-relaxed mb-3">{{ item.content }}</div>
-          <div v-if="item.status === 1" class="mt-2 p-3 bg-[color-mix(in_srgb,var(--c-dating)_12%,transparent)] rounded-lg border-l-[3px] border-[var(--c-dating)]">
+          <div v-if="item.status === 1" class="mt-2 p-3 bg-[color-mix(in_srgb,var(--c-primary)_12%,transparent)] rounded-lg">
             <div class="text-xs text-[var(--c-text-2)] mb-1.5">{{ copy.contactLabel }}</div>
-            <div class="text-sm text-[var(--c-dating)] font-medium leading-loose">
+            <div class="text-sm text-[var(--c-primary)] font-medium leading-loose">
               <span v-if="item.targetQq">{{ copy.qqLabel }}: {{ item.targetQq }}</span>
               <span v-if="item.targetWechat" class="ml-2">{{ copy.wechatLabel }}: {{ item.targetWechat }}</span>
             </div>
@@ -312,7 +311,7 @@ watch(() => route.fullPath, () => {
       <div class="text-center font-bold text-base py-4 text-[var(--c-text-1)]">{{ t('common.hint') }}</div>
       <div class="px-6 pb-4 text-center text-sm text-[var(--c-text-2)] leading-relaxed">{{ dialogMessage }}</div>
       <div class="border-t border-[var(--c-border)] flex">
-        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-dating)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
+        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-primary)] font-medium no-underline" @click="dialogVisible = false">{{ t('common.confirm') }}</a>
       </div>
     </div>
 
@@ -323,34 +322,13 @@ watch(() => route.fullPath, () => {
       <div class="px-6 pb-4 text-center text-sm text-[var(--c-text-2)] leading-relaxed">{{ copy.hideDescription }}</div>
       <div class="border-t border-[var(--c-border)] flex">
         <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-text-2)] no-underline border-r border-[var(--c-border)]" @click="deleteDialogVisible = false">{{ t('common.cancel') }}</a>
-        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-dating)] font-medium no-underline" @click="confirmDelete">{{ t('common.confirm') }}</a>
+        <a href="javascript:;" class="flex-1 text-center py-3 text-[var(--c-primary)] font-medium no-underline" @click="confirmDelete">{{ t('common.confirm') }}</a>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.dating-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 64px 0;
-  color: var(--c-text-3);
-}
-
-.dating-empty-state__icon {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-card);
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  box-shadow: none;
-}
-
 .dating-status--pending {
   border: 1px solid var(--c-border);
   background: var(--c-surface);

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import router, {
   AUTH_WHITELIST,
-  hasDesktopSidebar,
   hasToken,
   isWhitelisted,
   resolveNavigationTarget,
@@ -51,14 +50,12 @@ describe('router desktop shell decision', () => {
     '/cet',
     '/cet/save',
     '/library',
-    '/library/search',
     '/library/list',
     '/library/detail',
     '/library/borrow',
     '/card',
     '/card/records',
     '/card/list',
-    '/card/info',
     '/evaluate',
     '/spare',
     '/kaoyan',
@@ -84,7 +81,9 @@ describe('router desktop shell decision', () => {
 
   const legacyRedirectTargets = [
     ['/collection', '/library'],
-    ['/collection/search', '/library/search'],
+    ['/collection/search', '/library'],
+    ['/library/search', '/library'],
+    ['/card/info', '/card'],
     ['/collection/list', '/library/list'],
     ['/collection/detail', '/library/detail'],
     ['/book', '/library/borrow'],
@@ -142,7 +141,6 @@ describe('router desktop shell decision', () => {
     for (const path of [...standaloneFeaturePaths, ...communityPaths]) {
       const resolved = router.resolve(path)
       expect(shouldUseDesktopShell(resolved), path).toBe(true)
-      expect(hasDesktopSidebar(resolved), path).toBe(true)
     }
   })
 
@@ -155,19 +153,17 @@ describe('router desktop shell decision', () => {
     }
   })
 
-  it('does not double-wrap AppLayout routes while still marking them as having the desktop sidebar', () => {
+  it('does not double-wrap AppLayout routes', () => {
     for (const path of appLayoutPaths) {
       const resolved = router.resolve(path)
       expect(shouldUseDesktopShell(resolved), path).toBe(false)
-      expect(hasDesktopSidebar(resolved), path).toBe(true)
     }
   })
 
-  it('keeps signed-out, policy, about, download, and 404 routes without the sidebar', () => {
+  it('keeps signed-out, policy, about, download, and 404 routes without the site header', () => {
     for (const path of signedOutOrExcludedPaths) {
       const resolved = router.resolve(path)
       expect(shouldUseDesktopShell(resolved), path).toBe(false)
-      expect(hasDesktopSidebar(resolved), path).toBe(false)
     }
   })
 })

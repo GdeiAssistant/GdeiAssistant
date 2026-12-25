@@ -26,7 +26,6 @@
     "logoutSuccess": "已經成功登出",
     "unselected": "未揀",
     "notFilled": "去填",
-    "filled": "已填",
     "clickToSet": "撳呢度設定",
     "iKnow": "我知啦",
     "hint": "提示",
@@ -89,78 +88,37 @@
     "confess": "表白"
   },
   "home": {
-    "title": "廣東二師助手",
-    "subtitle": "查課表、睇成績、逛社區，校園生活的常用功能都在呢度。",
+    "todayWeekUnknown": "而家未知係第幾教學週，請打開課表揀返週次。",
+    "campusLifeTitle": "校園生活",
+    "campusLifeMore": "睇晒全部",
+    "cardBalanceLabel": "校園卡餘額",
     "sectionStudy": "學業",
-    "sectionStudyDesc": "成績、時間表、四六級、考研、體測、評教、查詢工具同圖書館",
     "sectionLife": "生活服務",
-    "sectionLifeDesc": "校園卡、水電與黃頁、二手交易、失物招領同速遞代取",
     "sectionSocial": "校園社交",
-    "sectionSocialDesc": "話題、表白牆、樹洞、賣室友同拍好校園",
-    "noFeatures": "而家未有可以展示嘅功能入口",
-    "heroPrimary": "睇校園服務",
-    "heroSecondary": "逛校園生活",
-    "todayTitle": "校園今日",
     "todayMore": "睇多啲",
-    "todayScheduleTitle": "今日課程",
-    "todayScheduleDesc": "打開時間表睇下一堂點安排",
-    "todayScheduleMeta": "去睇",
-    "todayCardTitle": "校園卡",
-    "todayCardDesc": "餘額同消費紀錄一齊睇",
-    "todayCardMeta": "去睇",
-    "todayNoticeTitle": "通知公告",
-    "todayNoticeDesc": "校內通知同互動訊息",
-    "todayNoticeMeta": "去睇",
-    "todayDeliveryTitle": "我的速遞",
-    "todayDeliveryDesc": "速遞代取需求",
-    "todayDeliveryMeta": "去處理",
-    "greetingMorning": "早晨",
-    "greetingAfternoon": "下午好",
-    "greetingEvening": "晚上好",
-    "todayCourseCount": "今日 {count} 節課",
-    "todayOpenSchedule": "完整課表",
-    "todayNoCourse": "今日沒有課，好好休息。",
     "todayUnavailable": "課表暫時攞唔到，可以去課表頁再試下。",
-    "todayUnread": "{count} 則未讀訊息",
-    "todayAllRead": "暫無未讀訊息",
-    "openCommandPalette": "命令面板",
-    "weekLabel": "第 {week} 週",
-    "railShortcutsTitle": "校園直達",
-    "railNoticeTitle": "近期與公告",
+    "openCommandPalette": "搜尋功能",
+    "railNoticeTitle": "通知公告",
     "weekPrefix": "第 ",
     "weekSuffix": " 週，共 {total} 週",
     "weekOfTotal": "第 {week} 週，共 {total} 週",
     "headlineNone": "今日冇課",
     "headlineOneClass": "今日 1 堂課",
-    "headlineOneClassIn": "今日 1 堂課，第一堂喺{room}",
     "headlineClasses": "今日 {count} 堂課",
-    "headlineClassesIn": "今日 {count} 堂課，第一堂喺{room}",
-    "headlineNextOneClassIn": "今日 1 堂課，下一堂喺{room}",
-    "headlineNextClassesIn": "今日 {count} 堂課，下一堂喺{room}",
-    "sectionUnit": "節",
     "roomLabel": "教室",
     "firstToday": "今日第一堂",
     "firstTodayWithTime": "今日第一堂 · {time}",
     "openWeek": "睇成個星期嘅課表",
-    "balanceLabel": "餘額",
     "searchLabel": "搜尋校園功能",
     "searchPlaceholder": "搜尋校園服務或入口",
     "searchClear": "清除搜尋",
-    "categoryLabel": "校園入口分類",
-    "categoryAll": "全部",
-    "categoryStudy": "學業",
-    "categoryLife": "生活服務",
-    "categorySocial": "校園社交",
     "entriesTitle": "校園入口",
-    "entriesCount": "共 {count} 個入口",
     "entriesEmpty": "沒有符合的入口",
     "nextClassTitle": "下一堂課",
-    "nextClassBadge": "下一堂",
     "nextClassWithTime": "下一堂 · {time}",
     "todayAllEnded": "今日嘅課已經上完",
     "todayAllEndedDesc": "可以開整週課表睇下之後嘅課程安排。",
     "todoTitle": "還要做",
-    "todoCount": "{count} 項",
     "todoDelivery": "待完成的快遞代取",
     "todoDeliveryMeta": "共 {count} 單",
     "todoInteraction": "未讀互動訊息",
@@ -170,7 +128,7 @@
     "todoTagDelivery": "代取",
     "todoTagMessage": "訊息",
     "todoTagNotice": "公告",
-    "todoOpen": "去處理"
+    "sectionText": "{range} 節"
   },
   "profile": {
     "title": "個人中心",
@@ -203,7 +161,7 @@
     "nicknamePlaceholder": "請輸入新花名",
     "editIntro": "改個人簡介",
     "introPlaceholder": "用一句話介紹吓自己……",
-    "passwordNotAvailable": "改密碼功能暫時未開放。如果要改，請去學校統一身份認證平台或者教務系統操作。",
+    "passwordNotAvailable": "如果要改，請去學校統一身份認證平台或者教務系統操作。",
     "selectBirthday": "揀生日",
     "selectFaculty": "請揀院系",
     "selectMajor": "請揀專業",
@@ -215,25 +173,17 @@
     "campusCredentialManage": "校園憑證管理",
     "unsavedChanges": "有未儲存的修改",
     "unsavedLeave": "修改還未儲存，確定離開嗎？",
-    "avatarImmediate": "頭像獨立上傳並即時生效；其他資料修改後統一按儲存。"
+    "avatarImmediate": "頭像獨立上傳並即時生效；其他資料修改後統一按儲存。",
+    "passwordUnavailableTitle": "暫時唔可以喺度改密碼",
+    "basicInfo": "基本資料"
   },
   "info": {
     "news": "新聞",
-    "newsBadge": "校園",
     "newsEntryTitle": "校園新聞",
-    "newsDesc": "睇學校公開發佈嘅校園新聞",
-    "systemNotice": "系統公告",
-    "noNotice": "暫時未有系統公告",
+    "noNotice": "暫時未有通知公告",
     "interaction": "互動訊息",
-    "loadingInfo": "資訊載入緊……",
     "noticeTitle": "通知公告",
     "expand": "睇多啲",
-    "collapse": "收起",
-    "noticeTime": "時間：",
-    "todayInWorld": "世界上的今日",
-    "todayIntro": "你知唔知？每年嘅",
-    "todayIs": "，係",
-    "interactionTitle": "統一互動訊息",
     "markAllRead": "全部已讀",
     "noInteraction": "暫時未有互動訊息",
     "defaultInteractionTitle": "互動訊息",
@@ -254,24 +204,18 @@
     "targetReceived": "我收到的",
     "targetSent": "我發出的",
     "targetPosts": "我的發佈",
-    "targetPublished": "我發佈的",
-    "targetAccepted": "我接的",
-    "targetComment": "評論",
-    "targetLike": "點讚",
-    "targetGuess": "猜名字",
     "announcementMissing": "公告唔存在，或者已經刪除咗",
     "serviceTitle": "服務與系統提醒"
   },
   "router": {
     "siteTitle": "廣東第二師範學院校園助手系統"
   },
-  "sidebar": {
+  "navigation": {
     "schedule": "課表",
     "grade": "成績",
     "social": "校園社交",
     "settings": "設定",
-    "about": "關於",
-    "notLoggedIn": "未登入"
+    "about": "關於"
   },
   "about": {
     "appName": "廣東二師助手",
@@ -302,7 +246,6 @@
     "menuOpen": "打開菜單",
     "menuClose": "關閉菜單",
     "closeCookie": "關閉",
-    "back": "返回",
     "securityTitle": "安全說明",
     "privacyPolicyTitle": "隱私政策",
     "userAgreementTitle": "用戶協議",
@@ -477,7 +420,6 @@
     "voiceAlt": "語音",
     "publish": {
       "title": "發佈小秘密",
-      "cardTitle": "小秘密",
       "submitAction": "發佈",
       "submitting": "發佈中",
       "placeholder": "說個小秘密",
@@ -531,7 +473,7 @@
   },
   "marketplace": {
     "profile": {
-      "title": "個人中心",
+      "title": "我的閒置",
       "defaultNickname": "二手用戶",
       "defaultIntroduction": "這個人很懶，什麼都沒寫。",
       "tab": {
@@ -560,26 +502,11 @@
       },
       "soldHint": "已售出的商品不再支援編輯或重新上架"
     },
-    "category": {
-      "appliance": "電器",
-      "books": "圖書教材",
-      "clothing": "衣物傘帽",
-      "computer": "電腦",
-      "digital": "數碼",
-      "digitalAccessory": "數碼配件",
-      "life": "生活娛樂",
-      "other": "其他",
-      "phone": "手機",
-      "rental": "租賃",
-      "sports": "運動健身",
-      "vehicle": "校園代步"
-    },
     "categoryTitle": "分類",
     "detail": {
       "call": "打電話",
       "copyFailed": "複製失敗，請手動複製",
       "copyQQ": "複製QQ",
-      "description": "商品描述：",
       "imageAlt": "商品圖{index}",
       "itemNotFound": "商品不存在",
       "loadFailed": "載入失敗，請稍後重試",
@@ -647,15 +574,14 @@
     "searchAction": "搜索",
     "searchEmpty": "未搜索到相關商品",
     "searchPlaceholder": "搜搜看",
-    "searchPrompt": "請輸入關鍵詞搜索",
     "searchRequired": "請輸入搜索關鍵詞",
-    "searchTitle": "搜索結果",
+    "searchTitle": "搜尋閒置",
     "title": "二手交易",
     "emptyAction": "去放售閒置"
   },
   "lostandfound": {
     "profile": {
-      "title": "個人中心",
+      "title": "我的啟事",
       "defaultNickname": "用戶",
       "defaultIntroduction": "這個人很懶，什麼都沒寫。",
       "tab": {
@@ -701,20 +627,6 @@
     },
     "emptyFound": "暫無招領資訊",
     "emptyLost": "暫無尋物資訊",
-    "itemType": {
-      "bag": "包包",
-      "bankCard": "銀行卡",
-      "book": "書",
-      "campusCard": "校園卡",
-      "clothing": "衣帽",
-      "digitalAccessory": "數碼配件",
-      "idCard": "身份證",
-      "key": "鑰匙",
-      "other": "其他",
-      "phone": "手機",
-      "sports": "運動健身",
-      "vehicle": "校園代步"
-    },
     "publish": {
       "contactRequired": "聯繫方式至少需要填寫一項",
       "contactTip": "QQ號/微信/手機號任填其中一項即可",
@@ -768,7 +680,6 @@
   },
   "graduateExam": {
     "title": "考研成績查詢",
-    "back": "返回",
     "name": "姓名",
     "namePlaceholder": "請輸入姓名",
     "candidateNo": "考號",
@@ -777,7 +688,7 @@
     "idNoPlaceholder": "請輸入證件號碼",
     "search": "查詢",
     "fillAllFields": "請完整填寫查詢資訊！",
-    "wish": "祝2019考研er金榜題名",
+    "wish": "祝考研順利，金榜題名",
     "altEntry": "備用查詢入口",
     "chsiLink": "研招網碩士初試成績查詢",
     "totalScore": "初試總分",
@@ -802,10 +713,10 @@
     "imageLoadError": "圖片載入失敗",
     "imagesUnavailable": "目前環境尚未開啟圖片私訊",
     "sent": "已傳送",
-    "chatsEmpty": "未有私訊，搜尋同學並開始交流。",
+    "chatsEmpty": "仲未有私信，搵個同學傾下偈啦",
     "searchEmpty": "找不到用戶，試試其他暱稱或公開 ID。",
     "relationshipsEmpty": "未有相關用戶。",
-    "blocksEmpty": "黑名單為空。",
+    "blocksEmpty": "黑名單係空嘅",
     "loadMore": "載入更多",
     "searchTitle": "搵同學",
     "searchHint": "用暱稱或公開 ID 搜尋，唔會用校園帳號搜尋",
@@ -851,8 +762,7 @@
     "policyMutual": "互相關注嘅人",
     "policyMutualDesc": "只有互關好友可以私訊我（預設）",
     "policyNone": "唔接收私訊",
-    "policyNoneDesc": "關閉陌生人同好友私訊；我仍然可以主動發出",
-    "backToPrivacySettings": "返回私隱設定"
+    "policyNoneDesc": "關閉陌生人同好友私訊；我仍然可以主動發出"
   },
   "avatarEdit": {
     "change": "更換頭像",
@@ -899,12 +809,7 @@
   },
   "card": {
     "action": {
-      "info": {
-        "description": "查看校園卡餘額、狀態及當前報失情況，支持在線報失",
-        "title": "基本資訊"
-      },
       "records": {
-        "description": "按日期查詢校園卡當日消費流水",
         "title": "消費記錄"
       }
     },
@@ -912,27 +817,21 @@
     "description": "查詢餘額、消費記錄，辦理報失業務。",
     "info": {
       "balanceTitle": "校園卡餘額",
-      "basicInfoTitle": "基本資訊",
       "dialogDescription": "請輸入查詢密碼進行驗證",
       "dialogPlaceholder": "校園卡查詢密碼",
       "dialogTitle": "報失校園卡驗證",
       "field": {
-        "cardNumber": "校園卡號",
         "freezeState": "凍結狀態",
         "lostState": "報失狀態",
-        "name": "姓名",
-        "number": "學號"
+        "number": "學號",
+        "interimBalance": "過渡餘額"
       },
-      "interimBalance": "過渡餘額: ",
       "passwordDigitsOnly": "密碼只能包含數字",
       "passwordRequired": "密碼不能爲空",
       "reportPromptLink": "校園卡報失",
-      "reportPromptPrefix": "校園卡遺失？點擊",
       "reportSuccess": "報失成功",
       "reportedState": "已報失",
-      "statusTitle": "卡片狀態",
-      "submitting": "提交中",
-      "title": "校園卡資訊"
+      "submitting": "提交中"
     },
     "list": {
       "empty": "當日暫無消費記錄",
@@ -1063,15 +962,12 @@
     "pickupShort": "取件",
     "publish": {
       "contactPhone": "聯繫人電話",
-      "defaultCompany": "代取快遞",
       "deliveryAddress": "送達地址",
       "deliveryPlaceholder": "如：南苑1棟301",
       "deliveryRequired": "請輸入送達地址",
       "deliverySection": "送達資訊",
       "descriptionLabel": "備註說明（可選）",
       "descriptionPlaceholder": "補充說明……",
-      "imageTooLarge": "圖片大小不能超過5MB",
-      "invalidImageType": "只能上載圖片文件",
       "itemSection": "物品描述",
       "payloadName": "代收",
       "phonePlaceholder": "請輸入手機號",
@@ -1086,11 +982,9 @@
       "publishSuccess": "發佈成功",
       "rewardInvalid": "請輸入有效的酬金（0.01-9999.99元）",
       "rewardLabel": "酬金：",
-      "sizeLabel": "重量/體積",
       "submitAction": "確認發佈",
       "submitting": "提交中……",
       "title": "發佈任務",
-      "uploadImage": "上載圖片",
       "privacyHint": "取件碼、地址、手機號碼同姓名等通常屬於高度敏感資料，請只填寫同展示必需內容。唔好接涉及違法違規、危險、貴重物品，或者明顯超出自己能力嘅任務。"
     },
     "size": {
@@ -1148,7 +1042,6 @@
     }
   },
   "express": {
-    "bannerTitle": "廣東第二師範學院表白牆",
     "detail": {
       "commentEmpty": "暫無評論，快來搶沙發吧！",
       "commentList": "評論列表",
@@ -1200,7 +1093,6 @@
     "searchAction": "搜索",
     "searchEmpty": "未找到相關表白",
     "searchPlaceholder": "搜索發件人/收件人/內容",
-    "searchPrompt": "輸入關鍵詞搜索",
     "searchRequired": "請輸入搜索關鍵詞",
     "searchTitle": "搜索表白",
     "title": "表白牆",
@@ -1371,36 +1263,29 @@
       "title": "館藏詳情",
       "emptyDescription": "暫時搵唔到呢本書嘅館藏詳情，可以返上一頁重新揀過，或者遲啲再睇。"
     },
-    "heroDescription": "搜索館藏圖書，查看並管理當前借閱記錄。",
-    "heroTitle": "圖書館",
+    "heroTitle": "落堂喇，\n去邊度好？",
     "home": {
       "borrowDescription": "輸入圖書館密碼後查看借閱記錄並繼續續借",
-      "borrowTitle": "我的借閱",
-      "searchDescription": "按書名、作者和出版社檢索館藏圖書",
-      "searchTitle": "館藏檢索"
+      "borrowTitle": "我的借閱"
     },
     "list": {
       "author": "著者: ",
-      "description": "圖書館館藏檢索結果",
       "empty": "暫無館藏結果",
       "nextPage": "下一頁",
       "pageText": "第 {page} 頁",
       "prevPage": "上一頁",
       "publisher": "出版者: ",
-      "resultTitle": "館藏檢索結果",
       "title": "館藏檢索"
     },
     "search": {
-      "description": "按書名、作者和出版社搜索圖書館館藏",
-      "keywordLabel": "關鍵詞",
       "keywordPlaceholder": "請輸入書名、作者等",
       "keywordRequired": "請輸入查詢關鍵詞！",
-      "submit": "查詢",
-      "title": "館藏檢索"
-    },
-    "title": "圖書館"
+      "submit": "查詢"
+    }
   },
   "loginPage": {
+    "heroTitle": "落堂喇，去邊度好？",
+    "heroSubtitle": "課表、成績、校園卡，全部都喺呢度。",
     "accountHelpLink": "《校園網絡帳號說明》",
     "accountHelpPrefix": "關於登入帳戶請閱讀",
     "agreementLink": "《用戶協議》",
@@ -1408,30 +1293,24 @@
     "and": "和",
     "autoFilledSuffix": "（已自動填入）",
     "campusConsentLabel": "我已閱讀並單獨同意平臺在必要範圍內處理我的校園帳號憑證，用於校園身份認證、快速認證、校園數據查詢及與學校系統的必要會話同步。我知悉可通過帳號設置或意見渠道關閉快速認證、撤回授權或申請刪除已儲存的校園憑證；關閉或刪除後，部分校園查詢和快速認證功能可能無法使用。",
-    "campusConsentRequired": "請先單獨同意校園帳號憑證處理說明後再登入",
     "failed": "登入失敗",
     "incompleteFields": "請將資訊填寫完整",
     "loading": "登入中……",
     "mockActive": "已開啓",
     "mockMode": "本地示例數據",
-    "otherLogin": "其他方式登入",
     "passwordLabel": "密碼",
     "passwordPlaceholder": "請輸入你的校園網密碼",
     "privacyLink": "《私隱政策》",
     "submit": "登入",
-    "subtitle": "請登入校園網系統",
-    "thirdPartyUnavailable": "該登入方式暫未開放",
     "title": "廣東二師助手",
     "usernameLabel": "帳號",
     "usernamePlaceholder": "請輸入你的校園網帳號",
     "credentialNotice": "校園帳戶憑證可能用於校園認證、快速認證同會話同步。請只用你本人帳戶；如果你拒絕儲存相關憑證，或者之後經帳戶設置、意見渠道申請刪除，部份校園查詢或者快速認證功能可能唔用得。",
-    "mockCredentialHint": "範例帳號：gdeiassistant / gdeiassistant",
     "fillMockAction": "填入範例",
-    "editionLabel": "嶺南書院版 · 校園門戶",
     "demoBadge": "演示數據",
     "demoDescription": "目前為本地演示環境，所有數據均為模擬數據，不會連接校園網或發送真實請求，無需輸入真實帳號或勾選授權。",
     "enterDemo": "一鍵進入演示",
-    "policyConsentLabel": "我已閱讀並同意《用戶協議》和《私隱政策》",
+    "policyConsentLabel": "我已閱讀並同意{agreement}和{privacy}",
     "policyConsentRequired": "請先閱讀並勾選同意《用戶協議》和《私隱政策》",
     "showPassword": "顯示密碼",
     "hidePassword": "隱藏密碼",
@@ -1488,7 +1367,6 @@
     "partialSuccess": "設定已儲存，但清理舊快取時連線有延遲，可能要遲啲先完全生效。"
   },
   "realname": {
-    "back": "返回上一頁",
     "unavailableDescription": "當前實名認證能力仍在接入公安數據接口，暫未對外開放。待後端和外部校驗鏈路就緒後再開放。",
     "unavailableTitle": "實名認證暫未開放"
   },
@@ -1576,8 +1454,8 @@
       "campus": "校區",
       "period": "節數",
       "roomType": "課室類別",
-      "seatsMax": "座位數≤",
-      "seatsMin": "座位數≥",
+      "seatsMax": "最多座位",
+      "seatsMin": "最少座位",
       "weekType": "單雙週",
       "weekday": "星期"
     },
@@ -1601,7 +1479,6 @@
     },
     "result": {
       "campus": "校區",
-      "number": "編號",
       "seats": "座位",
       "type": "類型"
     },
@@ -1719,15 +1596,7 @@
   },
   "community": {
     "navAriaLabel": "社區導航",
-    "defaultPublish": "發佈資訊",
-    "backHome": "返回功能主頁",
-    "railAriaLabel": "校園生活側欄",
-    "todayCampus": "今日校園",
-    "goSee": "去睇下",
-    "myPosts": "我嘅發佈",
-    "latest": "最新動態",
-    "safetyTitle": "安全提示",
-    "safetyTip": "交易同代取請優先揀校內當面確認，避免洩露個人私隱。"
+    "defaultPublish": "發佈資訊"
   },
   "evaluatePage": {
     "title": "教學質量評價",
@@ -1740,11 +1609,9 @@
     "error": "評教提交失敗，請稍後再試"
   },
   "navigationAccessibility": {
-    "sidebarNavigation": "側邊導覽",
+    "accountMenu": "帳號選單",
     "primaryNavigation": "主要導覽",
     "mainNavigation": "主導覽",
-    "openSidebar": "打開側邊欄",
-    "closeSidebar": "關閉側邊欄",
     "lightMode": "轉用淺色模式",
     "darkMode": "轉用深色模式"
   },

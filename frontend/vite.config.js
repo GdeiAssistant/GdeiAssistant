@@ -18,6 +18,10 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
+  build: {
+    // The production CSP only allows fonts from our own origin, so small font slices must stay files.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined)
+  },
   test: {
     environment: 'jsdom',
     globals: true,

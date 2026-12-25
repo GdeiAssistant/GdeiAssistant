@@ -23,7 +23,8 @@ async function openWithSchedule(page, data) {
     return route.fulfill({ status: 200, json: { success: true, data: response } })
   })
   await page.goto('/home')
-  await expect(page.locator('.home-date')).toContainText('10月12日星期一')
+  await expect(page.locator('.home-date')).toContainText('10月12日')
+  await expect(page.locator('.home-weekday')).toHaveText('星期一')
   return requests
 }
 
@@ -47,9 +48,9 @@ for (const [name, data] of [
   })
 }
 
-test('an all-weeks timetable (week 0, current week unknown) is unavailable, not an empty day', async ({ page }) => {
+test('an all-weeks timetable (week 0, current week unknown) asks for a week, not an empty day', async ({ page }) => {
   await openWithSchedule(page, { week: 0, scheduleList: [complete, { ...complete, scheduleName: 'Later term', minScheduleWeek: 9 }] })
-  await expect(page.locator('.home-today__unavailable')).toContainText('课表暂时无法获取')
+  await expect(page.locator('.home-today__unavailable')).toHaveText('当前教学周未知，请打开课表选择周次。')
   await expect(page.locator('.home-headline')).toHaveCount(0)
   await expect(page.locator('.home-today__item')).toHaveCount(0)
   await expect(page.locator('.home-date__week')).toHaveCount(0)
@@ -73,8 +74,8 @@ test('HTTP timetable uses campus Monday/current API week and retains actual less
     ]
   })
   await expect(page.locator('.home-today__name')).toHaveText(['Early', 'Later'])
-  await expect(page.locator('.home-today__section-num')).toHaveText(['1–2', '5–6'])
-  await expect(page.locator('.home-headline')).toHaveText('今天 2 节课，第一节在Synthetic room')
+  await expect(page.locator('.home-today__section-num')).toHaveText(['1–2 节', '5–6 节'])
+  await expect(page.locator('.home-headline')).toHaveText('今天 2 节课')
   expect(requests.filter(request => request.path === '/api/schedule').every(request => request.query === '')).toBe(true)
   expect(requests.every(request => request.method === 'GET')).toBe(true)
 })
@@ -108,5 +109,5 @@ test('a failed timetable request shows the failure panel and retry recovers', as
   fail = false
   await retry.click()
   await expect(page.locator('.home-today__name')).toHaveText(['Recovered'])
-  await expect(page.locator('.home-headline')).toHaveText('今天 1 节课，第一节在Synthetic room')
+  await expect(page.locator('.home-headline')).toHaveText('今天 1 节课')
 })

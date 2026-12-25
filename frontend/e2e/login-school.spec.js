@@ -32,6 +32,9 @@ test('mock 模式可选择示例学校并登录进入首页', async ({ page }) =
   await page.locator('input[type="checkbox"]').first().check()
   await page.getByRole('button', { name: '登录' }).click()
   await expect(page).toHaveURL(/\/home$/)
-  await expect(page.getByRole('heading', { name: '学业', exact: true })).toBeVisible()
+  // This school only supports login, so the home page offers the community and no timetable.
+  await expect(page.getByRole('heading', { name: '校园社交', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '学业', exact: true })).toHaveCount(0)
+  await expect(page.locator('.home-today')).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('gdei_login_school'))).toBe('example')
 })

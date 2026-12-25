@@ -1,7 +1,7 @@
 <script setup>
+import PageBar from '@/components/ui/PageBar.vue'
 import { postEvaluateSubmit } from "../../api/evaluateEndpoints.js"
 
-import { ChevronLeft } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -47,14 +47,7 @@ function confirmEvaluate() {
 <template>
   <div class="subpage min-h-screen bg-[var(--c-bg)]">
     <!-- Sticky header -->
-    <div class="subpage-bar">
-      <button type="button" class="subpage-bar__back" @click="$router.back()">
-        <ChevronLeft :size="18" aria-hidden="true" />
-        <span>{{ t('common.back') }}</span>
-      </button>
-      <span class="subpage-bar__title">{{ t('evaluatePage.title') }}</span>
-      <span aria-hidden="true"></span>
-    </div>
+    <PageBar :title="t('evaluatePage.title')" landmark="chenjiaci" @back="$router.back()" />
 
     <!-- Content -->
     <div class="subpage-body max-w-lg mx-auto px-4 py-6">

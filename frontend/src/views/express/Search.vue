@@ -1,4 +1,5 @@
 <script setup>
+import CommunitySearchBar from '@/components/community/CommunitySearchBar.vue'
 import { getExpressKeywordPage, postExpressByIdLike } from "../../api/expressEndpoints.js"
 
 import { Heart, Star, MessageCircle } from 'lucide-vue-next'
@@ -107,28 +108,10 @@ watch(
 </script>
 
 <template>
-  <div class="paper-canvas community-express-page min-h-screen bg-[var(--c-bg)]">
-    <CommunityHeader :title="t('express.searchTitle')" moduleColor="var(--c-express)" backTo="/express/home" />
+  <div class="community-express-page min-h-screen">
+    <CommunityHeader landmark="kapok" :title="t('express.searchTitle')" backTo="/express/home" />
 
-    <!-- 搜索栏 -->
-    <div class="flex items-center px-4 py-2.5 bg-[var(--c-bg)]">
-      <div class="flex-1 flex items-center bg-[var(--c-surface)] rounded-full px-3 py-2 shadow-sm">
-        <svg class="shrink-0 mr-2 text-[var(--c-text-3)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-          <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-        </svg>
-        <input
-          type="text"
-          class="flex-1 border-none outline-none text-sm bg-transparent min-w-0 text-[var(--c-text-1)]"
-          :placeholder="t('express.searchPlaceholder')"
-          v-model="keywordInput"
-          @keyup.enter="doSearch"
-        />
-      </div>
-      <span class="express-action-link text-sm ml-4 whitespace-nowrap cursor-pointer font-medium" @click="doSearch">{{ t('express.searchAction') }}</span>
-    </div>
-
-    <!-- 浅粉色标题 -->
-    <h2 class="express-banner-title text-center text-xl font-bold mx-4 mt-3 mb-4 leading-tight">{{ t('express.bannerTitle') }}</h2>
+    <CommunitySearchBar v-model="keywordInput" :placeholder="t('express.searchPlaceholder')" :action="t('express.searchAction')" @search="doSearch" />
 
     <!-- 滚动容器 -->
     <div
@@ -157,7 +140,7 @@ watch(
           <div class="p-4 pb-3">
             <p class="mb-2.5 text-base leading-relaxed">
               <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.senderGender), color: getGenderColor(item.senderGender) }">{{ item.senderName }}</span>
-              <span class="mx-1.5 text-[var(--c-express)] font-bold"><Heart :size="14" class="inline-block align-[-2px]" aria-hidden="true" /></span>
+              <span class="mx-1.5 text-[var(--c-primary)] font-bold"><Heart :size="14" class="inline-block align-[-2px]" aria-hidden="true" /></span>
               <span class="border-b-2 border-dashed" :style="{ borderColor: getGenderColor(item.receiverGender), color: getGenderColor(item.receiverGender) }">{{ item.receiverName }}</span>
             </p>
             <p class="text-sm text-[var(--c-text-1)] leading-relaxed break-words mb-1">{{ item.content }}</p>
@@ -180,16 +163,16 @@ watch(
         </div>
       </div>
 
-      <div class="text-center text-xs text-[var(--c-text-3)] px-4 pt-4 pb-5 leading-relaxed">
+      <div v-if="list.length > 0" class="text-center text-xs text-[var(--c-text-3)] px-4 pt-4 pb-5 leading-relaxed">
         {{ t('express.legend') }}
       </div>
 
       <AppLoadFailed v-if="error && !loading && !refreshing" @retry="retry" />
 
       <AppEmpty
-        v-if="!error && !loading && !refreshing && list.length === 0"
-        :category="keyword ? 'no-results' : 'community'"
-        :title="keyword ? t('express.searchEmpty') : t('express.searchPrompt')"
+        v-if="keyword && !error && !loading && !refreshing && list.length === 0"
+        category="no-results"
+        :title="t('express.searchEmpty')"
       />
 
       <div v-if="loading && !refreshing" class="flex items-center justify-center gap-2 py-4 text-sm text-[var(--c-text-3)]">
@@ -208,7 +191,7 @@ watch(
         <div class="text-center font-semibold text-base text-[var(--c-text-1)] py-4">{{ t('common.hint') }}</div>
         <div class="px-5 pb-4 text-sm text-[var(--c-text-1)] text-center">{{ dialogMessage }}</div>
         <div class="flex border-t border-[var(--c-border)]">
-          <button class="flex-1 py-3 text-center text-sm text-[var(--c-express)] font-semibold bg-transparent border-none cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</button>
+          <button class="flex-1 py-3 text-center text-sm text-[var(--c-primary)] font-semibold bg-transparent border-none cursor-pointer" @click="dialogVisible = false">{{ t('common.confirm') }}</button>
         </div>
       </div>
     </div>
@@ -217,32 +200,16 @@ watch(
 
 <style scoped>
 .community-express-page {
-  --express-gender-male: color-mix(in srgb, var(--c-info) 72%, var(--c-express));
-  --express-gender-female: color-mix(in srgb, var(--c-danger) 42%, var(--c-express));
-}
-
-.express-action-link {
-  color: color-mix(in srgb, var(--c-express) 82%, var(--c-text-1));
-}
-
-.express-banner-title {
-  color: color-mix(in srgb, var(--c-express) 78%, var(--c-text-1));
+  --express-gender-male: color-mix(in srgb, var(--c-info) 72%, var(--c-primary));
+  --express-gender-female: color-mix(in srgb, var(--c-danger) 42%, var(--c-primary));
 }
 
 .express-spinner-accent {
-  border-top-color: color-mix(in srgb, var(--c-express) 86%, var(--c-text-1)) !important;
+  border-top-color: color-mix(in srgb, var(--c-primary) 86%, var(--c-text-1)) !important;
 }
 
 [data-theme="dark"] .community-express-page {
   --express-gender-male: color-mix(in srgb, var(--c-info) 68%, var(--c-text-1));
-  --express-gender-female: color-mix(in srgb, var(--c-express) 56%, var(--c-text-1));
-}
-
-[data-theme="dark"] .express-action-link {
-  color: color-mix(in srgb, var(--c-express) 56%, var(--c-text-1));
-}
-
-[data-theme="dark"] .express-banner-title {
-  color: color-mix(in srgb, var(--c-express) 52%, var(--c-text-1));
+  --express-gender-female: color-mix(in srgb, var(--c-primary) 56%, var(--c-text-1));
 }
 </style>

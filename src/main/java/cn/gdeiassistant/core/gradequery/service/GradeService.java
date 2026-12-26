@@ -48,7 +48,7 @@ public class GradeService {
     public void updateGradeCache(String sessionId) throws Exception {
         String username = LegacyCampus.academicUser(userCertificateService, sessionId,
                 userCertificateService::academicEnabled).getUsername();
-        if (!providers.forUser(username).usesCache()) return;
+        if (!providers.forEligibleUser(username).usesCache()) return;
         // 清空缓存的成绩信息，下次查询时从教务系统实时获取
         gradeDao.removeGrade(username);
         // 主动触发一次实时查询，保证本次操作后前端能看到最新成绩（结果通过前端后续 fetchGrade 再拉取）
@@ -71,7 +71,7 @@ public class GradeService {
         //优先从缓存中获取
         String username = LegacyCampus.academicUser(userCertificateService, sessionId,
                 userCertificateService::academicEnabled).getUsername();
-        AcademicProvider provider = providers.forUser(username);
+        AcademicProvider provider = providers.forEligibleUser(username);
         GradeDocument gradeDocument = provider.usesCache() ? gradeDao.queryGrade(username) : null;
         if (gradeDocument == null) {
             gradeDocument = provider.fetchGrades(sessionId, year);

@@ -29,7 +29,7 @@ public final class AdapterAuthProvider implements AuthProvider {
 
     private final Logger logger;
     private final AdapterKind kind;
-    private final CampusProperties properties;
+    private final SchoolDirectory directory;
     private final CampusAdapterClient client;
     private final UserDataService data;
     private final UserCertificateService certificates;
@@ -46,12 +46,18 @@ public final class AdapterAuthProvider implements AuthProvider {
     public AdapterAuthProvider(AdapterKind kind, CampusProperties properties, CampusAdapterClient client,
                                UserDataService data, UserCertificateService certificates,
                                AdapterSessionCache cache, StringEncryptUtils encryption) {
+        this(kind, properties, client, data, certificates, cache, encryption, new SchoolDirectory(properties));
+    }
+
+    AdapterAuthProvider(AdapterKind kind, CampusProperties properties, CampusAdapterClient client,
+                        UserDataService data, UserCertificateService certificates, AdapterSessionCache cache,
+                        StringEncryptUtils encryption, SchoolDirectory directory) {
         this.kind = kind;
         // The logger category is part of the deployed log format.
         this.logger = kind == AdapterKind.ZFSOFT
                 ? LoggerFactory.getLogger("cn.gdeiassistant.core.userlogin.service.ZfsoftAuthProvider")
                 : LoggerFactory.getLogger(AdapterAuthProvider.class);
-        this.properties = properties;
+        this.directory = directory;
         if (properties.schools() != null && properties.schools().keySet().stream().anyMatch(this::supports)
                 && !encryption.isActive()) {
             throw new IllegalStateException(kind.name + " requires active field encryption");
@@ -71,30 +77,57 @@ public final class AdapterAuthProvider implements AuthProvider {
 
     @Override
     public boolean supports(String schoolId) {
-        var school = schoolId == null || properties.schools() == null ? null : properties.schools().get(schoolId);
-        return school != null && school.enabled() && authType().equals(school.auth());
+        return matches(directory.find(schoolId));
+    }
+
+    private boolean matches(SchoolDirectory.Entry entry) {
+        return entry != null && entry.school().enabled() && authType().equals(entry.school().auth());
     }
 
     @Override
     public String authenticate(String sessionId, String principal, String rawUsername,
                                String password, boolean persistCredential) throws Exception {
+        return authenticate(sessionId, principal, rawUsername, password, persistCredential, null);
+    }
+
+    String authenticate(String sessionId, String principal, String rawUsername, String password,
+                        boolean persistCredential, String expected) throws Exception {
         SchoolPrincipal identity = SchoolPrincipal.parse(principal);
-        if (!supports(identity.namespace()) || !identity.rawUsername().equals(rawUsername)
-                || !rawUsername.matches("[A-Za-z0-9]{4,20}")) {
+        String id = identity.namespace();
+        var entry = directory.find(id);
+        if (expected != null && (!matches(entry) || !expected.equals(entry.binding()))) {
+            throw new SchoolCatalog.SchoolNotAvailableException();
+        }
+        if (!matches(entry) || !identity.rawUsername().equals(rawUsername) || !rawUsername.matches("[A-Za-z0-9]{4,20}")) {
             throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
         }
-        School school = school(identity.namespace());
-        Session session = login(school, rawUsername, password);
+        Session session;
+        try {
+            session = login(school(id, entry), rawUsername, password);
+        } catch (PasswordIncorrectException rejected) {
+            if (entry.dynamic()) checkBinding(id, entry);
+            throw rejected;
+        }
+        checkBinding(id, entry);
         data.syncUserData(new User(principal, password), persistCredential);
-        certificates.saveUserLoginCertificate(sessionId, principal, password);
-        if (properties.academicEnabled(identity.namespace())) {
-            cache.save(sessionId, principal, properties.bindingFor(identity.namespace()), session.cookies(), session.cohortYear());
+        if (entry.dynamic()) {
+            checkBinding(id, entry);
+            certificates.saveBoundLogin(sessionId, principal, password, entry.binding());
+        } else {
+            certificates.saveUserLoginCertificate(sessionId, principal, password);
+        }
+        if (entry.school().academicEnabled()) {
+            cache.save(sessionId, principal, entry.binding(), session.cookies(), session.cohortYear());
         }
         return session.canonicalUsername();
     }
 
-    private School school(String id) {
-        var config = properties.schools().get(id).connection();
+    private void checkBinding(String id, SchoolDirectory.Entry entry) throws SchoolCatalog.SchoolNotAvailableException {
+        if (!entry.binding().equals(directory.bindingFor(id))) throw new SchoolCatalog.SchoolNotAvailableException();
+    }
+
+    private School school(String id, SchoolDirectory.Entry entry) {
+        var config = entry.school().connection();
         return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(),
                 config.loginUrlPath(), config.pathPrefix(), config.loginVariant());
     }
@@ -120,18 +153,20 @@ public final class AdapterAuthProvider implements AuthProvider {
                 throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException, E;
     }
 
-    private User owner(String id, String schoolId) {
+    private User owner(String id, String schoolId, String binding) {
         User user = LegacyCampus.academicUser(certificates, id, schoolId::equals);
-        if (user == null || !supports(schoolId) || !properties.academicEnabled(schoolId)
+        if (user == null || !binding.equals(directory.bindingFor(schoolId))
                 || !schoolId.equals(SchoolPrincipal.parse(user.getUsername()).namespace())) throw new FeatureNotEnabledException();
         return user;
     }
 
     public <T, E extends Exception> T read(String id, String schoolId, Read<T, E> query)
             throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException, E {
-        String principal = owner(id, schoolId).getUsername();
-        School school = school(schoolId);
-        String binding = properties.bindingFor(schoolId);
+        var entry = directory.find(schoolId);
+        if (!matches(entry) || !entry.school().academicEnabled()) throw new FeatureNotEnabledException();
+        String binding = entry.binding();
+        String principal = owner(id, schoolId, binding).getUsername();
+        School school = school(schoolId, entry);
         Entry cached = cache.get(id, principal, binding);
         if (cached != null) {
             try {
@@ -160,11 +195,12 @@ public final class AdapterAuthProvider implements AuthProvider {
                 Thread.sleep(50);
                 current = cache.get(id, principal, binding);
             }
-            User user = owner(id, schoolId);
+            User user = owner(id, schoolId, binding);
             if (!principal.equals(user.getUsername())) throw new FeatureNotEnabledException();
             if (current != null && !current.equals(stale)) return current;
             try {
                 Session session = login(school, SchoolPrincipal.parse(principal).rawUsername(), user.getPassword());
+                if (!binding.equals(directory.bindingFor(schoolId))) throw new FeatureNotEnabledException();
                 return cache.save(id, principal, binding, session.cookies(), session.cohortYear());
             } catch (NetWorkTimeoutException | PasswordIncorrectException | ServerErrorException failure) {
                 cache.failed(id, principal, binding, failure, failureTtlMs);

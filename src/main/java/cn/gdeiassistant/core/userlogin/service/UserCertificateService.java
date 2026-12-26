@@ -51,10 +51,10 @@ public class UserCertificateService implements SessionCertificateProvider {
 
     private final UserCertificateDao userCertificateDao;
     private DemoAccount demoAccount;
-    private CampusProperties campus;
+    private SchoolDirectory campus;
 
     @Autowired
-    void configureCampus(CampusProperties campus) {
+    void configureCampus(SchoolDirectory campus) {
         this.campus = campus;
     }
 
@@ -214,6 +214,10 @@ public class UserCertificateService implements SessionCertificateProvider {
      */
     public void saveUserLoginCertificate(String sessionId, String username, String password) {
         userCertificateDao.saveUserLoginCertificate(sessionId, username, password);
+    }
+
+    void saveBoundLogin(String sessionId, String username, String password, String binding) {
+        userCertificateDao.saveBoundLogin(sessionId, username, password, binding);
     }
 
     /**

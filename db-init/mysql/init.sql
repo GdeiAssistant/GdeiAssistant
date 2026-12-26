@@ -15,6 +15,25 @@ CREATE DATABASE IF NOT EXISTS gdeiassistant_log CHARACTER SET utf8mb4 COLLATE ut
 
 USE gdeiassistant;
 
+CREATE TABLE IF NOT EXISTS `campus_school` (
+  `school_id` varchar(8) NOT NULL,
+  `auth` varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `name` varchar(128) NOT NULL,
+  `host` varchar(253) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `port` smallint unsigned DEFAULT NULL,
+  `ssl` tinyint(1) NOT NULL DEFAULT 1,
+  `path_prefix` varchar(128) DEFAULT NULL,
+  `login_variant` varchar(16) DEFAULT NULL,
+  `enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `generation` bigint NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `effective_port` smallint unsigned AS (COALESCE(`port`, IF(`ssl`, 443, 80))) STORED,
+  `prefix_key` varchar(128) CHARACTER SET ascii COLLATE ascii_bin AS (COALESCE(`path_prefix`, '')) STORED,
+  PRIMARY KEY (`school_id`),
+  UNIQUE KEY `uk_campus_installation` (`auth`, `host`, `effective_port`, `ssl`, `prefix_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='适配器学校目录';
+
 -- announcement 使用 gdeiassistant_data 库中的结构，避免在 app 库重复建表造成配置歧义。
 
 -- ----------------------------
@@ -32,12 +51,6 @@ CREATE TABLE `authentication` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- ----------------------------
--- Records of authentication
--- ----------------------------
-BEGIN;
-COMMIT;
-
--- ----------------------------
 -- Table structure for cet
 -- ----------------------------
 DROP TABLE IF EXISTS `cet`;
@@ -46,12 +59,6 @@ CREATE TABLE `cet` (
   `number` bigint DEFAULT NULL COMMENT '四六级准考证号',
   PRIMARY KEY (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
-
--- ----------------------------
--- Records of cet
--- ----------------------------
-BEGIN;
-COMMIT;
 
 -- ----------------------------
 -- Table structure for dating_pick
@@ -65,12 +72,6 @@ CREATE TABLE `dating_pick` (
   `state` tinyint(1) NOT NULL COMMENT '状态',
   PRIMARY KEY (`pick_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
-
--- ----------------------------
--- Records of dating_pick
--- ----------------------------
-BEGIN;
-COMMIT;
 
 -- ----------------------------
 -- Table structure for dating_profile
@@ -90,12 +91,6 @@ CREATE TABLE `dating_profile` (
   `state` tinyint(1) NOT NULL COMMENT '状态',
   PRIMARY KEY (`profile_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
-
--- ----------------------------
--- Records of dating_profile
--- ----------------------------
-BEGIN;
-COMMIT;
 
 -- ----------------------------
 -- Table structure for delivery_order

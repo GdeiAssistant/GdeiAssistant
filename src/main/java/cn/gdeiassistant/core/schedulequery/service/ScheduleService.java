@@ -152,7 +152,7 @@ public class ScheduleService {
         ScheduleQueryResult ScheduleQueryResult = new ScheduleQueryResult();
         String username = LegacyCampus.academicUser(userCertificateService, sessionId,
                 userCertificateService::academicEnabled).getUsername();
-        AcademicProvider provider = providers.forUser(username);
+        AcademicProvider provider = providers.forEligibleUser(username);
         ScheduleDocument scheduleDocument = provider.usesCache() ? scheduleDao.querySchedule(username) : null;
         if (scheduleDocument == null) {
             scheduleDocument = provider.fetchStudentSchedule(sessionId);
@@ -201,7 +201,7 @@ public class ScheduleService {
     public void updateScheduleCache(String sessionId) throws Exception {
         String username = LegacyCampus.academicUser(userCertificateService, sessionId,
                 userCertificateService::academicEnabled).getUsername();
-        if (!providers.forUser(username).usesCache()) return;
+        if (!providers.forEligibleUser(username).usesCache()) return;
         scheduleDao.removeSchedule(username);
         // Refresh the current week immediately for the next read.
         querySchedule(sessionId, null);

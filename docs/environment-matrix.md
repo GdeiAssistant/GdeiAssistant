@@ -59,6 +59,8 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 | 属性 | 默认值 | 说明与启动校验 |
 | --- | --- | --- |
+| `campus.directory.enabled` | `false` | 开启后从业务库读取学校目录，要求字段加密已启用 |
+| `campus.directory.refresh-seconds` | `60` | 目录刷新间隔（秒），必须为正整数 |
 | `campus.default-school` | `gdei` | 必须等于 `gdei`，否则启动失败 |
 | `campus.schools.<id>` | 未设置 | 设置后整体替换内置目录，必须自行保留启用的 `gdei`，需要时保留 `demo`；`<id>` 为小写字母开头、2–8 位小写字母或数字 |
 | `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；适配器学校为 `zfsoft` 或 `qiangzhi`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
@@ -78,6 +80,16 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 只要启用了适配器学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。适配器会话 cookie 以加密形式缓存在 Redis，最长十分钟。
 - 修改认证类型、协议、主机、端口、路径前缀、登录路径、登录方式或验证码类型后，学生需要重新登录。
 - 适配器进程自己的变量见[正方](../adapters/zfsoft/README.md)和[强智](../adapters/qiangzhi/README.md)适配器文档。
+
+### 可选数据库学校目录
+
+在业务库执行 [学校目录升级脚本](../db-init/mysql/upgrade-2026-12-27-school-directory.sql) 后开启目录。仅加载 `campus_school` 中已启用且对应适配器已配置的有效行。主机必须是 `.edu.cn` 下的小写 ASCII 域名。适配器采用精确白名单时，还要放行对应主机和端口。目录学校按 ID 排在配置学校之后，均为实验性学校，只开放成绩和课表。
+
+配置学校（含停用项）优先。同 ID、保留 ID（`gdei`、`demo`）或认证类型、主机、有效端口和路径前缀均相同的行会被忽略。端口为空时按协议取 443 或 80，路径前缀为空时唯一键按空串比较。
+
+首次访问和间隔到期后的首次访问触发刷新，间隔从查询开始时计算。首次加载成功前，依赖目录的请求等待正在进行的查询。加载失败时，学校列表仍返回配置学校，依赖目录的登录和会话校验返回 HTTP 503，可稍后重试。已有快照时，刷新期间和刷新失败后继续使用上次成功的结果。
+
+停用学校或变更连接在下一次成功刷新后生效。写入方停用学校时必须同时递增 `generation`，以免重新启用后尚未到期的旧会话恢复有效。
 
 ### 登录失败节流
 

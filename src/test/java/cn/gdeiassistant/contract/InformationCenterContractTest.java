@@ -3,6 +3,8 @@ package cn.gdeiassistant.contract;
 import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.announcement.controller.AnnouncementController;
+import cn.gdeiassistant.core.announcement.controller.AnnouncementReadController;
+import cn.gdeiassistant.core.announcement.service.AnnouncementReceiptService;
 import cn.gdeiassistant.core.information.pojo.vo.AnnouncementVO;
 import cn.gdeiassistant.core.information.service.announcement.AnnouncementService;
 import cn.gdeiassistant.core.information.service.schoolnews.SchoolNewsService;
@@ -22,6 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -31,12 +34,14 @@ class InformationCenterContractTest {
     private MockMvc mockMvc;
     private SchoolNewsService schoolNewsService;
     private AnnouncementService announcementService;
+    private AnnouncementReceiptService announcementReceipts;
     private InteractionNotificationService interactionNotificationService;
 
     @BeforeEach
     void setUp() {
         schoolNewsService = mock(SchoolNewsService.class);
         announcementService = mock(AnnouncementService.class);
+        announcementReceipts = mock(AnnouncementReceiptService.class);
         interactionNotificationService = mock(InteractionNotificationService.class);
 
         SchoolNewsController schoolNewsController = new SchoolNewsController(schoolNewsService);
@@ -48,6 +53,7 @@ class InformationCenterContractTest {
         mockMvc = MockMvcBuilders.standaloneSetup(
                 schoolNewsController,
                 announcementController,
+                new AnnouncementReadController(announcementReceipts),
                 messageController
         ).setControllerAdvice(new GlobalRestExceptionHandler()).build();
     }
@@ -103,6 +109,15 @@ class InformationCenterContractTest {
                 .andExpect(jsonPath("$.success").value(true));
 
         verify(announcementService).queryAnnouncementPage(0, 50);
+    }
+
+    @Test
+    void everyAnnouncementCanBeMarkedReadAtOnce() throws Exception {
+        mockMvc.perform(post("/api/information/announcement/readall").requestAttr("sessionId", "session-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(announcementReceipts).markAllRead("session-1");
     }
 
     @Test

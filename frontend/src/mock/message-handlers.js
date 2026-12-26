@@ -113,6 +113,12 @@ export function handleCategories(token, path, method, utils) {
   const match = /start\/(\d+)\/size\/(\d+)/.exec(path)
   return utils.resolveWithDelay(utils.buildSuccess(all.filter(matches).slice(Number(match[1]), Number(match[1]) + Number(match[2]))))
 }
+function markAnnouncementsRead(ids, utils) {
+  const state = utils.readState()
+  state.announcementReadIds = Array.from(new Set((state.announcementReadIds || []).concat(ids)))
+  utils.writeState(state)
+}
+
 export function handleAnnouncementRead(token, path, method, utils) {
   const authError = utils.ensureAuthorized(token)
   if (authError) return authError
@@ -120,9 +126,12 @@ export function handleAnnouncementRead(token, path, method, utils) {
   const read = state.announcementReadIds || []
   const announcements = data.ANNOUNCEMENT_LIST
   if (method === 'GET') return utils.resolveWithDelay(utils.buildSuccess(announcements.filter(item => !read.includes(String(item.id))).length))
+  if (path.endsWith('/readall')) {
+    markAnnouncementsRead(announcements.map(item => String(item.id)), utils)
+    return utils.resolveWithDelay(utils.buildSuccess(null))
+  }
   const id = /announcement\/([^/]+)\/read/.exec(path)[1]
   if (!announcements.some(item => String(item.id) === id)) return utils.rejectWithMessage('公告不存在或已删除')
-  state.announcementReadIds = Array.from(new Set(read.concat(id)))
-  utils.writeState(state)
+  markAnnouncementsRead([id], utils)
   return utils.resolveWithDelay(utils.buildSuccess(null))
 }

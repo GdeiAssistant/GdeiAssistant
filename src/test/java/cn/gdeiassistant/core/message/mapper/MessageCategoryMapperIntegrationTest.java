@@ -43,4 +43,10 @@ class MessageCategoryMapperIntegrationTest {
   assertEquals(1,mapper.countUnread("alice")); assertEquals(2,mapper.countUnread("bob"));
   mapper.deleteUserReads("alice"); assertEquals(2,mapper.countUnread("alice"));
  }
+ @Test void markingAllAnnouncementsReadKeepsEarlierReceiptsAndOtherReaders() {
+  var mapper=session.getMapper(AnnouncementMapper.class);
+  mapper.markRead("alice",1);
+  mapper.markAllRead("alice"); mapper.markAllRead("alice");
+  assertEquals(0,mapper.countUnread("alice")); assertEquals(2,mapper.countUnread("bob"));
+ }
 }

@@ -36,6 +36,10 @@ describe('ReportButton.vue', () => {
     expect(wrapper.find('textarea').exists()).toBe(false)
   })
 
+  it('passes layout classes to the button', () => {
+    expect(render({ module: 'social', targetId: 'public-1', class: 'ml-2' }).find('.report-button').classes()).toContain('ml-2')
+  })
+
   it('keeps the form open when sending fails', async () => {
     mocks.report.mockRejectedValue(new Error('offline'))
     const wrapper = render({ module: 'social', targetId: 'public-1' })

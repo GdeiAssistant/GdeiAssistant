@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js'
+import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-14T02:00:00Z'))

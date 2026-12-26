@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js'
+import { test, expect } from '@playwright/test'
 
 for (const width of [320, 390, 1280]) {
   test(`home keeps one inbox entry at ${width}px`, async ({ page }) => {

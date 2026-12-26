@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js'
+import { test, expect } from '@playwright/test'
 
 test.describe('Appearance page', () => {
   test.beforeEach(async ({ page }) => {

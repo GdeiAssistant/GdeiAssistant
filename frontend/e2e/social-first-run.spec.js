@@ -1,9 +1,9 @@
-import { test, expect } from './fixtures.js'
+import { test, expect } from '@playwright/test'
 
 const peer = '22222222-2222-4222-8222-222222222222'
 test.setTimeout(60000)
 
-test('fresh mock login can follow peer then send text and image DM', async ({ page }) => {
+test('fresh mock login can follow and report peer then send text and image DM', async ({ page }) => {
   // Only seed once; addInitScript re-runs on every navigation.
   await page.addInitScript(() => {
     if (sessionStorage.getItem('social_first_run_seeded') === '1') return
@@ -34,6 +34,12 @@ test('fresh mock login can follow peer then send text and image DM', async ({ pa
 
   await page.getByRole('button', { name: '关注', exact: true }).click()
   await expect(page.getByRole('button', { name: '取消关注', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '举报', exact: true }).click()
+  await page.getByRole('radio', { name: '欺诈或虚假信息' }).check()
+  await page.getByRole('button', { name: '提交举报', exact: true }).click()
+  await expect(page.getByText('已收到举报，我们会尽快处理')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '举报用户' })).toBeHidden()
+
   await page.getByRole('button', { name: '私信', exact: true }).click()
   await expect(page).toHaveURL(/\/social\/chat\/\d+/)
 

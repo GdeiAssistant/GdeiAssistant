@@ -9,6 +9,7 @@ export const getInformationMessageInteractionPage020 = (config = {}) => request.
 export const getInformationMessageUnread = (config = {}) => request.get("/information/message/unread", config)
 export const getInformationMessageInteractionPage = (start, size, config = {}) => request.get(`/information/message/interaction/start/${start}/size/${size}`, config)
 export const getInformationAnnouncementById = (id, config = {}) => request.get(`/information/announcement/${id}`, config)
+export const postInformationAnnouncementReadall = (config = {}) => request.post("/information/announcement/readall", undefined, config)
 export const getInformationAnnouncementPage = (start, size, config = {}) => request.get(`/information/announcement/start/${start}/size/${size}`, config)
 export const getInformationNewsById = (id, config = {}) => request.get(`/information/news/${id}`, config)
 export const getInformationNewsTypePage = (type, start, size, config = {}) => request.get(`/information/news/type/${type}/start/${start}/size/${size}`, config)

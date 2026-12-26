@@ -1,34 +1,46 @@
 package cn.gdeiassistant.core.announcement.controller;
 
 import cn.gdeiassistant.common.i18n.Messages;
-import cn.gdeiassistant.common.pojo.result.*;
-import cn.gdeiassistant.core.announcement.mapper.AnnouncementMapper;
-import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
+import cn.gdeiassistant.common.pojo.result.DataJsonResult;
+import cn.gdeiassistant.common.pojo.result.JsonResult;
+import cn.gdeiassistant.core.announcement.service.AnnouncementReceiptService;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/information/announcement")
 public class AnnouncementReadController {
-    private final AnnouncementMapper announcements;
-    private final UserCertificateService certificates;
-    public AnnouncementReadController(AnnouncementMapper announcements, UserCertificateService certificates) {
-        this.announcements = announcements; this.certificates = certificates;
+
+    private final AnnouncementReceiptService receipts;
+
+    public AnnouncementReadController(AnnouncementReceiptService receipts) {
+        this.receipts = receipts;
     }
-    private String username(HttpServletRequest request) throws Exception {
-        var user = certificates.getUserLoginCertificate((String) request.getAttribute("sessionId"));
-        if (user == null) throw new cn.gdeiassistant.common.exception.tokenvalidexception.TokenExpiredException(Messages.get("token.expired"));
-        return user.getUsername();
-    }
+
     @GetMapping("/unread")
     public DataJsonResult<Integer> unread(HttpServletRequest request) throws Exception {
-        return new DataJsonResult<>(true, announcements.countUnread(username(request)));
+        return new DataJsonResult<>(true, receipts.countUnread(sessionId(request)));
     }
+
     @PostMapping({"/{id}/read"})
     public JsonResult read(HttpServletRequest request, @PathVariable int id) throws Exception {
-        String username = username(request);
-        if (announcements.queryAnnouncementById(id) == null) return new JsonResult(false, Messages.forLanguage("announcement.notFound", request.getHeader("Accept-Language")));
-        announcements.markRead(username, id);
+        if (!receipts.markRead(sessionId(request), id)) {
+            return new JsonResult(false, Messages.forLanguage("announcement.notFound", request.getHeader("Accept-Language")));
+        }
         return new JsonResult(true);
+    }
+
+    @PostMapping("/readall")
+    public JsonResult readAll(HttpServletRequest request) throws Exception {
+        receipts.markAllRead(sessionId(request));
+        return new JsonResult(true);
+    }
+
+    private static String sessionId(HttpServletRequest request) {
+        return (String) request.getAttribute("sessionId");
     }
 }

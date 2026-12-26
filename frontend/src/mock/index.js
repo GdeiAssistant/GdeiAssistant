@@ -242,7 +242,7 @@ export function handleRequest(options) {
   // --- Profile ---
   if (path === '/api/profile' && (method === 'POST' || method === 'PATCH')) return profileHandlers.handleProfilePatch(token, payload, localizedUtils)
   if (path === '/api/information/message/categories/unread' && method === 'GET' || /^\/api\/information\/message\/(community|service)\/start\/\d+\/size\/\d+$/.test(path) && method === 'GET' || /^\/api\/information\/message\/(community|service)\/readall$/.test(path) && method === 'POST') return messageHandlers.handleCategories(token, path, method, localizedUtils)
-  if (path === '/api/information/announcement/unread' && method === 'GET' || /^\/api\/information\/announcement\/[^/]+\/read$/.test(path) && method === 'POST') return messageHandlers.handleAnnouncementRead(token, path, method, localizedUtils)
+  if (path === '/api/information/announcement/unread' && method === 'GET' || /^\/api\/information\/announcement\/([^/]+\/read|readall)$/.test(path) && method === 'POST') return messageHandlers.handleAnnouncementRead(token, path, method, localizedUtils)
 
   if (path === '/api/profile/avatar' && method === 'GET') {
     return profileHandlers.handleAvatar(token, localizedUtils)

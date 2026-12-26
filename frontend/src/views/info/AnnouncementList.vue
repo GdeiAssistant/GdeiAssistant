@@ -20,15 +20,24 @@
 
       <AppEmpty v-if="!list.length" category="messages" :title="t('info.noNotice')" />
 
-      <button
-        v-if="hasMore"
-        type="button"
-        class="ui-panel w-full py-3 text-sm text-[var(--c-text-2)] bg-[var(--c-surface)] border border-[var(--c-border)] rounded-[14px] hover:bg-[var(--c-surface-hover)] transition-colors"
-        :disabled="loadingMore"
-        @click="loadMore"
-      >
-        {{ loadingMore ? t('info.loadingMore') : t('info.loadMore') }}
-      </button>
+      <div v-if="hasMore || messageUnread.announcement > 0" class="flex gap-2">
+        <button
+          v-if="messageUnread.announcement > 0"
+          type="button"
+          class="ui-panel flex-1 py-3 text-sm text-[var(--c-text-2)] bg-[var(--c-surface)] border border-[var(--c-border)] rounded-[14px] hover:bg-[var(--c-surface-hover)] transition-colors"
+          :disabled="markingAll"
+          @click="markAllRead"
+        >{{ t('info.markAllRead') }}</button>
+        <button
+          v-if="hasMore"
+          type="button"
+          class="ui-panel flex-1 py-3 text-sm text-[var(--c-text-2)] bg-[var(--c-surface)] border border-[var(--c-border)] rounded-[14px] hover:bg-[var(--c-surface-hover)] transition-colors"
+          :disabled="loadingMore"
+          @click="loadMore"
+        >
+          {{ loadingMore ? t('info.loadingMore') : t('info.loadMore') }}
+        </button>
+      </div>
     </template>
   </div>
 </template>
@@ -37,7 +46,8 @@
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
-import { getInformationAnnouncementPage } from "../../api/informationEndpoints.js"
+import { getInformationAnnouncementPage, postInformationAnnouncementReadall } from "../../api/informationEndpoints.js"
+import { messageUnread, refreshMessageUnread } from '@/composables/useMessageUnread'
 
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -51,6 +61,7 @@ const loading = ref(true)
 const loadFailed = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(false)
+const markingAll = ref(false)
 const PAGE_SIZE = 10
 
 async function loadPage(start) {
@@ -75,7 +86,23 @@ async function loadFirst() {
   }
 }
 
-onMounted(loadFirst)
+onMounted(() => {
+  refreshMessageUnread()
+  loadFirst()
+})
+
+// A failure is reported by the request layer; the button stays for another try.
+async function markAllRead() {
+  markingAll.value = true
+  try {
+    const response = await postInformationAnnouncementReadall()
+    if (response?.success) await refreshMessageUnread()
+  } catch (_) {
+    // reported above
+  } finally {
+    markingAll.value = false
+  }
+}
 
 async function loadMore() {
   loadingMore.value = true

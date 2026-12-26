@@ -50,4 +50,8 @@ public interface AnnouncementMapper {
     @Insert("insert into announcement_read(username,announcement_id) select #{username},id from announcement where id=#{id} " +
             "on duplicate key update announcement_id=values(announcement_id)")
     void markRead(@Param("username") String username, @Param("id") int id);
+
+    @Insert("insert into announcement_read(username,announcement_id) select #{username},id from announcement " +
+            "on duplicate key update announcement_id=values(announcement_id)")
+    void markAllRead(@Param("username") String username);
 }

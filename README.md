@@ -37,7 +37,7 @@
 | 教务 | 课表、成绩、考试安排、培养方案 |
 | 图书 | 借阅查询、续借、馆藏检索 |
 | 生活 | 跑腿、二手市场、失物招领 |
-| 社交 | 动态、评论、私信 |
+| 社交 | 话题、树洞、表白墙等社区，评论、关注、私信，举报内容和用户 |
 | 账号 | 校园账号绑定、JWT 会话、注销与数据清理 |
 
 后端通过爬虫模拟登录获取校内数据，所以它是一套**有状态**的系统：JWT 标识客户端会话，Redis 负责校验会话撤销并保存上游登录状态。
@@ -147,7 +147,10 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 
 ## 设计系统
 
-全端采用「岭南书院人文风（Warm Editorial Lingnan Academy）」统一设计语言：以温润纸感与人文排版为核心，配合全端同源生成的 `design/tokens.json` 色彩、字号与间距规范。支持浅色「岭南晨纸」与深色「珠江夜读」双模式，以及「榕荫翠」「木棉丹」「海珠蓝」「紫荆紫」四款正交校园主题色和多语言切换。详见 [design/README.md](design/README.md)。
+四端共用一套岭南风景与配色：首页和登录页是陈家祠、骑楼、五羊石像与广州塔组成的街景，其他页面各有一座地标。提供浅色、深色和跟随系统三种外观，以及 4 档字号和 6 种语言，不提供可选主题色。
+
+- 颜色、字号与间距由 [`design/tokens.json`](design/tokens.json) 生成到四端，图画的上色与生成方式见 [design/README.md](design/README.md)。
+- 网页端的页面规则见 [docs/design.md](docs/design.md)，其他端见各自仓库的 `docs/design.md`。
 
 ## AI 服务
 
@@ -204,7 +207,7 @@ npm run test:e2e
 
 ## 界面预览
 
-Web 端在演示数据模式下的实际页面截图（桌面宽度 1440px），按 v4 岭南设计系统：首页「接下来的课」与待办、课表、成绩、二手交易和登录页，含浅色与深色。Android、iOS 与微信小程序的界面预览见各自仓库。
+Web 端在演示数据模式下的实际页面截图（桌面宽度 1440px）：首页、课表、成绩、二手交易和登录页，含浅色与深色。Android、iOS 与微信小程序的界面预览见各自仓库。
 
 <p align="center">
   <img src="assets/screenshots/web-home-light.png" alt="Web 首页浅色" width="420" />

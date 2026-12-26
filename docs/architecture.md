@@ -37,7 +37,7 @@ flowchart LR
 | 正方适配服务 | 可选的内部 HTTP 服务，封装第三方 SDK，只在配置了适配器地址时被调用 | `adapters/zfsoft/` |
 | Android | Jetpack Compose + MVVM + Repository | 独立仓库 |
 | iOS | SwiftUI + MVVM + Repository | 独立仓库 |
-| 小程序 | 微信小程序 + WeUI | 独立仓库 |
+| 小程序 | 微信小程序原生框架 | 独立仓库 |
 | MySQL | 业务主库、日志库、数据查询库 | 三个 schema |
 | MongoDB | 课表、成绩、新闻、馆藏等文档型缓存 | `spring.data.mongodb` |
 | Redis | JWT 会话撤销、验证码、限流、正方会话缓存、热点缓存 | `spring.data.redis` |
@@ -146,6 +146,13 @@ controller → service → mapper / integration
 ### 6.5 账号注销
 
 `core/deletion` 负责注销申请、清理任务和跨存储处置。清理任务按阶段执行并可重试，但不同数据的处置不同：账号、会话、关注/拉黑关系和 WebSocket 连接被删除；照片和评论保留内容但作者匿名化；既有私信会话按 [`social-messaging.md`](social-messaging.md) 保留只读历史。注销不是对所有内容的物理删除，界面和文档不能用“彻底删除全部数据”表述。
+
+### 6.6 内容举报
+
+1. 客户端提交 `POST /api/moderation/report`，带模块、目标编号、固定原因代码（`spam`、`abuse`、`sexual`、`fraud`、`privacy`、`other`）和可选说明。
+2. `AdminReportService` 先确认目标对用户可见，已删除或不可见时拒绝；同一人对同一目标的举报在处理前只保留一条。
+3. 举报用户时，客户端提交公开编号，由 `common/spi/ReportTargetResolver` 换成账号后入库；响应不返回举报记录，避免泄露对方账号。
+4. 管理员在管理后台查看和处理。
 
 ## 7. 契约与多端一致
 

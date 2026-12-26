@@ -1110,6 +1110,7 @@
       "uploadingVoice": "Uploading voice...",
       "submitFailed": "Submission failed",
       "deleteAfter24h": "Delete after 24 hours",
+      "paper": "Note color",
       "switchToTextPrefix": "Switch to",
       "switchToTextAction": "text secret",
       "switchToTextSuffix": ", and share it in words",

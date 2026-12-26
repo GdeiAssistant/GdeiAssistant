@@ -1,5 +1,5 @@
 <script setup>
-import { MessageCircle, ThumbsUp, UserRound } from 'lucide-vue-next'
+import { AudioLines, MessageCircle, Mic, ThumbsUp, UserRound } from 'lucide-vue-next'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoading from '@/components/ui/AppLoading.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
@@ -15,8 +15,7 @@ import {
   getThemeBg,
   getThemeTextColor,
   getFooterBg,
-  resolveNoteTheme,
-  useLightVoiceAsset
+  resolveNoteTheme
 } from '../../utils/secretPalette'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import ReportButton from '../../components/community/ReportButton.vue'
@@ -256,13 +255,6 @@ function getProgressBg(theme) {
   return note.light ? 'rgba(17, 32, 28, 0.14)' : 'rgba(255, 255, 255, 0.3)'
 }
 
-function voiceIcon(playingState) {
-  if (playingState) return '/img/secret/voice_pressed.png'
-  return useLightVoiceAsset(secret.value?.theme, isDark.value)
-    ? '/img/secret/voice_normal.png'
-    : '/img/secret/voice_normal_white.png'
-}
-
 const loadAll = async () => {
   await loadDetail()
   if (!detailFailed.value) await loadComments()
@@ -296,13 +288,7 @@ onBeforeUnmount(() => {
             {{ secret.content }}
           </template>
           <template v-else>
-            <img
-              width="50px"
-              height="50px"
-              :src="voiceIcon(playing)"
-              class="w-12 h-12 mx-auto"
-              :alt="t('secret.voiceAlt')"
-            />
+            <component :is="playing ? AudioLines : Mic" class="mx-auto" :size="48" :stroke-width="1.5" role="img" :aria-label="t('secret.voiceAlt')" />
             <div class="mt-3 text-xs opacity-95">{{ audioStatusText }}</div>
             <div class="mt-1.5 text-xs opacity-80">{{ audioTimeText }}</div>
             <div

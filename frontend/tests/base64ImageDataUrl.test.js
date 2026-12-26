@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { toBase64ImageDataUrl } from '../src/utils/base64ImageDataUrl.js'
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5k0AAAAASUVORK5CYII='
-const jpeg = readFileSync('public/img/landing/campus-hero.jpg').toString('base64')
+const jpeg = readFileSync('public/img/mock-demo/photograph-corridor.jpg').toString('base64')
 
 describe('toBase64ImageDataUrl', () => {
   it('labels PNG and JPEG payloads with their real MIME type', () => {

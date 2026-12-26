@@ -31,10 +31,16 @@ class SchoolDirectoryMigrationTest {
         return Files.readString(SQL.resolve("upgrade-2026-12-28-school-health.sql"));
     }
 
+    private String discoverySql() throws IOException {
+        return Files.readString(SQL.resolve("upgrade-2026-12-29-school-discovery.sql"));
+    }
+
     @Test
     void freshInstallMirrorsTheAdditiveMigrationInTheApplicationSchema() throws IOException {
         String init = Files.readString(SQL.resolve("init.sql"));
-        String upgrade = healthSql();
+        String upgrade = healthSql() + discoverySql();
+        assertTrue(init.replaceAll("\\s+", " ").contains(discoverySql().substring(discoverySql().indexOf("CREATE TABLE"))
+                .strip().replaceAll("\\s+", " ")));
         String columns = Pattern.compile("ADD COLUMN ([^']+)'").matcher(upgrade).results()
                 .map(match -> match.group(1)).collect(Collectors.joining(", "));
         String index = Pattern.compile("ADD (KEY [^']+)'").matcher(upgrade).results().findFirst().orElseThrow().group(1);
@@ -97,6 +103,41 @@ class SchoolDirectoryMigrationTest {
                     "west.example.edu.cn", null, true, null, null, 1)), mapper.enabledSchools());
         } finally {
             server.execute("DROP DATABASE gdei_directory_test");
+        }
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "GDEI_UPGRADE_TEST_JDBC_BASE", matches = "jdbc:mysql://127\\.0\\.0\\.1:.+")
+    void discoveryMigrationPreservesManualAndDiscoveredRows() throws Exception {
+        var server = new JdbcTemplate(source("mysql"));
+        server.execute("CREATE DATABASE gdei_discovery_test");
+        try {
+            var data = source("gdei_discovery_test");
+            var jdbc = new JdbcTemplate(data);
+            jdbc.execute(ddl());
+            jdbc.update("INSERT INTO campus_school (school_id, auth, name, host) VALUES ('abc', 'zfsoft', 'West', 'jw.example.edu.cn')");
+            var mapper = new SchoolDirectoryMapper(data);
+            var now = LocalDateTime.parse("2026-12-29T12:00:00");
+            var migration = new ByteArrayResource((healthSql() + discoverySql())
+                    .replace("`gdeiassistant`", "`gdei_discovery_test`").getBytes(StandardCharsets.UTF_8));
+            try (var connection = data.getConnection()) {
+                ScriptUtils.executeSqlScript(connection, migration);
+                mapper.discovery(last -> {
+                    assertNull(last);
+                    mapper.replaceDomains(java.util.Map.of("example.edu.cn", "Example"), now);
+                    mapper.insertCandidate(new SchoolDirectoryMapper.Row("xyz", "zfsoft", "Example",
+                            "jw2.example.edu.cn", null, true, null, null, 1), "student");
+                    return null;
+                });
+                ScriptUtils.executeSqlScript(connection, migration);
+            }
+            assertEquals(now, mapper.lastSync(false));
+            assertEquals("Example", mapper.domainName("example.edu.cn"));
+            assertEquals(1, mapper.discoveryRows().stream().filter(SchoolDirectoryMapper.Existing::recentStudent).count());
+            assertEquals("xyz", mapper.due(now).get(0).row().id());
+            assertNull(jdbc.queryForObject("SELECT origin FROM campus_school WHERE school_id='abc'", String.class));
+        } finally {
+            server.execute("DROP DATABASE gdei_discovery_test");
         }
     }
 

@@ -17,6 +17,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 @EnableConfigurationProperties({CampusProperties.class, SchoolDirectory.Options.class})
@@ -26,6 +28,7 @@ public class SchoolCatalog {
     private static final Map<String, String> RESERVED = Map.of(SchoolId.GDEI, "gdei-cas", SchoolId.DEMO, "demo");
     private final Map<String, AuthProvider> providers = new HashMap<>();
     private final List<SchoolDTO> schools;
+    final Set<String> configuredNames;
     private final SchoolDirectory directory;
     private final Map<String, AdapterAuthProvider> adapters = new HashMap<>();
 
@@ -54,6 +57,8 @@ public class SchoolCatalog {
             configured.put(SchoolId.GDEI, new School("广东第二师范学院", "gdei-cas", true, capabilities));
             configured.put(SchoolId.DEMO, new School("Demo", "demo", demo.isEnabled(), capabilities));
         }
+        configuredNames = configured.values().stream().map(School::name).filter(java.util.Objects::nonNull)
+                .collect(Collectors.toUnmodifiableSet());
         List<SchoolDTO> enabled = new ArrayList<>();
         for (var entry : configured.entrySet()) {
             String id = entry.getKey();

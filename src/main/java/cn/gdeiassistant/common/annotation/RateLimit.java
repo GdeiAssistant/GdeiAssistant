@@ -18,4 +18,9 @@ public @interface RateLimit {
      * 时间窗口（秒）
      */
     int windowSeconds() default 60;
+
+    /** Optional public endpoints share one IP window even for signed-in callers. */
+    interface IpScope {
+        boolean rateLimitEnabled();
+    }
 }

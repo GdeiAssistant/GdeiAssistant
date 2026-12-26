@@ -75,4 +75,10 @@ public record AdapterConfiguration(CampusProperties properties, SchoolDirectory 
                                             Optional<Clock> clock, @Qualifier("schoolHealthExecutor") Executor feedback) {
         return new SchoolHealthService(mapper, directory, properties, clients, clock.orElseGet(Clock::systemUTC), feedback);
     }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "campus.directory", name = {"enabled", "health-enabled", "discovery-enabled"}, havingValue = "true")
+    SchoolDiscoveryService schoolDiscoveryService(SchoolDirectoryMapper mapper, SchoolCatalog catalog, Optional<Clock> clock) {
+        return new SchoolDiscoveryService(mapper, directory, catalog.configuredNames, clock.orElseGet(Clock::systemUTC));
+    }
 }

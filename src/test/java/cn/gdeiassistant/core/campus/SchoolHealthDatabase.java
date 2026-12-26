@@ -18,4 +18,11 @@ public class SchoolHealthDatabase extends DriverManagerDataSource {
                     last_login_failure_at datetime(3))
                 """);
     }
+
+    public void enableDiscovery() {
+        var jdbc = new JdbcTemplate(this);
+        jdbc.execute("ALTER TABLE campus_school ADD origin varchar(16)");
+        jdbc.execute("ALTER TABLE campus_school ADD created_at timestamp DEFAULT CURRENT_TIMESTAMP");
+        jdbc.execute("CREATE TABLE campus_school_domain (`domain` varchar(70) PRIMARY KEY, name varchar(128), seen_at datetime)");
+    }
 }

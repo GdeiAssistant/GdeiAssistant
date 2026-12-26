@@ -31,6 +31,10 @@ class ApiAuthInterceptorTest {
             "/api//modulex/state, false",
             "/api/auth/loginX, false",
             "/api/schools, true",
+            "/api/school-submissions, true",
+            "/api/school-submissions/x, false",
+            "/api/school-submissions/, false",
+            "/api/%73chool-submissions, false",
             "/api/schools/, false",
             "/api//schools, false",
             "/api/%73chools, false"

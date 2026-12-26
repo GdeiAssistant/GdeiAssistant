@@ -37,8 +37,14 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String key = "rate:request:" + StringEncryptUtils.sha256HexString(
-                getRateLimitKey(request) + ":" + request.getRequestURI());
+        String route = request.getRequestURI();
+        boolean byIp = false;
+        if (handlerMethod.getBean() instanceof RateLimit.IpScope scope) {
+            if (!scope.rateLimitEnabled()) return true;
+            byIp = true;
+            route = handlerMethod.getMethod().toGenericString();
+        }
+        String key = "rate:request:" + StringEncryptUtils.sha256HexString(getRateLimitKey(request, byIp) + ":" + route);
         long retry = limiter.tryAcquire(key, rateLimit.maxRequests(), rateLimit.windowSeconds());
         if (retry > 0) {
             log.warn("请求限流: maxRequests={}, windowSeconds={}", rateLimit.maxRequests(), rateLimit.windowSeconds());
@@ -64,10 +70,10 @@ public class RateLimitInterceptor implements HandlerInterceptor {
                 .replace("\"", "\\\"");
     }
 
-    private String getRateLimitKey(HttpServletRequest request) {
+    private String getRateLimitKey(HttpServletRequest request, boolean byIp) {
         // For authenticated requests, use sessionId to prevent IP spoofing
         Object sessionId = request.getAttribute("sessionId");
-        if (sessionId != null && !sessionId.toString().isEmpty()) {
+        if (!byIp && sessionId != null && !sessionId.toString().isEmpty()) {
             return "session:" + sessionId;
         }
         // Only trust X-Forwarded-For when the immediate peer is a loopback or private proxy

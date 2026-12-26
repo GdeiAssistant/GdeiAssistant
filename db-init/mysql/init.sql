@@ -18,21 +18,21 @@ USE gdeiassistant;
 CREATE TABLE IF NOT EXISTS `campus_school` (
   `school_id` varchar(8) NOT NULL, `auth` varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `name` varchar(128) NOT NULL, `host` varchar(253) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `port` smallint unsigned DEFAULT NULL, `tls` tinyint(1) NOT NULL DEFAULT 1,
-  `path_prefix` varchar(128) DEFAULT NULL, `login_variant` varchar(16) DEFAULT NULL,
+  `port` smallint unsigned DEFAULT NULL, `tls` tinyint(1) NOT NULL DEFAULT 1, `path_prefix` varchar(128) DEFAULT NULL, `login_variant` varchar(16) DEFAULT NULL,
   `enabled` tinyint(1) NOT NULL DEFAULT 0, `generation` bigint NOT NULL DEFAULT 1,
   `managed` tinyint(1) NOT NULL DEFAULT 0, `probe_failures` int NOT NULL DEFAULT 0,
   `first_failure_at` datetime(3) DEFAULT NULL, `last_pass_at` datetime(3) DEFAULT NULL,
   `next_probe_at` datetime(3) DEFAULT NULL, `last_result` varchar(32) DEFAULT NULL,
   `login_failures` int NOT NULL DEFAULT 0, `last_login_failure_at` datetime(3) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `origin` varchar(16) DEFAULT NULL, `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `effective_port` smallint unsigned AS (COALESCE(`port`, IF(`tls`, 443, 80))) STORED,
   `prefix_key` varchar(128) CHARACTER SET ascii COLLATE ascii_bin AS (COALESCE(`path_prefix`, '')) STORED,
-  PRIMARY KEY (`school_id`),
-  KEY `idx_school_due` (`managed`, `next_probe_at`, `school_id`),
+  PRIMARY KEY (`school_id`), KEY `idx_school_due` (`managed`, `next_probe_at`, `school_id`),
   UNIQUE KEY `uk_campus_installation` (`auth`, `host`, `effective_port`, `tls`, `prefix_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='适配器学校目录';
+CREATE TABLE IF NOT EXISTS `campus_school_domain` ( `domain` varchar(70) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `name` varchar(128) NOT NULL, `seen_at` datetime NOT NULL, PRIMARY KEY (`domain`) ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- announcement 使用 gdeiassistant_data 库中的结构，避免在 app 库重复建表造成配置歧义。
 

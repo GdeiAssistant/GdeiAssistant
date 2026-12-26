@@ -71,7 +71,7 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
 
         // 同时核对 MVC 匹配的路由，避免 URL 解码将段内的 %2F 当作路由分隔符。
         String route = pattern instanceof String matched ? matched : path;
-        if (SettingConstantUtils.isPublicGet(request.getMethod(), route)
+        if (SettingConstantUtils.isPublicRoute(request.getMethod(), route)
                 && route.equals(path)
                 && request.getRequestURI().equals(request.getContextPath() + path)) {
             return true;

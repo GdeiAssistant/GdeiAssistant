@@ -19,6 +19,7 @@ import {
   useLightVoiceAsset
 } from '../../utils/secretPalette'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -276,7 +277,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="secret-page-root">
     <div class="min-h-screen pb-14">
-    <CommunityHeader landmark="frangipani" :title="t('secret.detail.title')" backTo="/secret/home" />
+    <CommunityHeader landmark="frangipani" :title="t('secret.detail.title')" backTo="/secret/home">
+      <template v-if="secret" #right><ReportButton module="secret" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />
 

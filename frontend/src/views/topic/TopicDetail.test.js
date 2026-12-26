@@ -2,6 +2,7 @@ import { createApp, nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({ getTopicById: vi.fn(), postTopicByIdLike: vi.fn() }))
+vi.mock('@/api/moderationEndpoints.js', () => ({ postModerationReport: vi.fn() }))
 vi.mock('../../api/topicEndpoints.js', () => api)
 vi.mock('vue-router', () => ({ useRouter: () => ({ back: vi.fn(), push: vi.fn() }), useRoute: () => ({ params: { id: '7' } }) }))
 vi.mock('vue-i18n', async original => ({ ...(await original()), useI18n: () => ({ t: key => key }) }))

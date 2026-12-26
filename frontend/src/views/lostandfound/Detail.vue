@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AuthAvatar from '@/components/social/AuthAvatar.vue'
 import { maskContactHandle, maskPhone } from '@/utils/mask'
@@ -88,7 +89,9 @@ function copyText(text) {
 <template>
   <div class="community-lostandfound-page min-h-screen">
     <!-- 统一顶部导航栏 -->
-    <CommunityHeader landmark="diaolou" :title="t('lostandfound.detail.title')" @back="router.back()" backTo="" />
+    <CommunityHeader landmark="diaolou" :title="t('lostandfound.detail.title')" @back="router.back()" backTo="">
+      <template v-if="detail" #right><ReportButton module="lostandfound" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <!-- Loading -->
     <div v-if="loading" class="community-lostandfound-detail-state-shell px-4 pt-4">

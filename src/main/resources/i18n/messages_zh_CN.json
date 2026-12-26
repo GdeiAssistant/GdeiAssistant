@@ -211,6 +211,7 @@
   "query.conditionUnavailable": "查询条件不可用",
   "query.invalidConditionFilled": "查询条件不合法，请重新填写",
   "request.body.required": "请求体不能为空",
+  "report.targetNotFound": "内容不存在或已删除",
   "request.invalid": "请求参数不合法",
   "request.invalidField": "{0} 无效",
   "request.methodUnsupported": "请求方法不支持",

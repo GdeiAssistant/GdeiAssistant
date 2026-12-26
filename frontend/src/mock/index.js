@@ -239,6 +239,8 @@ export function handleRequest(options) {
     }
   }
 
+  if (path === '/api/moderation/report' && method === 'POST') return localizedUtils.ensureAuthorized(token) || localizedUtils.resolveWithDelay(localizedUtils.buildSuccess(null))
+
   // --- Profile ---
   if (path === '/api/profile' && (method === 'POST' || method === 'PATCH')) return profileHandlers.handleProfilePatch(token, payload, localizedUtils)
   if (path === '/api/information/message/categories/unread' && method === 'GET' || /^\/api\/information\/message\/(community|service)\/start\/\d+\/size\/\d+$/.test(path) && method === 'GET' || /^\/api\/information\/message\/(community|service)\/readall$/.test(path) && method === 'POST') return messageHandlers.handleCategories(token, path, method, localizedUtils)

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({ getDatingProfileById: vi.fn(), postDatingPick: vi.fn() }))
 const router = vi.hoisted(() => ({ back: vi.fn(), push: vi.fn() }))
+vi.mock('@/api/moderationEndpoints.js', () => ({ postModerationReport: vi.fn() }))
 vi.mock('../../api/datingEndpoints.js', () => api)
 vi.mock('vue-router', () => ({ useRouter: () => router, useRoute: () => ({ params: { id: '7' } }) }))
 vi.mock('vue-i18n', async original => ({ ...(await original()), useI18n: () => ({ t: key => key, locale: { value: 'zh-CN' } }) }))

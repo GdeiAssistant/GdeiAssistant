@@ -29,12 +29,22 @@ const MODULES = {
 }
 const FEEDBACK_STATUS = { PENDING: '待处理', IN_PROGRESS: '处理中', RESOLVED: '已解决', CLOSED: '已关闭' }
 
+const REPORT_REASONS = {
+  spam: '广告或刷屏',
+  abuse: '辱骂或骚扰',
+  sexual: '色情低俗',
+  fraud: '欺诈或虚假信息',
+  privacy: '泄露隐私',
+  other: '其他'
+}
+
 const lookup = (map, code) => (Object.hasOwn(map, code) ? map[code] : String(code ?? ''))
 
 export const roleLabel = (code) => lookup(ROLES, code)
 export const sanctionLabel = (code) => lookup(SANCTIONS, code)
 export const actionLabel = (code) => lookup(ACTIONS, code)
 export const moduleLabel = (code) => lookup(MODULES, code)
+export const reportReasonLabel = (code) => lookup(REPORT_REASONS, code)
 
 /** 角色操作的备注是角色代码，反馈回复的备注是状态代码，其余是管理员填写的文字。 */
 export function auditNote(log) {

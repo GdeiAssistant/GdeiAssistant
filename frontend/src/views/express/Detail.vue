@@ -11,6 +11,7 @@ import { showErrorTopTips } from '@/utils/toast.js'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -169,7 +170,9 @@ onMounted(loadAll)
 
 <template>
   <div class="community-express-page pb-[60px]">
-    <CommunityHeader landmark="kapok" :title="t('express.detail.title')" backTo="/express/home" />
+    <CommunityHeader landmark="kapok" :title="t('express.detail.title')" backTo="/express/home">
+      <template v-if="item" #right><ReportButton module="express" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <!-- 主体容器 -->
     <div class="p-4 pb-[60px]">

@@ -701,6 +701,24 @@
     "emptyDescription": "目前未查詢到對應考生的成績資訊，請檢查姓名、考號和證件號碼後重新查詢。",
     "emptyAction": "返回重查"
   },
+  "report": {
+    "action": "檢舉",
+    "title": "檢舉內容",
+    "titleUser": "檢舉使用者",
+    "reason": "原因",
+    "reasons": {
+      "spam": "廣告或洗版",
+      "abuse": "辱罵或騷擾",
+      "sexual": "色情內容",
+      "fraud": "詐騙或不實資訊",
+      "privacy": "洩漏隱私",
+      "other": "其他"
+    },
+    "detail": "補充說明（選填）",
+    "detailPlaceholder": "說明具體情況，方便查核",
+    "submit": "送出檢舉",
+    "success": "已收到檢舉，我們會盡快處理"
+  },
   "social": {
     "chooseImage": "選擇圖片",
     "viewImage": "查看圖片",

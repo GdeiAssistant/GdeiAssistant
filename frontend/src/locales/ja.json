@@ -701,6 +701,24 @@
     "emptyDescription": "該当する受験生の成績が見つかりませんでした。氏名・受験番号・証明書番号を確認してから再照会してください。",
     "emptyAction": "戻って再照会"
   },
+  "report": {
+    "action": "通報",
+    "title": "コンテンツを通報",
+    "titleUser": "ユーザーを通報",
+    "reason": "理由",
+    "reasons": {
+      "spam": "広告・スパム",
+      "abuse": "暴言・嫌がらせ",
+      "sexual": "性的な内容",
+      "fraud": "詐欺・虚偽の情報",
+      "privacy": "個人情報の公開",
+      "other": "その他"
+    },
+    "detail": "詳細（任意）",
+    "detailPlaceholder": "具体的な状況を入力してください",
+    "submit": "通報する",
+    "success": "通報を受け付けました。順次確認します。"
+  },
   "social": {
     "chooseImage": "画像を選択",
     "viewImage": "画像を表示",

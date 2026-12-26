@@ -75,6 +75,7 @@
   "query.conditionUnavailable": "查詢條件不可用",
   "query.invalidConditionFilled": "查詢條件不合法，請重新填寫",
   "request.body.required": "請提供必要的資料",
+  "report.targetNotFound": "內容不存在或已刪除",
   "request.invalid": "請求參數不合法",
   "request.invalidField": "{0} 無效",
   "request.methodUnsupported": "不支援的請求方法",

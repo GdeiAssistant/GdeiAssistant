@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.admin;
 
+import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException;
 import cn.gdeiassistant.common.account.AccountClosure;
 import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.entity.Authentication;
@@ -31,12 +32,14 @@ import cn.gdeiassistant.core.logdata.mapper.LogDataMapper;
 import cn.gdeiassistant.core.logdata.pojo.entity.AdminAuditLogEntity;
 import cn.gdeiassistant.core.logdata.service.AdminAuditLogService;
 import cn.gdeiassistant.core.userlogin.service.UserCertificateService;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -76,16 +79,33 @@ class AdminGovernanceUnitTest {
     }
 
     @Test
-    void adminReportServiceSubmitsAndHandlesReports() {
+    void adminReportServiceSubmitsAndHandlesReports() throws Exception {
         AdminReportMapper mapper = mock(AdminReportMapper.class);
         when(mapper.countByStatus(0)).thenReturn(3);
         when(mapper.updateReportStatus(10L, 1, "admin", "removed")).thenReturn(1);
         when(mapper.selectReportPage(0, 0, 20)).thenReturn(List.of(new ContentReportEntity()));
 
-        AdminReportService service = new AdminReportService(mapper, mock(AdminReportContentService.class));
-        ContentReportEntity created = service.submitReport("stu1", "secret", "42", "spam", "ads");
-        assertEquals("secret", created.getModule());
-        assertEquals("42", created.getTargetId());
+        AdminReportContentService content = mock(AdminReportContentService.class);
+        when(content.resolveVisibleTarget("secret", "42")).thenReturn("42");
+        when(content.resolveVisibleTarget("social", "public-1")).thenReturn("stu_social");
+        AdminReportService service = new AdminReportService(mapper, content);
+        service.submitReport("stu1", "Secret", "42", "SPAM", " ads ");
+        service.submitReport("stu1", "social", "public-1", "abuse", " ");
+        ArgumentCaptor<ContentReportEntity> stored = ArgumentCaptor.forClass(ContentReportEntity.class);
+        verify(mapper, times(2)).insertReport(stored.capture());
+        assertEquals("secret", stored.getAllValues().get(0).getModule());
+        assertEquals("spam", stored.getAllValues().get(0).getReason());
+        assertEquals("ads", stored.getAllValues().get(0).getDetail());
+        assertEquals("stu_social", stored.getAllValues().get(1).getTargetId());
+        assertNull(stored.getAllValues().get(1).getDetail());
+
+        // A second report of the same content waits for the first one to be handled.
+        when(mapper.countPendingByReporter("secret", "42", "stu1")).thenReturn(1);
+        service.submitReport("stu1", "secret", "42", "abuse", null);
+        verify(mapper, times(2)).insertReport(any(ContentReportEntity.class));
+
+        assertThrows(DataNotExistException.class, () -> service.submitReport("stu1", "secret", "404", "spam", null));
+        assertThrows(IllegalArgumentException.class, () -> service.submitReport("stu1", "secret", "42", "boring", null));
         assertEquals(3, service.countPendingReports());
         assertEquals(1, service.queryReports(0, 0, 20).size());
 
@@ -119,7 +139,7 @@ class AdminGovernanceUnitTest {
     }
 
     @Test
-    void adminAndModerationControllersDelegateAndRecordAuditLogs() {
+    void adminAndModerationControllersDelegateAndRecordAuditLogs() throws Exception {
         AdminRoleService roleService = mock(AdminRoleService.class);
         AdminReportService reportService = mock(AdminReportService.class);
         AdminSanctionService sanctionService = mock(AdminSanctionService.class);
@@ -183,8 +203,8 @@ class AdminGovernanceUnitTest {
         verify(logDataMapper, atLeast(6)).insertAdminAuditLog(any(AdminAuditLogEntity.class));
 
         ModerationReportController reportController = new ModerationReportController(reportService);
-        when(reportService.submitReport("admin1", "topic", "9", "spam", "desc")).thenReturn(new ContentReportEntity());
         assertTrue(reportController.submitReport(req, new ModerationReportController.ReportRequest("topic", "9", "spam", "desc")).isSuccess());
+        verify(reportService).submitReport("admin1", "topic", "9", "spam", "desc");
         assertFalse(reportController.submitReport(new MockHttpServletRequest(), new ModerationReportController.ReportRequest("topic", "9", "spam", "desc")).isSuccess());
     }
 

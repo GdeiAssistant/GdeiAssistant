@@ -6,6 +6,10 @@ import cn.gdeiassistant.core.admin.mapper.AdminReportMapper;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import cn.gdeiassistant.core.admin.service.AdminReportContentService;
 import cn.gdeiassistant.core.admin.service.AdminReportService;
+import cn.gdeiassistant.core.social.exception.SocialException;
+import cn.gdeiassistant.core.social.service.SocialIdentityService;
+import cn.gdeiassistant.core.social.service.SocialReportTargetResolver;
+import cn.gdeiassistant.core.user.pojo.entity.CampusAccountView;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -214,7 +218,7 @@ class AdminReportContentUnitTest {
     }
 
     private static AdminReportContentService service(FakeProvider... providers) {
-        return new AdminReportContentService(List.of(providers));
+        return new AdminReportContentService(List.of(providers), List.of());
     }
 
     private static FakeProvider fake(String module, Map<String, ReportTargetSummary> summaries) {
@@ -236,6 +240,35 @@ class AdminReportContentUnitTest {
         report.setModule(module);
         report.setTargetId(targetId);
         return report;
+    }
+
+    @Test
+    void onlyVisibleTargetsOfKnownModulesCanBeReported() {
+        FakeProvider topic = new FakeProvider("topic", Map.of(
+                "1", ReportTargetSummary.of("标题", "正文"),
+                "2", ReportTargetSummary.hidden("标题", "正文")));
+        AdminReportContentService service = new AdminReportContentService(List.of(topic), List.of());
+
+        assertEquals("1", service.resolveVisibleTarget("topic", " 1 "));
+        assertNull(service.resolveVisibleTarget("topic", "2"));
+        assertNull(service.resolveVisibleTarget("topic", "3"));
+        assertNull(service.resolveVisibleTarget("unknown", "1"));
+        assertNull(service.resolveVisibleTarget("topic", " "));
+    }
+
+    @Test
+    void usersAreReportedByPublicIdAndStoredByUsername() {
+        FakeProvider social = new FakeProvider("social", Map.of("stu_1", ReportTargetSummary.of("昵称", null)));
+        SocialIdentityService identities = mock(SocialIdentityService.class);
+        CampusAccountView account = new CampusAccountView();
+        account.setUsername("stu_1");
+        when(identities.requireActiveByPublicId("public-1")).thenReturn(account);
+        when(identities.requireActiveByPublicId("stu_1")).thenThrow(SocialException.userNotFound());
+        AdminReportContentService service = new AdminReportContentService(
+                List.of(social), List.of(new SocialReportTargetResolver(identities)));
+
+        assertEquals("stu_1", service.resolveVisibleTarget("social", "public-1"));
+        assertNull(service.resolveVisibleTarget("social", "stu_1"), "A username is not accepted from clients");
     }
 
     private static final class FakeProvider implements ReportTargetSummaryProvider {

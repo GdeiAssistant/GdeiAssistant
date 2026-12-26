@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const api = vi.hoisted(() => ({
   fetchSocialUser: vi.fn(), followUser: vi.fn(), unfollowUser: vi.fn(), blockUser: vi.fn(), unblockUser: vi.fn(), createConversation: vi.fn()
 }))
+vi.mock('@/api/moderationEndpoints.js', () => ({ postModerationReport: vi.fn() }))
 vi.mock('../../api/social.js', () => api)
 vi.mock('../../composables/useSocialRealtime.js', () => ({ useSocialRealtime: () => ({ onEvent: () => () => {}, ensureConnected: vi.fn() }) }))
 vi.mock('../../components/social/AuthAvatar.vue', () => ({ default: { template: '<i />' } }))

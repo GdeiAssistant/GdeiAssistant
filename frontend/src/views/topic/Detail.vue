@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -65,7 +66,9 @@ onMounted(async () => {
 
 <template>
   <div class="min-h-screen">
-    <CommunityHeader landmark="tower" :title="t('topic.detail.title')" @back="router.back()" backTo="" />
+    <CommunityHeader landmark="tower" :title="t('topic.detail.title')" @back="router.back()" backTo="">
+      <template v-if="topic" #right><ReportButton module="topic" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-4" />
 

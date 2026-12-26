@@ -47,6 +47,12 @@ public interface AdminReportMapper {
     @Select("select count(id) from content_report where status = #{status}")
     int countByStatus(@Param("status") int status);
 
+    @Select("select count(id) from content_report where module = #{module} and target_id = #{targetId} " +
+            "and reporter_username = #{reporterUsername} and status = 0")
+    int countPendingByReporter(@Param("module") String module,
+                               @Param("targetId") String targetId,
+                               @Param("reporterUsername") String reporterUsername);
+
     @Update("update content_report set status = #{status}, handler_username = #{handlerUsername}, " +
             "action_taken = #{actionTaken}, handled_at = now() where id = #{id}")
     int updateReportStatus(@Param("id") long id,

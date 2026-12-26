@@ -211,6 +211,7 @@
   "query.conditionUnavailable": "Query conditions are not available",
   "query.invalidConditionFilled": "Invalid query conditions, please check and try again",
   "request.body.required": "Please provide the required request data",
+  "report.targetNotFound": "This content no longer exists",
   "request.invalid": "Invalid request parameters",
   "request.invalidField": "Invalid {0}",
   "request.methodUnsupported": "Unsupported request method",

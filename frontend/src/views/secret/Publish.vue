@@ -4,6 +4,7 @@ import { postSecretInfo } from "../../api/secretEndpoints.js"
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { CircleDot, Mic, Palette, Play } from 'lucide-vue-next'
 
 import { uploadFileByPresignedUrl } from '../../utils/presignedUpload'
 import { useToast } from '@/composables/useToast'
@@ -11,8 +12,7 @@ import { useThemeMode } from '../../composables/useThemeMode'
 import {
   getThemeBg,
   getThemeTextColor,
-  getThemeMutedTextColor,
-  useLightVoiceAsset
+  getThemeMutedTextColor
 } from '../../utils/secretPalette'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 import {
@@ -373,7 +373,6 @@ const remainingChars = computed(() => {
 const noteBg = (theme) => getThemeBg(theme, isDark.value)
 const noteText = (theme) => getThemeTextColor(theme, isDark.value)
 const noteMutedText = (theme) => getThemeMutedTextColor(theme, isDark.value)
-const noteVoiceAsset = (theme) => useLightVoiceAsset(theme, isDark.value)
 
 onMounted(() => {
   const rand = Math.ceil(Math.random() * 12)
@@ -417,13 +416,7 @@ onBeforeUnmount(() => {
             @pointercancel.prevent="stopRecord"
             @pointerleave.prevent="stopRecord"
           >
-            <img
-              width="50px"
-              height="50px"
-              :src="noteVoiceAsset(formData.theme) ? '/img/secret/voice_normal.png' : '/img/secret/voice_normal_white.png'"
-              :alt="t('secret.voiceAlt')"
-            />
-            <br>
+            <Mic class="mb-3" :size="48" :stroke-width="1.5" aria-hidden="true" />
             <span :style="{ color: noteMutedText(formData.theme) }">
               {{ voiceHint }}
             </span>
@@ -445,42 +438,47 @@ onBeforeUnmount(() => {
 
     <div class="relative z-10 bg-[var(--c-bg)]" style="pointer-events: auto;">
       <div class="mx-4 mt-3 overflow-hidden rounded-lg bg-[var(--c-surface)] px-4 py-3">
-        <div class="h-[30px]">
-          <div v-if="mode === 'voice'" @click="togglePreviewAudio">
-            <img
-              width="20px"
-              height="20px"
-              class="relative top-[7px] float-left"
-              :src="recording ? '/img/secret/record.png' : '/img/secret/play.png'"
-              alt=""
-            />
-            <p class="relative top-[5px] left-[5px] w-[150px] float-left">{{ previewPlaying ? t('secret.publish.voiceStatePreview') : voiceState }}</p>
-          </div>
-          <i
-            class="w-[23px] h-[23px] block float-right bg-no-repeat bg-center bg-[length:100%] cursor-pointer"
-            :class="showThemes ? 'bg-[url(/img/secret/pallet1.png)]' : 'bg-[url(/img/secret/pallet.png)]'"
-            :style="{ position: 'relative', top: '5px' }"
-            @click="showThemes = !showThemes"
-          ></i>
-          <div
-            v-if="mode === 'voice'"
-            class="secret-voice-meter relative h-[25px] mt-[5px] right-[10px] w-[85px] float-right"
+        <div v-if="mode === 'voice'" class="mb-2 flex items-center gap-3">
+          <button
+            type="button"
+            class="flex min-h-11 flex-1 items-center gap-2 border-none bg-transparent p-0 text-left text-inherit cursor-pointer"
+            @click="togglePreviewAudio"
           >
+            <component
+              :is="recording ? CircleDot : Play"
+              :size="20"
+              :class="recording ? 'text-[var(--c-danger)]' : 'text-[var(--c-primary)]'"
+              aria-hidden="true"
+            />
+            {{ previewPlaying ? t('secret.publish.voiceStatePreview') : voiceState }}
+          </button>
+          <div class="secret-voice-meter h-2 w-[85px]">
             <div :style="{ width: voiceVolume + '%', height: '100%', background: 'var(--c-primary)' }"></div>
           </div>
         </div>
-        <div class="float-right mt-[15px]">
-          <input
-            type="checkbox"
-            v-model="formData.timer"
-            :true-value="1"
-            :false-value="0"
-          />
-          {{ t('secret.publish.deleteAfter24h') }}
+        <div class="flex items-center justify-between gap-3">
+          <label class="flex min-h-11 items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              v-model="formData.timer"
+              :true-value="1"
+              :false-value="0"
+            />
+            {{ t('secret.publish.deleteAfter24h') }}
+          </label>
+          <button
+            type="button"
+            class="flex min-h-11 items-center gap-2 border-none bg-transparent p-0 cursor-pointer"
+            :class="showThemes ? 'text-[var(--c-primary)]' : 'text-[var(--c-text-2)]'"
+            :aria-expanded="showThemes"
+            @click="showThemes = !showThemes"
+          >
+            <Palette :size="20" aria-hidden="true" />{{ t('secret.publish.paper') }}
+          </button>
         </div>
       </div>
 
-      <div v-if="showThemes" class="flex mt-2.5 px-2.5 gap-2.5">
+      <div v-if="showThemes" class="flex mt-2.5 px-4 gap-2.5">
         <div
           v-for="i in 6"
           :key="i"
@@ -491,7 +489,7 @@ onBeforeUnmount(() => {
           <i v-if="formData.theme === i" class="inline-flex items-center justify-center w-6 h-6 absolute -right-2 -top-2 rounded-full bg-[var(--c-primary)] before:content-[''] before:w-[0.38rem] before:h-[0.72rem] before:border-r-2 before:border-b-2 before:border-white before:rotate-45 before:-translate-x-[8%] before:-translate-y-[8%]"></i>
         </div>
       </div>
-      <div v-if="showThemes" class="flex mt-2.5 px-2.5 gap-2.5">
+      <div v-if="showThemes" class="flex mt-2.5 px-4 gap-2.5">
         <div
           v-for="i in 6"
           :key="i + 6"

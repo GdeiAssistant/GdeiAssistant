@@ -59,10 +59,3 @@ export function getFooterBg(theme, isDark = false) {
     ? (isDark ? 'rgba(0, 0, 0, 0.16)' : 'rgba(17, 32, 28, 0.06)')
     : 'rgba(0, 0, 0, 0.12)'
 }
-
-/** 浅色便签上的语音图标用深色资源，深色便签及深色模式用白色资源 */
-export function useLightVoiceAsset(theme, isDark = false) {
-  const note = resolveNoteTheme(theme)
-  if (!note) return !isDark
-  return !isDark && note.light
-}

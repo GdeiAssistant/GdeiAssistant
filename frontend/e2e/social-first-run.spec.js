@@ -47,7 +47,7 @@ test('fresh mock login can follow and report peer then send text and image DM', 
   await page.getByRole('button', { name: '发送', exact: true }).click()
   await expect(page.getByText('first-run hello', { exact: true })).toHaveCount(1)
 
-  await page.locator('input[type="file"]').setInputFiles('public/img/landing/campus-hero.jpg')
+  await page.locator('input[type="file"]').setInputFiles('public/img/mock-demo/photograph-corridor.jpg')
   await expect(page.locator('.social-attachment-preview img')).toBeVisible()
   await page.getByRole('button', { name: '发送', exact: true }).click()
   const image = page.locator('.social-message .social-image-open img')

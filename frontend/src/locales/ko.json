@@ -441,6 +441,7 @@
       "uploadingVoice": "음성을 업로드하는 중...",
       "submitFailed": "제출에 실패했습니다",
       "deleteAfter24h": "24시간 후 삭제",
+      "paper": "쪽지 색상",
       "switchToTextPrefix": "전환해서",
       "switchToTextAction": "텍스트 비밀",
       "switchToTextSuffix": "로 내용을 남기기",

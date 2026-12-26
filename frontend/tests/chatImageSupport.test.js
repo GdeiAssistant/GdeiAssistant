@@ -6,7 +6,7 @@ import { handleSocialRequest } from '../src/mock/social-handlers.js'
 
 const me = '11111111-1111-4111-8111-111111111111'
 const peer = '22222222-2222-4222-8222-222222222222'
-const jpeg = new Uint8Array(readFileSync('public/img/landing/campus-hero.jpg'))
+const jpeg = new Uint8Array(readFileSync('public/img/mock-demo/photograph-corridor.jpg'))
 const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5k0AAAAASUVORK5CYII='), c => c.charCodeAt(0))
 const route = '/api/social/conversations/12/messages/34/image'
 

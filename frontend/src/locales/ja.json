@@ -441,6 +441,7 @@
       "uploadingVoice": "音声をアップロード中...",
       "submitFailed": "投稿に失敗しました",
       "deleteAfter24h": "24時間後に削除",
+      "paper": "メモの色",
       "switchToTextPrefix": "切り替えて",
       "switchToTextAction": "テキスト投稿",
       "switchToTextSuffix": "で秘密を共有する",

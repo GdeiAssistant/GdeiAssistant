@@ -11,6 +11,14 @@ export function handleSchools(utils) {
   return utils.resolveWithDelay(utils.buildSuccess(MOCK_SCHOOLS))
 }
 
+// Accepts only the synthetic address shown as the field's placeholder.
+export function handleSchoolSuggestion(payload, utils) {
+  if (!String(payload.url || '').startsWith('https://jw.example.edu.cn/jwglxt')) {
+    return utils.rejectWithMessage('暂不支持该教务系统网址', { statusCode: 400, errorCode: 'SCHOOL_URL_UNSUPPORTED' })
+  }
+  return utils.resolveWithDelay(utils.buildSuccess('ACCEPTED'))
+}
+
 export function handleLogin(payload, utils) {
   const username = String(payload.username || '').trim()
   const password = String(payload.password || '').trim()

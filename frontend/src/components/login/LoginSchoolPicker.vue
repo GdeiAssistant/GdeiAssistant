@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, CircleAlert, Info } from 'lucide-vue-next'
+import SchoolSuggestion from './SchoolSuggestion.vue'
 
 // The useSchoolPicker() instance owned by the login page
 const props = defineProps({
@@ -31,7 +32,10 @@ defineExpose({ focus: () => selectRef.value?.focus() })
 
 <template>
   <div class="login-school">
-    <label class="login-school__label" for="login-school">{{ t('loginPage.school.label') }}</label>
+    <div class="login-school__top">
+      <label class="login-school__label" for="login-school">{{ t('loginPage.school.label') }}</label>
+      <SchoolSuggestion @available="picker.loadSchools({ keepSelection: true })" />
+    </div>
     <div class="login-school__control">
       <select
         id="login-school"
@@ -71,6 +75,13 @@ defineExpose({ focus: () => selectRef.value?.focus() })
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+
+.login-school__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .login-school__label {

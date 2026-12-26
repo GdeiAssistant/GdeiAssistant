@@ -26,6 +26,7 @@ vi.mock('vue-i18n', () => ({
 
 vi.mock('@/api/school.js', () => ({
   getSchools: mocks.getSchools,
+  getSuggestionsOpen: async () => ({ data: false }),
   SCHOOL_NOT_AVAILABLE: 'SCHOOL_NOT_AVAILABLE'
 }))
 vi.mock('@/api/user.js', () => ({ login: mocks.login }))

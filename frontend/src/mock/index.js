@@ -202,6 +202,12 @@ export function handleRequest(options) {
     return authHandlers.handleSchools(localizedUtils)
   }
 
+  if (path === '/api/school-submissions') {
+    return method === 'POST'
+      ? authHandlers.handleSchoolSuggestion(payload, localizedUtils)
+      : resolveWithDelay(buildSuccess(true, undefined, locale))
+  }
+
   if (path === '/api/auth/logout' && method === 'POST') {
     return resolveWithDelay(buildSuccess(null, undefined, locale))
   }

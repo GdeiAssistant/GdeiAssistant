@@ -21,7 +21,6 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -47,7 +46,7 @@ class InformationCenterContractTest {
 
         SchoolNewsController schoolNewsController = new SchoolNewsController(schoolNewsService);
 
-        AnnouncementController announcementController = new AnnouncementController(announcementService, announcementReceipts);
+        AnnouncementController announcementController = new AnnouncementController(announcementService);
 
         MessageController messageController = new MessageController(interactionNotificationService);
 
@@ -110,22 +109,6 @@ class InformationCenterContractTest {
                 .andExpect(jsonPath("$.success").value(true));
 
         verify(announcementService).queryAnnouncementPage(0, 50);
-    }
-
-    @Test
-    void openingAnAnnouncementRecordsItsReceipt() throws Exception {
-        AnnouncementVO announcement = new AnnouncementVO();
-        announcement.setId("7");
-        when(announcementService.queryAnnouncementDetail(7)).thenReturn(announcement);
-
-        mockMvc.perform(get("/api/information/announcement/7").requestAttr("sessionId", "session-1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value("7"));
-        mockMvc.perform(get("/api/information/announcement/8").requestAttr("sessionId", "session-1"))
-                .andExpect(status().isOk());
-
-        verify(announcementReceipts).recordOpened("session-1", 7);
-        verify(announcementReceipts, never()).recordOpened("session-1", 8);
     }
 
     @Test

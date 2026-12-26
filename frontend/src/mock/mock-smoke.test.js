@@ -351,8 +351,6 @@ it('persists announcement reads and keeps message categories disjoint', async ()
  await request(`/api/information/announcement/${id}/read`, { token, method: 'POST' })
  await request(`/api/information/announcement/${id}/read`, { token, method: 'POST' })
  expect((await request('/api/information/announcement/unread', { token })).data).toBe(initial - 1)
- await request(`/api/information/announcement/${notices.find(item => item.id !== id).id}`, { token })
- expect((await request('/api/information/announcement/unread', { token })).data).toBe(initial - 2)
  await request('/api/information/announcement/readall', { token, method: 'POST' })
  expect((await request('/api/information/announcement/unread', { token })).data).toBe(0)
  const categories = (await request('/api/information/message/categories/unread', { token })).data

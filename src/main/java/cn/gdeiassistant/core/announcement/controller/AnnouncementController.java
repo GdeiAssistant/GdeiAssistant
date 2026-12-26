@@ -5,7 +5,6 @@ import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
-import cn.gdeiassistant.core.announcement.service.AnnouncementReceiptService;
 import cn.gdeiassistant.core.information.pojo.vo.AnnouncementVO;
 import cn.gdeiassistant.core.information.service.announcement.AnnouncementService;
 import org.springframework.validation.annotation.Validated;
@@ -23,11 +22,8 @@ public class AnnouncementController {
 
     private final AnnouncementService announcementService;
 
-    private final AnnouncementReceiptService receipts;
-
-    public AnnouncementController(AnnouncementService announcementService, AnnouncementReceiptService receipts) {
+    public AnnouncementController(AnnouncementService announcementService) {
         this.announcementService = announcementService;
-        this.receipts = receipts;
     }
 
     /**
@@ -47,13 +43,8 @@ public class AnnouncementController {
     }
 
     @RequestMapping(value = {"/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<AnnouncementVO> queryAnnouncementDetail(HttpServletRequest request,
-            @PathVariable("id") Integer id) {
-        AnnouncementVO announcement = announcementService.queryAnnouncementDetail(id);
-        if (announcement != null) {
-            receipts.recordOpened((String) request.getAttribute("sessionId"), id);
-        }
-        return new DataJsonResult<>(true, announcement);
+    public DataJsonResult<AnnouncementVO> queryAnnouncementDetail(@PathVariable("id") Integer id) {
+        return new DataJsonResult<>(true, announcementService.queryAnnouncementDetail(id));
     }
 
     /**

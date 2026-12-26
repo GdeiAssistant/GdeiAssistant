@@ -28,8 +28,6 @@ export function handleAnnouncementDetail(token, path, utils) {
     return utils.rejectWithMessage('系统通知不存在')
   }
 
-  // Opening an announcement records its receipt, as on the server.
-  markAnnouncementsRead([targetId], utils)
   return utils.resolveWithDelay(utils.buildSuccess(detail))
 }
 

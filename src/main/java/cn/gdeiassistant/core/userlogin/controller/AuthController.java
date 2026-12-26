@@ -5,6 +5,7 @@ import cn.gdeiassistant.common.constant.ErrorConstantUtils;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.AccountCleanupPendingException;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
+import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.JwtUtil;
 import cn.gdeiassistant.common.tools.utils.AnonymizeUtils;
 import cn.gdeiassistant.core.campuscredential.pojo.dto.CampusCredentialConsentDTO;
@@ -22,6 +23,7 @@ import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
 import cn.gdeiassistant.common.validgroup.user.UserLoginValidGroup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -86,13 +88,11 @@ public class AuthController {
         ResolvedLogin login;
         try {
             login = userLoginService.resolveClientLogin(dto.getSchoolId(), dto.getUsername());
+        } catch (TransientDataAccessResourceException unavailable) {
+            response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
+            return new DataJsonResult<>(JsonResult.serviceUnavailable(language));
         } catch (SchoolNotAvailableException e) {
-            response.setStatus(HttpStatus.BAD_REQUEST.value());
-            DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
-            err.setCode(HttpStatus.BAD_REQUEST.value());
-            err.setErrorCode(ErrorConstantUtils.SCHOOL_NOT_AVAILABLE);
-            err.setMessage(Messages.forLanguage("userlogin.schoolNotAvailable", language));
-            return err;
+            return unavailableSchool(response, language);
         } catch (PasswordIncorrectException e) {
             return incorrectCredentials(response, language, e);
         }
@@ -113,6 +113,8 @@ public class AuthController {
         boolean consentPersisted = !persistCredential;
         try {
             userLoginService.userLogin(sessionId, login, password, false);
+        } catch (SchoolNotAvailableException e) {
+            return unavailableSchool(response, language);
         } catch (AccountCleanupPendingException e) {
             response.setStatus(HttpStatus.CONFLICT.value());
             DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
@@ -157,6 +159,15 @@ public class AuthController {
         result.setCode(200);
         result.setMessage("success");
         return result;
+    }
+
+    private DataJsonResult<Map<String, String>> unavailableSchool(HttpServletResponse response, String language) {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        DataJsonResult<Map<String, String>> err = new DataJsonResult<>(false, null);
+        err.setCode(HttpStatus.BAD_REQUEST.value());
+        err.setErrorCode(ErrorConstantUtils.SCHOOL_NOT_AVAILABLE);
+        err.setMessage(Messages.forLanguage("userlogin.schoolNotAvailable", language));
+        return err;
     }
 
     private DataJsonResult<Map<String, String>> incorrectCredentials(HttpServletResponse response, String language,

@@ -125,7 +125,7 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     @Override
     public void saveUserCookieCertificate(String cookieId, String username, String password) {
-        saveUserCredential(cookieKey(cookieId), username, password, COOKIE_TTL);
+        saveUserCredential(cookieKey(cookieId), username, password, COOKIE_TTL, null);
     }
 
     @Override
@@ -165,7 +165,12 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
 
     @Override
     public void saveUserLoginCertificate(String sessionId, String username, String password) {
-        saveUserCredential(loginKey(sessionId), username, password, LOGIN_TTL);
+        saveUserCredential(loginKey(sessionId), username, password, LOGIN_TTL, null);
+    }
+
+    @Override
+    public void saveBoundLogin(String sessionId, String username, String password, String binding) {
+        saveUserCredential(loginKey(sessionId), username, password, LOGIN_TTL, binding);
     }
 
     @Override
@@ -227,9 +232,11 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
             String username = map.get("username");
             if (username == null) return null;
             if (sessionId != null && username.contains(":")) {
-                String expected = bindings.bindingFor(SchoolPrincipal.parse(username).namespace());
+                String schoolId = SchoolPrincipal.parse(username).namespace();
+                String expected = bindings.bindingFor(schoolId);
                 if (expected == null || !expected.equals(map.get("schoolBinding"))) {
-                    deleteUserLoginCertificate(sessionId);
+                    // A different instance may already have a newer directory snapshot.
+                    if (!bindings.isDirectorySchool(schoolId)) deleteUserLoginCertificate(sessionId);
                     return null;
                 }
             }
@@ -239,14 +246,14 @@ public class UserCertificateDaoImpl implements UserCertificateDao {
         }
     }
 
-    private void saveUserCredential(String key, String username, String password, Duration ttl) {
+    private void saveUserCredential(String key, String username, String password, Duration ttl, String binding) {
         if (redisTemplate == null) {
             return;
         }
         Map<String, String> map = new HashMap<>();
         map.put("username", username);
         if (key.startsWith(LOGIN_KEY_PREFIX) && username.contains(":")) {
-            map.put("schoolBinding", bindings.bindingFor(SchoolPrincipal.parse(username).namespace()));
+            map.put("schoolBinding", binding != null ? binding : bindings.bindingFor(SchoolPrincipal.parse(username).namespace()));
         }
         map.put("password", encryptPassword(password));
         try {

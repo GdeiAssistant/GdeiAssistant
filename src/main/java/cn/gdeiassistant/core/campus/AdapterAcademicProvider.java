@@ -14,8 +14,10 @@ import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
 import cn.gdeiassistant.common.tools.utils.ScheduleUtils;
 import cn.gdeiassistant.core.userlogin.service.AdapterAuthProvider;
 import cn.gdeiassistant.core.userlogin.service.CampusProperties;
+import cn.gdeiassistant.core.userlogin.service.SchoolCatalog;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.Course;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.GradeRow;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 
@@ -31,17 +33,28 @@ import java.util.Locale;
 import java.util.Objects;
 
 public record AdapterAcademicProvider(String schoolId, AdapterAuthProvider auth, Clock clock) implements AcademicProvider {
+    private static final Clock CLOCK = Clock.system(ZoneId.of("Asia/Shanghai"));
+
+    @Component
+    @ConditionalOnProperty("campus.directory.enabled")
+    record DirectorySchools(SchoolCatalog catalog) implements AcademicProviderRegistry.DynamicSource {
+        @Override
+        public AcademicProvider forSchool(String id) {
+            var auth = catalog.directoryAdapter(id);
+            return auth == null ? null : new AdapterAcademicProvider(id, auth, CLOCK);
+        }
+    }
+
     @Component
     @Conditional(CampusAdapterConfigured.class)
     record Schools(CampusProperties properties, AdapterAuthProvider... adapters) implements AcademicProviderRegistry.Source {
         @Override
         public List<AcademicProvider> providers() {
             if (properties.schools() == null) return List.of();
-            Clock clock = Clock.system(ZoneId.of("Asia/Shanghai"));
             List<AcademicProvider> providers = new ArrayList<>();
             for (var auth : adapters) {
                 properties.schools().keySet().stream().filter(auth::supports).filter(properties::academicEnabled)
-                        .forEach(id -> providers.add(new AdapterAcademicProvider(id, auth, clock)));
+                        .forEach(id -> providers.add(new AdapterAcademicProvider(id, auth, CLOCK)));
             }
             return List.copyOf(providers);
         }

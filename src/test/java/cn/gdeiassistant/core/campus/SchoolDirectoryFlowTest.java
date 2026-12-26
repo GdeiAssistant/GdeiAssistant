@@ -1,0 +1,415 @@
+package cn.gdeiassistant.core.campus;
+
+import cn.gdeiassistant.common.constant.ErrorConstantUtils;
+import cn.gdeiassistant.common.constant.SettingConstantUtils;
+import cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException;
+import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
+import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
+import cn.gdeiassistant.common.filter.JwtSessionIdFilter;
+import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
+import cn.gdeiassistant.common.pojo.encryption.AESEncryptConfig;
+import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache;
+import cn.gdeiassistant.common.redis.usercertificate.UserCertificateDaoImpl;
+import cn.gdeiassistant.common.spi.campus.AcademicProvider;
+import cn.gdeiassistant.common.spi.campus.AcademicProviderRegistry;
+import cn.gdeiassistant.common.spi.campus.LegacyCampus;
+import cn.gdeiassistant.common.spi.campus.SchoolLoginBinding;
+import cn.gdeiassistant.common.tools.utils.JwtUtil;
+import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
+import cn.gdeiassistant.core.demo.DemoAccount;
+import cn.gdeiassistant.core.gradequery.controller.GradeQueryController;
+import cn.gdeiassistant.core.gradequery.service.GradeService;
+import cn.gdeiassistant.core.schedule.repository.ScheduleDao;
+import cn.gdeiassistant.core.schedulequery.controller.ScheduleQueryController;
+import cn.gdeiassistant.core.schedulequery.service.ScheduleService;
+import cn.gdeiassistant.core.user.mapper.UserMapper;
+import cn.gdeiassistant.core.user.pojo.dto.UserLoginDTO;
+import cn.gdeiassistant.core.user.pojo.entity.CampusAccountView;
+import cn.gdeiassistant.core.userdata.service.UserDataService;
+import cn.gdeiassistant.core.userlogin.controller.AuthController;
+import cn.gdeiassistant.core.userlogin.controller.SchoolController;
+import cn.gdeiassistant.core.userlogin.pojo.dto.SchoolDTO;
+import cn.gdeiassistant.core.userlogin.repository.SchoolDirectoryMapper;
+import cn.gdeiassistant.core.userlogin.repository.SchoolDirectoryMapper.Row;
+import cn.gdeiassistant.core.userlogin.service.*;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.*;
+import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
+import com.auth0.jwt.interfaces.Claim;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.BeansException;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.dao.TransientDataAccessResourceException;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.mock.env.MockEnvironment;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class SchoolDirectoryFlowTest {
+    private static final String HOST = "west.example.edu.cn";
+    private static final String OWNER = "west:Student01";
+    private final MockEnvironment env = new MockEnvironment();
+    private final AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
+    private final AtomicLong now = new AtomicLong();
+    private final SchoolDirectoryMapper mapper = mock(SchoolDirectoryMapper.class);
+    private final StringEncryptUtils encryption = new StringEncryptUtils();
+    private final UserDataService data = mock(UserDataService.class);
+    private final CampusAdapterClient client = mock(CampusAdapterClient.class);
+    private final Map<String, String> state = new HashMap<>();
+    private final RedisTemplate<String, String> redis = mock(RedisTemplate.class);
+    private final ValueOperations<String, String> values = mock(ValueOperations.class);
+    private SchoolCatalog catalog;
+    private UserCertificateService certificates;
+    private AcademicProviderRegistry registry;
+    private UserLoginService login;
+    private SchoolLoginBinding bindings;
+
+    private void start(boolean enabled, boolean encrypt) {
+        if (enabled) env.setProperty("campus.directory.enabled", "true");
+        if (encrypt) {
+            var config = new AESEncryptConfig();
+            config.setPrivateKey("synthetic-key");
+            encryption.setEncryptConfig(config);
+        }
+        for (var kind : List.of("zfsoft", "qiangzhi")) {
+            env.setProperty("campus.adapters." + kind + ".base-url", "https://adapter.example.edu.cn");
+            env.setProperty("campus.adapters." + kind + ".token", kind.repeat(6));
+        }
+        var clock = mock(Clock.class);
+        when(clock.millis()).thenAnswer(call -> now.get());
+        when(redis.opsForValue()).thenReturn(values);
+        when(values.get(anyString())).thenAnswer(call -> state.get(call.getArgument(0)));
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
+        doAnswer(call -> state.put(call.getArgument(0), call.getArgument(1)))
+                .when(values).set(anyString(), anyString(), eq(Duration.ofHours(1)));
+        doAnswer(call -> {
+            List<String> keys = call.getArgument(1);
+            assertThat(state.get(keys.get(0))).contains((String) call.getArgument(2), (String) call.getArgument(3));
+            state.put(keys.get(2), call.getArgument(4));
+            return 1L;
+        }).when(redis).execute(any(RedisScript.class), anyList(), anyString(), anyString(), anyString(), eq("600000"));
+        doAnswer(call -> {
+            List<String> keys = call.getArgument(1);
+            keys.forEach(state::remove);
+            return 1L;
+        }).when(redis).execute(any(RedisScript.class), anyList());
+        context.setEnvironment(env);
+        var beans = context.getBeanFactory();
+        beans.registerSingleton("clock", clock);
+        beans.registerSingleton("mapper", mapper);
+        beans.registerSingleton("encryption", encryption);
+        beans.registerSingleton("redisTemplate", redis);
+        beans.registerSingleton("json", new ObjectMapper());
+        beans.registerSingleton("data", data);
+        beans.registerSingleton("userMapper", mock(UserMapper.class));
+        beans.registerSingleton("http", mock(HttpClientUtils.class));
+        context.register(SchoolCatalog.class, UserLoginService.class, GdeiCasAuthProvider.class, DemoAccount.class,
+                DemoAuthProvider.class, AdapterConfiguration.class, UserCertificateDaoImpl.class, UserCertificateService.class,
+                AdapterSessionCache.class, AdapterAcademicProvider.Schools.class, AdapterAcademicProvider.DirectorySchools.class,
+                AcademicProviderRegistry.class, DefaultSchoolResolver.class);
+        context.refresh();
+        catalog = context.getBean(SchoolCatalog.class);
+        login = context.getBean(UserLoginService.class);
+        registry = context.getBean(AcademicProviderRegistry.class);
+        bindings = context.getBean(SchoolLoginBinding.class);
+        certificates = context.getBean(UserCertificateService.class);
+        for (var provider : context.getBeansOfType(AdapterAuthProvider.class).values()) {
+            ReflectionTestUtils.setField(provider, "client", client);
+        }
+        verifyNoInteractions(mapper);
+    }
+
+    @AfterEach
+    void close() {
+        context.close();
+        encryption.setEncryptConfig(null);
+    }
+
+    private Row west(String auth, String host, long generation) {
+        return new Row("west", auth, "West", host, null, false, "/edu", null, generation);
+    }
+
+    private void publish(Row... rows) {
+        doReturn(List.of(rows)).when(mapper).enabledSchools();
+        now.addAndGet(60000);
+    }
+
+    @Test
+    void disabledByDefaultWithoutEncryptionOrQueries() {
+        start(false, false);
+        assertEquals(60, context.getBean(SchoolDirectory.Options.class).refreshSeconds());
+        assertThat(catalog.enabledSchools()).extracting(SchoolDTO::id).containsExactly("gdei");
+        assertNull(bindings.bindingFor("west"));
+        assertFalse(certificates.academicEnabled("west"));
+        assertThrows(IllegalStateException.class, () -> registry.forSchool("west"));
+        assertThrows(SchoolCatalog.SchoolNotAvailableException.class, () -> login.resolveClientLogin("west", "Student01"));
+        verifyNoInteractions(mapper);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1", "60"})
+    void invalidIntervalOrInactiveEncryptionPreventsStartup(String seconds) {
+        env.setProperty("campus.directory.refresh-seconds", seconds);
+        var ex = assertThrows(BeansException.class, () -> start(true, !seconds.equals("60")));
+        assertThat(ex.getMostSpecificCause()).hasMessageContaining(seconds.equals("60")
+                ? "active field encryption" : "refresh-seconds");
+        verifyNoInteractions(mapper);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"zfsoft", "qiangzhi"})
+    void missingTableThenLateAdditionSupportsLoginGradesAndTimetable(String kind) throws Exception {
+        when(mapper.enabledSchools()).thenThrow(new IllegalStateException("missing table"));
+        start(true, true);
+        assertThat(catalog.enabledSchools()).extracting(SchoolDTO::id).containsExactly("gdei");
+        assertThrows(TransientDataAccessResourceException.class, () -> registry.forUser(OWNER));
+        publish(west(kind, HOST, 1), new Row("aa", "zfsoft", "First", "aa.example.edu.cn", null, true, null, null, 1));
+        assertThat(catalog.enabledSchools()).extracting(SchoolDTO::id).containsExactly("gdei", "aa", "west");
+        assertEquals(new SchoolDTO("west", "West", List.of("academic"), false, true), catalog.enabledSchools().get(2));
+        var target = new School("west", HOST, 80, false, null, null, "/edu", kind.equals("qiangzhi") ? "encoded" : null);
+        var auth = catalog.directoryAdapter("west");
+        assertTrue(auth.supports("west"));
+        assertEquals(kind, auth.authType());
+        assertTrue(certificates.academicEnabled("west"));
+        when(client.login(target, "Student01", "synthetic")).thenReturn(new Session("Student01", "cookie", 2024));
+        login.userLogin("s", login.resolveClientLogin("west", " Student01 "), "synthetic", false);
+        assertEquals(OWNER, certificates.getUserLoginCertificate("s").getUsername());
+        assertThrows(FeatureNotEnabledException.class, () -> LegacyCampus.checkSession(certificates, "s"));
+        assertThrows(SchoolCatalog.SchoolNotAvailableException.class, () -> login.loginWithStoredPrincipal("job", OWNER, "x"));
+        assertThat(state.values()).hasSize(2).allMatch(value -> !value.contains("synthetic") && !value.contains("cookie"));
+        when(client.grades(eq(target), eq("cookie"), eq(2024), anyInt())).thenReturn(List.of(
+                new GradeRow("1", "Math", 2.0, "80", 3.0, "Required", null)));
+        when(client.schedule(eq(target), eq("cookie"), anyInt(), anyInt())).thenReturn(List.of(
+                new Course("Math", "Teacher", "Room", 2, 3, 2, List.of(1, 2))));
+        var grades = new GradeService(certificates, null, registry).queryGrade("s", 0);
+        assertEquals("Math", grades.getFirstTermGradeList().get(0).getGradeName());
+        assertEquals("Math", grades.getSecondTermGradeList().get(0).getGradeName());
+        var timetable = new ScheduleService(null, certificates, mock(ScheduleDao.class), null, registry)
+                .querySchedule("s", null);
+        assertEquals(0, timetable.getWeek());
+        assertEquals("Math", timetable.getScheduleList().get(0).getScheduleName());
+        verify(mapper, times(2)).enabledSchools();
+    }
+
+    @Test
+    void coldFailureIsRetryableAndTheSameSessionWorksAfterRecovery() throws Exception {
+        start(true, true);
+        var row = west("zfsoft", HOST, 1);
+        publish(row);
+        var other = context.getAutowireCapableBeanFactory().createBean(SchoolDirectory.class);
+        String binding = other.bindingFor("west");
+        context.getBean(UserCertificateDaoImpl.class).saveBoundLogin("s", OWNER, "synthetic", binding);
+        var cache = context.getBean(AdapterSessionCache.class);
+        cache.save("s", OWNER, binding, "cookie", 2024);
+        var saved = Map.copyOf(state);
+        assertEquals(2, saved.size());
+
+        var account = new CampusAccountView();
+        account.setStatus("ACTIVE");
+        when(context.getBean(UserMapper.class).selectUser(OWNER)).thenReturn(account);
+        var jwt = mock(JwtUtil.class);
+        var claim = mock(Claim.class);
+        when(claim.asString()).thenReturn("s");
+        when(jwt.verifyAndParse("synthetic")).thenReturn(Map.of("sessionId", claim));
+        var throttle = mock(LoginThrottle.class);
+        var auth = new AuthController(null, login, certificates, jwt, null, data, throttle);
+        var http = MockMvcBuilders.standaloneSetup(auth, new SchoolController(catalog))
+                .addFilters(new JwtSessionIdFilter(jwt, certificates))
+                .addInterceptors(new ApiAuthInterceptor(List.of(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST)))
+                .build();
+        doThrow(new IllegalStateException("missing table")).when(mapper).enabledSchools();
+        http.perform(get("/api/auth/validate").header("Authorization", "Bearer synthetic"))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.code").value(ErrorConstantUtils.INTERNAL_SERVER_ERROR));
+        http.perform(post("/api/auth/login").contentType("application/json").content("""
+                {"schoolId":"west","username":"Student01","password":"synthetic"}
+                """)).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.code").value(ErrorConstantUtils.INTERNAL_SERVER_ERROR));
+        http.perform(get("/api/schools").header("Authorization", "Bearer synthetic"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].id").value("gdei"));
+        assertEquals("gdei", login.resolveClientLogin("gdei", "Student01").effectiveSchool());
+        assertThrows(SchoolCatalog.SchoolNotAvailableException.class, () -> login.resolveClientLogin("demo", "Student01"));
+        verifyNoInteractions(throttle, client);
+        assertEquals(saved, state);
+        publish(row);
+        http.perform(get("/api/auth/validate").header("Authorization", "Bearer synthetic"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.success").value(true));
+        assertEquals(OWNER, certificates.getUserLoginCertificate("s").getUsername());
+        assertEquals("cookie", cache.get("s", OWNER, bindings.bindingFor("west")).cookies());
+        assertEquals(saved, state);
+        verify(mapper, times(3)).enabledSchools();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"disabled", "generation", "host", "auth"})
+    void changesRejectTheSessionWithoutDeletingEitherCredential(String change) throws Exception {
+        start(true, true);
+        publish(west("zfsoft", HOST, 1));
+        var auth = catalog.directoryAdapter("west");
+        String binding = bindings.bindingFor("west");
+        when(client.login(any(), any(), any())).thenReturn(new Session("Student01", "cookie", 2024));
+        login.userLogin("s", login.resolveClientLogin("west", "Student01"), "synthetic", false);
+        assertEquals(2, state.size());
+        var saved = Map.copyOf(state);
+        switch (change) {
+            case "generation" -> publish(west("zfsoft", HOST, 2));
+            case "host" -> publish(west("zfsoft", "new.example.edu.cn", 1));
+            case "auth" -> publish(west("qiangzhi", HOST, 1));
+            default -> publish();
+        }
+        assertNull(certificates.getUserLoginCertificate("s"));
+        assertNotEquals(binding, bindings.bindingFor("west"));
+        assertEquals(saved, state);
+        assertThrows(FeatureNotEnabledException.class, () -> auth.read("s", "west",
+                (adapter, school, session) -> fail("Old credentials must not be used")));
+        assertEquals(saved, state);
+        if (change.equals("disabled")) {
+            assertFalse(auth.supports("west"));
+            assertFalse(certificates.academicEnabled("west"));
+            assertThat(catalog.enabledSchools()).extracting(SchoolDTO::id).containsExactly("gdei");
+            assertThrows(IllegalStateException.class, () -> registry.forUser(OWNER));
+            assertThrows(SchoolCatalog.SchoolNotAvailableException.class, () -> login.resolveClientLogin("west", "Student01"));
+        }
+        if (change.equals("auth")) {
+            assertFalse(auth.supports("west"));
+            assertEquals("qiangzhi", ((AdapterAcademicProvider) registry.forUser(OWNER)).auth().authType());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void changesDuringThrottleAndUpstreamLoginNeverRebindOrCountAsPasswordErrors(boolean rejected) throws Exception {
+        start(true, true);
+        publish(west("zfsoft", HOST, 1));
+        var resolved = login.resolveClientLogin("west", "Student01");
+        publish(west("zfsoft", HOST, 2));
+        assertThrows(SchoolCatalog.SchoolNotAvailableException.class, () -> login.userLogin("s", resolved, "x", false));
+        verifyNoInteractions(client);
+        when(client.login(any(), any(), any())).thenAnswer(call -> {
+            publish(west("zfsoft", "new.example.edu.cn", 2));
+            if (rejected) throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
+            return new Session("Student01", "cookie", 2024);
+        });
+        var throttle = mock(LoginThrottle.class);
+        var controller = new AuthController(null, login, certificates, null, null, data, throttle);
+        var dto = new UserLoginDTO();
+        dto.setSchoolId("west");
+        dto.setUsername("Student01");
+        dto.setPassword("synthetic");
+        var response = new MockHttpServletResponse();
+        assertEquals("SCHOOL_NOT_AVAILABLE", controller.login(dto, null, response).getErrorCode());
+        assertEquals(400, response.getStatus());
+        verify(throttle).retryAfterSeconds(OWNER);
+        verifyNoMoreInteractions(throttle);
+        verifyNoInteractions(data);
+        assertThat(state).isEmpty();
+    }
+
+    @Test
+    void withdrawalAfterEligibilityReturnsFeatureNotEnabledForReadsAndUpdates() throws Exception {
+        start(true, true);
+        var row = west("zfsoft", HOST, 1);
+        publish(row);
+        when(client.login(any(), any(), any())).thenReturn(new Session("Student01", "cookie", 2024));
+        login.userLogin("s", login.resolveClientLogin("west", "Student01"), "synthetic", false);
+        var sessions = spy(certificates);
+        doAnswer(call -> {
+            assertEquals(true, call.callRealMethod());
+            publish();
+            return true;
+        }).when(sessions).academicEnabled("west");
+        var grades = new GradeQueryController(new GradeService(sessions, null, registry));
+        var schedule = new ScheduleQueryController(new ScheduleService(null, sessions, null, null, registry), null);
+        var http = MockMvcBuilders.standaloneSetup(grades, schedule)
+                .setControllerAdvice(new GlobalRestExceptionHandler()).build();
+        for (var request : List.of(get("/api/grade"), get("/api/schedule"),
+                post("/api/grade/update"), post("/api/schedule/update"))) {
+            publish(row);
+            http.perform(request.requestAttr("sessionId", "s")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.errorCode").value("FEATURE_NOT_ENABLED"));
+        }
+        verify(sessions, times(4)).academicEnabled("west");
+    }
+
+    @Test
+    void generationChangeDuringRefreshDoesNotSaveNewCookies() throws Exception {
+        start(true, true);
+        publish(west("zfsoft", HOST, 1));
+        when(client.login(any(), any(), any())).thenReturn(new Session("Student01", "cookie", 2024)).thenAnswer(call -> {
+            publish(west("zfsoft", HOST, 2));
+            return new Session("Student01", "fresh", 2024);
+        });
+        login.userLogin("s", login.resolveClientLogin("west", "Student01"), "synthetic", false);
+        state.values().removeIf(v -> v.startsWith("v1:"));
+        assertEquals(1, state.size());
+        assertThrows(FeatureNotEnabledException.class, () -> registry.forUser(OWNER).fetchStudentSchedule("s"));
+        assertEquals(1, state.size());
+        assertNull(certificates.getUserLoginCertificate("s"));
+    }
+
+    @Test
+    void configuredSchoolsKeepTheirOrderAndBindingAcrossRefreshes() throws Exception {
+        env.setProperty("campus.schools.gdei.auth", "gdei-cas");
+        env.setProperty("campus.schools.gdei.enabled", "true");
+        env.setProperty("campus.schools.west.auth", "zfsoft");
+        env.setProperty("campus.schools.west.enabled", "true");
+        env.setProperty("campus.schools.west.zfsoft.host", HOST);
+        env.setProperty("campus.directory.refresh-seconds", "2");
+        start(true, true);
+        var configured = context.getBean(CampusProperties.class);
+        var initial = catalog.enabledSchools();
+        assertThat(initial).extracting(SchoolDTO::id).containsExactlyElementsOf(configured.schools().keySet());
+        when(mapper.enabledSchools()).thenReturn(List.of(west("qiangzhi", HOST, 7),
+                new Row("aa", "zfsoft", "First", "aa.example.edu.cn", null, true, null, null, 1)));
+        now.set(1999);
+        assertEquals(initial, catalog.enabledSchools());
+        now.incrementAndGet();
+        assertThat(catalog.enabledSchools()).startsWith(initial.toArray(SchoolDTO[]::new)).hasSize(3);
+        assertEquals(configured.bindingFor("west"), bindings.bindingFor("west"));
+        assertFalse(certificates.academicEnabled("west"));
+        assertEquals(OWNER, login.resolveClientLogin("west", "Student01").principal());
+        assertThrows(IllegalStateException.class, () -> registry.forUser(OWNER));
+
+        context.getBean(UserCertificateDaoImpl.class).saveBoundLogin("s", OWNER, "synthetic", "old");
+        context.getBean(AdapterSessionCache.class).save("s", OWNER, "old", "cookie", 2024);
+        assertEquals(2, state.size());
+        assertNull(certificates.getUserLoginCertificate("s"));
+        assertThat(state).isEmpty();
+    }
+
+    @Test
+    void dynamicAndStaticProvidersCannotBothClaimAnId() {
+        var other = mock(AcademicProvider.class);
+        when(other.schoolId()).thenReturn("west");
+        context.getBeanFactory().registerSingleton("other", other);
+        start(true, true);
+        publish(west("zfsoft", HOST, 1));
+        assertThat(assertThrows(IllegalStateException.class, () -> registry.forUser(OWNER)))
+                .hasMessageContaining("Duplicate academic provider");
+        assertThat(assertThrows(IllegalStateException.class, () -> registry.forEligibleUser(OWNER)))
+                .hasMessageContaining("Duplicate academic provider");
+    }
+}

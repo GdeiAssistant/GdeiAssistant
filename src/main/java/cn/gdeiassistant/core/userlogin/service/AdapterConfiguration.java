@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
 @Conditional(CampusAdapterConfigured.class)
-public record AdapterConfiguration(CampusProperties properties, UserDataService data,
+public record AdapterConfiguration(CampusProperties properties, SchoolDirectory directory, UserDataService data,
                                    UserCertificateService certificates, AdapterSessionCache cache,
                                    StringEncryptUtils encryption) {
 
@@ -39,12 +39,12 @@ public record AdapterConfiguration(CampusProperties properties, UserDataService 
     @Bean
     @ConditionalOnProperty("campus.adapters.zfsoft.base-url")
     AdapterAuthProvider zfsoftAuthProvider(@Qualifier("zfsoftAdapterClient") CampusAdapterClient client) {
-        return new AdapterAuthProvider(AdapterKind.ZFSOFT, properties, client, data, certificates, cache, encryption);
+        return new AdapterAuthProvider(AdapterKind.ZFSOFT, properties, client, data, certificates, cache, encryption, directory);
     }
 
     @Bean
     @ConditionalOnProperty("campus.adapters.qiangzhi.base-url")
     AdapterAuthProvider qiangzhiAuthProvider(@Qualifier("qiangzhiAdapterClient") CampusAdapterClient client) {
-        return new AdapterAuthProvider(AdapterKind.QIANGZHI, properties, client, data, certificates, cache, encryption);
+        return new AdapterAuthProvider(AdapterKind.QIANGZHI, properties, client, data, certificates, cache, encryption, directory);
     }
 }

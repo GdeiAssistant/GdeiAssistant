@@ -6,6 +6,9 @@ import cn.gdeiassistant.common.spi.campus.SchoolPrincipal;
 import cn.gdeiassistant.core.demo.DemoAccount;
 import cn.gdeiassistant.core.userlogin.pojo.dto.SchoolDTO;
 import cn.gdeiassistant.core.userlogin.service.CampusProperties.School;
+import cn.gdeiassistant.integration.campusadapter.AdapterKind;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -16,14 +19,31 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-@EnableConfigurationProperties(CampusProperties.class)
+@EnableConfigurationProperties({CampusProperties.class, SchoolDirectory.Options.class})
+@Import(SchoolDirectory.class)
 public class SchoolCatalog {
 
     private static final Map<String, String> RESERVED = Map.of(SchoolId.GDEI, "gdei-cas", SchoolId.DEMO, "demo");
     private final Map<String, AuthProvider> providers = new HashMap<>();
     private final List<SchoolDTO> schools;
+    private final SchoolDirectory directory;
+    private final Map<String, AdapterAuthProvider> adapters = new HashMap<>();
 
     public SchoolCatalog(CampusProperties properties, DemoAccount demo, List<AuthProvider> candidates) {
+        this(properties, demo, candidates, new SchoolDirectory(properties));
+    }
+
+    @Autowired
+    SchoolCatalog(CampusProperties properties, DemoAccount demo, List<AuthProvider> candidates, SchoolDirectory directory) {
+        this.directory = directory;
+        for (var kind : AdapterKind.values()) {
+            if (!directory.uses(kind)) continue;
+            var matches = candidates.stream().filter(p -> kind.auth.equals(p.authType())).toList();
+            if (matches.size() != 1 || !(matches.get(0) instanceof AdapterAuthProvider adapter)) {
+                throw new IllegalStateException("Expected one adapter auth provider for " + kind.name);
+            }
+            adapters.put(kind.auth, adapter);
+        }
         if (!SchoolId.GDEI.equals(properties.defaultSchool())) {
             throw new IllegalStateException("Default school must be gdei");
         }
@@ -60,12 +80,28 @@ public class SchoolCatalog {
         schools = List.copyOf(enabled);
     }
 
-    public List<SchoolDTO> enabledSchools() { return schools; }
+    public List<SchoolDTO> enabledSchools() {
+        var additional = directory.additional();
+        if (additional.isEmpty()) return schools;
+        var result = new ArrayList<>(schools);
+        additional.forEach((id, entry) -> result.add(new SchoolDTO(id, entry.school().name(),
+                entry.school().capabilities(), false, true)));
+        return List.copyOf(result);
+    }
 
-    AuthProvider provider(String id) throws SchoolNotAvailableException {
+    public AdapterAuthProvider directoryAdapter(String id) {
+        var entry = directory.find(id);
+        return entry != null && entry.dynamic() ? adapters.get(entry.school().auth()) : null;
+    }
+
+    record Selection(AuthProvider provider, String binding) { }
+
+    Selection provider(String id) throws SchoolNotAvailableException {
         AuthProvider provider = providers.get(id);
-        if (provider == null) throw new SchoolNotAvailableException();
-        return provider;
+        if (provider != null) return new Selection(provider, null);
+        var entry = directory.find(id);
+        if (entry == null || !entry.dynamic()) throw new SchoolNotAvailableException();
+        return new Selection(adapters.get(entry.school().auth()), entry.binding());
     }
 
     public static class SchoolNotAvailableException extends Exception { }

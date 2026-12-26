@@ -6,6 +6,7 @@ import cn.gdeiassistant.common.tools.utils.JwtUtil;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.core.annotation.Order;
+import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.*;
@@ -55,7 +56,7 @@ public class JwtSessionIdFilter implements Filter {
                         // 验证 session 在 Redis 中仍然存在（用户未注销）
                         // 若 session 已被 clearUserLoginAndSession 清除，则不注入 sessionId，
                         // 后续 ApiAuthInterceptor 会返回 401
-                        User certificate = userCertificateService.getUserLoginCertificate(sessionId);
+                        User certificate = certificate(req, sessionId);
                         if (certificate != null && userCertificateService.isAccountActive(certificate.getUsername())) {
                             req.setAttribute("sessionId", sessionId);
                             req.setAttribute("user", certificate);
@@ -67,5 +68,15 @@ public class JwtSessionIdFilter implements Filter {
             }
         }
         chain.doFilter(req, response);
+    }
+
+    private User certificate(HttpServletRequest request, String sessionId) {
+        try {
+            return userCertificateService.getUserLoginCertificate(sessionId);
+        } catch (TransientDataAccessResourceException unavailable) {
+            // Let the interceptor distinguish protected requests from public endpoints.
+            request.setAttribute("sessionUnavailable", true);
+            return null;
+        }
     }
 }

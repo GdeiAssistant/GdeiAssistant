@@ -2,6 +2,7 @@ package cn.gdeiassistant.common.interceptor;
 
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.pojo.entity.User;
+import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.spi.RoleAuthorizationProvider;
 import cn.gdeiassistant.common.spi.UserSanctionProvider;
 import org.slf4j.Logger;
@@ -10,6 +11,7 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.util.UrlPathHelper;
+import tools.jackson.databind.json.JsonMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -84,6 +86,14 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
         if (path.startsWith("/api") || SettingConstantUtils.matchesPath(route, "/api")) {
             String sessionId = (String) request.getAttribute("sessionId");
             if (sessionId == null || sessionId.isEmpty()) {
+                if (Boolean.TRUE.equals(request.getAttribute("sessionUnavailable"))) {
+                    response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    JsonMapper.shared().writeValue(response.getWriter(),
+                            JsonResult.serviceUnavailable(request.getHeader("Accept-Language")));
+                    return false;
+                }
                 String safePath = path.replace('\r', '_').replace('\n', '_').replace('\t', '_');
                 log.error("401拦截原因: 请求中无 sessionId（可能 Authorization 头为空或格式不对、JWT 解析或验签失败、Redis 中无对应 Session） path={}", safePath);
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

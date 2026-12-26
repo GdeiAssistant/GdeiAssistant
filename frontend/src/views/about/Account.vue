@@ -274,18 +274,19 @@ onMounted(() => {
       </section>
 
       <section class="mt-4 bg-[var(--color-surface)] rounded-xl p-4 shadow-sm">
-        <div class="text-sm leading-relaxed text-[var(--c-text-2)] [&_p]:my-3 [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4">
+        <div class="text-sm leading-relaxed text-[var(--c-text-2)] [&_p]:my-3">
           <p class="text-center font-medium text-[var(--c-text-1)]">{{ t('about.account.guide.title') }}</p>
           <p class="text-center">{{ t('about.account.guide.updated') }}</p>
           <p class="indent-8">{{ t('about.account.guide.welcome') }} <span class="account-inline-emphasis">{{ t('about.account.guide.firstUse') }}</span></p>
           <p class="indent-8">{{ t('about.account.guide.login') }} <span class="account-inline-emphasis">{{ t('about.account.guide.usernameHint') }}</span> {{ t('about.account.guide.activation') }}</p>
           <p class="indent-8">{{ t('about.account.guide.steps') }}</p>
-          <p class="text-center"><img class="w-full h-auto" src="/img/about/application/account_1.png" :alt="t('about.account.guide.homepageAlt')"></p>
-          <p class="text-left indent-8">{{ t('about.account.guide.homepage') }}</p>
-          <p class="text-center"><img class="w-full h-auto" src="/img/about/application/account_2.png" :alt="t('about.account.guide.lookupAlt')"></p>
-          <p class="text-left indent-8">{{ t('about.account.guide.lookup') }}</p>
-          <p class="text-center"><img class="w-full h-auto" src="/img/about/application/account_3.png" :alt="t('about.account.guide.resultAlt')"></p>
-          <p class="text-left indent-8">{{ t('about.account.guide.result') }} <span class="account-inline-emphasis">{{ t('about.account.guide.passwordHint') }}</span></p>
+          <ol class="my-3 list-decimal space-y-2 pl-14">
+            <li>{{ t('about.account.guide.homepage') }}</li>
+            <li>{{ t('about.account.guide.lookup') }}</li>
+            <li>{{ t('about.account.guide.result') }}</li>
+          </ol>
+          <p class="indent-8"><span class="account-inline-emphasis">{{ t('about.account.guide.passwordHint') }}</span></p>
+          <p class="indent-8">{{ t('about.account.guide.mayChange') }}</p>
         </div>
       </section>
       </div>

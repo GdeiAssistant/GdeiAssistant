@@ -1397,9 +1397,7 @@
         "lookup": "Choose “查询账号” (account lookup) in the unified identity authentication system.",
         "result": "Enter your name, student or staff number, identity document number and verification code correctly to view your campus network account.",
         "passwordHint": "Use the displayed username to sign in here. The original guide records that the initial password for students entering in 2015 or later is the last six digits of their identity document number. Change the initial password promptly to protect your account.",
-        "homepageAlt": "Intranet sign-in on the university homepage",
-        "lookupAlt": "Account lookup in the identity authentication system",
-        "resultAlt": "Example campus account lookup result"
+        "mayChange": "The university website may have changed since; follow the names shown there."
       }
     },
     "links": {

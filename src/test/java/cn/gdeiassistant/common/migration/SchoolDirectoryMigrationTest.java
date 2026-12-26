@@ -34,7 +34,7 @@ class SchoolDirectoryMigrationTest {
         var jdbc = new JdbcTemplate(data);
         jdbc.execute("""
                 CREATE TABLE campus_school (school_id varchar(8), auth varchar(16), name varchar(128), host varchar(253),
-                    port int, ssl boolean, path_prefix varchar(128), login_variant varchar(16), generation bigint, enabled int)
+                    port int, tls boolean, path_prefix varchar(128), login_variant varchar(16), generation bigint, enabled int)
                 """);
         jdbc.update("""
                 INSERT INTO campus_school VALUES
@@ -64,7 +64,7 @@ class SchoolDirectoryMigrationTest {
             var jdbc = new JdbcTemplate(data);
             jdbc.execute(ddl());
             String insert = """
-                    INSERT INTO campus_school (school_id, auth, name, host, port, ssl, path_prefix)
+                    INSERT INTO campus_school (school_id, auth, name, host, port, tls, path_prefix)
                     VALUES (?, 'zfsoft', 'Example', 'west.example.edu.cn', ?, ?, ?)
                     """;
             jdbc.update(insert, "west", null, true, null);

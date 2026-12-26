@@ -38,6 +38,21 @@ public interface CampusAdapterClient {
     record Course(String name, String teacher, String location, Integer weekday, Integer startSection,
                   Integer sectionCount, List<Integer> weeks) { }
 
+    enum ProbeResult {
+        OK, CAPTCHA, NO_FORM, HTTP_STATUS, REDIRECT_LIMIT, INVALID_PAGE, SCHOOL_NOT_ALLOWED,
+        UPSTREAM_UNAVAILABLE, INFRASTRUCTURE
+    }
+
+    ProbeResult probe(School school);
+
+    final class UpstreamUnavailable extends NetWorkTimeoutException {
+        public UpstreamUnavailable() { super("userlogin.campusAuthTimeout", null, null); }
+    }
+
+    final class UpstreamChanged extends ServerErrorException {
+        public UpstreamChanged() { super("userlogin.campusAuthUnavailable", null, null); }
+    }
+
     final class SessionExpired extends ServerErrorException { }
 
     Session login(School school, String username, String password)

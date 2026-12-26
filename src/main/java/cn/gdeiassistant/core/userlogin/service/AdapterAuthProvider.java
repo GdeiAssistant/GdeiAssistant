@@ -18,6 +18,7 @@ import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.School;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -35,6 +36,8 @@ public final class AdapterAuthProvider implements AuthProvider {
     private final UserCertificateService certificates;
     private final AdapterSessionCache cache;
     private final long lockMs;
+    @Autowired(required = false)
+    private SchoolHealthService health;
     private final long failureTtlMs;
 
     public AdapterAuthProvider(CampusProperties properties, CampusAdapterClient client,
@@ -104,6 +107,10 @@ public final class AdapterAuthProvider implements AuthProvider {
         Session session;
         try {
             session = login(school(id, entry), rawUsername, password);
+            if (health != null && entry.dynamic()) health.record(id, entry.binding(), true);
+        } catch (CampusAdapterClient.UpstreamChanged | CampusAdapterClient.UpstreamUnavailable failure) {
+            if (health != null && entry.dynamic()) health.record(id, entry.binding(), false);
+            throw failure;
         } catch (PasswordIncorrectException rejected) {
             if (entry.dynamic()) checkBinding(id, entry);
             throw rejected;
@@ -126,7 +133,7 @@ public final class AdapterAuthProvider implements AuthProvider {
         if (!entry.binding().equals(directory.bindingFor(id))) throw new SchoolCatalog.SchoolNotAvailableException();
     }
 
-    private School school(String id, SchoolDirectory.Entry entry) {
+    static School school(String id, SchoolDirectory.Entry entry) {
         var config = entry.school().connection();
         return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(),
                 config.loginUrlPath(), config.pathPrefix(), config.loginVariant());

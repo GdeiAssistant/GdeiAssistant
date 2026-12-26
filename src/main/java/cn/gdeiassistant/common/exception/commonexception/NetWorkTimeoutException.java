@@ -16,7 +16,7 @@ public class NetWorkTimeoutException extends KeyedBusinessException {
         super(message, cause);
     }
 
-    private NetWorkTimeoutException(String key, Object[] args, Throwable cause) {
+    protected NetWorkTimeoutException(String key, Object[] args, Throwable cause) {
         super(key, args, cause);
     }
 

@@ -141,7 +141,17 @@ public final class SchoolDirectory implements SchoolLoginBinding {
         return Collections.unmodifiableMap(schools);
     }
 
-    private Entry validate(Row row) {
+    void refreshNow() {
+        refresh.lock();
+        try {
+            nextRefresh = Long.MIN_VALUE;
+            current();
+        } finally {
+            refresh.unlock();
+        }
+    }
+
+    Entry validate(Row row) {
         String id = row.id();
         if (reserved(id)) return null;
         AdapterKind kind = AdapterKind.forAuth(row.auth());

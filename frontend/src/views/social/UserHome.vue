@@ -68,6 +68,7 @@
           class="min-h-11 px-4 py-2 rounded-lg border border-[var(--c-border)] text-sm"
           @click="toggleBlock"
         >{{ user.blockedByMe ? $t('social.unblock') : $t('social.block') }}</button>
+        <ReportButton class="ml-2" module="social" :target-id="user.id" />
       </div>
       <p v-if="!user.canMessage && user.relationship !== 'SELF'" class="text-xs text-[var(--c-text-tertiary)]">
         {{ $t('social.cannotMessage') }}
@@ -89,6 +90,7 @@ import {
   fetchSocialUser, followUser, unfollowUser, blockUser, unblockUser, createConversation
 } from '../../api/social.js'
 import { useSocialRealtime } from '../../composables/useSocialRealtime.js'
+import ReportButton from '../../components/community/ReportButton.vue'
 import AuthAvatar from '../../components/social/AuthAvatar.vue'
 
 const route = useRoute()

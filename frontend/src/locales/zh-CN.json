@@ -1531,6 +1531,24 @@
     "emptyDescription": "当前未查询到对应考生的成绩信息，请检查姓名、考号和证件号码后重新查询。",
     "emptyAction": "返回重查"
   },
+  "report": {
+    "action": "举报",
+    "title": "举报内容",
+    "titleUser": "举报用户",
+    "reason": "原因",
+    "reasons": {
+      "spam": "广告或刷屏",
+      "abuse": "辱骂或骚扰",
+      "sexual": "色情低俗",
+      "fraud": "欺诈或虚假信息",
+      "privacy": "泄露隐私",
+      "other": "其他"
+    },
+    "detail": "补充说明（选填）",
+    "detailPlaceholder": "说明具体情况，方便核实",
+    "submit": "提交举报",
+    "success": "已收到举报，我们会尽快处理"
+  },
   "social": {
     "chooseImage": "选择图片",
     "viewImage": "查看图片",

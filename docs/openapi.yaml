@@ -744,27 +744,6 @@
         },
         "type": "object"
       },
-      "common_pojo_result_DataJsonResult_core_admin_pojo_entity_ContentReportEntity": {
-        "properties": {
-          "code": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "data": {
-            "$ref": "#/components/schemas/core_admin_pojo_entity_ContentReportEntity"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
       "common_pojo_result_DataJsonResult_core_admin_pojo_entity_UserSanctionEntity": {
         "properties": {
           "code": {
@@ -16184,7 +16163,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_core_admin_pojo_entity_ContentReportEntity"
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
                 }
               }
             },

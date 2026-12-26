@@ -701,6 +701,24 @@
     "emptyDescription": "해당 수험생의 성적을 찾지 못했습니다. 이름, 수험번호, 신분증 번호를 확인한 뒤 다시 조회해 주세요.",
     "emptyAction": "돌아가서 다시 조회"
   },
+  "report": {
+    "action": "신고",
+    "title": "콘텐츠 신고",
+    "titleUser": "사용자 신고",
+    "reason": "사유",
+    "reasons": {
+      "spam": "광고 또는 도배",
+      "abuse": "욕설 또는 괴롭힘",
+      "sexual": "음란한 내용",
+      "fraud": "사기 또는 허위 정보",
+      "privacy": "개인정보 노출",
+      "other": "기타"
+    },
+    "detail": "상세 내용(선택)",
+    "detailPlaceholder": "구체적인 상황을 알려 주세요",
+    "submit": "신고하기",
+    "success": "신고가 접수되었습니다. 곧 확인하겠습니다."
+  },
   "social": {
     "chooseImage": "이미지 선택",
     "viewImage": "이미지 보기",

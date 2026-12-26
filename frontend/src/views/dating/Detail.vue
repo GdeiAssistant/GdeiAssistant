@@ -10,6 +10,7 @@ import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -130,7 +131,9 @@ onMounted(loadDetail)
 
 <template>
   <div class="community-dating-page community-dating-detail-page min-h-screen pb-10">
-    <CommunityHeader landmark="lion" :title="t('feature.dating.name')" backTo="/dating/home" />
+    <CommunityHeader landmark="lion" :title="t('feature.dating.name')" backTo="/dating/home">
+      <template v-if="item" #right><ReportButton module="dating" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <AppLoading v-if="loading" :label="t('communityCommon.loading')" class="mt-4" />
     <AppLoadFailed v-else-if="loadFailed" class="mt-4" @retry="loadDetail" />

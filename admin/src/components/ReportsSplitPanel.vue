@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { moduleLabel } from '../utils/labels'
+import { moduleLabel, reportReasonLabel } from '../utils/labels'
 import { isReportTargetMissing, reportContentText } from '../utils/reportContent'
 
 const props = defineProps({
@@ -67,7 +67,7 @@ function onDraftInput(event) {
           </div>
           <span class="tabular-num queue-row__time">{{ formatDate(item.createdAt) }}</span>
         </div>
-        <p class="queue-row__title">{{ item.reason }}</p>
+        <p class="queue-row__title">{{ reportReasonLabel(item.reason) }}</p>
         <p class="queue-row__meta">
           <span>举报人：{{ item.reporterUsername }}</span>
           <span class="tabular-num">目标 #{{ item.targetId }}</span>
@@ -85,7 +85,7 @@ function onDraftInput(event) {
       <header class="drawer-head">
         <div>
           <p class="drawer-eyebrow tabular-num">举报 #{{ activeItem.id }}</p>
-          <h2 class="editorial-serif drawer-title">{{ activeItem.reason }}</h2>
+          <h2 class="editorial-serif drawer-title">{{ reportReasonLabel(activeItem.reason) }}</h2>
         </div>
         <span class="badge" :class="statusLabel(activeItem.status).cls">
           {{ statusLabel(activeItem.status).text }}
@@ -123,7 +123,7 @@ function onDraftInput(event) {
 
       <div class="drawer-section">
         <p class="drawer-label">举报说明</p>
-        <p class="drawer-content">{{ activeItem.detail || activeItem.reason }}</p>
+        <p class="drawer-content">{{ activeItem.detail || '（未填写）' }}</p>
       </div>
 
       <div v-if="activeItem.status === 0" class="drawer-actions">

@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AuthAvatar from '@/components/social/AuthAvatar.vue'
 import { maskContactHandle, maskPhone } from '@/utils/mask'
@@ -120,7 +121,9 @@ onMounted(loadDetail)
 <template>
   <div class="min-h-screen pb-5">
     <!-- 统一顶部导航栏 -->
-    <CommunityHeader landmark="qilou" :title="t('marketplace.detail.title')" :showBack="true" @back="router.back()" backTo="" />
+    <CommunityHeader landmark="qilou" :title="t('marketplace.detail.title')" :showBack="true" @back="router.back()" backTo="">
+      <template v-if="detail" #right><ReportButton module="marketplace" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <!-- 加载中 -->
     <div v-if="loading" class="marketplace-detail-state-shell px-4 pt-4">

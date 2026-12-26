@@ -211,6 +211,7 @@
   "query.conditionUnavailable": "検索条件を利用できません",
   "query.invalidConditionFilled": "検索条件が無効です。入力内容をご確認ください",
   "request.body.required": "必要なデータを送信してください",
+  "report.targetNotFound": "このコンテンツは存在しないか、削除されています",
   "request.invalid": "リクエストパラメータが無効です",
   "request.invalidField": "{0} が無効です",
   "request.methodUnsupported": "サポートされていないリクエストメソッドです",

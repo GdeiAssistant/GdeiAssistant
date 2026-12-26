@@ -75,6 +75,7 @@
   "query.conditionUnavailable": "呢個查詢條件用唔到",
   "query.invalidConditionFilled": "查詢條件唔啱，請重新填寫",
   "request.body.required": "請提供所需資料",
+  "report.targetNotFound": "內容唔存在或者已經刪除",
   "request.invalid": "提交嘅資料唔啱",
   "request.invalidField": "{0} 唔啱",
   "request.methodUnsupported": "唔支援呢種請求方式",

@@ -1531,6 +1531,24 @@
     "emptyDescription": "No matching candidate scores were found. Please check the name, candidate number, and ID number, then try again.",
     "emptyAction": "Search Again"
   },
+  "report": {
+    "action": "Report",
+    "title": "Report content",
+    "titleUser": "Report user",
+    "reason": "Reason",
+    "reasons": {
+      "spam": "Advertising or spam",
+      "abuse": "Abuse or harassment",
+      "sexual": "Sexual content",
+      "fraud": "Fraud or false information",
+      "privacy": "Exposes private information",
+      "other": "Something else"
+    },
+    "detail": "Details (optional)",
+    "detailPlaceholder": "Tell us what happened",
+    "submit": "Send report",
+    "success": "Report received. We will look into it soon."
+  },
   "social": {
     "chooseImage": "Choose image",
     "viewImage": "View image",

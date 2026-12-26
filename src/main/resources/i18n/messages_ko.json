@@ -211,6 +211,7 @@
   "query.conditionUnavailable": "조회 조건을 사용할 수 없습니다",
   "query.invalidConditionFilled": "조회 조건이 올바르지 않습니다. 다시 확인해 주세요",
   "request.body.required": "필수 데이터를 입력해 주세요",
+  "report.targetNotFound": "존재하지 않거나 삭제된 콘텐츠입니다",
   "request.invalid": "요청 파라미터가 올바르지 않습니다",
   "request.invalidField": "{0} 값이 올바르지 않습니다",
   "request.methodUnsupported": "지원하지 않는 요청 방식입니다",

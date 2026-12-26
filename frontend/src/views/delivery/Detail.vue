@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getDeliveryDetail, acceptDeliveryOrder, finishDeliveryTrade } from '../../api/delivery'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import { isTemporaryFailure } from '@/utils/loadError'
@@ -145,7 +146,9 @@ onMounted(loadDetail)
 
 <template>
   <div class="community-delivery-page min-h-screen">
-    <CommunityHeader landmark="rams" :title="t('delivery.detail.title')" @back="router.back()" backTo="" />
+    <CommunityHeader landmark="rams" :title="t('delivery.detail.title')" @back="router.back()" backTo="">
+      <template v-if="item" #right><ReportButton module="delivery" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <div v-if="loading" class="community-delivery-detail-state-shell p-4">
       <div class="community-delivery-detail-state-card">

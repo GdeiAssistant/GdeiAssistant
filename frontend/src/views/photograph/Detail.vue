@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
+import ReportButton from '../../components/community/ReportButton.vue'
 import AuthAvatar from '../../components/social/AuthAvatar.vue'
 import { getPhotographCopy } from './photographContent'
 
@@ -124,7 +125,9 @@ onMounted(async () => {
 
 <template>
   <div class="photograph-detail min-h-screen">
-    <CommunityHeader landmark="chenjiaci" :title="copy.detailTitle" @back="goBack" :backTo="''" :showBack="true" />
+    <CommunityHeader landmark="chenjiaci" :title="copy.detailTitle" @back="goBack" :backTo="''" :showBack="true">
+      <template v-if="work" #right><ReportButton module="photograph" :target-id="route.params.id" /></template>
+    </CommunityHeader>
 
     <!-- Loading -->
     <AppLoading v-if="loading" :label="t('common.loading')" class="py-16" />

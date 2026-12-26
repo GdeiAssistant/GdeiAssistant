@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.admin.service;
 
+import cn.gdeiassistant.common.spi.ReportTargetResolver;
 import cn.gdeiassistant.common.spi.ReportTargetSummary;
 import cn.gdeiassistant.common.spi.ReportTargetSummaryProvider;
 import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
@@ -27,8 +28,10 @@ public class AdminReportContentService {
     private static final String ELLIPSIS = "…";
 
     private final Map<String, ReportTargetSummaryProvider> providers;
+    private final List<ReportTargetResolver> resolvers;
 
-    public AdminReportContentService(List<ReportTargetSummaryProvider> providers) {
+    public AdminReportContentService(List<ReportTargetSummaryProvider> providers,
+                                     List<ReportTargetResolver> resolvers) {
         Map<String, ReportTargetSummaryProvider> byModule = new LinkedHashMap<>();
         if (providers != null) {
             for (ReportTargetSummaryProvider provider : providers) {
@@ -42,6 +45,33 @@ public class AdminReportContentService {
             }
         }
         this.providers = Map.copyOf(byModule);
+        this.resolvers = List.copyOf(resolvers);
+    }
+
+    /**
+     * 把客户端提交的目标 ID 换成入库 ID。目标不存在、已删除或不可见时返回 {@code null}。
+     */
+    public String resolveVisibleTarget(String module, String reportedId) {
+        ReportTargetSummaryProvider provider = providers.get(normalizeModule(module));
+        String requested = trimToNull(reportedId);
+        if (provider == null || requested == null) {
+            return null;
+        }
+        String targetId = storedTargetId(normalizeModule(module), requested);
+        if (targetId == null) {
+            return null;
+        }
+        ReportTargetSummary summary = provider.loadSummaries(List.of(targetId)).get(targetId);
+        return summary != null && summary.visible() ? targetId : null;
+    }
+
+    private String storedTargetId(String module, String reportedId) {
+        for (ReportTargetResolver resolver : resolvers) {
+            if (resolver.module().equals(module)) {
+                return resolver.storedTargetId(reportedId);
+            }
+        }
+        return reportedId;
     }
 
     /**

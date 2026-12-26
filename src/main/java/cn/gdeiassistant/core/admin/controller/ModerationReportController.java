@@ -1,11 +1,10 @@
 package cn.gdeiassistant.core.admin.controller;
 
 import cn.gdeiassistant.common.annotation.RateLimit;
+import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException;
 import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.entity.User;
-import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
-import cn.gdeiassistant.core.admin.pojo.entity.ContentReportEntity;
 import cn.gdeiassistant.core.admin.service.AdminReportService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
@@ -16,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 面向普通登录用户的社区内容举报入口。
+ * 面向普通登录用户的社区内容举报入口。响应不带举报记录，避免把被举报用户的账号返回给举报人。
  */
 @RestController
 @Validated
@@ -37,16 +36,16 @@ public class ModerationReportController {
 
     @RateLimit(maxRequests = 5, windowSeconds = 60)
     @PostMapping("/api/moderation/report")
-    public DataJsonResult<ContentReportEntity> submitReport(
+    public JsonResult submitReport(
             HttpServletRequest request,
-            @RequestBody @Validated ReportRequest body) {
+            @RequestBody @Validated ReportRequest body) throws DataNotExistException {
         Object userAttr = request.getAttribute("user");
         if (!(userAttr instanceof User user) || user.getUsername() == null || user.getUsername().isBlank()) {
-            return new DataJsonResult<>(new JsonResult(false, Messages.get("request.invalid")));
+            return new JsonResult(false, Messages.get("request.invalid"));
         }
-        ContentReportEntity created = adminReportService.submitReport(
+        adminReportService.submitReport(
                 user.getUsername(), body.module(), body.targetId(), body.reason(), body.detail()
         );
-        return new DataJsonResult<>(true, created);
+        return new JsonResult(true);
     }
 }

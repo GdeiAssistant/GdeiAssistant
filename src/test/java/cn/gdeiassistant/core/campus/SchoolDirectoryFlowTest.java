@@ -3,6 +3,7 @@ package cn.gdeiassistant.core.campus;
 import cn.gdeiassistant.common.constant.ErrorConstantUtils;
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException;
+import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.filter.JwtSessionIdFilter;
@@ -35,6 +36,7 @@ import cn.gdeiassistant.core.userlogin.service.*;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.*;
 import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
+import cn.gdeiassistant.scheduler.SchoolHealthScheduler;
 import com.auth0.jwt.interfaces.Claim;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -42,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -49,7 +52,9 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Clock;
@@ -57,6 +62,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -73,7 +79,7 @@ class SchoolDirectoryFlowTest {
     private final MockEnvironment env = new MockEnvironment();
     private final AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
     private final AtomicLong now = new AtomicLong();
-    private final SchoolDirectoryMapper mapper = mock(SchoolDirectoryMapper.class);
+    private SchoolDirectoryMapper mapper = mock(SchoolDirectoryMapper.class);
     private final StringEncryptUtils encryption = new StringEncryptUtils();
     private final UserDataService data = mock(UserDataService.class);
     private final CampusAdapterClient client = mock(CampusAdapterClient.class);
@@ -117,6 +123,11 @@ class SchoolDirectoryFlowTest {
         }).when(redis).execute(any(RedisScript.class), anyList());
         context.setEnvironment(env);
         var beans = context.getBeanFactory();
+        beans.addBeanPostProcessor(new BeanPostProcessor() {
+            @Override public Object postProcessAfterInitialization(Object bean, String name) {
+                return bean instanceof CampusAdapterClient ? client : bean;
+            }
+        });
         beans.registerSingleton("clock", clock);
         beans.registerSingleton("mapper", mapper);
         beans.registerSingleton("encryption", encryption);
@@ -125,7 +136,7 @@ class SchoolDirectoryFlowTest {
         beans.registerSingleton("data", data);
         beans.registerSingleton("userMapper", mock(UserMapper.class));
         beans.registerSingleton("http", mock(HttpClientUtils.class));
-        context.register(SchoolCatalog.class, UserLoginService.class, GdeiCasAuthProvider.class, DemoAccount.class,
+        context.register(SchoolHealthScheduler.class, SchoolCatalog.class, UserLoginService.class, GdeiCasAuthProvider.class, DemoAccount.class,
                 DemoAuthProvider.class, AdapterConfiguration.class, UserCertificateDaoImpl.class, UserCertificateService.class,
                 AdapterSessionCache.class, AdapterAcademicProvider.Schools.class, AdapterAcademicProvider.DirectorySchools.class,
                 AcademicProviderRegistry.class, DefaultSchoolResolver.class);
@@ -135,9 +146,6 @@ class SchoolDirectoryFlowTest {
         registry = context.getBean(AcademicProviderRegistry.class);
         bindings = context.getBean(SchoolLoginBinding.class);
         certificates = context.getBean(UserCertificateService.class);
-        for (var provider : context.getBeansOfType(AdapterAuthProvider.class).values()) {
-            ReflectionTestUtils.setField(provider, "client", client);
-        }
         verifyNoInteractions(mapper);
     }
 
@@ -166,6 +174,71 @@ class SchoolDirectoryFlowTest {
         assertThrows(IllegalStateException.class, () -> registry.forSchool("west"));
         assertThrows(SchoolCatalog.SchoolNotAvailableException.class, () -> login.resolveClientLogin("west", "Student01"));
         verifyNoInteractions(mapper);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void healthRequiresBothSwitches(boolean directoryEnabled) throws Exception {
+        if (!directoryEnabled) env.setProperty("campus.directory.health-enabled", "true");
+        start(directoryEnabled, true);
+        assertTrue(context.getBeansOfType(SchoolHealthScheduler.class).isEmpty());
+        assertTrue(context.getBeansOfType(SchoolHealthService.class).isEmpty());
+        assertFalse(context.containsBean("schoolHealthExecutor"));
+        if (directoryEnabled) {
+            publish(west("zfsoft", HOST, 1));
+            when(client.login(any(), any(), any())).thenReturn(new Session("Student01", "cookie", 2024));
+            login.userLogin("s", login.resolveClientLogin("west", "Student01"), "synthetic", false);
+            verify(mapper).enabledSchools();
+        }
+        verifyNoMoreInteractions(mapper);
+    }
+
+    @Test
+    void serviceFailuresDisableAndLaterProbeCannotRestoreTheOldSession() throws Exception {
+        env.setProperty("campus.directory.health-enabled", "true");
+        env.setProperty("campus.directory.refresh-seconds", "900000");
+        var source = new SchoolHealthDatabase();
+        mapper = spy(new SchoolDirectoryMapper(source));
+        var jdbc = new JdbcTemplate(source);
+        jdbc.update("""
+                INSERT INTO campus_school (school_id, host, auth, enabled, managed, login_failures)
+                VALUES ('west', ?, 'qiangzhi', 1, 1, 2)
+                """, HOST);
+        start(true, true);
+        var scheduler = context.getBean(SchoolHealthScheduler.class);
+        assertEquals("0 */10 * * * *", SchoolHealthScheduler.class.getMethod("checkDue").getAnnotation(Scheduled.class).cron());
+        var executor = context.getBean("schoolHealthExecutor", ThreadPoolTaskExecutor.class);
+        var binding = bindings.bindingFor("west");
+        when(client.login(any(), any(), any())).thenReturn(new Session("Student01", "cookie", 2024))
+                .thenThrow(new PasswordIncorrectException(), new NetWorkTimeoutException(), new UpstreamChanged(),
+                        new UpstreamChanged(), new UpstreamChanged());
+        var resolved = login.resolveClientLogin("west", "Student01");
+        login.userLogin("s", resolved, "synthetic", false);
+        executor.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        assertEquals(0, jdbc.queryForObject("SELECT login_failures FROM campus_school", Integer.class));
+        assertEquals(OWNER, certificates.getUserLoginCertificate("s").getUsername());
+        assertThrows(PasswordIncorrectException.class, () -> login.userLogin("bad", resolved, "x", false));
+        assertThrows(NetWorkTimeoutException.class, () -> login.userLogin("down", resolved, "x", false));
+        executor.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        verify(mapper, times(1)).change(eq("west"), any());
+        for (int i = 0; i < 3; i++) {
+            now.addAndGet(Duration.ofMinutes(30).toMillis());
+            assertThrows(UpstreamChanged.class, () -> login.userLogin("other", resolved, "x", false));
+            executor.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        }
+        assertNull(bindings.bindingFor("west"));
+        assertEquals(2, jdbc.queryForObject("SELECT generation FROM campus_school", Integer.class));
+        scheduler.checkDue();
+        verify(client, never()).probe(any());
+        now.addAndGet(Duration.ofDays(7).toMillis());
+        when(client.probe(any())).thenReturn(ProbeResult.OK);
+        scheduler.checkDue();
+        verify(client).probe(new School("west", HOST, 443, true, null, null, null, "encoded"));
+        assertNotNull(bindings.bindingFor("west"));
+        assertNotEquals(binding, bindings.bindingFor("west"));
+        assertNull(certificates.getUserLoginCertificate("s"));
+        assertThrows(FeatureNotEnabledException.class, () -> catalog.directoryAdapter("west").read("s", "west",
+                (adapter, school, session) -> fail("Old cookies must not be used")));
     }
 
     @ParameterizedTest

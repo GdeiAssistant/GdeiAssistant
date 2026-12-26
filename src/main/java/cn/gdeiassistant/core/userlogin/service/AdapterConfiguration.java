@@ -4,6 +4,7 @@ import cn.gdeiassistant.common.config.CampusAdapterConfigured;
 import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache;
 import cn.gdeiassistant.common.tools.utils.StringEncryptUtils;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
+import cn.gdeiassistant.core.userlogin.repository.SchoolDirectoryMapper;
 import cn.gdeiassistant.integration.campusadapter.AdapterKind;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
 import cn.gdeiassistant.integration.campusadapter.OkHttpCampusAdapterClient;
@@ -12,6 +13,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+
+import java.time.Clock;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.Executor;
 
 @Configuration(proxyBeanMethods = false)
 @Conditional(CampusAdapterConfigured.class)
@@ -38,13 +45,34 @@ public record AdapterConfiguration(CampusProperties properties, SchoolDirectory 
 
     @Bean
     @ConditionalOnProperty("campus.adapters.zfsoft.base-url")
-    AdapterAuthProvider zfsoftAuthProvider(@Qualifier("zfsoftAdapterClient") CampusAdapterClient client) {
-        return new AdapterAuthProvider(AdapterKind.ZFSOFT, properties, client, data, certificates, cache, encryption, directory);
+    AdapterAuthProvider zfsoftAuthProvider(@Qualifier("zfsoftAdapterClient") CampusAdapterClient client,
+                                          Optional<SchoolHealthService> health) {
+        return new AdapterAuthProvider(AdapterKind.ZFSOFT, properties, client, data, certificates, cache,
+                encryption, directory, health.orElse(null));
     }
 
     @Bean
     @ConditionalOnProperty("campus.adapters.qiangzhi.base-url")
-    AdapterAuthProvider qiangzhiAuthProvider(@Qualifier("qiangzhiAdapterClient") CampusAdapterClient client) {
-        return new AdapterAuthProvider(AdapterKind.QIANGZHI, properties, client, data, certificates, cache, encryption, directory);
+    AdapterAuthProvider qiangzhiAuthProvider(@Qualifier("qiangzhiAdapterClient") CampusAdapterClient client,
+                                            Optional<SchoolHealthService> health) {
+        return new AdapterAuthProvider(AdapterKind.QIANGZHI, properties, client, data, certificates, cache,
+                encryption, directory, health.orElse(null));
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "campus.directory", name = {"enabled", "health-enabled"}, havingValue = "true")
+    ThreadPoolTaskExecutor schoolHealthExecutor() {
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(256);
+        executor.setThreadNamePrefix("school-health-");
+        return executor;
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "campus.directory", name = {"enabled", "health-enabled"}, havingValue = "true")
+    SchoolHealthService schoolHealthService(SchoolDirectoryMapper mapper, Map<String, CampusAdapterClient> clients,
+                                            Optional<Clock> clock, @Qualifier("schoolHealthExecutor") Executor feedback) {
+        return new SchoolHealthService(mapper, directory, properties, clients, clock.orElseGet(Clock::systemUTC), feedback);
     }
 }

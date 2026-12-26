@@ -35,7 +35,7 @@ import java.util.function.Function;
 public final class OkHttpCampusAdapterClient implements CampusAdapterClient {
 
     // Only contract codes may enter logs, even if an upstream echoes credentials in error_code.
-    private static final Set<String> ERROR_CODES = Set.of("UNAUTHORIZED", "INVALID_REQUEST", "SCHOOL_NOT_ALLOWED",
+    private static final Set<String> ERROR_CODES = Set.of("RATE_LIMITED", "UNAUTHORIZED", "INVALID_REQUEST", "SCHOOL_NOT_ALLOWED",
             "INVALID_CREDENTIALS", "SESSION_EXPIRED", "CAPTCHA_UNSUPPORTED", "UPSTREAM_UNAVAILABLE", "UPSTREAM_CHANGED");
     private static final ObjectMapper JSON = new ObjectMapper()
             .registerModule(new SimpleModule()
@@ -149,33 +149,65 @@ public final class OkHttpCampusAdapterClient implements CampusAdapterClient {
         logger.warn(kind.label + "适配器调用失败 schoolId={} operation={} error={}", input.school().id(), path, error);
     }
 
+    private Response send(String path, Payload input) throws IOException {
+        byte[] payload = JSON.writeValueAsBytes(input);
+        // Also prevent HTTP follow-ups that would replay a POST (e.g. 503 with Retry-After: 0).
+        RequestBody body = new RequestBody() {
+            @Override public boolean isOneShot() { return true; }
+            @Override public MediaType contentType() { return MediaType.get("application/json"); }
+            @Override public long contentLength() { return payload.length; }
+            @Override public void writeTo(BufferedSink sink) throws IOException { sink.write(payload); }
+        };
+        Request request = new Request.Builder().url(endpoint.newBuilder().addPathSegment(path).build())
+                .header("X-Adapter-Token", token).post(body).build();
+        return calls.newCall(request).execute();
+    }
+
+    private record Probe(School school) implements Payload { }
+
+    @Override
+    public ProbeResult probe(School school) {
+        try (Response response = send("probe", new Probe(school))) {
+            if (response.code() == 401 || response.code() == 429) return ProbeResult.INFRASTRUCTURE;
+            JsonNode body = JSON.readTree(response.body().bytes());
+            if (body.has("error_code")) {
+                return switch (body.path("error_code").asText()) {
+                    case "SCHOOL_NOT_ALLOWED" -> ProbeResult.SCHOOL_NOT_ALLOWED;
+                    case "UPSTREAM_UNAVAILABLE" -> ProbeResult.UPSTREAM_UNAVAILABLE;
+                    default -> ProbeResult.INFRASTRUCTURE;
+                };
+            }
+            JsonNode result = body.path("result");
+            if (response.code() != 200 || !result.path("passed").isBoolean()) return ProbeResult.INFRASTRUCTURE;
+            String reason = result.path("reason").asText();
+            if (result.path("passed").booleanValue()) return "OK".equals(reason) ? ProbeResult.OK : ProbeResult.INFRASTRUCTURE;
+            return switch (reason) {
+                case "CAPTCHA", "NO_FORM", "HTTP_STATUS", "REDIRECT_LIMIT", "INVALID_PAGE" -> ProbeResult.valueOf(reason);
+                default -> ProbeResult.INFRASTRUCTURE;
+            };
+        } catch (IOException | RuntimeException unavailable) {
+            return ProbeResult.INFRASTRUCTURE;
+        }
+    }
+
     private JsonNode post(String path, Payload input)
             throws NetWorkTimeoutException, PasswordIncorrectException, ServerErrorException {
-        try {
-            byte[] payload = JSON.writeValueAsBytes(input);
-            // Also prevent HTTP follow-ups that would replay a POST (e.g. 503 with Retry-After: 0).
-            RequestBody body = new RequestBody() {
-                @Override public boolean isOneShot() { return true; }
-                @Override public MediaType contentType() { return MediaType.get("application/json"); }
-                @Override public long contentLength() { return payload.length; }
-                @Override public void writeTo(BufferedSink sink) throws IOException { sink.write(payload); }
-            };
-            Request request = new Request.Builder().url(endpoint.newBuilder().addPathSegment(path).build())
-                    .header("X-Adapter-Token", token).post(body).build();
-            try (Response response = calls.newCall(request).execute()) {
-                JsonNode result = JSON.readTree(response.body().bytes());
-                if (!result.isObject() || result.has("error_code") || response.code() != 200) {
-                    String code = result.path("error_code").asText();
-                    logFailure(input, path, ERROR_CODES.contains(code) ? code : ServerErrorException.class.getSimpleName());
-                    switch (code) {
-                        case "SESSION_EXPIRED" -> throw new SessionExpired();
-                        case "INVALID_CREDENTIALS" -> throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
-                        case "UPSTREAM_UNAVAILABLE" -> throw NetWorkTimeoutException.ofKey("userlogin.campusAuthTimeout");
-                        default -> throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
-                    }
+        try (Response response = send(path, input)) {
+            JsonNode result = JSON.readTree(response.body().bytes());
+            if (!result.isObject() || result.has("error_code") || response.code() != 200) {
+                String code = result.path("error_code").asText();
+                logFailure(input, path, ERROR_CODES.contains(code) ? code : ServerErrorException.class.getSimpleName());
+                if (input instanceof Login && response.code() == 502 && "UPSTREAM_CHANGED".equals(code)) {
+                    throw new UpstreamChanged();
                 }
-                return result;
+                switch (code) {
+                    case "SESSION_EXPIRED" -> throw new SessionExpired();
+                    case "INVALID_CREDENTIALS" -> throw PasswordIncorrectException.ofKey("userlogin.loginCredentialsIncorrect");
+                    case "UPSTREAM_UNAVAILABLE" -> throw NetWorkTimeoutException.ofKey("userlogin.campusAuthTimeout");
+                    default -> throw ServerErrorException.ofKey("userlogin.campusAuthUnavailable");
+                }
             }
+            return result;
         } catch (InterruptedIOException | SocketException | UnknownHostException unavailable) {
             logFailure(input, path, unavailable.getClass().getSimpleName());
             throw NetWorkTimeoutException.ofKey("userlogin.campusAuthTimeout");

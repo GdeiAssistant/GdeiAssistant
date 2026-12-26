@@ -35,6 +35,7 @@ public final class AdapterAuthProvider implements AuthProvider {
     private final UserCertificateService certificates;
     private final AdapterSessionCache cache;
     private final long lockMs;
+    private final SchoolHealthService health;
     private final long failureTtlMs;
 
     public AdapterAuthProvider(CampusProperties properties, CampusAdapterClient client,
@@ -46,12 +47,13 @@ public final class AdapterAuthProvider implements AuthProvider {
     public AdapterAuthProvider(AdapterKind kind, CampusProperties properties, CampusAdapterClient client,
                                UserDataService data, UserCertificateService certificates,
                                AdapterSessionCache cache, StringEncryptUtils encryption) {
-        this(kind, properties, client, data, certificates, cache, encryption, new SchoolDirectory(properties));
+        this(kind, properties, client, data, certificates, cache, encryption, new SchoolDirectory(properties), null);
     }
 
     AdapterAuthProvider(AdapterKind kind, CampusProperties properties, CampusAdapterClient client,
                         UserDataService data, UserCertificateService certificates, AdapterSessionCache cache,
-                        StringEncryptUtils encryption, SchoolDirectory directory) {
+                        StringEncryptUtils encryption, SchoolDirectory directory, SchoolHealthService health) {
+        this.health = health;
         this.kind = kind;
         // The logger category is part of the deployed log format.
         this.logger = kind == AdapterKind.ZFSOFT
@@ -104,6 +106,11 @@ public final class AdapterAuthProvider implements AuthProvider {
         Session session;
         try {
             session = login(school(id, entry), rawUsername, password);
+            if (health != null && entry.dynamic()) health.record(id, entry.binding(), true);
+        } catch (CampusAdapterClient.UpstreamChanged failure) {
+            // Unreachable schools are left to the probe, which can tell them from an adapter outage.
+            if (health != null && entry.dynamic()) health.record(id, entry.binding(), false);
+            throw failure;
         } catch (PasswordIncorrectException rejected) {
             if (entry.dynamic()) checkBinding(id, entry);
             throw rejected;
@@ -126,7 +133,7 @@ public final class AdapterAuthProvider implements AuthProvider {
         if (!entry.binding().equals(directory.bindingFor(id))) throw new SchoolCatalog.SchoolNotAvailableException();
     }
 
-    private School school(String id, SchoolDirectory.Entry entry) {
+    static School school(String id, SchoolDirectory.Entry entry) {
         var config = entry.school().connection();
         return new School(id, config.host(), config.port(), config.ssl(), config.captchaType(),
                 config.loginUrlPath(), config.pathPrefix(), config.loginVariant());

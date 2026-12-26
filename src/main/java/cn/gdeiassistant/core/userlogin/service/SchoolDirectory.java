@@ -105,15 +105,23 @@ public final class SchoolDirectory implements SchoolLoginBinding {
         return schools == null ? Map.of() : schools;
     }
 
+    void refreshNow() {
+        current(true);
+    }
+
     private Map<String, Entry> current() {
+        return current(false);
+    }
+
+    private Map<String, Entry> current(boolean force) {
         if (mapper == null) return Map.of();
-        if (clock.millis() < nextRefresh) return snapshot;
+        if (!force && clock.millis() < nextRefresh) return snapshot;
         // Only cold readers need to wait. Even a successfully loaded empty snapshot is authoritative.
-        if (snapshot == null) refresh.lock();
+        if (force || snapshot == null) refresh.lock();
         else if (!refresh.tryLock()) return snapshot;
         try {
             long started = clock.millis();
-            if (started < nextRefresh) return snapshot;
+            if (!force && started < nextRefresh) return snapshot;
             try {
                 snapshot = load();
                 failed = false;
@@ -141,7 +149,7 @@ public final class SchoolDirectory implements SchoolLoginBinding {
         return Collections.unmodifiableMap(schools);
     }
 
-    private Entry validate(Row row) {
+    Entry validate(Row row) {
         String id = row.id();
         if (reserved(id)) return null;
         AdapterKind kind = AdapterKind.forAuth(row.auth());

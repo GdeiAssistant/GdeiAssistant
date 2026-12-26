@@ -3,13 +3,19 @@ package cn.gdeiassistant.common.migration;
 import cn.gdeiassistant.core.userlogin.repository.SchoolDirectoryMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,11 +27,21 @@ class SchoolDirectoryMigrationTest {
         return upgrade.substring(upgrade.indexOf("CREATE TABLE IF NOT EXISTS `campus_school`")).strip();
     }
 
+    private String healthSql() throws IOException {
+        return Files.readString(SQL.resolve("upgrade-2026-12-28-school-health.sql"));
+    }
+
     @Test
     void freshInstallMirrorsTheAdditiveMigrationInTheApplicationSchema() throws IOException {
         String init = Files.readString(SQL.resolve("init.sql"));
+        String upgrade = healthSql();
+        String columns = Pattern.compile("ADD COLUMN ([^']+)'").matcher(upgrade).results()
+                .map(match -> match.group(1)).collect(Collectors.joining(", "));
+        String index = Pattern.compile("ADD (KEY [^']+)'").matcher(upgrade).results().findFirst().orElseThrow().group(1);
+        String expected = ddl().replace("`created_at`", columns + ", `created_at`")
+                .replace("UNIQUE KEY", index + ", UNIQUE KEY");
         assertTrue(init.substring(init.indexOf("USE gdeiassistant;"), init.indexOf("USE gdeiassistant_data;"))
-                .contains(ddl()));
+                .replaceAll("\\s+", " ").contains(expected.replaceAll("\\s+", " ")));
     }
 
     @Test
@@ -81,6 +97,55 @@ class SchoolDirectoryMigrationTest {
                     "west.example.edu.cn", null, true, null, null, 1)), mapper.enabledSchools());
         } finally {
             server.execute("DROP DATABASE gdei_directory_test");
+        }
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "GDEI_UPGRADE_TEST_JDBC_BASE", matches = "jdbc:mysql://127\\.0\\.0\\.1:.+")
+    void healthMigrationPreservesManualRowsAndClaimsAreConditional() throws Exception {
+        var server = new JdbcTemplate(source("mysql"));
+        server.execute("CREATE DATABASE gdei_health_test");
+        try {
+            var data = source("gdei_health_test");
+            var jdbc = new JdbcTemplate(data);
+            jdbc.execute(ddl());
+            jdbc.update("""
+                    INSERT INTO campus_school (school_id, auth, name, host, enabled)
+                    VALUES ('west', 'zfsoft', 'West', 'west.example.edu.cn', 1)
+                    """);
+            var upgrade = new ByteArrayResource(healthSql().replace("`gdeiassistant`", "`gdei_health_test`")
+                    .getBytes(StandardCharsets.UTF_8));
+            var mapper = new SchoolDirectoryMapper(data);
+            var now = LocalDateTime.parse("2026-12-28T12:00:00.123");
+            try (var connection = data.getConnection()) {
+                ScriptUtils.executeSqlScript(connection, upgrade);
+                assertTrue(mapper.due(now).isEmpty());
+                assertNull(mapper.change("west", old -> fail("Manual school")));
+                jdbc.update("UPDATE campus_school SET managed = 1, probe_failures = 2");
+                ScriptUtils.executeSqlScript(connection, upgrade);
+            }
+            var due = mapper.due(now).get(0);
+            assertEquals(2, due.failures());
+            assertTrue(due.enabled());
+            assertNull(mapper.healthyPeer(due.row()));
+            var lease = now.plusMinutes(2);
+            var claimed = mapper.change("west", old -> due.equals(old) ? old.schedule(lease, null) : null);
+            assertNotNull(claimed);
+            assertTrue(mapper.due(now).isEmpty());
+            var other = new SchoolDirectoryMapper(data);
+            assertNull(other.change("west", old -> due.equals(old) ? old.schedule(lease, null) : null));
+            assertEquals(claimed, other.due(lease).get(0));
+            jdbc.update("UPDATE campus_school SET name = 'Updated'");
+            assertNull(mapper.change("west", old -> claimed.equals(old) ? old.schedule(now, "OK") : null));
+            var saved = other.change("west", old -> new SchoolDirectoryMapper.Health(old.row(), false,
+                    now.plusDays(1), 3, now, null, "CAPTCHA", 0, null));
+            assertNotNull(saved);
+            assertFalse(saved.enabled());
+            assertEquals(2, mapper.due(now.plusDays(1)).get(0).row().generation());
+            jdbc.update("UPDATE campus_school SET managed = 0");
+            assertNull(mapper.change("west", old -> fail("Unmanaged during probe")));
+        } finally {
+            server.execute("DROP DATABASE gdei_health_test");
         }
     }
 }

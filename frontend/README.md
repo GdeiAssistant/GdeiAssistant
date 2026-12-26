@@ -1,6 +1,6 @@
 # GdeiAssistant Frontend
 
-GdeiAssistant Web 前端基于 Vue 3.5 + Vite 8 + Vue Router 5 + Vue I18n 11 + Tailwind CSS 4 + Reka UI 2 构建，采用《岭南书院人文风》设计规范，负责 Web 端界面、路由、Mock/Remote 数据源切换、主题与 6 种语言展示。
+GdeiAssistant Web 前端基于 Vue 3.5 + Vite 8 + Vue Router 5 + Vue I18n 11 + Tailwind CSS 4 + Reka UI 2 构建，负责 Web 端界面、路由、Mock/Remote 数据源切换、主题与 6 种语言展示。
 
 ## 环境要求
 
@@ -34,8 +34,7 @@ npm run check:syntax         # 检查 JS 语法
 
 ## 主题与国际化
 
-- **双模式画布**：支持浅色「岭南晨纸」（`#F7F6F2`）、深色「珠江夜读」（`#0D1311`）及跟随系统。
-- **4 套校园主题色**：`banyan`（榕荫翠）、`kapok`（木棉丹）、`haizhu`（海珠蓝）、`bauhinia`（紫荆紫），由 `src/theme.js` 与 `src/style.css` 管理并在 `index.html` 内联脚本中防闪烁恢复。
+- **外观**：浅色、深色和跟随系统，由 `src/theme.js` 管理，`public/theme.js` 在首屏渲染前恢复，避免闪烁。颜色来自生成的设计令牌，页面规则见 [`../docs/design.md`](../docs/design.md)。
 - **字号与多语言**：支持 4 档字体缩放与 6 种语言实时切换（`zh-CN`、`zh-HK`、`zh-TW`、`en`、`ja`、`ko`），词条位于 `src/locales/`。
 
 ## 环境变量与数据源
@@ -65,7 +64,7 @@ npm run check:syntax         # 检查 JS 语法
 - `src/services`：业务服务与数据源适配
 - `src/views`：功能页面视图
 - `src/components`：通用 UI 与社区组件
-- `src/layout`：应用壳层、侧边导航、底栏与按需加载的命令面板
+- `src/layout`：应用壳层、顶部导航与手机端底部标签栏
 - `src/locales`：6 种语言国际化词条
 - `src/styles`：包含自动生成的 `design-tokens.generated.css`
 - `tests` / `test`：Vitest 单元测试与测试夹具

@@ -5,6 +5,9 @@ import AppDialog from '@/components/ui/AppDialog.vue'
 import { postModerationReport } from '@/api/moderationEndpoints.js'
 import { useToast } from '@/composables/useToast'
 
+// The dialog is a second root node, so attributes must be passed to the button by hand.
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   /** Module code of the moderation queue, e.g. `topic`; `social` reports a user by public id */
   module: { type: String, required: true },
@@ -48,7 +51,7 @@ async function submit() {
 </script>
 
 <template>
-  <button type="button" class="report-button" @click="show">{{ t('report.action') }}</button>
+  <button type="button" v-bind="$attrs" class="report-button" @click="show">{{ t('report.action') }}</button>
   <AppDialog
     :open="open"
     :title="t(module === 'social' ? 'report.titleUser' : 'report.title')"

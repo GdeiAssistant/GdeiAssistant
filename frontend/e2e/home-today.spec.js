@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js'
+import { test, expect } from '@playwright/test'
 
 test.use({ viewport: { width: 390, height: 900 }, timezoneId: 'UTC' })
 

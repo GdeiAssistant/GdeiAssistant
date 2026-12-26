@@ -243,7 +243,7 @@ function businessError(response, message) {
   return error
 }
 
-// 响应拦截器：统一处理错误并展示 WEUI Toast
+// 响应拦截器：统一处理错误并展示提示
 service.interceptors.response.use(
   (response) => {
     // 鉴权头像等 blob：直接返回二进制，不做 JSON success 包装解析

@@ -6,7 +6,7 @@
 
 | 数据库 | 用途 | 说明 |
 | --- | --- | --- |
-| **MySQL** | 主业务 + 数据 + 日志库 | 三套 schema：`gdeiassistant`（用户/社交/树洞/失物/表白/二手/跑腿等）、`gdeiassistant_data`（公告/电费/黄页/阅读）、`gdeiassistant_log`（充值日志/注销日志/IP 记录） |
+| **MySQL** | 主业务 + 数据 + 日志库 | 三套 schema：`gdeiassistant`（用户/社交/树洞/失物/表白/二手/跑腿等）、`gdeiassistant_data`（公告/电费/黄页/阅读）、`gdeiassistant_log`（充值订单与日志/注销日志/IP 记录/管理审计） |
 | **MongoDB** | 试用与缓存数据 | 存储成绩缓存（`grade`）、课表（`schedule`）、馆藏/借阅（`collection`、`book`）、试用数据（`trial`）等 |
 | **Redis** | 会话与运行时缓存 | 见 [`redis/README.md`](redis/README.md) |
 
@@ -24,9 +24,11 @@
 - **表白墙**：`express`、`express_comment`、`express_like`、`express_guess`
 - **二手交易**：`ershou`（图片存对象存储）
 - **跑腿/快递**：`delivery_order`、`delivery_trade`
-- **卖室友**：`dating_profile`、`dating_pick`、`dating_message`
+- **卖室友**：`dating_profile`、`dating_pick`
 - **话题/校园拍拍**：`topic`、`topic_like`；`photograph`、`photograph_comment`、`photograph_like`
-- **其他**：`feedback`、`email`、`phone`、`authentication`、`cet`、`announcement_read`、`charge_order`、`campus_credential_consent` 等
+- **互动通知**：`interaction_notification`
+- **后台与审核**：`user_role`、`content_report`、`user_sanction`、`admin_audit_log`
+- **其他**：`feedback`、`email`、`phone`、`authentication`、`cet`、`announcement`、`announcement_read`、`charge_order`、`campus_credential_consent`、`stored_asset`、`account_deletion_cleanup` 等，完整结构以 `mysql/init.sql` 为准
 
 ---
 

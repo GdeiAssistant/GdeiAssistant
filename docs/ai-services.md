@@ -125,10 +125,6 @@ automatic-routes:
 
 - `OPENAI_API_KEY`、`CLAUDE_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DOUBAO_API_KEY` 与 `*_OCR_MODEL` 环境变量继续兼容支持，其中 `*_OCR_MODEL` 用作 `ocr` 业务队列并支持逗号分隔多型号。
 - 通用端点地址优先读取 `*_BASE_URL`，未设置时向后兼容读取 `*_OCR_BASE_URL`；`CLAUDE_BASE_URL` 统一配置为根前缀（如 `https://api.anthropic.com/v1`），由适配器拼接 `/messages`。
-- 端点调度顺序由 `AI_SERVICE_REGION`、业务路由队列与平台 `priority` 共同决定。
-- 任意非空 `*_OCR_MODEL` 均会固定该业务队列；留空则启用对应自动规则，设置 `AI_MODEL_AUTO_UPDATE=false` 可关闭全部自动选型。
-- 目录快照仅缓存在应用内存中，不读取外部或历史 Redis 目录缓存。
-- 区域隔离开关默认开启（`AI_REGION_RESTRICTION_ENABLED=true`）且默认区域为 `MAINLAND`；需要混合或跨境路由的演示部署须显式关闭区域限制并核实合规条件。
 
 ## 协议依据
 

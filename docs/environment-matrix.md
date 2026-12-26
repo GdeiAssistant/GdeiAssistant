@@ -29,15 +29,7 @@ GdeiAssistant 统一使用以下三套环境语义：
   - `ENCRYPT_PRIVATE_KEY`
   - `REDIS_SSL_ENABLED=true` — 连接外部 Redis 时启用 TLS
 
-### 密钥轮换建议
-
-| 密钥 | 建议周期 | 说明 |
-| --- | --- | --- |
-| `JWT_SECRET` | 90–180 天 | 轮换后旧 Token 失效，需客户端重新登录 |
-| `CRON_SECRET` | 90–180 天 | 更新定时任务触发端配置 |
-| `ENCRYPT_PRIVATE_KEY` | 按合规要求 | 需规划密文重加密或双密钥过渡期；勿在未备份的情况下直接替换 |
-
-轮换操作应在维护窗口进行，并先在 `staging` 验证 fail-fast 与加密读写正常。
+密钥的轮换周期、步骤和泄露处置见 [`key-rotation.md`](key-rotation.md)。
 
 ## Notes
 
@@ -85,7 +77,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 适配器学校只有显式声明 `academic` 能力才开放成绩和学生课表；其他能力被忽略。没有 `academic` 时学生只能登录。
 - 只要启用了适配器学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。适配器会话 cookie 以加密形式缓存在 Redis，最长十分钟。
 - 修改认证类型、协议、主机、端口、路径前缀、登录路径、登录方式或验证码类型后，学生需要重新登录。
-- 正方适配器进程自己的变量（`ZFSOFT_ADAPTER_TOKEN`、`ZFSOFT_ALLOWED_HOSTS`、`ZFSOFT_TIMEOUT_SECONDS`）见适配器文档。
+- 适配器进程自己的变量见[正方](../adapters/zfsoft/README.md)和[强智](../adapters/qiangzhi/README.md)适配器文档。
 
 ### 登录失败节流
 

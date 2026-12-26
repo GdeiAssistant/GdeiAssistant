@@ -10,7 +10,7 @@ Do not post exploit details, credentials, private sessions or personal data in p
 
 安全修复通常优先面向以下范围：
 
-- 当前 `main` / `master` 分支
+- 当前 `master` 分支
 - 当前仍在维护的正式发布版本
 
 历史分支或长期无人维护的私有部署不保证获得回溯修复。

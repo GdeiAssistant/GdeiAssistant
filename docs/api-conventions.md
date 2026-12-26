@@ -13,7 +13,7 @@
 
 - 默认所有 `/api/**` 需要 `Authorization: Bearer <jwt>`。
 - 服务端只读取 `Authorization: Bearer <jwt>`，没有其他令牌请求头，也没有刷新令牌；会话失效后重新登录。
-- 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准；其中 `/api/**` 下为 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`，其余条目是旧版页面路径。`GET /api/schools` 在同一文件的方法判断中作为公开接口放行。
+- 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准，目前是 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`。`GET /api/schools` 在同一文件的方法判断中作为公开接口放行。
 - `/cron/*` 使用 `X-Cron-Secret`，属于内部任务接口，不进入 OpenAPI。
 - Web 客户端附带 `X-Client-Type: WEB` 和 `Accept-Language`；服务端回写 `X-Request-ID` 用于追踪。
 - 充值等幂等写接口使用 `Idempotency-Key`（兼容 `X-Idempotency-Key`）。

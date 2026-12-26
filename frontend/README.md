@@ -28,6 +28,7 @@ npm run test:e2e             # 运行 Playwright 端到端冒烟测试
 npm run check:design-tokens  # 校验 design/tokens.json 生成产物同步
 npm run check:location-names # 校验 6 种语言地点名称一致性
 npm run check:syntax         # 检查 JS 语法
+npm run lint                 # Biome 静态检查
 ```
 
 本地运行 Playwright 时如需复用本机 Chrome，可设置 `PLAYWRIGHT_CHROME_EXECUTABLE_PATH` 环境变量指向 Chrome 可执行文件。
@@ -72,4 +73,4 @@ npm run check:syntax         # 检查 JS 语法
 
 ## CI 基线
 
-`frontend-ci.yml` 默认依次执行：`npm ci`、`npm run build`、`npm run check:design-tokens`、`npm run check:location-names`、`npm run check:syntax`、`npm run test:coverage` 以及 `npm run test:e2e`。
+`frontend-ci.yml` 默认依次执行：`npm ci`、`npm run build`、`npm run check:design-tokens`、`npm run check:location-names`、`npm run check:syntax`、`npm run lint`、`npm run test:coverage` 以及 `npm run test:e2e`。

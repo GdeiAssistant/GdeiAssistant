@@ -71,6 +71,7 @@
 | `404` | `CONVERSATION_NOT_FOUND` | 会话不存在或当前用户非会话成员（不暴露存在性） |
 | `409` | `CLIENT_MESSAGE_CONFLICT` | 同一 `clientMessageId` 提交了不同内容或不同类型的消息 |
 | `429` | `RATE_LIMITED` | 触发限流阈值 |
+| `503` | `SOCIAL_IMAGE_UNAVAILABLE` | 私信图片存储未配置或暂不可用 |
 
 ## 实时通道与客户端状态
 

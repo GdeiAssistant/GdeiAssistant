@@ -34,9 +34,9 @@
 
 | 模块 | 内容 |
 | --- | --- |
-| 教务 | 课表、成绩、考试安排、培养方案 |
+| 教务 | 课表、成绩、四六级、考研、空教室、教学评价、体测 |
 | 图书 | 借阅查询、续借、馆藏检索 |
-| 生活 | 跑腿、二手市场、失物招领 |
+| 生活 | 校园卡、电费、黄页、跑腿、二手市场、失物招领 |
 | 社交 | 话题、树洞、表白墙等社区，评论、关注、私信，举报内容和用户 |
 | 账号 | 校园账号绑定、JWT 会话、注销与数据清理 |
 
@@ -128,11 +128,11 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 
 从 [ip2region 开源数据](https://github.com/lionsoul2014/ip2region/tree/master/data) 下载 `ip2region_v4.xdb` 和 `ip2region_v6.xdb`，通过只读挂载提供给服务端。默认目录为 `/data`，可用 `IP2REGION_IPV4_PATH` 和 `IP2REGION_IPV6_PATH` 覆盖。应用在本机查询 IP 属地。开源数据不定期更新，替换文件后重启服务。
 
-### 可选的正方登录与教务查询
+### 可选的多学校登录与教务查询
 
 除 GDEI 外，其他学校的接入是可选附加能力，默认关闭：`GET /api/schools` 只列出 GDEI（启用演示账号时还有演示学校），登录不带 `schoolId` 即为 GDEI。
 
-[正方适配器](adapters/zfsoft/README.md#java-gateway)尚未通过任何真实校园系统验证，只有离线测试。启用前需配置内部适配器、学校白名单和 AES 字段加密。正方学校默认仅支持登录；在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回全部课程（`week: 0`）。非 GDEI 学校的其他功能默认拒绝。
+[正方](adapters/zfsoft/README.md#java-gateway)和[强智](adapters/qiangzhi/README.md)适配器尚未通过任何真实校园系统验证，只有离线测试。启用前需配置内部适配器、学校白名单和 AES 字段加密。适配器学校默认仅支持登录；在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回全部课程（`week: 0`）。非 GDEI 学校的其他功能默认拒绝。
 
 配置项、默认值和启动校验见 [`docs/environment-matrix.md`](docs/environment-matrix.md#多学校与正方适配器)，接口约定见 [`docs/api-conventions.md`](docs/api-conventions.md#登录与学校)。
 
@@ -140,7 +140,7 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 
 | 端 | 技术 |
 | --- | --- |
-| 后端 | JDK 17、Spring Boot 4.1.1、MySQL 8.0、MyBatis-Plus、MongoDB、Redis、Gradle 9.7.1、GraalVM Native Image（可选） |
+| 后端 | JDK 17、Spring Boot 4.1、MySQL 8、MyBatis-Plus、MongoDB、Redis、Gradle（使用仓库自带 wrapper）、GraalVM Native Image（可选） |
 | 前端 | Vue 3.5、Vue Router 5、Vue I18n 11、Vite 8、Tailwind CSS 4、Reka UI 2、Axios、Vitest 5、Playwright、Node.js 24.14.1 LTS |
 
 项目适配了 Docker 容器化和 GraalVM Native Image，可以编译成原生二进制运行。
@@ -164,7 +164,9 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 GdeiAssistant/
 ├── src/main/java/             # 后端 Java 源码
 ├── frontend/                  # 前端 Vue 3.5 + Vite 8 源码
-├── adapters/zfsoft/           # 可选的正方适配服务（默认不启用）
+├── admin/                     # 管理后台（Vue 3 + Vite）
+├── adapters/                  # 可选的正方、强智适配服务（默认不启用）
+├── deploy/adapter-host/       # 适配服务的独立主机部署
 ├── design/                    # 多端共享 Design Tokens 与生成器
 ├── assets/screenshots/        # README 界面预览截图
 ├── db-init/                   # 数据库初始化

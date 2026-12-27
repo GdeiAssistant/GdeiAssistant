@@ -11,6 +11,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 @Repository
@@ -82,6 +84,8 @@ public class SchoolDirectoryMapper {
             Health old = rows.get(0);
             Health next = transition.apply(old);
             if (next == null) return null;
+            // A school that moved keeps its new address when the old one answers again.
+            if (!old.enabled() && next.enabled() && replaced(old.row())) next = old.schedule(next.next(), "REPLACED");
             int updated = jdbc.update("""
                     UPDATE campus_school SET enabled = ?, generation = generation + ?, next_probe_at = ?,
                         probe_failures = ?, first_failure_at = ?, last_pass_at = ?, last_result = ?,
@@ -93,5 +97,54 @@ public class SchoolDirectoryMapper {
                     id, old.row().generation(), old.next(), old.next());
             return updated == 1 ? next : null;
         });
+    }
+
+    private boolean replaced(Row row) {
+        return !jdbc.queryForList("SELECT school_id FROM campus_school WHERE enabled = 1 AND name = ? AND school_id <> ?",
+                String.class, row.name(), row.id()).isEmpty();
+    }
+
+    public record Existing(Row row, boolean enabled, int failures, boolean recentStudent) { }
+
+    // Every domain has the same timestamp. Lock the first one to serialize admissions across instances.
+    public LocalDateTime lastSync(boolean lock) {
+        var times = jdbc.query("SELECT seen_at FROM campus_school_domain ORDER BY `domain` LIMIT 1"
+                + (lock ? " FOR UPDATE" : ""), (rs, i) -> rs.getObject(1, LocalDateTime.class));
+        return times.isEmpty() ? null : times.get(0);
+    }
+
+    public <T> T discovery(Function<LocalDateTime, T> work) {
+        return transaction.execute(status -> work.apply(lastSync(true)));
+    }
+
+    public void replaceDomains(Map<String, String> domains, LocalDateTime now) {
+        jdbc.update("DELETE FROM campus_school_domain");
+        jdbc.batchUpdate("INSERT INTO campus_school_domain (`domain`, name, seen_at) VALUES (?, ?, ?)",
+                domains.entrySet(), 250, (ps, entry) -> {
+                    ps.setString(1, entry.getKey());
+                    ps.setString(2, entry.getValue());
+                    ps.setObject(3, now);
+                });
+    }
+
+    public String domainName(String domain) {
+        var names = jdbc.queryForList("SELECT name FROM campus_school_domain WHERE `domain` = ? FOR UPDATE",
+                String.class, domain);
+        return names.isEmpty() ? null : names.get(0);
+    }
+
+    public List<Existing> discoveryRows() {
+        return jdbc.query("""
+                SELECT school_id, auth, name, host, port, tls, path_prefix, login_variant, generation,
+                       enabled, probe_failures, origin = 'student' AND created_at >= CURRENT_TIMESTAMP - INTERVAL '1' DAY
+                FROM campus_school FOR UPDATE
+                """, (rs, i) -> new Existing(school(rs), rs.getBoolean(10), rs.getInt(11), rs.getBoolean(12)));
+    }
+
+    public void insertCandidate(Row row, String origin) {
+        jdbc.update("""
+                INSERT INTO campus_school (school_id, auth, name, host, tls, path_prefix, managed, enabled, origin)
+                VALUES (?, ?, ?, ?, ?, ?, 1, 0, ?)
+                """, row.id(), row.auth(), row.name(), row.host(), row.ssl(), row.pathPrefix(), origin);
     }
 }

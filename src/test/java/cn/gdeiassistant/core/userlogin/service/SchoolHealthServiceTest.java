@@ -62,8 +62,8 @@ class SchoolHealthServiceTest {
     }
 
     private void insert(String id, boolean enabled) {
-        jdbc.update("INSERT INTO campus_school (school_id, host, enabled, managed) VALUES (?, ?, ?, 1)",
-                id, id + ".example.edu.cn", enabled);
+        jdbc.update("INSERT INTO campus_school (school_id, name, host, enabled, managed) VALUES (?, ?, ?, ?, 1)",
+                id, id, id + ".example.edu.cn", enabled);
     }
 
     private Health west() {
@@ -120,6 +120,25 @@ class SchoolHealthServiceTest {
             logger.detachAppender(events);
             events.stop();
         }
+    }
+
+    @Test
+    void oldAddressOfAMovedSchoolReturnsOnlyWhenTheNewOneIsGone() {
+        insert("west", false);
+        insert("moved", true);
+        jdbc.update("UPDATE campus_school SET name = 'West', probe_failures = 3 WHERE school_id = 'west'");
+        jdbc.update("UPDATE campus_school SET name = 'West', next_probe_at = ? WHERE school_id = 'moved'", now.plusYears(2));
+        probe(OK);
+        assertFalse(west().enabled());
+        assertEquals("REPLACED", west().result());
+        assertEquals(3, west().failures());
+        assertEquals(now.plusHours(48), west().next());
+
+        jdbc.update("UPDATE campus_school SET enabled = 0 WHERE school_id = 'moved'");
+        now = now.plusHours(48);
+        probe(OK);
+        assertTrue(west().enabled());
+        assertEquals(0, west().failures());
     }
 
     private void unreachable(String... ids) {

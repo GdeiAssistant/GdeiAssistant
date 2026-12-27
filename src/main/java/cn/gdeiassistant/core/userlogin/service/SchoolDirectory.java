@@ -69,6 +69,10 @@ public final class SchoolDirectory implements SchoolLoginBinding {
                 configured.put(id, new Entry(school, properties.bindingFor(id), false)));
     }
 
+    static boolean validHost(String host) {
+        return host != null && host.length() <= 253 && HOST.matcher(host).matches();
+    }
+
     private boolean reserved(String id) {
         return configured.containsKey(id) || SchoolId.GDEI.equals(id) || SchoolId.DEMO.equals(id);
     }
@@ -155,18 +159,23 @@ public final class SchoolDirectory implements SchoolLoginBinding {
         AdapterKind kind = AdapterKind.forAuth(row.auth());
         if (!SchoolPrincipal.validSchoolId(id) || kind == null || !uses(kind)
                 || row.name() == null || row.name().isBlank()
-                || row.host() == null || row.host().length() > 253 || !HOST.matcher(row.host()).matches()) {
+                || !validHost(row.host())) {
             throw new IllegalStateException();
         }
         var connection = new AdapterSchool(row.host(), row.port(), row.ssl(), null, null, row.pathPrefix(), row.loginVariant());
         School school = new School(row.name(), row.auth(), true, List.of("academic"),
                 kind == AdapterKind.ZFSOFT ? connection : null, kind == AdapterKind.QIANGZHI ? connection : null, true);
+        if (configured(school.auth(), connection)) return null;
+        return new Entry(school, CampusProperties.binding(school) + ":" + row.generation(), true);
+    }
+
+    boolean configured(String auth, AdapterSchool connection) {
         for (var entry : configured.values()) {
-            if (!school.auth().equals(entry.school().auth())) continue;
+            if (!auth.equals(entry.school().auth())) continue;
             var other = entry.school().connection();
             if (other.host().equalsIgnoreCase(connection.host()) && other.port().equals(connection.port())
-                    && Objects.equals(other.pathPrefix(), connection.pathPrefix())) return null;
+                    && Objects.equals(other.pathPrefix(), connection.pathPrefix())) return true;
         }
-        return new Entry(school, CampusProperties.binding(school) + ":" + row.generation(), true);
+        return false;
     }
 }

@@ -8,6 +8,9 @@ import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectExcept
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.common.filter.JwtSessionIdFilter;
 import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
+import cn.gdeiassistant.common.interceptor.RateLimitInterceptor;
+import cn.gdeiassistant.common.ratelimit.FakeRateLimitRedis;
+import cn.gdeiassistant.common.ratelimit.SlidingWindowRateLimiter;
 import cn.gdeiassistant.common.pojo.encryption.AESEncryptConfig;
 import cn.gdeiassistant.common.redis.usercertificate.AdapterSessionCache;
 import cn.gdeiassistant.common.redis.usercertificate.UserCertificateDaoImpl;
@@ -29,6 +32,7 @@ import cn.gdeiassistant.core.user.pojo.entity.CampusAccountView;
 import cn.gdeiassistant.core.userdata.service.UserDataService;
 import cn.gdeiassistant.core.userlogin.controller.AuthController;
 import cn.gdeiassistant.core.userlogin.controller.SchoolController;
+import cn.gdeiassistant.core.userlogin.controller.SchoolSubmissionController;
 import cn.gdeiassistant.core.userlogin.pojo.dto.SchoolDTO;
 import cn.gdeiassistant.core.userlogin.repository.SchoolDirectoryMapper;
 import cn.gdeiassistant.core.userlogin.repository.SchoolDirectoryMapper.Row;
@@ -37,6 +41,7 @@ import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient;
 import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.*;
 import cn.gdeiassistant.integration.httpclient.HttpClientUtils;
 import cn.gdeiassistant.scheduler.SchoolHealthScheduler;
+import cn.gdeiassistant.scheduler.SchoolDiscoveryScheduler;
 import com.auth0.jwt.interfaces.Claim;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -55,6 +60,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Clock;
@@ -70,6 +76,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -136,7 +143,8 @@ class SchoolDirectoryFlowTest {
         beans.registerSingleton("data", data);
         beans.registerSingleton("userMapper", mock(UserMapper.class));
         beans.registerSingleton("http", mock(HttpClientUtils.class));
-        context.register(SchoolHealthScheduler.class, SchoolCatalog.class, UserLoginService.class, GdeiCasAuthProvider.class, DemoAccount.class,
+        context.register(SchoolDiscoveryScheduler.class, SchoolSubmissionController.class, SchoolHealthScheduler.class,
+                SchoolCatalog.class, UserLoginService.class, GdeiCasAuthProvider.class, DemoAccount.class,
                 DemoAuthProvider.class, AdapterConfiguration.class, UserCertificateDaoImpl.class, UserCertificateService.class,
                 AdapterSessionCache.class, AdapterAcademicProvider.Schools.class, AdapterAcademicProvider.DirectorySchools.class,
                 AcademicProviderRegistry.class, DefaultSchoolResolver.class);
@@ -162,6 +170,101 @@ class SchoolDirectoryFlowTest {
     private void publish(Row... rows) {
         doReturn(List.of(rows)).when(mapper).enabledSchools();
         now.addAndGet(60000);
+    }
+
+    private static final String SUBMISSIONS = "/api/school-submissions";
+    private static final String BODY = """
+            {"url":"https://jw.example.edu.cn/xtgl/login_slogin.html?private=ignored"}
+            """;
+
+    private MockMvc submissions(FakeRateLimitRedis limits) {
+        return MockMvcBuilders.standaloneSetup(context.getBean(SchoolSubmissionController.class))
+                .addInterceptors(new RateLimitInterceptor(new SlidingWindowRateLimiter(limits.template)),
+                        new ApiAuthInterceptor(List.of())).build();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"enabled", "health-enabled", "discovery-enabled", "none"})
+    void discoveryRequiresAllThreeSwitches(String missing) throws Exception {
+        for (String option : List.of("health-enabled", "discovery-enabled")) {
+            if (!option.equals(missing)) env.setProperty("campus.directory." + option, "true");
+        }
+        start(!missing.equals("enabled"), true);
+        boolean active = missing.equals("none");
+        assertEquals(active, !context.getBeansOfType(SchoolDiscoveryScheduler.class).isEmpty());
+        assertEquals(active, !context.getBeansOfType(SchoolDiscoveryService.class).isEmpty());
+        var limits = new FakeRateLimitRedis();
+        var http = submissions(limits);
+        http.perform(get(SUBMISSIONS)).andExpect(status().isOk()).andExpect(jsonPath("$.data").value(active));
+        if (!active) {
+            http.perform(post(SUBMISSIONS).contentType("application/json").content(BODY))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.errorCode").value("FEATURE_NOT_ENABLED"));
+        } else {
+            assertEquals("0 0 3 * * *", SchoolDiscoveryScheduler.class.getMethod("checkDue").getAnnotation(Scheduled.class).cron());
+            assertTrue(context.getBean(SchoolDiscoveryScheduler.class).url().startsWith("https://"));
+        }
+        assertTrue(limits.keys().isEmpty());
+        verifyNoInteractions(mapper, client);
+    }
+
+    private JdbcTemplate enableSuggestions() {
+        env.setProperty("campus.directory.health-enabled", "true");
+        env.setProperty("campus.directory.discovery-enabled", "true");
+        var source = new SchoolHealthDatabase();
+        source.enableDiscovery();
+        mapper = spy(new SchoolDirectoryMapper(source));
+        start(true, true);
+        var jdbc = new JdbcTemplate(source);
+        jdbc.update("INSERT INTO campus_school_domain VALUES ('example.edu.cn', 'Example', CURRENT_TIMESTAMP)");
+        return jdbc;
+    }
+
+    @Test
+    void unsupportedSuggestionsShareOneLocalizedError() throws Exception {
+        enableSuggestions();
+        var limits = new FakeRateLimitRedis();
+        var http = submissions(limits);
+        for (String input : List.of("{}", "{\"url\":{}}", "{", BODY.replace("example", "other"),
+                BODY.replace("private", "x".repeat(512)), BODY.replace("jw.", "vpn."))) {
+            limits.advanceMillis(86400000);
+            http.perform(post(SUBMISSIONS).contentType("application/json").header("Accept-Language", "en").content(input))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.errorCode").value("SCHOOL_URL_UNSUPPORTED"))
+                    .andExpect(jsonPath("$.message").value("This academic system URL is not supported."));
+        }
+        assertTrue(mapper.discoveryRows().isEmpty());
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    void publicSuggestionsUseTrustedNamesAndOneIpWindowAcrossSessions() throws Exception {
+        var jdbc = enableSuggestions();
+        var limits = new FakeRateLimitRedis();
+        var http = submissions(limits);
+        for (int i = 0; i < 2; i++) {
+            http.perform(post(SUBMISSIONS).contentType("application/json").content(BODY)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data").value("ACCEPTED"));
+        }
+        assertEquals(1, mapper.discoveryRows().size());
+        var stored = mapper.discoveryRows().get(0);
+        assertEquals("Example", stored.row().name());
+        assertEquals("jw.example.edu.cn", stored.row().host());
+        assertTrue(stored.recentStudent());
+        jdbc.update("UPDATE campus_school SET enabled=1");
+        http.perform(post(SUBMISSIONS).contentType("application/json").content(BODY))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data").value("ALREADY_AVAILABLE"));
+        http.perform(post(SUBMISSIONS).requestAttr("sessionId", "session").contentType("application/json").content(BODY))
+                .andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "86400"));
+        limits.advanceMillis(86400000);
+        jdbc.update("INSERT INTO campus_school_domain VALUES ('other.edu.cn', 'Other', CURRENT_TIMESTAMP)");
+        for (int i = 0; i < 19; i++) {
+            jdbc.update("INSERT INTO campus_school (school_id, host, origin) VALUES (?, ?, 'student')",
+                    "s" + i, "other" + i + ".example.edu.cn");
+        }
+        http.perform(post(SUBMISSIONS).contentType("application/json").content(BODY.replace("example", "other")))
+                .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value(429))
+                .andExpect(header().exists("Retry-After"));
+        verifyNoInteractions(client);
     }
 
     @Test

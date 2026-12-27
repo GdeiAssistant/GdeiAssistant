@@ -16,7 +16,7 @@ import java.util.*;
 /** Generate the checked contract from compiled controller signatures, not a second route list. */
 public final class GenerateOpenApi {
     /** Contract revision date; bump when the generated API surface changes. */
-    private static final String CONTRACT_VERSION="2026.12.07";
+    private static final String CONTRACT_VERSION="2026.12.29";
     private static final String CONVENTIONS_PATH="docs/api-conventions.md";
     private final Map<String,Object> schemas=new TreeMap<>();
     private final Map<String,Object> paths=new TreeMap<>();
@@ -61,7 +61,7 @@ public final class GenerateOpenApi {
                     @SuppressWarnings("unchecked") Map<String,Object> operations=(Map<String,Object>)paths.computeIfAbsent(path,p->new TreeMap<>());
                     String key=verb.name().toLowerCase(Locale.ROOT);
                     Map<String,Object> operation=operation(controller,method,mapping,verb,path);
-                    if (SettingConstantUtils.isPublicGet(verb.name(), path)
+                    if (SettingConstantUtils.isPublicRoute(verb.name(), path)
                             || Arrays.stream(SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST).anyMatch(entry -> SettingConstantUtils.matchesPath(path, entry))
                             || path.startsWith("/api/social/users/") && path.endsWith("/avatar")) operation.put("security", List.of());
                     operation.put("operationId",controller.getSimpleName()+"_"+method.getName()+"_"+key+"_"+path.replaceAll("[^a-zA-Z0-9]","_"));

@@ -262,6 +262,7 @@
     "submit": "登录",
     "mockMode": "本地示例数据",
     "mockActive": "已开启",
+    "mockCredentials": "账号：{username}　密码：{password}　图书馆密码：{library}",
     "autoFilledSuffix": "（已自动填入）",
     "accountHelpPrefix": "关于登录账户请阅读",
     "accountHelpLink": "《校园网络账号说明》",
@@ -290,6 +291,18 @@
       "importHint": "对该校的支持仍处于实验阶段，你可以在 GdeiAssistant 手机应用中免登录导入课表。",
       "unavailable": "所选学校暂时无法登录，请选择其他学校或稍后再试。",
       "unavailableNamed": "“{school}”暂时无法登录，请选择其他学校。"
+    },
+    "suggest": {
+      "action": "没有我的学校？",
+      "title": "推荐我的学校",
+      "description": "粘贴学校教务系统登录页的网址即可，不需要账号和密码。目前支持正方和强智教务系统，检测通过后学校会出现在列表中。",
+      "label": "教务系统网址",
+      "submit": "提交",
+      "required": "请填写教务系统网址。",
+      "unsupported": "暂不支持这个网址。请确认它是学校教务系统登录页的完整网址。",
+      "limited": "今天的提交次数已达上限，请明天再试。",
+      "accepted": "已收到，检测通过后学校会出现在列表中",
+      "available": "这所学校已经可以使用，请在列表中选择"
     }
   },
   "libraryPage": {

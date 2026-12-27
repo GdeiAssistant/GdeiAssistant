@@ -26,6 +26,7 @@ vi.mock('vue-i18n', () => ({
 
 vi.mock('@/api/school.js', () => ({
   getSchools: mocks.getSchools,
+  getSuggestionsOpen: async () => ({ data: false }),
   SCHOOL_NOT_AVAILABLE: 'SCHOOL_NOT_AVAILABLE'
 }))
 vi.mock('@/api/user.js', () => ({ login: mocks.login }))
@@ -108,6 +109,18 @@ describe('Login school picker', () => {
       'Default School', 'Example University · loginPage.school.experimentalTag'
     ])
     expect(wrapper.find('#login-school-message').exists()).toBe(false)
+  })
+
+  it('reloads translated names after a language change and keeps the selection', async () => {
+    mocks.getSchools
+      .mockResolvedValueOnce({ success: true, data: [gdei, example] })
+      .mockResolvedValueOnce({ success: true, data: [gdei, { ...example, name: 'Translated University' }] })
+    const wrapper = await mountLogin()
+    await wrapper.find('#login-school').setValue('example')
+    await wrapper.find('.login-locale select').setValue('ja')
+    await flushPromises()
+    expect(wrapper.find('option[value="example"]').text()).toContain('Translated University')
+    expect(wrapper.find('#login-school').element.value).toBe('example')
   })
 
   it('omits schoolId for the default school and clears any remembered school', async () => {

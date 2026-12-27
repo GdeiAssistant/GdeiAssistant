@@ -1308,6 +1308,7 @@
     "agreementLink": "《使用者協議》",
     "agreementPrefix": "使用前請仔細閱讀",
     "and": "和",
+    "mockCredentials": "帳號：{username}　密碼：{password}　圖書館密碼：{library}",
     "autoFilledSuffix": "（已自動填入）",
     "campusConsentLabel": "我已閱讀並單獨同意平臺在必要範圍內處理我的校園帳號憑證，用於校園身份認證、快速認證、校園數據查詢及與學校系統的必要會話同步。我知悉可通過帳號設置或回饋渠道關閉快速認證、撤回授權或申請刪除已儲存的校園憑證；關閉或刪除後，部分校園查詢和快速認證功能可能無法使用。",
     "failed": "登入失敗",
@@ -1339,6 +1340,18 @@
       "importHint": "此學校的支援仍在實驗階段，你可以在 GdeiAssistant 行動應用程式中免登入匯入課表。",
       "unavailable": "所選學校目前無法登入，請選擇其他學校或稍後再試。",
       "unavailableNamed": "「{school}」目前無法登入，請選擇其他學校。"
+    },
+    "suggest": {
+      "action": "找不到我的學校？",
+      "title": "推薦我的學校",
+      "description": "貼上學校教務系統登入頁的網址即可，不需要帳號和密碼。目前支援正方和強智教務系統，檢測通過後學校會出現在清單中。",
+      "label": "教務系統網址",
+      "submit": "提交",
+      "required": "請填寫教務系統網址。",
+      "unsupported": "目前不支援這個網址。請確認它是學校教務系統登入頁的完整網址。",
+      "limited": "今天的提交次數已達上限，請明天再試。",
+      "accepted": "已收到，檢測通過後學校會出現在清單中",
+      "available": "這所學校已可使用，請在清單中選擇"
     }
   },
   "loginRecord": {

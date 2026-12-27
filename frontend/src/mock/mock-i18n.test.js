@@ -62,9 +62,6 @@ describe('mock i18n', () => {
   })
 
   it('localizes academic mock helper text and statuses', () => {
-    expect(localizeMockValue('账号：gdeiassistant  密码：gdeiassistant  图书馆密码：library123', 'en')).toBe(
-      'Account: gdeiassistant  Password: gdeiassistant  Library Password: library123'
-    )
     expect(localizeMockValue(['正常', '已挂失', '广东第二师范学院', '英语六级'], 'en')).toEqual([
       'Normal',
       'Reported Lost',

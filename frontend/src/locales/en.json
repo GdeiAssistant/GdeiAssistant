@@ -262,6 +262,7 @@
     "submit": "Login",
     "mockMode": "Local demo data",
     "mockActive": "On",
+    "mockCredentials": "Account: {username}  Password: {password}  Library password: {library}",
     "autoFilledSuffix": " (auto-filled)",
     "accountHelpPrefix": "For login accounts, please read",
     "accountHelpLink": "\"Campus Network Account Guide\"",
@@ -290,6 +291,18 @@
       "importHint": "Support for this school is experimental, and you can import your timetable in the GdeiAssistant mobile app without signing in.",
       "unavailable": "The selected school is not available for sign-in right now. Please choose another school or try again later.",
       "unavailableNamed": "\"{school}\" is not available for sign-in right now. Please choose another school."
+    },
+    "suggest": {
+      "action": "School not listed?",
+      "title": "Suggest your school",
+      "description": "Paste the address of your school's academic system sign-in page. No account or password is needed. ZFSoft and Qiangzhi systems are supported, and your school will appear in the list once it passes our check.",
+      "label": "Academic system address",
+      "submit": "Submit",
+      "required": "Enter the academic system address.",
+      "unsupported": "This address is not supported. Check that it is the full address of your school's academic system sign-in page.",
+      "limited": "You have reached today's limit. Please try again tomorrow.",
+      "accepted": "Received. Your school will appear in the list once it passes our check",
+      "available": "This school is already available. Please choose it from the list"
     }
   },
   "libraryPage": {

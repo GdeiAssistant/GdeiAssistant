@@ -7,7 +7,6 @@ import ja from '../locales/ja.json'
 import ko from '../locales/ko.json'
 
 const EN_TEXT_MAP = {
-  '账号：gdeiassistant  密码：gdeiassistant  图书馆密码：library123': 'Account: gdeiassistant  Password: gdeiassistant  Library Password: library123',
   '登录凭证已过期，请重新登录': 'Session expired. Please sign in again.',
   '该模拟接口暂未实现': 'This mock endpoint is not implemented yet.',
   '未匹配到新闻接口': 'News endpoint not matched',
@@ -329,15 +328,15 @@ const SYSTEM_MESSAGE_KEYS = {
 
 const SYSTEM_TEXT_BY_LOCALE = {
   'zh-HK': {
-    '登录凭证已过期，请重新登录': '登入憑證已過期，請重新登入',
-    '该模拟接口暂未实现': '此模擬介面尚未實現',
-    '请选择 JPEG 或 PNG 图片，大小不超过 5 MB': '請選擇 JPEG 或 PNG 圖片，大小唔超過 5 MB',
-    '图片格式不正确': '圖片格式唔正確',
-    '会话不存在': '對話唔存在',
+    '登录凭证已过期，请重新登录': '登入過咗期，請重新登入',
+    '该模拟接口暂未实现': '呢個模擬介面仲未做好',
+    '请选择 JPEG 或 PNG 图片，大小不超过 5 MB': '請揀 JPEG 或者 PNG 圖片，唔可以大過 5 MB',
+    '图片格式不正确': '圖片格式唔啱',
+    '会话不存在': '搵唔到呢個對話',
     '客户端消息冲突': '用戶端訊息衝突',
-    '无法发送私信': '無法傳送私訊',
-    '请输入正确的校园卡查询密码': '請輸入正確嘅校園卡查詢密碼',
-    '图书馆密码不正确': '圖書館密碼唔正確',
+    '无法发送私信': '傳送唔到私訊',
+    '请输入正确的校园卡查询密码': '請輸入啱嘅校園卡查詢密碼',
+    '图书馆密码不正确': '圖書館密碼唔啱',
     '请输入图书馆密码': '請輸入圖書館密碼'
   },
   'zh-TW': {

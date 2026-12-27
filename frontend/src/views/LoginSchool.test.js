@@ -4,6 +4,7 @@ import { ref } from 'vue'
 
 const mocks = vi.hoisted(() => ({
   getSchools: vi.fn(),
+  suggestionsOpen: vi.fn(),
   login: vi.fn(),
   routerPush: vi.fn(),
   toastError: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock('vue-i18n', () => ({
 
 vi.mock('@/api/school.js', () => ({
   getSchools: mocks.getSchools,
-  getSuggestionsOpen: async () => ({ data: false }),
+  getSuggestionsOpen: mocks.suggestionsOpen,
   SCHOOL_NOT_AVAILABLE: 'SCHOOL_NOT_AVAILABLE'
 }))
 vi.mock('@/api/user.js', () => ({ login: mocks.login }))
@@ -78,6 +79,14 @@ describe('Login school picker', () => {
     expect(wrapper.find('#login-school').exists()).toBe(false)
     await submit(wrapper)
     expect(sentMetadata()).not.toHaveProperty('schoolId')
+  })
+
+  it('still offers the suggestion entry when only the default school is available', async () => {
+    mocks.suggestionsOpen.mockResolvedValue({ data: true })
+    mocks.getSchools.mockResolvedValue({ success: true, data: [gdei] })
+    const wrapper = await mountLogin()
+    expect(wrapper.find('#login-school').exists()).toBe(false)
+    expect(wrapper.findAll('.school-suggestion')).toHaveLength(1)
   })
 
   it('hides the demo school so [gdei, demo] behaves like a single school', async () => {

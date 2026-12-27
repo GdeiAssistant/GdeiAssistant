@@ -67,7 +67,7 @@ npm run lint                 # Biome 静态检查
 - `src/views`：功能页面视图
 - `src/components`：通用 UI 与社区组件
 - `src/layout`：应用壳层、顶部导航与手机端底部标签栏
-- `src/locales`：6 种语言国际化词条
+- `src/locales`：6 种语言国际化词条。`zh-HK` 使用粤语
 - `src/styles`：包含自动生成的 `design-tokens.generated.css`
 - `tests` / `test`：Vitest 单元测试与测试夹具
 - `e2e`：Playwright 端到端测试用例

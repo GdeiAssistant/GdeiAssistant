@@ -262,6 +262,7 @@
     "submit": "Login",
     "mockMode": "Local demo data",
     "mockActive": "On",
+    "mockCredentials": "Account: {username}  Password: {password}  Library password: {library}",
     "autoFilledSuffix": " (auto-filled)",
     "accountHelpPrefix": "For login accounts, please read",
     "accountHelpLink": "\"Campus Network Account Guide\"",

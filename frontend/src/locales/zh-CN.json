@@ -262,6 +262,7 @@
     "submit": "登录",
     "mockMode": "本地示例数据",
     "mockActive": "已开启",
+    "mockCredentials": "账号：{username}　密码：{password}　图书馆密码：{library}",
     "autoFilledSuffix": "（已自动填入）",
     "accountHelpPrefix": "关于登录账户请阅读",
     "accountHelpLink": "《校园网络账号说明》",

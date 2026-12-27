@@ -7,8 +7,17 @@ export const MOCK_SCHOOLS = [
   { id: 'example', name: 'Example University', capabilities: [], isDefault: false, experimental: true }
 ]
 
+const DEFAULT_SCHOOL_NAMES = {
+  'zh-HK': '廣東第二師範學院',
+  'zh-TW': '廣東第二師範學院',
+  en: 'Guangdong University of Education',
+  ja: '広東第二師範学院',
+  ko: 'Guangdong University of Education'
+}
+
 export function handleSchools(utils) {
-  return utils.resolveWithDelay(utils.buildSuccess(MOCK_SCHOOLS))
+  const [school, ...others] = MOCK_SCHOOLS
+  return utils.resolveWithDelay(utils.buildSuccess([{ ...school, name: DEFAULT_SCHOOL_NAMES[utils.locale] || school.name }, ...others]))
 }
 
 // Accepts only the synthetic address shown as the field's placeholder.

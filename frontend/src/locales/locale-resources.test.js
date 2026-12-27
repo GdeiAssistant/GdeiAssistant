@@ -61,6 +61,12 @@ describe('locale resources', () => {
     expect(hits).toEqual([])
   })
 
+  it('writes Hong Kong and Macau copy in Cantonese instead of converted Mandarin', () => {
+    const mandarin = /[这這们們没沒您爲啓]|的|正在|暫無|無法|不能|稍[後候]|選擇(?!性)/
+    const hits = Object.entries(maps['zh-HK']).filter(([, value]) => mandarin.test(String(value)))
+    expect(hits).toEqual([])
+  })
+
   it('keeps japanese campus credential copy free of simplified Chinese leftovers', () => {
     const hits = Object.entries(maps.ja).filter(([, value]) => String(value).includes('凭证'))
     expect(hits).toEqual([])

@@ -1308,6 +1308,7 @@
     "agreementLink": "《使用者協議》",
     "agreementPrefix": "使用前請仔細閱讀",
     "and": "和",
+    "mockCredentials": "帳號：{username}　密碼：{password}　圖書館密碼：{library}",
     "autoFilledSuffix": "（已自動填入）",
     "campusConsentLabel": "我已閱讀並單獨同意平臺在必要範圍內處理我的校園帳號憑證，用於校園身份認證、快速認證、校園數據查詢及與學校系統的必要會話同步。我知悉可通過帳號設置或回饋渠道關閉快速認證、撤回授權或申請刪除已儲存的校園憑證；關閉或刪除後，部分校園查詢和快速認證功能可能無法使用。",
     "failed": "登入失敗",

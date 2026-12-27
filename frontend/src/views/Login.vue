@@ -3,15 +3,14 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Eye, EyeOff } from 'lucide-vue-next'
 import LingnanScene from '@/components/scenery/LingnanScene.vue'
+import LoginLocaleSelect from '@/components/login/LoginLocaleSelect.vue'
 import LoginSchoolPicker from '@/components/login/LoginSchoolPicker.vue'
 import { useLoginFlow } from '@/composables/useLoginFlow.js'
 import { useSchoolPicker } from '@/composables/useSchoolPicker.js'
 import { isDemoMockBuild, isMockMode, toggleDataSourceMode } from '@/services/data-source.js'
-import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD, getMockCredentialsHint } from '@/constants/mock.js'
-import { LOCALE_OPTIONS, resolveSupportedLocale } from '@/constants/localeOptions'
-import { setLocale } from '@/i18n'
+import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD, MOCK_CREDENTIALS } from '@/constants/mock.js'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const username = ref('')
 const password = ref('')
@@ -34,10 +33,9 @@ const { submitting, showImportHint, submitCredentials, enterDemo } = useLoginFlo
   focusSchoolPicker: () => schoolPickerRef.value?.focus()
 })
 
-// 未登录时也能切换语言：浏览器语言自动识别可能不是用户想要的
-const localeOptions = LOCALE_OPTIONS
-function onLocaleChange(event) {
-  setLocale(resolveSupportedLocale(event.target.value))
+// The backend translates school names for the requested language.
+function reloadSchoolNames() {
+  if (!isDemoSite) school.loadSchools({ keepSelection: true })
 }
 
 function fillMockCredentials() {
@@ -86,12 +84,7 @@ function handleLogin() {
     <section class="login-panel" aria-labelledby="login-title">
       <div class="login-panel__top">
         <h1 id="login-title" class="display-serif">{{ t('loginPage.submit') }}</h1>
-        <label class="login-locale">
-          <span class="sr-only">{{ t('appearance.language.label') }}</span>
-          <select :value="locale" @change="onLocaleChange">
-            <option v-for="option in localeOptions" :key="option.code" :value="option.code" :lang="option.code">{{ option.label }}</option>
-          </select>
-        </label>
+        <LoginLocaleSelect @changed="reloadSchoolNames" />
       </div>
 
       <template v-if="isDemoSite">
@@ -104,7 +97,7 @@ function handleLogin() {
           </div>
           <p class="login-mock__desc">{{ t('loginPage.demoDescription') }}</p>
           <div class="login-mock__hint">
-            <p class="tabular-num">{{ getMockCredentialsHint(locale) }}</p>
+            <p class="tabular-num">{{ t('loginPage.mockCredentials', MOCK_CREDENTIALS) }}</p>
           </div>
         </div>
 
@@ -133,7 +126,7 @@ function handleLogin() {
             </button>
           </div>
           <div v-if="mockMode" class="login-mock__hint">
-            <p class="tabular-num">{{ `${getMockCredentialsHint(locale)}${t('loginPage.autoFilledSuffix')}` }}</p>
+            <p class="tabular-num">{{ `${t('loginPage.mockCredentials', MOCK_CREDENTIALS)}${t('loginPage.autoFilledSuffix')}` }}</p>
             <button type="button" class="login-mock__fill" @click="fillMockCredentials">
               {{ t('loginPage.fillMockAction') }}
             </button>
@@ -269,31 +262,6 @@ function handleLogin() {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-/* Language switch, available before sign-in */
-.login-locale {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--c-text-2);
-  font-size: 13px;
-}
-
-.login-locale select {
-  min-height: 36px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-control, 10px);
-  background: var(--c-surface);
-  color: var(--c-text-1);
-  font: inherit;
-  font-size: 13px;
-  padding: 0 8px;
-}
-
-.login-locale select:focus-visible {
-  outline: 2px solid var(--c-primary);
-  outline-offset: 2px;
 }
 
 /* Form column */

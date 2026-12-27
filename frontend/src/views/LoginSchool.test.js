@@ -111,6 +111,18 @@ describe('Login school picker', () => {
     expect(wrapper.find('#login-school-message').exists()).toBe(false)
   })
 
+  it('reloads translated names after a language change and keeps the selection', async () => {
+    mocks.getSchools
+      .mockResolvedValueOnce({ success: true, data: [gdei, example] })
+      .mockResolvedValueOnce({ success: true, data: [gdei, { ...example, name: 'Translated University' }] })
+    const wrapper = await mountLogin()
+    await wrapper.find('#login-school').setValue('example')
+    await wrapper.find('.login-locale select').setValue('ja')
+    await flushPromises()
+    expect(wrapper.find('option[value="example"]').text()).toContain('Translated University')
+    expect(wrapper.find('#login-school').element.value).toBe('example')
+  })
+
   it('omits schoolId for the default school and clears any remembered school', async () => {
     localStorage.setItem(REMEMBERED_SCHOOL_KEY, 'stale')
     mocks.getSchools.mockResolvedValue({ success: true, data: [gdei, example] })

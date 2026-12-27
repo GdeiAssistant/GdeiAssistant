@@ -10,7 +10,7 @@ public class ProviderChainExhaustedException extends ProviderException {
     private final List<String> attemptedProviders;
 
     public ProviderChainExhaustedException(List<String> attemptedProviders) {
-        super("所有服务提供者均不可用：" + String.join(" -> ", attemptedProviders));
+        super("capability.providersUnavailable", new Object[]{String.join(" -> ", attemptedProviders)}, null);
         this.attemptedProviders = attemptedProviders;
     }
 

@@ -1,5 +1,6 @@
 package cn.gdeiassistant.common.interceptor;
 
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
@@ -110,9 +111,10 @@ public class ApiAuthInterceptor implements HandlerInterceptor {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
-                    response.getWriter().print("{\"success\":false,\"code\":403,\"message\":\"账号已被禁言，暂时无法发布或互动\",\"errorCode\":\"USER_MUTED\"}");
-                    response.getWriter().flush();
-                    response.getWriter().close();
+                    JsonResult result = new JsonResult(403, false,
+                            Messages.forLanguage("auth.muted", request.getHeader("Accept-Language")));
+                    result.setErrorCode("USER_MUTED");
+                    JsonMapper.shared().writeValue(response.getWriter(), result);
                     return false;
                 }
             }

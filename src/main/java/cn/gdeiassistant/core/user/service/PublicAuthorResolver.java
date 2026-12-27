@@ -1,7 +1,7 @@
 package cn.gdeiassistant.core.user.service;
 
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.tools.utils.AnonymizeUtils;
-
 import cn.gdeiassistant.core.profile.mapper.ProfileMapper;
 import cn.gdeiassistant.core.profile.pojo.entity.ProfileEntity;
 import cn.gdeiassistant.core.user.mapper.UserMapper;
@@ -32,16 +32,22 @@ public class PublicAuthorResolver {
         if (!active.isEmpty() && publicAuthorMapper != null) {
             for (var author : publicAuthorMapper.selectAuthors(active)) result.put(author.username(), new AuthorPublic(author.authorId(), author.displayName()));
         }
-        for (String username : usernames) result.putIfAbsent(username, new AuthorPublic(null, username != null && username.startsWith("del_") ? AnonymizeUtils.sanitizeUsername(username) : "用户"));
+        for (String username : usernames) {
+            result.putIfAbsent(username, new AuthorPublic(null,
+                    username != null && username.startsWith("del_") ? AnonymizeUtils.displayUsername(username) : null));
+        }
         return result;
     }
 
-    public record AuthorPublic(String authorId, String displayName) {}
+    public record AuthorPublic(String authorId, String displayName) {
+        public String responseName() {
+            return displayName == null ? Messages.forRequest("user.fallback") : displayName;
+        }
+    }
 
     public AuthorPublic resolve(String campusUsername) {
-        if (campusUsername == null || campusUsername.isBlank() || campusUsername.startsWith("del_")) {
-            return new AuthorPublic(null, AnonymizeUtils.sanitizeUsername(campusUsername));
-        }
+        if (campusUsername == null || campusUsername.isBlank()) return new AuthorPublic(null, null);
+        if (campusUsername.startsWith("del_")) return new AuthorPublic(null, AnonymizeUtils.displayUsername(campusUsername));
         String authorId = null;
         if (userMapper != null) {
             CampusAccountView author = userMapper.selectUser(campusUsername);
@@ -49,7 +55,7 @@ public class PublicAuthorResolver {
                 authorId = author.getPublicId();
             }
         }
-        String display = "用户";
+        String display = null;
         if (profileMapper != null) {
             ProfileEntity profile = profileMapper.selectUserProfile(campusUsername);
             if (profile != null && profile.getNickname() != null && !profile.getNickname().isBlank()) {

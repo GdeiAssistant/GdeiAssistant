@@ -44,6 +44,20 @@ class ProfilePatchControllerTest {
     }
 
     @Test
+    void localizesSummaryAndFieldErrorsWithoutChangingFieldNames() throws Exception {
+        request.addHeader("Accept-Language", "en");
+        var patch = new ProfilePatchRequest();
+        doThrow(new ProfilePatchService.InvalidPatch(Map.of("unknown", "不支持修改此字段")))
+                .when(service).save("synthetic-session", patch);
+
+        var response = controller.save(request, patch);
+        assertEquals(400, response.getStatusCode().value());
+        var body = assertInstanceOf(ProfilePatchController.ValidationResult.class, response.getBody());
+        assertEquals("Please check your profile details", body.getMessage());
+        assertEquals(Map.of("unknown", "This field cannot be edited"), body.getErrors());
+    }
+
+    @Test
     void nullBodyIsReportedAsInvalidPatch() throws Exception {
         doThrow(new ProfilePatchService.InvalidPatch(Map.of("profile", "请求参数不合法")))
                 .when(service).save("synthetic-session", null);

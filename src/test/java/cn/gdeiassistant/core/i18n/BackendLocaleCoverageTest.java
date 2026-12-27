@@ -2,7 +2,13 @@ package cn.gdeiassistant.core.i18n;
 
 import cn.gdeiassistant.common.i18n.MessageCatalog;
 import cn.gdeiassistant.core.message.pojo.vo.InteractionMessageVO;
+import cn.gdeiassistant.core.charge.pojo.entity.ChargeOrderEntity;
+import cn.gdeiassistant.core.charge.service.ChargeOrderService;
+import cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -39,6 +45,25 @@ class BackendLocaleCoverageTest {
                 "准考证号不能为空", "准考证号必须为15位", "准考证号必须为15位数字", "请求体不能为空",
                 "fileName 不能为空", "contentType 不合法", "不支持的文件类型: ", "文件扩展名与 contentType 不匹配"}) {
             assertNotEquals(message, MessageCatalog.localizeMessage(message, locale), locale + ":" + message);
+        }
+    }
+
+    @Test
+    void responseProjectionsTranslateStatusAndFallbackButPreserveActualNicknames() {
+        var previous = RequestContextHolder.getRequestAttributes();
+        var request = new MockHttpServletRequest();
+        request.addHeader("Accept-Language", "ko-KR");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        try {
+            assertEquals("사용자", new AuthorPublic(null, null).responseName());
+            assertEquals("用户", new AuthorPublic("synthetic", "用户").responseName());
+            var order = new ChargeOrderEntity();
+            order.setStatus("CREATED");
+            var view = new ChargeOrderService(null, null).toSafeVO(order);
+            assertEquals("CREATED", view.getStatus());
+            assertEquals("충전 요청이 생성되었습니다.", view.getMessage());
+        } finally {
+            RequestContextHolder.setRequestAttributes(previous);
         }
     }
 

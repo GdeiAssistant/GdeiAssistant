@@ -11,7 +11,7 @@ public interface SocialUserSummaryMapper {
     List<Map<String, Object>> selectPublicIds(@Param("ids") List<Long> ids);
 
     @Select("<script>" +
-            "SELECT au.id AS userId, au.public_id AS publicId, au.status, COALESCE(NULLIF(p.nickname,''),'用户') AS nickname, " +
+            "SELECT au.id AS userId, au.public_id AS publicId, au.status, NULLIF(p.nickname,'') AS nickname, " +
             "CASE WHEN (au.id=#{viewerId} OR pr.is_introduction_open=1) THEN intro.introduction ELSE NULL END AS introduction, " +
             "UPPER(COALESCE(NULLIF(TRIM(pr.dm_policy),''),'MUTUAL')) AS policy, " +
             "EXISTS(SELECT 1 FROM user_follow WHERE follower_id=#{viewerId} AND followee_id=au.id) AS following, " +

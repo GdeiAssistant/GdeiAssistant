@@ -37,7 +37,7 @@
 
 ## 登录与学校
 
-- `GET /api/schools` 无需登录，返回 `data` 数组，元素为 `id`、`name`、`capabilities`、`isDefault`、`experimental`。实验性标记仅供展示，缺省为 `false`。客户端只有一所学校时不需要选择。
+- `GET /api/schools` 无需登录，返回 `data` 数组，元素为 `id`、`name`、`capabilities`、`isDefault`、`experimental`。实验性标记仅供展示，缺省为 `false`。客户端只有一所学校时不需要选择。校名 `name` 按 `Accept-Language` 显示，未指定时返回原名。
 - `GET /api/school-submissions` 无需登录，`data` 为布尔值，关闭时客户端隐藏建议入口。
 - `POST /api/school-submissions` 无需登录，提交 `{"url":"https://jw.example.edu.cn/jwglxt"}`，最长 512 个字符。成功时 `data=ACCEPTED` 表示已收到（含已在等待验证），`data=ALREADY_AVAILABLE` 表示已启用或已配置。
 - 网址不符合条件统一返回 HTTP 400 和 `SCHOOL_URL_UNSUPPORTED`。关闭时返回 HTTP 200 和 `FEATURE_NOT_ENABLED`。每个 IP 每 24 小时最多提交 3 次，全站每 24 小时最多新增 20 所，超限或目录已满返回 HTTP 429 和 `Retry-After`。

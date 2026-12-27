@@ -1,5 +1,7 @@
 package cn.gdeiassistant.common.tools.utils;
 
+import cn.gdeiassistant.common.i18n.Messages;
+
 /**
  * Replaces internal deleted-account identifiers with a user-friendly label.
  */
@@ -8,6 +10,14 @@ public class AnonymizeUtils {
     private static final String DELETED_PREFIX = "del_";
     private static final String ANONYMOUS_LABEL = "已注销用户";
     private static final String TREE_ANONYMOUS_LABEL = "匿名用户";
+
+    public static String displayUsername(String username) {
+        return username != null && username.startsWith(DELETED_PREFIX) ? Messages.forRequest("user.deleted") : username;
+    }
+
+    public static String anonymousDisplayName() {
+        return Messages.forRequest("user.anonymous");
+    }
 
     public static String sanitizeUsername(String username) {
         if (username != null && username.startsWith(DELETED_PREFIX)) {

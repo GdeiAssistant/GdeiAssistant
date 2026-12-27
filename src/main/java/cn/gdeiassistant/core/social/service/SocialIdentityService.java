@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.social.service;
 
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.pojo.entity.Introduction;
 import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.core.privacy.mapper.PrivacyMapper;
@@ -125,7 +126,7 @@ public class SocialIdentityService {
             };
             SocialUserDTO dto = new SocialUserDTO();
             dto.setId((String) row.get("publicId"));
-            dto.setNickname((String) row.get("nickname"));
+            dto.setNickname(displayName((String) row.get("nickname")));
             dto.setIntroduction((String) row.get("introduction"));
             dto.setAvatarUrl("/api/social/users/" + dto.getId() + "/avatar");
             dto.setFollowingCount(((Number) row.get("followingCount")).intValue());
@@ -200,7 +201,7 @@ public class SocialIdentityService {
         SocialUserDTO dto = new SocialUserDTO();
         dto.setId(target.getPublicId());
         ProfileEntity profile = target.getUsername() == null ? null : profileMapper.selectUserProfile(target.getUsername());
-        dto.setNickname(profile != null && profile.getNickname() != null ? profile.getNickname() : "用户");
+        dto.setNickname(displayName(profile == null ? null : profile.getNickname()));
         PrivacyEntity privacy = target.getUsername() == null ? null : privacyMapper.selectPrivacy(target.getUsername());
         boolean isSelf = viewer.getId().equals(target.getId());
         // 简介与各项扩展资料隐私缺失时均不能默认公开
@@ -246,10 +247,14 @@ public class SocialIdentityService {
         return dto;
     }
 
+    private static String displayName(String nickname) {
+        return nickname == null || nickname.isEmpty() ? Messages.forRequest("user.fallback") : nickname;
+    }
+
     public SocialUserDTO buildClosedPeer(CampusAccountView closed) {
         SocialUserDTO dto = new SocialUserDTO();
         dto.setId(closed != null && closed.getPublicId() != null ? closed.getPublicId() : "");
-        dto.setNickname("已注销");
+        dto.setNickname(Messages.forRequest("user.closed"));
         dto.setIntroduction(null);
         dto.setAvatarUrl(null);
         dto.setFollowingCount(0);

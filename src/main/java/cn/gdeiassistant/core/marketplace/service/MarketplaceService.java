@@ -72,9 +72,9 @@ public class MarketplaceService {
         int itemId = vo.getMarketplaceItem().getId();
         List<String> pictureURL = getItemPictureURL(itemId);
         vo.getMarketplaceItem().setAuthorId(author.authorId());
-        vo.getMarketplaceItem().setDisplayName(author.displayName());
+        vo.getMarketplaceItem().setDisplayName(author.responseName());
         vo.getMarketplaceItem().setPictureURL(pictureURL);
-        vo.getProfile().setUsername(author.displayName());
+        vo.getProfile().setUsername(author.responseName());
         vo.getProfile().setAvatarURL(author.authorId() != null
                 ? "/api/social/users/" + author.authorId() + "/avatar"
                 : null);
@@ -140,9 +140,9 @@ public class MarketplaceService {
     private void applyPublicAuthors(List<MarketplaceItemEntity> list) {
         var authors = publicAuthorResolver.resolveAll(list.stream().map(MarketplaceItemEntity::getUsername).toList());
         for (var item : list) {
-            var author = authors.getOrDefault(item.getUsername(), new PublicAuthorResolver.AuthorPublic(null, "用户"));
+            var author = authors.getOrDefault(item.getUsername(), new PublicAuthorResolver.AuthorPublic(null, null));
             item.setAuthorId(author.authorId());
-            item.setDisplayName(author.displayName());
+            item.setDisplayName(author.responseName());
         }
     }
 

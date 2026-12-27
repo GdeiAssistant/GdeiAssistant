@@ -612,7 +612,7 @@ public class SocialChatService {
         try {
             return Long.parseLong(raw);
         } catch (Exception ex) {
-            throw SocialException.invalidRequest(field + " 无效");
+            throw SocialException.invalidField(field);
         }
     }
 

@@ -15,7 +15,7 @@ public interface SecretConverter {
     @Mapping(target = "liked", ignore = true)
     @Mapping(target = "voiceURL", ignore = true)
     @Mapping(target = "username",
-            expression = "java(cn.gdeiassistant.common.tools.utils.AnonymizeUtils.treeholeAnonymousLabel())")
+            expression = "java(cn.gdeiassistant.common.tools.utils.AnonymizeUtils.anonymousDisplayName())")
     SecretVO toVO(SecretContentEntity entity);
 
     List<SecretVO> toVOList(List<SecretContentEntity> entities);

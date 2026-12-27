@@ -41,7 +41,7 @@ public class ModerationReportController {
             @RequestBody @Validated ReportRequest body) throws DataNotExistException {
         Object userAttr = request.getAttribute("user");
         if (!(userAttr instanceof User user) || user.getUsername() == null || user.getUsername().isBlank()) {
-            return new JsonResult(false, Messages.get("request.invalid"));
+            return new JsonResult(false, Messages.forLanguage("request.invalid", request.getHeader("Accept-Language")));
         }
         adminReportService.submitReport(
                 user.getUsername(), body.module(), body.targetId(), body.reason(), body.detail()

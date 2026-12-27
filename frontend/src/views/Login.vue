@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-vue-next'
 import LingnanScene from '@/components/scenery/LingnanScene.vue'
 import LoginLocaleSelect from '@/components/login/LoginLocaleSelect.vue'
 import LoginSchoolPicker from '@/components/login/LoginSchoolPicker.vue'
+import SchoolSuggestion from '@/components/login/SchoolSuggestion.vue'
 import { useLoginFlow } from '@/composables/useLoginFlow.js'
 import { useSchoolPicker } from '@/composables/useSchoolPicker.js'
 import { isDemoMockBuild, isMockMode, toggleDataSourceMode } from '@/services/data-source.js'
@@ -25,6 +26,7 @@ const campusCredentialConsent = ref(false)
 // 多学校登录：列表加载前、加载失败或只有一所学校时，登录请求与原来完全一致（不带 schoolId）
 const school = useSchoolPicker()
 const showSchoolPicker = school.showPicker
+const schoolList = school.schools
 const schoolPickerRef = ref(null)
 onMounted(() => { if (!isDemoSite) school.loadSchools() })
 
@@ -135,6 +137,10 @@ function handleLogin() {
 
         <form class="login-form" @submit.prevent="handleLogin">
           <LoginSchoolPicker v-if="showSchoolPicker" ref="schoolPickerRef" :picker="school" />
+          <!-- With a single school there is no picker, but students can still suggest theirs. -->
+          <div v-else-if="schoolList.length" class="login-suggestion">
+            <SchoolSuggestion @available="reloadSchoolNames" />
+          </div>
 
           <label class="login-field">
             <span>{{ t('loginPage.usernameLabel') }}</span>
@@ -265,6 +271,8 @@ function handleLogin() {
 }
 
 /* Form column */
+.login-suggestion { text-align: right; }
+.login-suggestion:empty { display: none; }
 .login-panel {
   display: flex;
   flex-direction: column;

@@ -229,7 +229,7 @@
     "cookiePolicy": "Cookie 同本地儲存說明",
     "menuHelp": "使用幫助",
     "menuSecuritySpec": "安全說明",
-    "menuAccountSpec": "校園網絡賬號說明",
+    "menuAccountSpec": "校園網絡帳號說明",
     "menuPolicies": "協議同政策",
     "menuUserAgreement": "用戶協議",
     "menuPrivacyPolicy": "隱私政策",
@@ -568,7 +568,7 @@
       "typePickerTitle": "揀分類",
       "typeRequired": "請揀商品分類",
       "uploading": "上載緊……",
-      "safetyHint": "唔好發佈違法違規物品、危險品、證件正本、賬號憑證，或者侵權盜版內容。公開手機號碼、微信號、住址等聯絡資料前要諗清楚，並自行核實商品狀況、價錢同當面交易嘅風險。"
+      "safetyHint": "唔好發佈違法違規物品、危險品、證件正本、帳號憑證，或者侵權盜版內容。公開手機號碼、微信號、住址等聯絡資料前要諗清楚，並自行核實商品狀況、價錢同當面交易嘅風險。"
     },
     "searchAction": "搜索",
     "searchEmpty": "未搜索到相關商品",

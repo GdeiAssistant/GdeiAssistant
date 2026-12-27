@@ -47,7 +47,7 @@ npm run lint                 # Biome 静态检查
 ## 登录学校选择与课表周次
 
 - 登录页通过 `src/composables/useSchoolPicker.js` 请求公开接口 `GET /api/schools`。只有列表中超过一所学校时才显示选择器；请求失败或只有默认学校时，登录请求不带 `schoolId`。
-- 后端开放学校提交（`GET /api/school-submissions` 返回 `true`）时，选择器旁显示“没有我的学校？”，学生可提交教务系统网址。
+- 后端开放学校提交（`GET /api/school-submissions` 返回 `true`）时，登录页显示“没有我的学校？”（有选择器时在选择器旁，只有一所学校时单独显示），学生可提交教务系统网址。
 - 演示学校（`demo`）不出现在选择器中。仅为 `experimental: true` 的学校显示实验性标记，登录遇到服务故障或超时时提示可通过手机应用免登录导入课表；`capabilities` 为空时提示只能登录。登录成功后只记住非默认学校（`localStorage` 键 `gdei_login_school`）。
 - 登录返回 `SCHOOL_NOT_AVAILABLE` 时清除记忆、刷新学校列表并提示重新选择。
 - 课表 `GET /api/schedule` 返回 `week: 0` 表示没有可用校历，`src/views/schedule/scheduleWeeks.js` 进入“全部周”视图：列出本学期全部课程，周选择器首项为“全部周”，不推算日期。

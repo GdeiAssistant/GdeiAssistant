@@ -4505,6 +4505,19 @@
         ],
         "type": "object"
       },
+      "core_userlogin_controller_SchoolSubmissionController_Submission": {
+        "properties": {
+          "url": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
       "core_userlogin_pojo_dto_SchoolDTO": {
         "properties": {
           "capabilities": {
@@ -4831,7 +4844,7 @@
   "info": {
     "description": "GdeiAssistant 后端 REST 契约，由 Controller 请求/响应类型生成；接口约定见 docs/api-conventions.md。",
     "title": "GdeiAssistant API",
-    "version": "2026.12.07"
+    "version": "2026.12.29"
   },
   "openapi": "3.0.3",
   "paths": {
@@ -19729,6 +19742,158 @@
         ]
       }
     },
+    "/api/school-submissions": {
+      "get": {
+        "operationId": "SchoolSubmissionController_open_get__api_school_submissions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_lang_Boolean"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [],
+        "summary": "Check whether school suggestions are open",
+        "tags": [
+          "SchoolSubmissions"
+        ]
+      },
+      "post": {
+        "operationId": "SchoolSubmissionController_submit_post__api_school_submissions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/core_userlogin_controller_SchoolSubmissionController_Submission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_DataJsonResult_java_lang_String"
+                }
+              }
+            },
+            "description": "Successful HTTP response; legacy business endpoints may return success=false in this envelope, while social endpoints use matching 4xx/5xx statuses"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Request validation failure; legacy endpoints may still return HTTP 200 with success=false"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Forbidden or privacy restriction"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/common_pojo_result_JsonResult"
+                }
+              }
+            },
+            "description": "Server failure; legacy endpoints may still return HTTP 200 with success=false"
+          }
+        },
+        "security": [],
+        "summary": "Suggest an academic system URL",
+        "tags": [
+          "SchoolSubmissions"
+        ]
+      }
+    },
     "/api/schools": {
       "get": {
         "operationId": "SchoolController_schools_get__api_schools",
@@ -23751,6 +23916,9 @@
     },
     {
       "name": "Schedule"
+    },
+    {
+      "name": "SchoolSubmissions"
     },
     {
       "name": "Schools"

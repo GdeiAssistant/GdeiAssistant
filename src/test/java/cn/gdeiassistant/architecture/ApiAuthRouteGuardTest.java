@@ -86,10 +86,14 @@ class ApiAuthRouteGuardTest {
             assertTrue(paths.stream().anyMatch(path -> SettingConstantUtils.matchesPath(path, entry)),
                     "No MVC or WebSocket handler for " + entry);
         }
-        assertTrue(mappings.stream()
-                        .filter(mapping -> mapping.getMethodsCondition().getMethods().contains(RequestMethod.GET))
-                        .flatMap(mapping -> mapping.getPatternValues().stream())
-                        .anyMatch(path -> SettingConstantUtils.isPublicGet("GET", path)),
-                "No controller for the exact public school lookup");
+        var publicRoutes = new TreeSet<String>();
+        for (var mapping : mappings) {
+            for (String path : mapping.getPatternValues()) {
+                for (RequestMethod method : mapping.getMethodsCondition().getMethods()) {
+                    if (SettingConstantUtils.isPublicRoute(method.name(), path)) publicRoutes.add(method + " " + path);
+                }
+            }
+        }
+        assertEquals(Set.of("GET /api/schools", "GET /api/school-submissions", "POST /api/school-submissions"), publicRoutes);
     }
 }

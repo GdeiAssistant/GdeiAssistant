@@ -100,6 +100,7 @@ public class ErrorConstantUtils {
 
     //登录失败次数达到限制
     public static final String SCHOOL_NOT_AVAILABLE = "SCHOOL_NOT_AVAILABLE";
+    public static final String SCHOOL_URL_UNSUPPORTED = "SCHOOL_URL_UNSUPPORTED";
     public static final String LOGIN_THROTTLED = "LOGIN_THROTTLED";
 
     public static final String FEATURE_NOT_ENABLED = "FEATURE_NOT_ENABLED";

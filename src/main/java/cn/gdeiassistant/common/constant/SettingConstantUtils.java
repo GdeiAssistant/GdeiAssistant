@@ -2,7 +2,8 @@ package cn.gdeiassistant.common.constant;
 
 public class SettingConstantUtils {
 
-    public static boolean isPublicGet(String method, String path) {
+    public static boolean isPublicRoute(String method, String path) {
+        if ("/api/school-submissions".equals(path)) return "GET".equals(method) || "POST".equals(method);
         return "GET".equals(method) && "/api/schools".equals(path);
     }
 

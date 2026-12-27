@@ -13,7 +13,7 @@
 
 - 默认所有 `/api/**` 需要 `Authorization: Bearer <jwt>`。
 - 服务端只读取 `Authorization: Bearer <jwt>`，没有其他令牌请求头，也没有刷新令牌；会话失效后重新登录。
-- 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准，目前是 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`。`GET /api/schools` 在同一文件的方法判断中作为公开接口放行。
+- 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准，目前是 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`。`GET /api/schools` 和 `GET`、`POST /api/school-submissions` 按方法和完整路径放行。
 - `/cron/*` 使用 `X-Cron-Secret`，属于内部任务接口，不进入 OpenAPI。
 - Web 客户端附带 `X-Client-Type: WEB` 和 `Accept-Language`；服务端回写 `X-Request-ID` 用于追踪。
 - 充值等幂等写接口使用 `Idempotency-Key`（兼容 `X-Idempotency-Key`）。
@@ -38,6 +38,9 @@
 ## 登录与学校
 
 - `GET /api/schools` 无需登录，返回 `data` 数组，元素为 `id`、`name`、`capabilities`、`isDefault`、`experimental`。实验性标记仅供展示，缺省为 `false`。客户端只有一所学校时不需要选择。
+- `GET /api/school-submissions` 无需登录，`data` 为布尔值，关闭时客户端隐藏建议入口。
+- `POST /api/school-submissions` 无需登录，提交 `{"url":"https://jw.example.edu.cn/jwglxt"}`，最长 512 个字符。成功时 `data=ACCEPTED` 表示已收到（含已在等待验证），`data=ALREADY_AVAILABLE` 表示已启用或已配置。
+- 网址不符合条件统一返回 HTTP 400 和 `SCHOOL_URL_UNSUPPORTED`。关闭时返回 HTTP 200 和 `FEATURE_NOT_ENABLED`。每个 IP 每 24 小时最多提交 3 次，全站每 24 小时最多新增 20 所，超限或目录已满返回 HTTP 429 和 `Retry-After`。
 - `POST /api/auth/login` 可选带 `schoolId`；省略等同默认学校 `gdei`。演示账号用户名在默认学校下自动走演示登录。
 - 非 GDEI 学校的用户名在服务端内部为 `<schoolId>:<rawUsername>`（GDEI 与演示保持原始用户名）；客户端始终提交原始用户名。
 - 目录中的 `capabilities` 目前取值为 `academic`、`card`；适配器学校只会出现 `academic` 或为空。空数组表示只能登录。

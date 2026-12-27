@@ -125,8 +125,8 @@ controller → service → mapper / integration
 
 #### 6.1.1 学校目录与登录节流
 
-- `GET /api/schools` 无需登录，返回已启用学校的 `id`、`name`、`capabilities`、`isDefault`、`experimental`（`SchoolController`、`SchoolCatalog`）。默认学校必须是 `gdei` 且启用；未配置 `campus.schools` 时目录只有 GDEI 和（演示账号启用时的）演示学校。
-- 未启用或未知的学校返回 HTTP 400 和 `errorCode=SCHOOL_NOT_AVAILABLE`。非遗留学校（GDEI 与演示以外）的其他数据接口默认拒绝；只有声明 `academic` 能力的适配学校开放成绩和课表。
+- `GET /api/schools` 无需登录，返回已启用学校的 `id`、`name`、`capabilities`、`isDefault`、`experimental`（`SchoolController`、`SchoolCatalog`）。默认学校必须是 `gdei` 且启用；未配置 `campus.schools` 时使用内置学校。可选的 `SchoolDirectory` 按需刷新业务库目录，按 ID 追加实验性学校，登录、教务路由和会话绑定共用同一快照。
+- 目录首次加载失败时，依赖目录的登录和会话校验返回 HTTP 503。确认学校未启用或未知后，登录返回 HTTP 400 和 `errorCode=SCHOOL_NOT_AVAILABLE`。非遗留学校（GDEI 与演示以外）的其他数据接口默认拒绝；只有声明 `academic` 能力的适配学校开放成绩和课表。
 - 同一账号连续输错密码达到阈值后返回 HTTP 429、`Retry-After` 和 `errorCode=LOGIN_THROTTLED`；计数键是规范化主体的哈希，登录成功后清空。登录接口另有 `@RateLimit` 请求限流。
 - 两种限流由 `common/ratelimit/SlidingWindowRateLimiter` 实现，计数存 Redis；Redis 不可用时退回单进程内存窗口，多实例间不共享计数。
 - 配置项、默认值和启动校验见 [`environment-matrix.md`](environment-matrix.md#多学校与正方适配器)。其他学校的支持是可选附加能力，默认关闭，且尚未在真实校园系统上验证。

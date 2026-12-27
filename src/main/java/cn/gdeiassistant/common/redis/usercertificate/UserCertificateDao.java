@@ -15,6 +15,8 @@ public interface UserCertificateDao {
 
     void saveUserLoginCertificate(String session, String username, String password);
 
+    void saveBoundLogin(String session, String username, String password, String binding);
+
     void updateUserLoginCertificateExpiration(String sessionId);
 
     void deleteUserLoginCertificate(String sessionId);

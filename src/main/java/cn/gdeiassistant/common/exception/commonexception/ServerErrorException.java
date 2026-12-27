@@ -16,7 +16,7 @@ public class ServerErrorException extends KeyedBusinessException {
         super(message, cause);
     }
 
-    private ServerErrorException(String key, Object[] args, Throwable cause) {
+    protected ServerErrorException(String key, Object[] args, Throwable cause) {
         super(key, args, cause);
     }
 

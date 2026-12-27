@@ -46,13 +46,16 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
     public String bindingFor(String schoolId) {
         School school = schools == null ? null : schools.get(schoolId);
         if (school == null || school.connection() == null) return null;
+        return binding(school);
+    }
+
+    static String binding(School school) {
         return school.auth() + ":" + StringEncryptUtils.sha256HexString(JSON.valueToTree(school.connection()).toString());
     }
 
     public boolean academicEnabled(String id) {
         School school = schools == null ? null : schools.get(id);
-        return school != null && school.enabled() && school.connection() != null
-                && school.capabilities().contains("academic");
+        return school != null && school.academicEnabled();
     }
 
     public record Adapters(Adapter zfsoft, Adapter qiangzhi) {
@@ -130,6 +133,10 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
             if (AdapterKind.forAuth(auth) != null) {
                 capabilities = capabilities.contains("academic") ? List.of("academic") : List.of();
             }
+        }
+
+        boolean academicEnabled() {
+            return enabled && connection() != null && capabilities.contains("academic");
         }
 
         AdapterSchool connection() {

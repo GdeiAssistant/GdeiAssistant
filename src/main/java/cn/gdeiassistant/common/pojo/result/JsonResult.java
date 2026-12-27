@@ -1,9 +1,16 @@
 package cn.gdeiassistant.common.pojo.result;
 
+import cn.gdeiassistant.common.constant.ErrorConstantUtils;
+import cn.gdeiassistant.common.i18n.Messages;
 
 import java.io.Serializable;
 
 public class JsonResult implements Serializable {
+
+    public static JsonResult serviceUnavailable(String language) {
+        return new JsonResult(ErrorConstantUtils.INTERNAL_SERVER_ERROR, false,
+                Messages.forLanguage("system.busy", language));
+    }
 
     private Integer code;
 

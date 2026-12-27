@@ -6,6 +6,7 @@ import ch.qos.logback.core.read.ListAppender;
 import cn.gdeiassistant.common.exception.commonexception.NetWorkTimeoutException;
 import cn.gdeiassistant.common.exception.commonexception.PasswordIncorrectException;
 import cn.gdeiassistant.common.exception.commonexception.ServerErrorException;
+import cn.gdeiassistant.integration.campusadapter.CampusAdapterClient.ProbeResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import okhttp3.*;
 import okio.Buffer;
@@ -45,6 +46,59 @@ class OkHttpZfsoftAdapterClientTest {
         when(call.execute()).thenAnswer(invocation -> new Response.Builder()
                 .request(sent).protocol(Protocol.HTTP_1_1).code(status).message("test")
                 .body(ResponseBody.create(body, MediaType.get("application/json"))).build());
+    }
+
+    @Test
+    void anonymousProbeOnlyPostsTheSchoolAndUsesTheSameTransport() throws Exception {
+        reply(200, """
+                {"result":{"passed":true,"reason":"OK"}}
+                """);
+        assertEquals(ProbeResult.OK, client.probe(school));
+        assertEquals(BASE + "v1/probe", sent.url().toString());
+        assertEquals("POST", sent.method());
+        assertEquals(TOKEN, sent.header("X-Adapter-Token"));
+        assertNull(sent.header("Cookie"));
+        assertTrue(sent.body().isOneShot());
+        var buffer = new Buffer();
+        sent.body().writeTo(buffer);
+        var json = new ObjectMapper();
+        assertEquals(json.valueToTree(java.util.Map.of("school", school)), json.readTree(buffer.readUtf8()));
+        verify(call).execute();
+    }
+
+    @Test
+    void probeAcceptsOnlyFixedReasonsWithConsistentStatus() throws Exception {
+        for (String reason : List.of("CAPTCHA", "NO_FORM", "HTTP_STATUS", "REDIRECT_LIMIT", "INVALID_PAGE")) {
+            reply(200, """
+                    {"result":{"passed":false,"reason":"%s"}}
+                    """.formatted(reason));
+            assertEquals(ProbeResult.valueOf(reason), client.probe(school));
+        }
+        for (String body : List.of("invalid", "{}", "{\"result\":{\"passed\":false,\"reason\":\"OK\"}}",
+                "{\"result\":{\"passed\":true,\"reason\":\"CAPTCHA\"}}",
+                "{\"result\":{\"passed\":\"false\",\"reason\":\"NO_FORM\"}}",
+                "{\"result\":{\"passed\":false,\"reason\":\"private-cookie\"}}")) {
+            reply(200, body);
+            assertEquals(ProbeResult.INFRASTRUCTURE, client.probe(school));
+        }
+        reply(503, "{\"result\":{\"passed\":true,\"reason\":\"OK\"}}");
+        assertEquals(ProbeResult.INFRASTRUCTURE, client.probe(school));
+        doThrow(new ConnectException(PRIVATE)).when(call).execute();
+        assertEquals(ProbeResult.INFRASTRUCTURE, client.probe(school));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"403,SCHOOL_NOT_ALLOWED,SCHOOL_NOT_ALLOWED,false", "502,UPSTREAM_UNAVAILABLE,UPSTREAM_UNAVAILABLE,false",
+            "502,UPSTREAM_CHANGED,INFRASTRUCTURE,true", "401,UPSTREAM_CHANGED,INFRASTRUCTURE,false",
+            "429,UPSTREAM_UNAVAILABLE,INFRASTRUCTURE,false", "429,RATE_LIMITED,INFRASTRUCTURE,false",
+            "501,CAPTCHA_UNSUPPORTED,INFRASTRUCTURE,false", "401,INVALID_CREDENTIALS,INFRASTRUCTURE,false",
+            "401,UNAUTHORIZED,INFRASTRUCTURE,false", "503,UNKNOWN,INFRASTRUCTURE,false"})
+    void classifiesOnlyExplicitSchoolFailures(int status, String code, ProbeResult expected, boolean counts) throws Exception {
+        reply(status, "{\"error_code\":\"" + code + "\"}");
+        assertEquals(expected, client.probe(school));
+        var failure = assertThrows(Exception.class, () -> client.login(school, "Student01", PRIVATE));
+        assertEquals(counts, failure instanceof CampusAdapterClient.UpstreamChanged);
+        redacted(failure);
     }
 
     @Test

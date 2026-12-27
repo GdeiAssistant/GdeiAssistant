@@ -59,6 +59,11 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 | 属性 | 默认值 | 说明与启动校验 |
 | --- | --- | --- |
+| `campus.directory.enabled` | `false` | 开启后从业务库读取学校目录，要求字段加密已启用 |
+| `campus.directory.health-enabled` | `false` | 自动健康检查，须同时开启 `campus.directory.enabled` |
+| `campus.directory.discovery-enabled` | `false` | 自动发现与学生建议，依赖目录、健康检查和至少一个适配器 |
+| `campus.directory.warehouse-url` | `https://codeload.github.com/ShiGuangSchedule/shiguang_warehouse/zip/refs/heads/main` | 社区仓库 ZIP，仅 HTTPS，不跟随重定向，超时 60 秒 |
+| `campus.directory.refresh-seconds` | `60` | 目录刷新间隔（秒），必须为正整数 |
 | `campus.default-school` | `gdei` | 必须等于 `gdei`，否则启动失败 |
 | `campus.schools.<id>` | 未设置 | 设置后整体替换内置目录，必须自行保留启用的 `gdei`，需要时保留 `demo`；`<id>` 为小写字母开头、2–8 位小写字母或数字 |
 | `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；适配器学校为 `zfsoft` 或 `qiangzhi`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
@@ -78,6 +83,26 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 只要启用了适配器学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。适配器会话 cookie 以加密形式缓存在 Redis，最长十分钟。
 - 修改认证类型、协议、主机、端口、路径前缀、登录路径、登录方式或验证码类型后，学生需要重新登录。
 - 适配器进程自己的变量见[正方](../adapters/zfsoft/README.md)和[强智](../adapters/qiangzhi/README.md)适配器文档。
+
+### 可选数据库学校目录
+
+在业务库执行 [学校目录升级脚本](../db-init/mysql/upgrade-2026-12-27-school-directory.sql) 后开启目录。仅加载 `campus_school` 中已启用且对应适配器已配置的有效行。主机必须是 `.edu.cn` 下的小写 ASCII 域名。适配器采用精确白名单时，还要放行对应主机和端口。目录学校按 ID 排在配置学校之后，均为实验性学校，只开放成绩和课表。
+
+配置学校（含停用项）优先。同 ID、保留 ID（`gdei`、`demo`）或认证类型、主机、有效端口和路径前缀均相同的行会被忽略。端口为空时按协议取 443 或 80，路径前缀为空时唯一键按空串比较。
+
+首次访问和间隔到期后的首次访问触发刷新，间隔从查询开始时计算。首次加载成功前，依赖目录的请求等待正在进行的查询。加载失败时，学校列表仍返回配置学校，依赖目录的登录和会话校验返回 HTTP 503，可稍后重试。已有快照时，刷新期间和刷新失败后继续使用上次成功的结果。
+
+停用学校或变更连接在下一次成功刷新后生效。写入方停用学校时必须同时递增 `generation`，以免重新启用后尚未到期的旧会话恢复有效。
+
+启用健康检查前，先执行[健康检查升级脚本](../db-init/mysql/upgrade-2026-12-28-school-health.sql)，并为使用的适配器设置 `ZFSOFT_HOST_POLICY=edu-cn` 或 `QIANGZHI_HOST_POLICY=edu-cn`。仅托管 `managed=1` 的目录学校，手工新增行默认不托管，配置学校不受影响。
+
+每 10 分钟最多通过适配器匿名探测 4 所到期学校。通过即启用，连续 3 次确认失败后停用。学校连不上时会当场再测一所同类的正常学校，那所能连上才计入。适配器故障和白名单拒绝不计。
+
+用户登录时学校页面无法识别，每 30 分钟最多计 1 次，成功登录清零，累计 3 次则停用 7 天后再探测。自动停用会使旧会话失效。要长期停用一所学校，需同时设 `enabled=0`、`managed=0` 并递增 `generation`。
+
+启用发现前，执行[学校发现升级脚本](../db-init/mysql/upgrade-2026-12-29-school-discovery.sql)。每天 03:00 检查，首次或距上次成功同步超过 7 天时下载社区仓库。仅读取索引和适配器 YAML，每次最多新增 20 行。学生建议只接受仓库中校名唯一的注册域名，每 24 小时最多新增 20 行。目录共限 500 行。
+
+两种来源都要求已配置对应适配器，使用 HTTP 或 HTTPS 默认端口，主机为小写 ASCII 的 `.edu.cn` 域名且首段含 `jw` 或 `jiaowu`。正方识别 `/jwglxt` 及子路径或 `/xtgl/login_slogin.html`，强智识别 `/jsxsd` 及子路径。新学校先停用，交由健康检查探测。已有安装和同名学校跳过，同名目录行已停用且探测失败至少 3 次时允许新地址。新地址启用期间，旧地址恢复也不会重新启用。
 
 ### 登录失败节流
 

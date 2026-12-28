@@ -295,7 +295,7 @@
     "suggest": {
       "action": "School not listed?",
       "title": "Suggest your school",
-      "description": "Paste the address of your school's academic system sign-in page. No account or password is needed. ZFSoft and Qiangzhi systems are supported, and your school will appear in the list once it passes our check.",
+      "description": "Paste the address of your school's academic system sign-in page. No account or password is needed. ZFSoft, Qiangzhi and Supwisdom systems are supported, and your school will appear in the list once it passes our check.",
       "label": "Academic system address",
       "submit": "Submit",
       "required": "Enter the academic system address.",

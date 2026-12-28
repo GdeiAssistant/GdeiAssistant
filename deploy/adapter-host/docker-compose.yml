@@ -45,3 +45,18 @@ services:
       QIANGZHI_TIMEOUT_SECONDS: "${QIANGZHI_TIMEOUT_SECONDS:-15}"
       QIANGZHI_HOST_POLICY: "${QIANGZHI_HOST_POLICY:-exact}"
       QIANGZHI_EXTRA_PORTS: "${QIANGZHI_EXTRA_PORTS:-}"
+
+  supwisdom:
+    <<: *adapter
+    build:
+      context: ../../adapters
+      dockerfile: supwisdom/Dockerfile
+      labels:
+        org.gdei.adapter-host: "true"
+    ports: ["127.0.0.1:18003:8000"]
+    environment:
+      SUPWISDOM_ADAPTER_TOKEN: "${SUPWISDOM_ADAPTER_TOKEN}"
+      SUPWISDOM_ALLOWED_HOSTS: "${SUPWISDOM_ALLOWED_HOSTS:-}"
+      SUPWISDOM_TIMEOUT_SECONDS: "${SUPWISDOM_TIMEOUT_SECONDS:-15}"
+      SUPWISDOM_HOST_POLICY: "${SUPWISDOM_HOST_POLICY:-exact}"
+      SUPWISDOM_EXTRA_PORTS: "${SUPWISDOM_EXTRA_PORTS:-}"

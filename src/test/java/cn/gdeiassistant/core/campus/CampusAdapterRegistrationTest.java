@@ -112,6 +112,20 @@ class CampusAdapterRegistrationTest {
     }
 
     @Test
+    void supwisdomAloneBindsItsOwnSchoolAndRefusesVariants() {
+        configure("south", "supwisdom");
+        env.setProperty("campus.schools.south.supwisdom.path-prefix", "/integration");
+        try (var context = start()) {
+            assertThat(context.getBeansOfType(CampusAdapterClient.class)).containsOnlyKeys("supwisdomAdapterClient");
+            assertEquals("supwisdom", context.getBean(AdapterAuthProvider.class).authType());
+            assertEquals("/integration", context.getBean(CampusProperties.class).schools().get("south").supwisdom().pathPrefix());
+            assertEquals("south", context.getBean(AcademicProviderRegistry.class).forUser("south:Student01").schoolId());
+        }
+        env.setProperty("campus.schools.south.supwisdom.login-variant", "sess");
+        assertThrows(BeansException.class, this::start);
+    }
+
+    @Test
     void bothKindsUseTheirOwnTransportAndOnlyTheirOwnSchools() throws Exception {
         configure("north", "qiangzhi");
         configure("west", "zfsoft");

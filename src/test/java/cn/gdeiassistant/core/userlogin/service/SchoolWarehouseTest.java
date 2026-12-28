@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -40,6 +41,12 @@ class SchoolWarehouseTest {
                 normalize("http://xjiaowu.example.edu.cn:80/xtgl/login_slogin.html"));
         assertEquals(new SchoolInstallation("qiangzhi", true, "jw2.sub.example.edu.cn", null),
                 normalize("https://jw2.sub.example.edu.cn/jsxsd/"));
+        for (String path : List.of("/student", "/student/", "/student/login", "/student/for-std/course-table")) {
+            assertEquals(new SchoolInstallation("supwisdom", true, "eams.example.edu.cn", null),
+                    normalize("https://eams.example.edu.cn" + path));
+        }
+        assertEquals(new SchoolInstallation("supwisdom", false, "jxgl.example.edu.cn", "/integration"),
+                normalize("http://jxgl.example.edu.cn/integration/for-std/course-table"));
         when(directory.uses(AdapterKind.QIANGZHI)).thenReturn(false);
         assertNull(normalize("https://jw.example.edu.cn/jsxsd"));
         assertEquals("example.edu.cn", SchoolInstallation.domain(SchoolInstallation.parse("https://other.a.example.edu.cn:8443/x")));
@@ -54,7 +61,8 @@ class SchoolWarehouseTest {
             "https://127.0.0.1/jsxsd", "https://[::1]/jsxsd", "https://jw.é.edu.cn/jsxsd", "https://jw.-x.edu.cn/jsxsd",
             "https://vpn.jw.example.edu.cn/jsxsd", "https://jw.example.edu.cn/sso?goto=/jwglxt",
             "https://jw.example.edu.cn/xtgl/login_slogin.html/", "https://jw.example.edu.cn/jsxsdx",
-            "https://jw.example.edu.cn/jwglxtx", "https://jw.example.edu.cn/"})
+            "https://jw.example.edu.cn/jwglxtx", "https://jw.example.edu.cn/student/sso/login",
+            "https://jw.example.edu.cn/a/b/for-std/x", "https://jw.example.edu.cn/other/login", "https://jw.example.edu.cn/"})
     void rejectsUnsupportedUrls(String input) {
         assertNull(normalize(input));
     }

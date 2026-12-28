@@ -39,11 +39,11 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 <a id="多学校与正方适配器"></a>
 
-## 多学校与正方、强智适配器
+## 多学校与正方、强智、树维适配器
 
 默认只有 GDEI（和启用演示账号时的演示学校）。接入其他学校是可选附加能力，默认关闭。**这些功能没有在任何真实校园系统上验证过**，只有离线测试覆盖，配套 Android、iOS 客户端的相关导入界面也没有在真机上运行验证。启用前请核对教务系统身份和传输保护。
 
-正方（`zfsoft`）和强智（`qiangzhi`）可单独或同时启用。下表的 `<kind>` 与学校的 `auth` 一致。复制示例后移除不用的学校和适配器配置。强智服务需单独部署，替换示例中的 `base-url`，并通过 `QIANGZHI_ADAPTER_TOKEN` 注入与服务一致的令牌。
+正方（`zfsoft`）、强智（`qiangzhi`）和树维（`supwisdom`）可单独或同时启用。下表的 `<kind>` 与学校的 `auth` 一致。复制示例后移除不用的学校和适配器配置。强智服务需单独部署，替换示例中的 `base-url`，并通过 `QIANGZHI_ADAPTER_TOKEN` 注入与服务一致的令牌。
 
 独立部署两个适配器并从 Azure App Service 通过 HTTPS 调用，见[大陆适配器主机部署指南](../deploy/adapter-host/README.md)。
 
@@ -66,7 +66,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 | `campus.directory.refresh-seconds` | `60` | 目录刷新间隔（秒），必须为正整数 |
 | `campus.default-school` | `gdei` | 必须等于 `gdei`，否则启动失败 |
 | `campus.schools.<id>` | 未设置 | 设置后整体替换内置目录，必须自行保留启用的 `gdei`，需要时保留 `demo`；`<id>` 为小写字母开头、2–8 位小写字母或数字 |
-| `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；适配器学校为 `zfsoft` 或 `qiangzhi`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
+| `campus.schools.<id>.name` / `auth` / `enabled` / `capabilities` | 无 | `gdei` 的 `auth` 必须为 `gdei-cas`，`demo` 必须为 `demo`；适配器学校为 `zfsoft`、`qiangzhi` 或 `supwisdom`；未知 `auth` 或没有唯一匹配的认证提供者时启动失败 |
 | `campus.schools.<id>.experimental` | `false` | 布尔值，仅控制实验性标记和登录失败提示，不影响认证或权限 |
 | `campus.schools.<id>.<kind>.host` | 无 | 使用对应适配器时必填；即使 `enabled: false` 也要求配置有效 |
 | `campus.schools.<id>.<kind>.port` | `ssl` 为 true 时 443，否则 80 | 范围 1–65535 |
@@ -82,7 +82,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 - 适配器学校只有显式声明 `academic` 能力才开放成绩和学生课表；其他能力被忽略。没有 `academic` 时学生只能登录。
 - 只要启用了适配器学校，字段加密必须已启用（`ENCRYPT_ENABLE=true` 且 `ENCRYPT_PRIVATE_KEY` 非空），否则启动失败。适配器会话 cookie 以加密形式缓存在 Redis，最长十分钟。
 - 修改认证类型、协议、主机、端口、路径前缀、登录路径、登录方式或验证码类型后，学生需要重新登录。
-- 适配器进程自己的变量见[正方](../adapters/zfsoft/README.md)和[强智](../adapters/qiangzhi/README.md)适配器文档。
+- 适配器进程自己的变量见[正方](../adapters/zfsoft/README.md)、[强智](../adapters/qiangzhi/README.md)和[树维](../adapters/supwisdom/README.md)适配器文档。
 
 ### 可选数据库学校目录
 
@@ -94,7 +94,7 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 停用学校或变更连接在下一次成功刷新后生效。写入方停用学校时必须同时递增 `generation`，以免重新启用后尚未到期的旧会话恢复有效。
 
-启用健康检查前，先执行[健康检查升级脚本](../db-init/mysql/upgrade-2026-12-28-school-health.sql)，并为使用的适配器设置 `ZFSOFT_HOST_POLICY=edu-cn` 或 `QIANGZHI_HOST_POLICY=edu-cn`。仅托管 `managed=1` 的目录学校，手工新增行默认不托管，配置学校不受影响。
+启用健康检查前，先执行[健康检查升级脚本](../db-init/mysql/upgrade-2026-12-28-school-health.sql)，并为使用的适配器设置对应的 `<KIND>_HOST_POLICY=edu-cn`（如 `ZFSOFT_HOST_POLICY`）。仅托管 `managed=1` 的目录学校，手工新增行默认不托管，配置学校不受影响。
 
 每 10 分钟最多通过适配器匿名探测 4 所到期学校。通过即启用，连续 3 次确认失败后停用。学校连不上时会当场再测一所同类的正常学校，那所能连上才计入。适配器故障和白名单拒绝不计。
 
@@ -102,7 +102,11 @@ GdeiAssistant 统一使用以下三套环境语义：
 
 启用发现前，执行[学校发现升级脚本](../db-init/mysql/upgrade-2026-12-29-school-discovery.sql)。每天 03:00 检查，首次或距上次成功同步超过 7 天时下载社区仓库。仅读取索引和适配器 YAML，每次最多新增 20 行。学生建议只接受仓库中校名唯一的注册域名，每 24 小时最多新增 20 行。目录共限 500 行。
 
-两种来源都要求已配置对应适配器，使用 HTTP 或 HTTPS 默认端口，主机为小写 ASCII 的 `.edu.cn` 域名且首段含 `jw` 或 `jiaowu`。正方识别 `/jwglxt` 及子路径或 `/xtgl/login_slogin.html`，强智识别 `/jsxsd` 及子路径。新学校先停用，交由健康检查探测。已有安装和同名学校跳过，同名目录行已停用且探测失败至少 3 次时允许新地址。新地址启用期间，旧地址恢复也不会重新启用。
+两种来源都要求已配置对应适配器，使用 HTTP 或 HTTPS 默认端口，主机为小写 ASCII 的 `.edu.cn` 域名且首段含 `jw`、`jiaowu`、`eams` 或 `jxgl`。
+
+正方识别 `/jwglxt` 及子路径或 `/xtgl/login_slogin.html`，强智识别 `/jsxsd` 及子路径，树维识别 `/student`、`/student/login` 或 `/<前缀>/for-std/` 下的地址。
+
+新学校先停用，交由健康检查探测。已有安装和同名学校跳过，同名目录行已停用且探测失败至少 3 次时允许新地址。新地址启用期间，旧地址恢复也不会重新启用。
 
 ### 登录失败节流
 

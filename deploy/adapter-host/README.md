@@ -1,6 +1,6 @@
 # 大陆适配器主机
 
-正方和强智共用学校认可的出口，Azure App Service 通过公网 HTTPS 调用。两者均未在真实校园验证。Funnel 会公开整个服务，匿名可查版本，业务请求依赖各自的 `X-Adapter-Token`。禁止记录请求头、正文和响应内容，限制日志访问。
+正方、强智和树维共用学校认可的出口，Azure App Service 通过公网 HTTPS 调用。均未在真实校园验证。Funnel 会公开整个服务，匿名可查版本，业务请求依赖各自的 `X-Adapter-Token`。禁止记录请求头、正文和响应内容，限制日志访问。
 
 ## 准备主机
 
@@ -29,7 +29,7 @@ cd deploy/adapter-host
 chmod 600 .env
 ```
 
-用安全编辑器填写两个独立随机令牌（各用密码管理器生成 32 字节随机值，编码为 64 位十六进制字符串）。各自的 `*_ALLOWED_HOSTS` 填英文逗号分隔的精确学校域名，建议限定端口，如 `campus.example.invalid:443`。留空拒绝所有学校。超时默认 15 秒。不要提交或打印 `.env`。
+用安全编辑器填写三个独立随机令牌（各用密码管理器生成 32 字节随机值，编码为 64 位十六进制字符串）。各自的 `*_ALLOWED_HOSTS` 填英文逗号分隔的精确学校域名，建议限定端口，如 `campus.example.invalid:443`。留空拒绝所有学校。超时默认 15 秒。不要提交或打印 `.env`。
 
 ```sh
 docker compose config --quiet
@@ -37,31 +37,33 @@ docker compose --parallel 1 up -d --build --wait --wait-timeout 120
 docker compose ps
 curl -fsS http://127.0.0.1:18001/healthz
 curl -fsS http://127.0.0.1:18002/healthz
+curl -fsS http://127.0.0.1:18003/healthz
 ```
 
 ## 发布和验证
 
-先检查现有映射，使用没有其他发布的节点。两个服务都使用根路径下的 `/healthz` 和 `/v1/*`。用[独立 Funnel 端口](https://tailscale.com/docs/reference/tailscale-cli/funnel)保留路径，学校的 `path-prefix` 只用于上游教务系统。
+先检查现有映射，使用没有其他发布的节点。三个服务都使用根路径下的 `/healthz` 和 `/v1/*`。用[独立 Funnel 端口](https://tailscale.com/docs/reference/tailscale-cli/funnel)保留路径，学校的 `path-prefix` 只用于上游教务系统。
 
 ```sh
 sudo tailscale funnel status
 sudo tailscale funnel --bg --https=443 http://127.0.0.1:18001
 sudo tailscale funnel --bg --https=8443 http://127.0.0.1:18002
+sudo tailscale funnel --bg --https=10000 http://127.0.0.1:18003
 sudo tailscale funnel status
 ```
 
-按提示完成首次授权，确认仅有以上两条公开映射。将下文的 `<node>.<tailnet>.ts.net` 替换为状态输出中的完整域名。等待 DNS 生效后，从 Azure 出口验证两个端口。
+按提示完成首次授权，确认仅有以上三条公开映射。将下文的 `<node>.<tailnet>.ts.net` 替换为状态输出中的完整域名。等待 DNS 生效后，从 Azure 出口验证三个端口。
 
 ```sh
 host='<node>.<tailnet>.ts.net'
-for port in 443 8443; do
+for port in 443 8443 10000; do
   curl -fsS "https://$host:$port/healthz"
   curl -sS -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' \
     -d '{}' "https://$host:$port/v1/session"
 done
 ```
 
-两次健康检查都应返回 `status=ok`，正方显示 SDK 版本，强智显示 `builtin-...`。无令牌 POST 均应返回 401。健康检查不访问学校。
+三次健康检查都应返回 `status=ok`，正方显示 SDK 版本，强智和树维显示 `builtin-...`。无令牌 POST 均应返回 401。健康检查不访问学校。
 
 ## Azure 后端
 
@@ -78,6 +80,10 @@ done
       "qiangzhi": {
         "base-url": "https://<node>.<tailnet>.ts.net:8443",
         "token": "${QIANGZHI_ADAPTER_TOKEN}"
+      },
+      "supwisdom": {
+        "base-url": "https://<node>.<tailnet>.ts.net:10000",
+        "token": "${SUPWISDOM_ADAPTER_TOKEN}"
       }
     }
   }
@@ -90,4 +96,4 @@ done
 
 - 手动更新时在 `master` 执行 `git pull --ff-only origin master`，再执行上述 `docker compose --parallel 1 up -d --build --wait --wait-timeout 120` 并复查健康状态。
 - 可选每日更新。专用干净检出需支持非交互只读拉取，在部署用户的 crontab 添加 `15 4 * * * /absolute/path/to/deploy/adapter-host/update.sh`。首次运行构建基线，随后只在部署目录或适配器有变更时构建，成功后清理带本套件标签且创建超过 7 天的悬空镜像。
-- 令牌轮换时逐个服务操作。单令牌切换有短暂认证中断。在维护窗口更新 `.env`，执行 `docker compose up -d --force-recreate --wait zfsoft`（强智用 `qiangzhi`），立即同步 Azure 对应令牌并重启后端。复查健康、无令牌拒绝和后端登录。仅改 `.env` 也要手动重建容器。
+- 令牌轮换时逐个服务操作。单令牌切换有短暂认证中断。在维护窗口更新 `.env`，执行 `docker compose up -d --force-recreate --wait zfsoft`（强智用 `qiangzhi`，树维用 `supwisdom`），立即同步 Azure 对应令牌并重启后端。复查健康、无令牌拒绝和后端登录。仅改 `.env` 也要手动重建容器。

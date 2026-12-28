@@ -112,7 +112,7 @@ def test_auth_before_parsing(app, runner, route, headers):
 
 
 def test_constant_time_comparison(app):
-    with patch("adapters.qiangzhi.app.main.hmac.compare_digest", return_value=False) as compare:
+    with patch("adapters.common.service.hmac.compare_digest", return_value=False) as compare:
         assert_error(request(app, "/v1/session"), 401, "UNAUTHORIZED")
         compare.assert_called_once_with(TOKEN.encode(), TOKEN.encode())
 
@@ -245,7 +245,7 @@ def test_deadline_interrupts_call(monkeypatch):
 
 
 def test_request_size_limit(app, runner):
-    from adapters.qiangzhi.app.main import MAX_REQUEST
+    from adapters.common.service import MAX_REQUEST
 
     payload = json.dumps(example("session-request")).encode().ljust(MAX_REQUEST)
     headers = {**AUTH, "Content-Type": "application/json"}

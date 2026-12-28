@@ -6,6 +6,9 @@ campus:
     qiangzhi:
       base-url: https://qiangzhi-adapter.example.invalid
       token: ${QIANGZHI_ADAPTER_TOKEN}
+    supwisdom:
+      base-url: https://supwisdom-adapter.example.invalid
+      token: ${SUPWISDOM_ADAPTER_TOKEN}
   schools:
     gdei:
       name: 广东第二师范学院
@@ -46,3 +49,13 @@ campus:
         host: north.example.invalid
         ssl: true
         login-variant: encoded
+    south:
+      name: 南校示例
+      auth: supwisdom
+      enabled: true
+      experimental: true
+      capabilities: [academic]
+      supwisdom:
+        host: south.example.invalid
+        ssl: true
+        path-prefix: /student

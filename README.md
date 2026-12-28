@@ -132,7 +132,7 @@ Cloudflare Pages 发布统一从 GitHub Actions 的 `Cloudflare Pages Deploy`
 
 除 GDEI 外，其他学校的接入是可选附加能力，默认关闭：`GET /api/schools` 只列出 GDEI（启用演示账号时还有演示学校），登录不带 `schoolId` 即为 GDEI。
 
-[正方](adapters/zfsoft/README.md#java-gateway)和[强智](adapters/qiangzhi/README.md)适配器尚未通过任何真实校园系统验证，只有离线测试。启用前需配置内部适配器、学校白名单和 AES 字段加密。适配器学校默认仅支持登录；在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回全部课程（`week: 0`）。非 GDEI 学校的其他功能默认拒绝。
+[正方](adapters/zfsoft/README.md#java-gateway)、[强智](adapters/qiangzhi/README.md)和[树维](adapters/supwisdom/README.md)适配器尚未通过任何真实校园系统验证，只有离线测试。启用前需配置内部适配器、学校白名单和 AES 字段加密。适配器学校默认仅支持登录；在 `capabilities` 中声明 `academic` 后可查询成绩和学生课表，未指定周次时返回全部课程（`week: 0`）。非 GDEI 学校的其他功能默认拒绝。
 
 配置项、默认值和启动校验见 [`docs/environment-matrix.md`](docs/environment-matrix.md#多学校与正方适配器)，接口约定见 [`docs/api-conventions.md`](docs/api-conventions.md#登录与学校)。
 
@@ -165,7 +165,7 @@ GdeiAssistant/
 ├── src/main/java/             # 后端 Java 源码
 ├── frontend/                  # 前端 Vue 3.5 + Vite 8 源码
 ├── admin/                     # 管理后台（Vue 3 + Vite）
-├── adapters/                  # 可选的正方、强智适配服务（默认不启用）
+├── adapters/                  # 可选的正方、强智、树维适配服务（默认不启用）
 ├── deploy/adapter-host/       # 适配服务的独立主机部署
 ├── design/                    # 多端共享 Design Tokens 与生成器
 ├── assets/screenshots/        # README 界面预览截图

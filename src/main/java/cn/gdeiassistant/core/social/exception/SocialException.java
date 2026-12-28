@@ -1,5 +1,7 @@
 package cn.gdeiassistant.core.social.exception;
 
+import cn.gdeiassistant.common.i18n.Messages;
+
 /**
  * 社交契约稳定错误。HTTP 状态与业务 code 一致，errorCode 供客户端判断。
  */
@@ -44,6 +46,10 @@ public class SocialException extends RuntimeException {
 
     public static SocialException invalidRequest(String message) {
         return new SocialException(400, "INVALID_REQUEST", message);
+    }
+
+    public static SocialException invalidField(String field) {
+        return invalidRequest(Messages.get("request.invalidField", field));
     }
 
     public static SocialException clientMessageConflict() {

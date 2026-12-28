@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.authentication.controller;
 
+import cn.gdeiassistant.common.i18n.Messages;
 import cn.gdeiassistant.common.exception.authenticationexception.*;
 import cn.gdeiassistant.common.pojo.entity.Authentication;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
@@ -59,7 +60,8 @@ public class AuthenticationController {
             , @Validated Authentication authentication
             , @Nullable MultipartFile[] images) throws NullIDPhotoException, InconsistentAuthenticationException, AuthenticationRecordExistException, IDPhotoCountLimitationException, IDPhotoSizeLimitationException {
         if (!authenticationEnabled) {
-            return new JsonResult(false, "实名认证功能暂未开放");
+            return new JsonResult(false, Messages.forLanguage("authentication.unavailable",
+                    request.getHeader("Accept-Language")));
         }
         String sessionId = (String) request.getAttribute("sessionId");
         authenticationService.updateAuthentication(sessionId, authentication, images);

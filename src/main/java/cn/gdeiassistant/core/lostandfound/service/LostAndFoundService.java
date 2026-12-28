@@ -82,9 +82,9 @@ public class LostAndFoundService {
         LostAndFoundDetailVO vo = lostAndFoundDetailConverter.toVO(detail);
         if (vo.getItem() != null) {
             vo.getItem().setAuthorId(author.authorId());
-            vo.getItem().setUsername(author.displayName());
+            vo.getItem().setUsername(author.responseName());
         }
-        vo.getProfile().setUsername(author.displayName());
+        vo.getProfile().setUsername(author.responseName());
         vo.getProfile().setAvatarURL(author.authorId() != null
                 ? "/api/social/users/" + author.authorId() + "/avatar"
                 : null);
@@ -229,13 +229,13 @@ public class LostAndFoundService {
                 : publicAuthorResolver.resolveAll(list.stream()
                         .map(LostAndFoundItemEntity::getUsername)
                         .toList());
-        PublicAuthorResolver.AuthorPublic fallback = new PublicAuthorResolver.AuthorPublic(null, "用户");
+        PublicAuthorResolver.AuthorPublic fallback = new PublicAuthorResolver.AuthorPublic(null, null);
         for (int i = 0; i < vos.size(); i++) {
             LostAndFoundItemEntity entity = list.get(i);
             PublicAuthorResolver.AuthorPublic author = resolved.getOrDefault(entity.getUsername(), fallback);
             LostAndFoundItemVO vo = vos.get(i);
             vo.setAuthorId(author.authorId());
-            vo.setUsername(author.displayName());
+            vo.setUsername(author.responseName());
         }
         return vos;
     }

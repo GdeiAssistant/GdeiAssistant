@@ -122,7 +122,7 @@ public class PhotographService {
         }
         vo.setImageUrls(urls);
         if (e.getPhotographCommentList() != null) {
-            e.getPhotographCommentList().forEach(c -> c.setUsername(AnonymizeUtils.sanitizeUsername(c.getUsername())));
+            e.getPhotographCommentList().forEach(c -> c.setUsername(AnonymizeUtils.displayUsername(c.getUsername())));
             vo.setPhotographCommentList(photographCommentConverter.toVOList(e.getPhotographCommentList()));
         }
         return vo;
@@ -132,7 +132,7 @@ public class PhotographService {
         String campusUsername = e.getUsername();
         PublicAuthorResolver.AuthorPublic author = publicAuthorResolver.resolve(campusUsername);
         PhotographVO vo = photographConverter.toVO(e);
-        vo.setUsername(author.displayName());
+        vo.setUsername(author.responseName());
         vo.setAuthorId(author.authorId());
         return vo;
     }
@@ -140,7 +140,7 @@ public class PhotographService {
     public List<PhotographCommentVO> queryPhotographCommentList(int id) {
         List<PhotographCommentEntity> list = photographMapper.selectPhotographCommentByPhotoId(id);
         if (list == null) return new ArrayList<>();
-        list.forEach(e -> e.setUsername(AnonymizeUtils.sanitizeUsername(e.getUsername())));
+        list.forEach(e -> e.setUsername(AnonymizeUtils.displayUsername(e.getUsername())));
         return photographCommentConverter.toVOList(list);
     }
 

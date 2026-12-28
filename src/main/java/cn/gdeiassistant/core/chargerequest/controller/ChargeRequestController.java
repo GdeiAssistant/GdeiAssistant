@@ -107,7 +107,7 @@ public class ChargeRequestController {
             }
             charge.setOrderId(order.getOrderId());
             charge.setStatus(ChargeOrderStatus.PAYMENT_SESSION_CREATED.name());
-            charge.setMessage("支付请求已生成，请完成支付并刷新余额。");
+            charge.setMessage(Messages.forLanguage("charge.paymentReady", request.getHeader("Accept-Language")));
             return new DataJsonResult<>(true, charge);
         } catch (Exception e) {
             if (shouldMarkUnknown(e)) {

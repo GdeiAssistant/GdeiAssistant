@@ -31,8 +31,8 @@ import java.util.regex.Pattern;
  * token or a password as a credential, and every {@code auth.passwordIncorrect}-style message key
  * would be reported as one.
  *
- * <p>{@code zh-HK}/{@code zh-TW} entries may be omitted for a key: they are derived from the
- * simplified text with OpenCC. Hand-written entries always take precedence.
+ * <p>{@code zh-HK} is written in Cantonese for every key. {@code zh-TW} entries may be omitted:
+ * they are derived from the simplified text with OpenCC. Hand-written entries take precedence.
  */
 public final class MessageCatalog {
 
@@ -182,6 +182,10 @@ public final class MessageCatalog {
             return template;
         }
         return MessageFormat.format(template.replace("'", "''"), args);
+    }
+
+    public static boolean hasText(String text) {
+        return TEXT_TO_KEY.containsKey(text);
     }
 
     public static boolean hasKey(String key) {

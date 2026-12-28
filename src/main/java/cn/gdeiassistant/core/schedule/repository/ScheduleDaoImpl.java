@@ -132,7 +132,7 @@ public class ScheduleDaoImpl implements ScheduleDao {
             courses.put(schedule.getId(), schedule);
             if (replaceCourses(document, courses)) return;
         }
-        throw new org.springframework.dao.ConcurrencyFailureException("课表正在更新，请重试");
+        throw new org.springframework.dao.ConcurrencyFailureException(Messages.get("schedule.updating"));
     }
 
     @Override
@@ -155,7 +155,7 @@ public class ScheduleDaoImpl implements ScheduleDao {
             courses.remove(matches.get(0).getKey());
             if (replaceCourses(document, courses)) return true;
         }
-        throw new org.springframework.dao.ConcurrencyFailureException("课表正在更新，请重试");
+        throw new org.springframework.dao.ConcurrencyFailureException(Messages.get("schedule.updating"));
     }
 
     private boolean replaceCourses(CustomScheduleDocument document, Map<String, Schedule> courses) {
@@ -166,6 +166,6 @@ public class ScheduleDaoImpl implements ScheduleDao {
     }
 
     private void requireMongo() {
-        if (mongoTemplate == null) throw new cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException("课表存储未配置");
+        if (mongoTemplate == null) throw new cn.gdeiassistant.common.exception.commonexception.FeatureNotEnabledException(Messages.get("schedule.storageMissing"));
     }
 }

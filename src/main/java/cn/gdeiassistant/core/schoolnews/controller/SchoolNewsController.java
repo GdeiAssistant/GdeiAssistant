@@ -1,5 +1,6 @@
 package cn.gdeiassistant.core.schoolnews.controller;
 
+import cn.gdeiassistant.common.i18n.MessageCatalog;
 import cn.gdeiassistant.common.exception.databaseexception.DataNotExistException;
 import cn.gdeiassistant.common.pojo.entity.NewsItem;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
 import java.util.List;
 
@@ -48,11 +50,12 @@ public class SchoolNewsController {
      * 获取新闻详情。GET /api/information/news/{id}
      */
     @RequestMapping(value = {"/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<NewsItem> queryNewsItemDetail(@PathVariable("id") String id) {
+    public DataJsonResult<NewsItem> queryNewsItemDetail(@PathVariable("id") String id, HttpServletRequest request) {
         try {
             return new DataJsonResult<>(true, schoolNewsService.queryNewsDetail(id));
         } catch (DataNotExistException e) {
-            return new DataJsonResult<>(new JsonResult(false, e.getMessage()));
+            return new DataJsonResult<>(new JsonResult(false,
+                    MessageCatalog.localizeMessage(e.getMessage(), request.getHeader("Accept-Language"))));
         }
     }
 }

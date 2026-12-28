@@ -195,23 +195,23 @@ public class ChargeOrderService {
 
     private String statusMessage(String status) {
         if (ChargeOrderStatus.CREATED.name().equals(status)) {
-            return "充值请求已创建。";
+            return Messages.forRequest("charge.statusCreated");
         }
         if (ChargeOrderStatus.PROCESSING.name().equals(status)) {
-            return "充值请求正在处理中，请稍后查看结果。";
+            return Messages.forRequest("charge.statusProcessing");
         }
         if (ChargeOrderStatus.PAYMENT_SESSION_CREATED.name().equals(status)) {
-            return "支付请求已生成，请完成支付并刷新余额。该状态不代表最终到账。";
+            return Messages.forRequest("charge.statusPayment");
         }
         if (ChargeOrderStatus.FAILED.name().equals(status)) {
-            return "充值请求失败，请确认信息后重新提交。";
+            return Messages.forRequest("charge.statusFailed");
         }
         if (ChargeOrderStatus.UNKNOWN.name().equals(status)) {
-            return "充值状态暂无法确认，请稍后查看订单状态，避免重复提交。";
+            return Messages.forRequest("charge.statusUnknown");
         }
         if (ChargeOrderStatus.MANUAL_REVIEW.name().equals(status)) {
-            return "充值状态需要进一步核实，请等待处理。";
+            return Messages.forRequest("charge.statusReview");
         }
-        return "充值订单状态暂无法确认，请稍后查看。";
+        return Messages.forRequest("charge.statusUnavailable");
     }
 }

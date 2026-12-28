@@ -36,8 +36,15 @@ class MessageCatalogGuardTest {
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\d+}");
     private static final Pattern EXCEPTION_LITERAL =
             Pattern.compile("new\\s+\\w*(?:Exception|Error)\\(\\s*\"([^\"]*)\"");
+    private static final Pattern MESSAGE_SITE = Pattern.compile(
+            "\\b(?:(?:message\\s*=|put\\s*\\(\\s*\"message\"\\s*,)\\s*\"[^\"]*\"|"
+                    + "(?:setMessage|failure|localize(?:Message)?|getOrDefault|"
+                    + "errors\\s*\\.\\s*put|super|resolveExceptionMessage|saveViaPatch|invalidRequest|"
+                    + "new\\s+(?:[\\w.]*Exception|(?:Data)?JsonResult(?:<[^;()]*>)?|TextValidation|InvalidPatch|AccountCloseBlocker))"
+                    + "\\s*\\([^;{}]*\\))");
+    private static final Pattern STRING_LITERAL = Pattern.compile("\"([^\"\\n]*)\"");
     private static final Pattern KEY_CALL = Pattern.compile(
-            "(?:Messages\\.(?:get|forLanguage)|MessageCatalog\\.(?:get|format|translate))\\(\\s*\"([^\"]+)\"");
+            "(?:Messages\\.(?:get|forLanguage|forRequest)|MessageCatalog\\.(?:get|format|translate))\\(\\s*\"([^\"]+)\"");
 
     private static String mainSources() throws IOException {
         Path root = Path.of(System.getProperty("user.dir"));
@@ -92,6 +99,22 @@ class MessageCatalogGuardTest {
     }
 
     @Test
+    void everyChineseValidationAndResponseLiteralHasACatalogEntry() throws IOException {
+        Set<String> missing = new TreeSet<>();
+        Matcher sites = MESSAGE_SITE.matcher(mainSources());
+        while (sites.find()) {
+            Matcher literals = STRING_LITERAL.matcher(sites.group());
+            while (literals.find()) {
+                String text = literals.group(1);
+                if (CHINESE.matcher(text).find() && !MessageCatalog.hasText(text)) {
+                    missing.add(text);
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), "missing validation or response messages: " + missing);
+    }
+
+    @Test
     void everyKeyUsedInCodeExistsInTheCatalog() throws IOException {
         String source = mainSources();
         Set<String> referenced = new HashSet<>();
@@ -134,6 +157,24 @@ class MessageCatalogGuardTest {
                 assertFalse(zhCn.equals(translated), key + " has no " + locale + " translation");
             }
         });
+    }
+
+    @Test
+    void hongKongMessagesAreWrittenInCantonese() throws IOException {
+        // Read the file itself: the merged catalog would hide a missing entry behind OpenCC.
+        Map<String, String> entries;
+        try (InputStream in = MessageCatalogGuardTest.class.getResourceAsStream("/i18n/messages_zh_HK.json")) {
+            entries = new ObjectMapper().readValue(in, new TypeReference<LinkedHashMap<String, String>>() { });
+        }
+        assertEquals(MessageCatalog.keys(), entries.keySet(), "every key needs a hand-written zh-HK message");
+        Pattern mandarin = Pattern.compile("[这這们們没沒您爲啓]|的|正在|暫無|無法|不|稍[後候]|選擇");
+        Set<String> offenders = new TreeSet<>();
+        entries.forEach((key, text) -> {
+            if (mandarin.matcher(text).find()) {
+                offenders.add(key + ": " + text);
+            }
+        });
+        assertTrue(offenders.isEmpty(), "converted Mandarin in zh-HK: " + offenders);
     }
 
     @Test

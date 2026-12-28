@@ -77,8 +77,9 @@ public class DatingService {
                 list.stream().map(DatingProfileEntity::getUsername).toList());
         return list.stream().map(e -> {
             DatingProfileVO vo = profileEntityToVO(e, resolved);
-            vo.setQq("请进入详情页查看");
-            vo.setWechat("请进入详情页查看");
+            String hint = Messages.forRequest("dating.contactDetails");
+            vo.setQq(hint);
+            vo.setWechat(hint);
             return vo;
         }).collect(Collectors.toList());
     }
@@ -329,7 +330,7 @@ public class DatingService {
 
     private DatingProfileVO profileEntityToVO(DatingProfileEntity e) {
         PublicAuthorResolver.AuthorPublic author = publicAuthorResolver == null
-                ? new PublicAuthorResolver.AuthorPublic(null, "用户")
+                ? new PublicAuthorResolver.AuthorPublic(null, null)
                 : publicAuthorResolver.resolve(e.getUsername());
         return profileEntityToVO(e, author);
     }
@@ -337,7 +338,7 @@ public class DatingService {
     private DatingProfileVO profileEntityToVO(
             DatingProfileEntity e,
             java.util.Map<String, PublicAuthorResolver.AuthorPublic> resolvedAuthors) {
-        PublicAuthorResolver.AuthorPublic fallback = new PublicAuthorResolver.AuthorPublic(null, "用户");
+        PublicAuthorResolver.AuthorPublic fallback = new PublicAuthorResolver.AuthorPublic(null, null);
         PublicAuthorResolver.AuthorPublic author = resolvedAuthors.getOrDefault(e.getUsername(), fallback);
         return profileEntityToVO(e, author);
     }
@@ -347,7 +348,7 @@ public class DatingService {
         vo.setProfileId(e.getProfileId());
         // authorId 指向发布者，不是被介绍的室友人物
         vo.setAuthorId(author.authorId());
-        vo.setUsername(author.displayName());
+        vo.setUsername(author.responseName());
         vo.setNickname(e.getNickname());
         vo.setGrade(e.getGrade());
         vo.setFaculty(e.getFaculty());

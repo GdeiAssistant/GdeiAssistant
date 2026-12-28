@@ -197,7 +197,7 @@ public class TopicService {
 
     private TopicVO toPublicTopicVO(TopicEntity entity, cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic author) {
         TopicVO view = topicConverter.toVO(entity);
-        view.setUsername(author == null ? "用户" : author.displayName());
+        view.setUsername(author == null ? Messages.forRequest("user.fallback") : author.responseName());
         view.setAuthorId(author == null ? null : author.authorId());
         return view;
     }

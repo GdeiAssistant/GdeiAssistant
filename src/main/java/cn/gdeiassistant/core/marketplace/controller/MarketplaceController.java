@@ -55,7 +55,7 @@ public class MarketplaceController {
 
     private MarketplaceItemResponse response(MarketplaceItemEntity item) {
         return new MarketplaceItemResponse(item.getId(), item.getAuthorId(),
-                item.getDisplayName() == null ? "用户" : item.getDisplayName(),
+                item.getDisplayName() == null ? Messages.forRequest("user.fallback") : item.getDisplayName(),
                 item.getName(), item.getDescription(), item.getPrice(), item.getLocation(), item.getType(),
                 item.getQq(), item.getPhone(), item.getState(), item.getPublishTime(), item.getPictureURL());
     }

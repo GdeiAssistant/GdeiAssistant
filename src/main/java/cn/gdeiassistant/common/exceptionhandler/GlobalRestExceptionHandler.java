@@ -45,6 +45,9 @@ import cn.gdeiassistant.common.exception.verificationexception.VerificationCodeI
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.i18n.KeyedMessage;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
+import cn.gdeiassistant.common.validgroup.user.UserLoginValidGroup;
+import org.springframework.context.MessageSourceResolvable;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +67,9 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import cn.gdeiassistant.common.i18n.Messages;
+
+import java.util.Arrays;
+import java.util.stream.Stream;
 
 /**
  * 统一 REST API 异常处理器。
@@ -94,9 +100,32 @@ public class GlobalRestExceptionHandler {
 
     @ExceptionHandler({ConstraintViolationException.class, BindException.class, MethodArgumentNotValidException.class,
             HandlerMethodValidationException.class})
-    public ResponseEntity<JsonResult> handleConstraintViolationException(HttpServletRequest request) {
-        return ResponseEntity.ok(new JsonResult(ErrorConstantUtils.INCORRECT_REQUEST_PARAM, false,
-                Messages.forLanguage("request.invalid", request.getHeader("Accept-Language"))));
+    public ResponseEntity<JsonResult> handleConstraintViolationException(Exception e, HttpServletRequest request) {
+        String language = acceptLanguage(request);
+        String message = validationMessages(e).filter(MessageCatalog::hasText)
+                .findFirst().map(text -> MessageCatalog.localizeMessage(text, language))
+                .orElseGet(() -> Messages.forLanguage("request.invalid", language));
+        return ResponseEntity.ok(new JsonResult(ErrorConstantUtils.INCORRECT_REQUEST_PARAM, false, message));
+    }
+
+    private static Stream<String> validationMessages(Exception e) {
+        if (e instanceof MethodArgumentNotValidException invalid) {
+            // Login deliberately returns the same generic response for all invalid credentials.
+            Validated group = invalid.getParameter().getParameterAnnotation(Validated.class);
+            if (group != null && Arrays.asList(group.value()).contains(UserLoginValidGroup.class)) {
+                return Stream.empty();
+            }
+        }
+        if (e instanceof BindException binding) {
+            return binding.getAllErrors().stream().map(MessageSourceResolvable::getDefaultMessage);
+        }
+        if (e instanceof HandlerMethodValidationException method && !method.isForReturnValue()) {
+            return method.getAllErrors().stream().map(MessageSourceResolvable::getDefaultMessage);
+        }
+        if (e instanceof ConstraintViolationException violations) {
+            return violations.getConstraintViolations().stream().map(v -> v.getMessage());
+        }
+        return Stream.empty();
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -253,7 +282,7 @@ public class GlobalRestExceptionHandler {
     // Preserve diagnostic locations, but never exception messages or provider response bodies.
     private void logException(String event, Exception exception) {
         logger.error("{} exceptionType={} stack={}", event, exception.getClass().getSimpleName(),
-                java.util.Arrays.toString(exception.getStackTrace()));
+                Arrays.toString(exception.getStackTrace()));
     }
 
     // ========== 兜底 ==========

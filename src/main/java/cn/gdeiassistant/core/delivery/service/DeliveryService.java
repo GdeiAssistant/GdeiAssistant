@@ -50,10 +50,10 @@ public class DeliveryService {
     private DeliveryOrderVO publicOrder(DeliveryOrderEntity entity) {
         DeliveryOrderVO view = deliveryConverter.toOrderVO(entity);
         var author = publicAuthorResolver == null
-                ? new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, "用户")
+                ? new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, null)
                 : publicAuthorResolver.resolve(entity.getUsername());
         view.setAuthorId(author.authorId());
-        view.setDisplayName(author.displayName());
+        view.setDisplayName(author.responseName());
         return view;
     }
 
@@ -67,12 +67,12 @@ public class DeliveryService {
                         : publicAuthorResolver.resolveAll(entities.stream()
                                 .map(DeliveryOrderEntity::getUsername)
                                 .toList());
-        var fallback = new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, "用户");
+        var fallback = new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, null);
         return entities.stream().map(entity -> {
             DeliveryOrderVO view = deliveryConverter.toOrderVO(entity);
             var author = resolved.getOrDefault(entity.getUsername(), fallback);
             view.setAuthorId(author.authorId());
-            view.setDisplayName(author.displayName());
+            view.setDisplayName(author.responseName());
             return view;
         }).toList();
     }
@@ -160,10 +160,10 @@ public class DeliveryService {
         if (entity == null) throw new DataNotExistException(Messages.get("delivery.parcelOrderMissing"));
         DeliveryTradeVO view = deliveryConverter.toTradeVO(entity);
         var author = publicAuthorResolver == null
-                ? new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, "用户")
+                ? new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, null)
                 : publicAuthorResolver.resolve(entity.getUsername());
         view.setAuthorId(author.authorId());
-        view.setDisplayName(author.displayName());
+        view.setDisplayName(author.responseName());
         return view;
     }
 
@@ -179,10 +179,10 @@ public class DeliveryService {
         if (entity == null) throw new DataNotExistException(Messages.get("delivery.parcelTradeMissing"));
         DeliveryTradeVO view = deliveryConverter.toTradeVO(entity);
         var author = publicAuthorResolver == null
-                ? new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, "用户")
+                ? new cn.gdeiassistant.core.user.service.PublicAuthorResolver.AuthorPublic(null, null)
                 : publicAuthorResolver.resolve(entity.getUsername());
         view.setAuthorId(author.authorId());
-        view.setDisplayName(author.displayName());
+        view.setDisplayName(author.responseName());
         return view;
     }
 

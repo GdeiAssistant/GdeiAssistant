@@ -1,7 +1,9 @@
 package cn.gdeiassistant.common.interceptor;
 
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
+import cn.gdeiassistant.common.pojo.entity.User;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -45,6 +47,22 @@ class ApiAuthInterceptorTest {
         var response = new MockHttpServletResponse();
         assertEquals(allowed, auth.preHandle(request, response, this));
         assertEquals(allowed ? 200 : 401, response.getStatus());
+    }
+
+    @Test
+    void mutedResponseKeepsItsCodeAndLocalizesTheMessage() throws Exception {
+        interceptor.setUserSanctionProvider(username -> true);
+        var request = new MockHttpServletRequest("POST", "/api/topic");
+        request.setAttribute("sessionId", "synthetic-session");
+        request.setAttribute("user", new User("synthetic"));
+        request.addHeader("Accept-Language", "en");
+        var response = new MockHttpServletResponse();
+
+        assertFalse(interceptor.preHandle(request, response, this));
+        assertEquals(403, response.getStatus());
+        var body = JsonMapper.shared().readTree(response.getContentAsByteArray());
+        assertEquals("USER_MUTED", body.path("errorCode").asString());
+        assertTrue(body.path("message").asString().startsWith("Your account is muted."));
     }
 
     @Test

@@ -63,9 +63,9 @@ class QiangzhiCampusTest extends AcademicProviderContractTest {
         var connection = new CampusProperties.AdapterSchool(host, 8443, true, "captcha", "/login", "/edu", variant);
         return new CampusProperties("gdei", Map.of(
                 "gdei", new CampusProperties.School("Default", "gdei-cas", true, null),
-                "north", new CampusProperties.School("North", "qiangzhi", true, List.of("academic"), null, connection, true),
-                "only", new CampusProperties.School("Only", "qiangzhi", true, null, null, connection, false)),
-                new CampusProperties.Adapters(null, new CampusProperties.Adapter("https://adapter.invalid", "q".repeat(32), 1234)));
+                "north", new CampusProperties.School("North", "qiangzhi", true, List.of("academic"), null, connection, null, true),
+                "only", new CampusProperties.School("Only", "qiangzhi", true, null, null, connection, null, false)),
+                new CampusProperties.Adapters(null, new CampusProperties.Adapter("https://adapter.invalid", "q".repeat(32), 1234), null));
     }
 
     private UserCertificateService certificates(CampusProperties properties) {

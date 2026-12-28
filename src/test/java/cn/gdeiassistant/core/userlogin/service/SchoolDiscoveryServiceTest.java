@@ -38,7 +38,7 @@ class SchoolDiscoveryServiceTest {
         var properties = new CampusProperties("gdei", Map.of(
                 "aaa", new School("School 48", "zfsoft", false, null,
                         new AdapterSchool("jw.example49.edu.cn", null, true, null, null, null))),
-                new Adapters(adapter, adapter));
+                new Adapters(adapter, adapter, adapter));
         var encryption = mock(StringEncryptUtils.class);
         when(encryption.isActive()).thenReturn(true);
         directory = new SchoolDirectory(properties, new SchoolDirectory.Options(true, 60),

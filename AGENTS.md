@@ -16,6 +16,7 @@ Java（Gradle，`build.gradle`）+ Node.js 前端（`frontend/package.json`，Vi
 - `db-init/` — 数据库初始化脚本。
 - `adapters/zfsoft/` — 可选的正方适配服务（Python），改动后按其 README 跑离线测试。
 - `adapters/qiangzhi/` — 可选的强智适配服务（Python，实验性），改动后按其 README 跑离线测试。
+- `adapters/supwisdom/` — 可选的树维适配服务（Python，实验性），改动后按其 README 跑离线测试。
 - `deploy/adapter-host/` — 适配服务的独立主机部署。
 - `design/` — 设计令牌来源，`npm run check:design-tokens` 校验产物是否同步。
 - `docs/` — `architecture` 类文档和 `operations/` 运维说明。

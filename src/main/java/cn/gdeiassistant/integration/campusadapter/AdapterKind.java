@@ -2,7 +2,8 @@ package cn.gdeiassistant.integration.campusadapter;
 
 public enum AdapterKind {
     ZFSOFT("zfsoft", "ZFSoft", "正方"),
-    QIANGZHI("qiangzhi", "QiangZhi", "强智");
+    QIANGZHI("qiangzhi", "QiangZhi", "强智"),
+    SUPWISDOM("supwisdom", "Supwisdom", "树维");
 
     public final String auth;
     public final String name;

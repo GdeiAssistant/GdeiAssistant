@@ -15,7 +15,7 @@ flowchart LR
     API --> Library[图书馆系统]
     API --> Card[校园卡系统]
     Admin[管理后台] --> API
-    API -.可选.-> Adapter[正方 / 强智适配服务]
+    API -.可选.-> Adapter[正方 / 强智 / 树维适配服务]
     Adapter -.-> ZF[其他学校的教务系统]
     API --> Chsi[学信网]
     API --> SMS[短信 / 邮件服务]
@@ -25,7 +25,7 @@ flowchart LR
     API --> Redis[(Redis)]
 ```
 
-其他学校的接入是可选附加能力，默认关闭，见 [6.1](#61-登录与鉴权)、[正方适配器](../adapters/zfsoft/README.md)和[强智适配器](../adapters/qiangzhi/README.md)。
+其他学校的接入是可选附加能力，默认关闭，见 [6.1](#61-登录与鉴权)、[正方适配器](../adapters/zfsoft/README.md)、[强智适配器](../adapters/qiangzhi/README.md)和[树维适配器](../adapters/supwisdom/README.md)。
 
 服务端不存储学校系统的原始页面，只保存模拟登录会话、业务数据和必要的缓存。学校系统不可用时，读取链路降级为缓存或明确错误，不把上游故障伪装成成功。
 
@@ -36,7 +36,7 @@ flowchart LR
 | 后端 | REST API、WebSocket、定时任务、模拟登录与数据聚合 | `src/main/java` |
 | 网页端 | 面向学生的 Web 界面 | `frontend/` |
 | 管理后台 | 运营概览、举报、反馈、公告、用户治理和审计日志，Docker Compose 的可选 profile | `admin/` |
-| 正方、强智适配服务 | 可选的内部 HTTP 服务，只在配置了适配器地址时被调用 | `adapters/zfsoft/`、`adapters/qiangzhi/` |
+| 正方、强智、树维适配服务 | 可选的内部 HTTP 服务，只在配置了适配器地址时被调用 | `adapters/zfsoft/`、`adapters/qiangzhi/`、`adapters/supwisdom/` |
 | Android | Jetpack Compose + MVVM + Repository | 独立仓库 |
 | iOS | SwiftUI + MVVM + Repository | 独立仓库 |
 | 小程序 | 微信小程序原生框架 | 独立仓库 |
@@ -54,7 +54,7 @@ src/main/java/cn/gdeiassistant/
 ├── integration/   校外系统客户端：CAS、教务、图书馆、校园卡、学信网、新闻、正方适配器
 ├── scheduler/     进程内定时任务
 └── GdeiAssistantApplication.java
-adapters/          可选的正方、强智适配服务（Python），独立部署
+adapters/          可选的正方、强智、树维适配服务（Python），独立部署
 frontend/          Vue 3 + Vite + Vitest + Playwright
 admin/             管理后台，Vue 3 + Vite
 deploy/            适配服务的独立主机部署
@@ -117,7 +117,7 @@ controller → service → mapper / integration
 
 ### 6.1 登录与鉴权
 
-1. 客户端提交校园账号凭据，可选带 `schoolId`；省略时为 GDEI。服务端经 `UserLoginService` 找到该学校的 `AuthProvider`：GDEI 走 CAS / 教务模拟登录，演示账号走 `DemoAuthProvider`，其他学校经正方或强智适配服务。
+1. 客户端提交校园账号凭据，可选带 `schoolId`；省略时为 GDEI。服务端经 `UserLoginService` 找到该学校的 `AuthProvider`：GDEI 走 CAS / 教务模拟登录，演示账号走 `DemoAuthProvider`，其他学校经对应的适配服务。
 2. 校园会话凭据加密后落库，敏感字段由 `ENCRYPT_PRIVATE_KEY` 保护；适配器学校要求字段加密已启用，否则启动失败。
 3. 登录前先按账号做失败计数检查，见 [6.1.1](#611-学校目录与登录节流)。通过后服务端签发 JWT，载荷含 `sessionId`、应用内用户名和实际登录学校（仅供展示），客户端后续请求携带 `Authorization: Bearer <jwt>`；`JwtSessionIdFilter` 只读取这个标准头。
 4. `JwtSessionIdFilter` 校验签名和 Redis 中的会话撤销状态；注销会使对应会话立即失效。
@@ -183,7 +183,7 @@ controller → service → mapper / integration
 | `common` 体积 | 文件较多，集中在 `pojo` 和 `exception` | 新增共享类型前先确认是否应留在领域模块 |
 | JSON 库 | Jackson 2 兼容层、Jackson 3、fastjson2 并存，Gson 只用于测试 | 新代码只用 Jackson 3；遗留白名单只减不增 |
 | 校园网关覆盖面 | 只有成绩、课表、校园卡读取走 `AcademicProvider` / `CardProvider`；校园卡挂失、四六级、空教室、评教、图书与馆藏、研考、充值等仍直接调用 `integration` 客户端 | 新增学校能力先补提供者接口，再迁移调用点；未迁移的功能对非遗留学校保持拒绝 |
-| 适配器学校验证 | 正方、强智适配器和网关只有离线测试，没有任何真实校园系统的验证 | 启用前自行验证，见各适配器的 README |
+| 适配器学校验证 | 正方、强智、树维适配器和网关只有离线测试，没有任何真实校园系统的验证 | 启用前自行验证，见各适配器的 README |
 | 跨模块 Mapper | 遗留的跨模块导入和双向环列在 `LayerDependencyGuardTest` | 清理后同步缩减守卫测试白名单 |
 | 契约分发 | OpenAPI 由服务端生成，客户端手写模型 | 后续评估发布 spec 产物并生成客户端类型 |
 

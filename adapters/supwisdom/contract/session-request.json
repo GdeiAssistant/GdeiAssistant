@@ -1,0 +1,11 @@
+{
+  "school": {
+    "host": "campus.example.invalid",
+    "port": 443,
+    "ssl": true,
+    "path_prefix": "/portal",
+    "login_url_path": "/portal/"
+  },
+  "username": "Student01",
+  "password": "<password>"
+}

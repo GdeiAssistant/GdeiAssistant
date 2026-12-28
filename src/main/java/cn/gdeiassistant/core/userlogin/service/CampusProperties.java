@@ -58,19 +58,21 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
         return school != null && school.academicEnabled();
     }
 
-    public record Adapters(Adapter zfsoft, Adapter qiangzhi) {
-        public Adapters(Adapter zfsoft) { this(zfsoft, null); }
+    public record Adapters(Adapter zfsoft, Adapter qiangzhi, Adapter supwisdom) {
+        public Adapters(Adapter zfsoft) { this(zfsoft, null, null); }
 
         @ConstructorBinding
         public Adapters {
             if (zfsoft != null) zfsoft.validate(AdapterKind.ZFSOFT);
             if (qiangzhi != null) qiangzhi.validate(AdapterKind.QIANGZHI);
+            if (supwisdom != null) supwisdom.validate(AdapterKind.SUPWISDOM);
         }
 
         Adapter get(AdapterKind kind) {
             return switch (kind) {
                 case ZFSOFT -> zfsoft;
                 case QIANGZHI -> qiangzhi;
+                case SUPWISDOM -> supwisdom;
             };
         }
     }
@@ -116,9 +118,10 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
     }
 
     public record School(String name, String auth, boolean enabled, List<String> capabilities,
-                         AdapterSchool zfsoft, AdapterSchool qiangzhi, @DefaultValue("false") boolean experimental) {
+                         AdapterSchool zfsoft, AdapterSchool qiangzhi, AdapterSchool supwisdom,
+                         @DefaultValue("false") boolean experimental) {
         public School(String name, String auth, boolean enabled, List<String> capabilities, AdapterSchool zfsoft) {
-            this(name, auth, enabled, capabilities, zfsoft, null, false);
+            this(name, auth, enabled, capabilities, zfsoft, null, null, false);
         }
 
         public School(String name, String auth, boolean enabled, List<String> capabilities) {
@@ -129,6 +132,7 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
         public School {
             if (zfsoft != null) zfsoft = zfsoft.validated(AdapterKind.ZFSOFT);
             if (qiangzhi != null) qiangzhi = qiangzhi.validated(AdapterKind.QIANGZHI);
+            if (supwisdom != null) supwisdom = supwisdom.validated(AdapterKind.SUPWISDOM);
             capabilities = capabilities == null ? List.of() : List.copyOf(capabilities);
             if (AdapterKind.forAuth(auth) != null) {
                 capabilities = capabilities.contains("academic") ? List.of("academic") : List.of();
@@ -145,6 +149,7 @@ public record CampusProperties(@DefaultValue(SchoolId.GDEI) String defaultSchool
             return switch (kind) {
                 case ZFSOFT -> zfsoft;
                 case QIANGZHI -> qiangzhi;
+                case SUPWISDOM -> supwisdom;
             };
         }
     }

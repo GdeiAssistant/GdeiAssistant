@@ -15,4 +15,7 @@ public final class CampusAdapterConfigured extends AnyNestedCondition {
 
     @ConditionalOnProperty("campus.adapters.qiangzhi.base-url")
     static class Qiangzhi { }
+
+    @ConditionalOnProperty("campus.adapters.supwisdom.base-url")
+    static class Supwisdom { }
 }

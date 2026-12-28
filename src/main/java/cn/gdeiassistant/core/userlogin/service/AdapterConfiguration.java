@@ -44,6 +44,12 @@ public record AdapterConfiguration(CampusProperties properties, SchoolDirectory 
     }
 
     @Bean
+    @ConditionalOnProperty("campus.adapters.supwisdom.base-url")
+    CampusAdapterClient supwisdomAdapterClient() {
+        return client(AdapterKind.SUPWISDOM);
+    }
+
+    @Bean
     @ConditionalOnProperty("campus.adapters.zfsoft.base-url")
     AdapterAuthProvider zfsoftAuthProvider(@Qualifier("zfsoftAdapterClient") CampusAdapterClient client,
                                           Optional<SchoolHealthService> health) {
@@ -56,6 +62,14 @@ public record AdapterConfiguration(CampusProperties properties, SchoolDirectory 
     AdapterAuthProvider qiangzhiAuthProvider(@Qualifier("qiangzhiAdapterClient") CampusAdapterClient client,
                                             Optional<SchoolHealthService> health) {
         return new AdapterAuthProvider(AdapterKind.QIANGZHI, properties, client, data, certificates, cache,
+                encryption, directory, health.orElse(null));
+    }
+
+    @Bean
+    @ConditionalOnProperty("campus.adapters.supwisdom.base-url")
+    AdapterAuthProvider supwisdomAuthProvider(@Qualifier("supwisdomAdapterClient") CampusAdapterClient client,
+                                             Optional<SchoolHealthService> health) {
+        return new AdapterAuthProvider(AdapterKind.SUPWISDOM, properties, client, data, certificates, cache,
                 encryption, directory, health.orElse(null));
     }
 

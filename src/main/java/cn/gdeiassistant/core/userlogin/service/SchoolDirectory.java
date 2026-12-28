@@ -164,7 +164,8 @@ public final class SchoolDirectory implements SchoolLoginBinding {
         }
         var connection = new AdapterSchool(row.host(), row.port(), row.ssl(), null, null, row.pathPrefix(), row.loginVariant());
         School school = new School(row.name(), row.auth(), true, List.of("academic"),
-                kind == AdapterKind.ZFSOFT ? connection : null, kind == AdapterKind.QIANGZHI ? connection : null, true);
+                kind == AdapterKind.ZFSOFT ? connection : null, kind == AdapterKind.QIANGZHI ? connection : null,
+                kind == AdapterKind.SUPWISDOM ? connection : null, true);
         if (configured(school.auth(), connection)) return null;
         return new Entry(school, CampusProperties.binding(school) + ":" + row.generation(), true);
     }

@@ -13,7 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Structural checks
+        if: github.event_name == 'pull_request'
+        uses: CodeGovernanceLab/PrGovernance/pr-governance@c8d33634638b820c300cf849b74077dc4efd3fb3
+        with:
+          mode: ratchet
       - uses: GdeiAssistant/.github/actions/repository-hygiene@2ba0307aac280a5f5226657800228ca61e06e6d6
       - name: Verify dependency policy regressions
         run: node --test .github/scripts/test-dependabot-policy.cjs

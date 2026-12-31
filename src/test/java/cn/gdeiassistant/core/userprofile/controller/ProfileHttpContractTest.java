@@ -76,7 +76,7 @@ class ProfileHttpContractTest {
         update("/api/profile/birthday","{\"year\":2000}",false);
         update("/api/profile/enrollment","{}",true);verify(service).resetEnrollment("synthetic-session");
         update("/api/profile/enrollment","{\"year\":2024}",true);verify(service).updateEnrollment("synthetic-session",2024);
-        update("/api/profile/enrollment","{\"year\":"+(LocalDate.now().getYear()+1)+"}",false);
+        update("/api/profile/enrollment","{\"year\":"+(LocalDate.now(ProfilePatchService.PROFILE_ZONE).getYear()+1)+"}",false);
         update("/api/profile/enrollment","{\"year\":1899}",false);
         update("/api/profile/faculty","{\"faculty\":1}",true);verify(service).updateFaculty("synthetic-session",1);verify(service).updateMajor("synthetic-session",null);
         update("/api/profile/faculty","{\"faculty\":-1}",false);

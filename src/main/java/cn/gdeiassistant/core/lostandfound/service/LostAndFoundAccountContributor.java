@@ -1,6 +1,7 @@
 package cn.gdeiassistant.core.lostandfound.service;
 
 import cn.gdeiassistant.common.account.AccountCloseBlocker;
+import cn.gdeiassistant.common.account.AccountClosure;
 import cn.gdeiassistant.common.account.AccountLifecycleContributor;
 import cn.gdeiassistant.core.lostandfound.mapper.LostAndFoundMapper;
 import cn.gdeiassistant.core.lostandfound.pojo.entity.LostAndFoundItemEntity;
@@ -36,6 +37,11 @@ public class LostAndFoundAccountContributor implements AccountLifecycleContribut
             }
         }
         return blockers;
+    }
+
+    @Override
+    public void purge(AccountClosure closure) {
+        lostAndFoundMapper.anonymizeUsername(closure.username(), closure.anonymizedName());
     }
 
     @Override

@@ -21,12 +21,12 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
 
           <h3 class="!mt-0 text-center">《失物招领规则》</h3>
           <p class="text-center">发布日期：2026年4月25日</p>
-          <p class="text-center">更新日期：2026年10月7日</p>
-          <p class="text-center">生效日期：2026年10月14日</p>
+          <p class="text-center">更新日期：2027年1月1日</p>
+          <p class="text-center">生效日期：2027年1月1日</p>
 
           <div class="policy-notice policy-notice--info px-4 py-3 mb-5 text-sm leading-relaxed">
             <p class="!mb-2"><strong>平台角色：</strong>平台主要提供失物信息发布、沟通、认领辅助和必要的记录留存能力，不当然成为失物保管、权属认定或赔偿主体。</p>
-            <p class="!mb-0"><strong>生效说明：</strong>本规则自 2026 年 10 月 14 日起生效；生效日前仍适用修订前相关规则。</p>
+            <p class="!mb-0"><strong>生效说明：</strong>本规则自 2027 年 1 月 1 日起生效；生效日前仍适用修订前相关规则。</p>
           </div>
 
           <h3>第一条 发布要求</h3>
@@ -40,6 +40,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <p><strong>2.1</strong> 认领人应提供足以证明权属的信息，如物品特征、遗失时间地点、内含物、购买记录或其他合理证明。</p>
           <p><strong>2.2</strong> 拾获人和认领人都应注意防冒领、防钓鱼和防诈骗，不要轻易公开完整高敏信息或在不安全地点交接。</p>
           <p><strong>2.3</strong> 涉及证件、学生卡、银行卡等高风险物品时，通常建议优先移交学校管理部门、失物招领点、保卫部门或其他有权处理机构。</p>
+          <p><strong>2.4</strong> 拾得他人物品应当返还，并及时通知失主领取或者送交公安等有关部门，送交前应妥善保管。失主领取时应支付保管等必要费用；发布悬赏的，应按承诺支付。拾得人侵占物品的，无权要求费用或悬赏。在本平台发布信息不能代替送交有关部门。</p>
 
           <h3>第三条 线下交接与安全提示</h3>
           <ul>

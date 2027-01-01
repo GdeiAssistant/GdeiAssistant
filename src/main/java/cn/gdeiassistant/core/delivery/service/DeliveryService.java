@@ -293,13 +293,6 @@ public class DeliveryService {
             deliveryMapper.insertTradeRecord(trade);
             DeliveryOrderEntity order = deliveryMapper.selectDeliveryOrderByOrderId(orderId);
             String pickupLocation = order != null && StringUtils.isNotBlank(order.getPickupLocation()) ? order.getPickupLocation() : "快递代收";
-            String actorDisplayName = "用户";
-            if (publicAuthorResolver != null) {
-                var actor = publicAuthorResolver.resolve(username);
-                if (actor != null && StringUtils.isNotBlank(actor.displayName())) {
-                    actorDisplayName = actor.displayName();
-                }
-            }
             interactionNotificationService.createInteractionNotification(
                     "delivery",
                     "order_accepted",
@@ -309,7 +302,7 @@ public class DeliveryService {
                     trade.getTradeId() == null ? null : String.valueOf(trade.getTradeId()),
                     "published",
                     "订单已被接单",
-                    actorDisplayName + " 接取了你发布的 " + pickupLocation + " 订单"
+                    notificationName(username) + " 接取了你发布的 " + pickupLocation + " 订单"
             );
         } else {
             //抢单失败
@@ -411,7 +404,7 @@ public class DeliveryService {
                                 tradeId == null ? null : String.valueOf(tradeId),
                                 "accepted",
                                 "订单已完成",
-                                user.getUsername() + " 已确认你接取的 " + pickupLocation + " 订单完成"
+                                notificationName(user.getUsername()) + " 已确认你接取的 " + pickupLocation + " 订单完成"
                         );
                         return;
                     }
@@ -420,6 +413,12 @@ public class DeliveryService {
             }
         }
         throw new DataNotExistException(Messages.get("delivery.parcelTradeMissing"));
+    }
+
+    /** Notification text reaches another user, so it never falls back to the campus account. */
+    private String notificationName(String username) {
+        var actor = publicAuthorResolver == null ? null : publicAuthorResolver.resolve(username);
+        return actor != null && StringUtils.isNotBlank(actor.displayName()) ? actor.displayName() : "用户";
     }
 
     /**

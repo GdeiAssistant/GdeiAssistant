@@ -16,8 +16,8 @@
         <!-- 按需加载 -->
         <setting name="aggressiveLazyLoading" value="false"/>
 
-        <!-- 控制台打印SQL语句 -->
-        <setting name="logImpl" value="STDOUT_LOGGING" />
+        <!-- SQL 参数和结果含手机号、取件码、私信等内容，不写入日志 -->
+        <setting name="logImpl" value="NO_LOGGING" />
 
     </settings>
 

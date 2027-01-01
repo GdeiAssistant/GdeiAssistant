@@ -22,6 +22,8 @@ public class SecretAccountContributor implements AccountLifecycleContributor {
     @Override
     public void purge(AccountClosure closure) {
         secretMapper.anonymizeUsername(closure.username(), closure.anonymizedName());
+        secretMapper.anonymizeComments(closure.username(), closure.anonymizedName());
+        secretMapper.anonymizeLikes(closure.username(), closure.anonymizedName());
     }
 
     @Override

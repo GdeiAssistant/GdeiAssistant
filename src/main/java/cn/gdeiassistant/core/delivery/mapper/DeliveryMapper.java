@@ -134,6 +134,13 @@ public interface DeliveryMapper {
     @Update("update delivery_order set state=2 where order_id=#{orderId} and state!=1")
     int deleteOrder(Integer orderId);
 
+    // The columns are NOT NULL, so contact details are blanked instead of nulled.
+    @Update("update delivery_order set username=#{newUsername},number='',phone='',address='',remarks='' where username=#{oldUsername}")
+    void anonymizeOrders(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
+    @Update("update delivery_trade set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeTrades(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
     // Report queue summary: public task title and state only, never phone/pickup code/address.
     @Select("<script>" +
             "select order_id as id, name as title, state + 0 as state from delivery_order where order_id in " +

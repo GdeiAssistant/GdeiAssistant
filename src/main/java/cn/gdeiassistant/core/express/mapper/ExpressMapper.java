@@ -166,6 +166,12 @@ public interface ExpressMapper {
     @Update("update express_comment set username=#{newUsername} where username=#{oldUsername}")
     void anonymizeCommentsByUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
 
+    @Update("update express_like set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeLikes(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
+    @Update("update express_guess set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeGuesses(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
     // Report queue summary: public body only.
     @Select("<script>" +
             "select id, content as text from express where id in " +

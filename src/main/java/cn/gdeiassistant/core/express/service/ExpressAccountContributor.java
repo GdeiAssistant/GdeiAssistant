@@ -23,6 +23,8 @@ public class ExpressAccountContributor implements AccountLifecycleContributor {
     public void purge(AccountClosure closure) {
         expressMapper.anonymizeByUsername(closure.username(), closure.anonymizedName());
         expressMapper.anonymizeCommentsByUsername(closure.username(), closure.anonymizedName());
+        expressMapper.anonymizeLikes(closure.username(), closure.anonymizedName());
+        expressMapper.anonymizeGuesses(closure.username(), closure.anonymizedName());
     }
 
     @Override

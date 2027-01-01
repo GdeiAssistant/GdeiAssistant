@@ -84,6 +84,10 @@ public interface LostAndFoundMapper {
 
     @Delete("delete from lostandfound where id=#{id}")
     void deleteItem(@Param("id") int id);
+
+    @Update("update lostandfound set username=#{newUsername},qq=null,wechat=null,phone=null where username=#{oldUsername}")
+    void anonymizeUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
     // Account closure requires every state, independently of the UI page.
     @Select("SELECT id,state FROM lostandfound WHERE username=#{username} ORDER BY id")
     @ResultMap("LostAndFoundItem")

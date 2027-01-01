@@ -84,6 +84,10 @@ public interface MarketplaceMapper {
 
     @Delete("delete from ershou where id=#{id}")
     void deleteItem(@Param("id") int id);
+
+    @Update("update ershou set username=#{newUsername},qq=null,phone=null where username=#{oldUsername}")
+    void anonymizeUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
     // Account closure requires every state, independently of the UI page.
     @Select("SELECT id,state FROM ershou WHERE username=#{username} ORDER BY id")
     @ResultMap("MarketplaceItemEntity")

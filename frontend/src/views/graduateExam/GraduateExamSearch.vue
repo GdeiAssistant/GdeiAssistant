@@ -68,6 +68,8 @@ function doQuery() {
         </div>
       </div>
 
+      <p class="mt-3 text-xs leading-relaxed text-[var(--c-text-secondary)]">{{ t('graduateExam.sentTo') }}</p>
+
       <!-- Search button -->
       <AppButton
         type="button"

@@ -52,7 +52,7 @@ describe('useLoginFlow', () => {
     const flow = useLoginFlow({ school, focusSchoolPicker: vi.fn() })
     await flow.submitCredentials(form)
     expect(mocks.login).toHaveBeenCalledWith('student', 'synthetic', {
-      campusCredentialConsent: true, consentScene: 'LOGIN', policyDate: '2026-10-07', effectiveDate: '2026-10-14'
+      campusCredentialConsent: true, consentScene: 'LOGIN', policyDate: '2027-01-01', effectiveDate: '2027-01-01'
     })
     expect(Object.keys(mocks.login.mock.calls[0][2])).toEqual(['campusCredentialConsent', 'consentScene', 'policyDate', 'effectiveDate'])
     expect(localStorage.getItem('token')).toBe('synthetic-token')

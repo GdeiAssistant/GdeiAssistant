@@ -6,6 +6,7 @@ import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
 import cn.gdeiassistant.common.enums.ipaddress.IPAddressEnum;
+import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
@@ -100,7 +101,7 @@ public class LostAndFoundController {
     @RequestMapping(value = {"/api/lostandfound/item/{id}"}, method = RequestMethod.GET)
     public DataJsonResult<LostAndFoundDetailVO> getLostAndFoundItemDetail(HttpServletRequest request, @PathVariable("id") int id) throws Exception {
         LostAndFoundDetailVO info = lostAndFoundService.queryLostAndFoundInfoByID(id);
-        if (lostAndFoundService.ownedByCurrentUser((String) request.getAttribute("sessionId"), id)) {
+        if (request.getAttribute("user") instanceof User user && lostAndFoundService.isAuthor(user.getUsername(), id)) {
             I18nTranslationFilter.keepOriginal(request);
         }
         return new DataJsonResult<>(true, info);

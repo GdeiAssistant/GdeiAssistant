@@ -16,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -27,7 +28,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Machine translation of Chinese response text. Callers never wait for a provider: a lookup returns
@@ -39,7 +39,7 @@ public class I18nTranslationService {
 
     /** Cached in place of a translation after a failure, so that page views do not repeat the call. */
     private static final String FAILED = "";
-    private static final int FAILURE_TTL_MINUTES = 15;
+    private static final Duration FAILURE_TTL = Duration.ofMinutes(15);
 
     private static final Map<String, String> DEEPL_LANG_MAP = Map.of("en", "EN", "ja", "JA", "ko", "KO");
 
@@ -278,9 +278,9 @@ public class I18nTranslationService {
         String key = cacheKey(targetLang, segment);
         try {
             if (translated == null) {
-                redisTemplate.opsForValue().set(key, FAILED, FAILURE_TTL_MINUTES, TimeUnit.MINUTES);
+                redisTemplate.opsForValue().set(key, FAILED, FAILURE_TTL);
             } else {
-                redisTemplate.opsForValue().set(key, translated, config.getCacheTtlDays(), TimeUnit.DAYS);
+                redisTemplate.opsForValue().set(key, translated, Duration.ofDays(config.getCacheTtlDays()));
             }
         } catch (Exception e) {
             log.warn("Redis store failed for i18n cache: {}", e.getMessage());

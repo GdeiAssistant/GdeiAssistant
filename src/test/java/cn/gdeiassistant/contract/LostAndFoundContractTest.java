@@ -1,5 +1,6 @@
 package cn.gdeiassistant.contract;
 
+import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.exceptionhandler.GlobalRestExceptionHandler;
 import cn.gdeiassistant.core.lostandfound.controller.LostAndFoundController;
 import cn.gdeiassistant.core.lostandfound.pojo.dto.LostAndFoundPublishDTO;
@@ -121,12 +122,12 @@ class LostAndFoundContractTest {
     @Test
     void authorsGetTheirOwnItemUntranslated() throws Exception {
         when(lostAndFoundService.queryLostAndFoundInfoByID(1)).thenReturn(new LostAndFoundDetailVO());
-        when(lostAndFoundService.ownedByCurrentUser("author-session", 1)).thenReturn(true);
+        when(lostAndFoundService.isAuthor("author", 1)).thenReturn(true);
         String attribute = "cn.gdeiassistant.core.i18n.I18nTranslationFilter.keepOriginal";
 
-        mockMvc.perform(get("/api/lostandfound/item/1").requestAttr("sessionId", "author-session"))
+        mockMvc.perform(get("/api/lostandfound/item/1").requestAttr("user", new User("author")))
                 .andExpect(request().attribute(attribute, true));
-        mockMvc.perform(get("/api/lostandfound/item/1").requestAttr("sessionId", "reader-session"))
+        mockMvc.perform(get("/api/lostandfound/item/1").requestAttr("user", new User("reader")))
                 .andExpect(request().attribute(attribute, org.hamcrest.Matchers.nullValue()));
     }
 

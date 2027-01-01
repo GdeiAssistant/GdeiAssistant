@@ -12,6 +12,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -19,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,7 +46,7 @@ class I18nTranslationServiceTest {
             return found;
         });
         doAnswer(call -> store.put(call.getArgument(0), call.getArgument(1)))
-                .when(values).set(anyString(), anyString(), anyLong(), any(TimeUnit.class));
+                .when(values).set(anyString(), anyString(), any(Duration.class));
         when(ai.generate(eq("translate"), any(AiRequest.class))).thenAnswer(call -> {
             String prompt = ((AiRequest) call.getArgument(1)).messages().get(0).text();
             prompts.add(prompt);
@@ -77,7 +77,7 @@ class I18nTranslationServiceTest {
         assertTrue(queue.isEmpty());
         assertEquals(1, prompts.size());
         assertTrue(prompts.get(0).contains("英语") && prompts.get(0).endsWith("\n\n高等数学"));
-        verify(values).set(matches("i18n:en:[0-9a-f]{64}"), eq("Advanced Mathematics"), eq(30L), eq(TimeUnit.DAYS));
+        verify(values).set(matches("i18n:en:[0-9a-f]{64}"), eq("Advanced Mathematics"), eq(Duration.ofDays(30)));
     }
 
     @Test void shortTextsShareOneRequestAndAMisnumberedAnswerFallsBackToSingleRequests() {
@@ -100,7 +100,7 @@ class I18nTranslationServiceTest {
         service.lookup(List.of("高等数学"), "en");
         assertTrue(service.lookup(List.of("高等数学"), "en").isEmpty());
         assertEquals(1, prompts.size());
-        verify(values).set(anyString(), eq(""), eq(15L), eq(TimeUnit.MINUTES));
+        verify(values).set(anyString(), eq(""), eq(Duration.ofMinutes(15)));
     }
 
     @Test void longTextsAreTranslatedInPiecesAndShownOnlyWhenComplete() {

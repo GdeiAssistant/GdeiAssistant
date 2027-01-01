@@ -3,11 +3,14 @@ package cn.gdeiassistant.core.information.service.announcement;
 import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.entity.AnnouncementEntity;
 import cn.gdeiassistant.common.spi.AnnouncementStore;
+import cn.gdeiassistant.core.i18n.I18nTranslationService;
 import cn.gdeiassistant.core.information.converter.AnnouncementConverter;
 import cn.gdeiassistant.core.information.pojo.vo.AnnouncementVO;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -18,9 +21,14 @@ public class AnnouncementService {
 
     private final AnnouncementConverter announcementConverter;
 
-    public AnnouncementService(AnnouncementStore announcementStore, AnnouncementConverter announcementConverter) {
+    /** Present only when translation is enabled. */
+    private final ObjectProvider<I18nTranslationService> translationService;
+
+    public AnnouncementService(AnnouncementStore announcementStore, AnnouncementConverter announcementConverter,
+                               ObjectProvider<I18nTranslationService> translationService) {
         this.announcementStore = announcementStore;
         this.announcementConverter = announcementConverter;
+        this.translationService = translationService;
     }
 
     /**
@@ -34,6 +42,8 @@ public class AnnouncementService {
         entity.setContent(announcement.getContent());
         entity.setPublishTime(new Date());
         announcementStore.insertAnnouncement(entity);
+        translationService.ifAvailable(service -> service.prepare(
+                Arrays.asList(entity.getTitle(), entity.getContent())));
     }
 
     public AnnouncementVO queryLatestAnnouncement() {

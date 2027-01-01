@@ -7,6 +7,7 @@ import cn.gdeiassistant.common.enums.ipaddress.IPAddressEnum;
 import cn.gdeiassistant.common.exception.databaseexception.ConfirmedStateException;
 import cn.gdeiassistant.common.exception.databaseexception.NotAvailableStateException;
 import cn.gdeiassistant.common.i18n.MessageCatalog;
+import cn.gdeiassistant.core.i18n.I18nTranslationFilter;
 import cn.gdeiassistant.core.marketplace.pojo.dto.MarketplacePublishDTO;
 import cn.gdeiassistant.core.marketplace.pojo.entity.MarketplaceItemEntity;
 import cn.gdeiassistant.core.marketplace.pojo.vo.MarketplaceItemVO;
@@ -183,10 +184,14 @@ public class MarketplaceController {
             throw new ConfirmedStateException(Messages.get("marketplace.soldUnavailable"));
         }
         MarketplaceItemResponse item = response(vo.getMarketplaceItem());
+        boolean owned = marketplaceService.ownedByCurrentUser(
+                (String) request.getAttribute("sessionId"), vo.getMarketplaceItem());
+        if (owned) {
+            I18nTranslationFilter.keepOriginal(request);
+        }
         return new DataJsonResult<>(true, new MarketplaceDetailResponse(item,
                 new MarketplaceAuthorResponse(item.authorId(), item.displayName(),
-                        item.authorId() == null ? null : "/api/social/users/" + item.authorId() + "/avatar"), marketplaceService.ownedByCurrentUser(
-                        (String) request.getAttribute("sessionId"), vo.getMarketplaceItem())));
+                        item.authorId() == null ? null : "/api/social/users/" + item.authorId() + "/avatar"), owned));
     }
 
     @RequestMapping(value = "/api/marketplace/item/type/{type}/start/{start}", method = RequestMethod.GET)

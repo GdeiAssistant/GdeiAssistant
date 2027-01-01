@@ -53,6 +53,15 @@ const rows = [
     note: '优先使用境内服务；未启用时不会发生该类传输'
   },
   {
+    type: 'AI 内容翻译',
+    providers: '境内服务商（如硅基流动），以实际部署启用的服务为准',
+    purpose: '将公告、新闻、黄页、课程名称、消费记录中的商户与交易名称、社区内容及评论自动翻译为您选择的语言',
+    data: '待翻译的文本本身；不附带您的账号、姓名、联系方式或校园账号凭证。用户自行写入帖子或评论正文的信息会随正文一并传输',
+    disable: '界面语言为简体中文时不翻译您查看的内容；您发布的内容可能因其他用户使用外语界面而被翻译。平台可整体关闭',
+    crossBorder: '使用境内服务商，不涉及向境外提供；如改用境外服务商，将另行告知并依法取得您的单独同意',
+    note: '私信、昵称、成绩分数和消费金额不发送；译文由机器生成，仅供参考，以中文原文为准'
+  },
+  {
     type: '云服务器、数据库、缓存、日志、监控、备份',
     providers: '根据实际部署选择的云服务商或自建基础设施',
     purpose: '服务运行、安全审计、故障排查、备份恢复',
@@ -77,10 +86,10 @@ const rows = [
           </div>
 
           <h3 class="!mt-0 text-center">《第三方服务清单》</h3>
-          <p class="text-center">版本号：v2.1</p>
+          <p class="text-center">版本号：v2.2</p>
           <p class="text-center">发布日期：2026年4月25日</p>
-          <p class="text-center">更新日期：2026年10月7日</p>
-          <p class="text-center">生效日期：2026年10月14日</p>
+          <p class="text-center">更新日期：2026年12月31日</p>
+          <p class="text-center">生效日期：2027年1月7日</p>
 
           <div class="policy-notice policy-notice--neutral px-4 py-3 mb-5 text-sm leading-relaxed">
             <p class="!mb-2"><strong>说明：</strong>以下服务商为“可能包括”或“根据实际部署选择”的范围，不代表所有服务在每个版本、终端或部署环境中均已启用。</p>

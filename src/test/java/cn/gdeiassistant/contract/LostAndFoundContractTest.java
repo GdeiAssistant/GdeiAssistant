@@ -25,6 +25,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class LostAndFoundContractTest {
@@ -115,6 +116,18 @@ class LostAndFoundContractTest {
                 .andExpect(jsonPath("$.data.item.id").value(1))
                 .andExpect(jsonPath("$.data.item.name").value("campus card"))
                 .andExpect(jsonPath("$.data.profile.nickname").value("Test User"));
+    }
+
+    @Test
+    void authorsGetTheirOwnItemUntranslated() throws Exception {
+        when(lostAndFoundService.queryLostAndFoundInfoByID(1)).thenReturn(new LostAndFoundDetailVO());
+        when(lostAndFoundService.ownedByCurrentUser("author-session", 1)).thenReturn(true);
+        String attribute = "cn.gdeiassistant.core.i18n.I18nTranslationFilter.keepOriginal";
+
+        mockMvc.perform(get("/api/lostandfound/item/1").requestAttr("sessionId", "author-session"))
+                .andExpect(request().attribute(attribute, true));
+        mockMvc.perform(get("/api/lostandfound/item/1").requestAttr("sessionId", "reader-session"))
+                .andExpect(request().attribute(attribute, org.hamcrest.Matchers.nullValue()));
     }
 
     @Test

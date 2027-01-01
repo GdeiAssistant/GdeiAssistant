@@ -3,6 +3,7 @@ package cn.gdeiassistant.core.information.service.announcement;
 import cn.gdeiassistant.common.pojo.entity.Announcement;
 import cn.gdeiassistant.common.pojo.entity.AnnouncementEntity;
 import cn.gdeiassistant.common.spi.AnnouncementStore;
+import cn.gdeiassistant.core.i18n.I18nTranslationService;
 import cn.gdeiassistant.core.information.converter.AnnouncementConverter;
 import cn.gdeiassistant.core.information.pojo.vo.AnnouncementVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,9 +11,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -32,11 +35,16 @@ class AnnouncementServiceTest {
     @Mock
     private AnnouncementConverter announcementConverter;
 
+    @Mock
+    private I18nTranslationService translationService;
+
     private AnnouncementService announcementService;
 
     @BeforeEach
     void setUp() {
-        announcementService = new AnnouncementService(announcementStore, announcementConverter);
+        announcementService = new AnnouncementService(announcementStore, announcementConverter,
+                new StaticListableBeanFactory(Map.of("translation", translationService))
+                        .getBeanProvider(I18nTranslationService.class));
     }
 
     @Test
@@ -52,6 +60,7 @@ class AnnouncementServiceTest {
         assertEquals("系统通知", captor.getValue().getTitle());
         assertEquals("服务升级公告", captor.getValue().getContent());
         assertNotNull(captor.getValue().getPublishTime());
+        verify(translationService).prepare(List.of("系统通知", "服务升级公告"));
     }
 
     @Test

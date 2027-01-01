@@ -10,6 +10,7 @@ import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
 import cn.gdeiassistant.common.tools.utils.StringUtils;
+import cn.gdeiassistant.core.i18n.I18nTranslationFilter;
 import cn.gdeiassistant.core.lostandfound.pojo.dto.LostAndFoundPublishDTO;
 import cn.gdeiassistant.core.lostandfound.pojo.vo.LostAndFoundDetailVO;
 import cn.gdeiassistant.core.lostandfound.pojo.vo.LostAndFoundItemVO;
@@ -97,8 +98,11 @@ public class LostAndFoundController {
     }
 
     @RequestMapping(value = {"/api/lostandfound/item/{id}"}, method = RequestMethod.GET)
-    public DataJsonResult<LostAndFoundDetailVO> getLostAndFoundItemDetail(@PathVariable("id") int id) throws Exception {
+    public DataJsonResult<LostAndFoundDetailVO> getLostAndFoundItemDetail(HttpServletRequest request, @PathVariable("id") int id) throws Exception {
         LostAndFoundDetailVO info = lostAndFoundService.queryLostAndFoundInfoByID(id);
+        if (lostAndFoundService.ownedByCurrentUser((String) request.getAttribute("sessionId"), id)) {
+            I18nTranslationFilter.keepOriginal(request);
+        }
         return new DataJsonResult<>(true, info);
     }
 

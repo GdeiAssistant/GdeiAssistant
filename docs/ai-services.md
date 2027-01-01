@@ -121,6 +121,16 @@ automatic-routes:
 - [SiliconFlow 模型升级](https://docs.siliconflow.cn/docs/release-notes/overview)
 - [Claude 模型目录](https://platform.claude.com/docs/en/api/models/list)
 
+## 返回内容翻译
+
+`I18N_ENABLED=true` 开启返回内容的自动翻译，默认关闭。译文存入 Redis，默认保存 30 天；Redis 不可用时不翻译。请求不等待模型：首次返回原文并排队翻译，之后返回译文。公告在发布时提前翻译。
+
+- `zh-HK`、`zh-TW` 在本地转换字形，不调用模型；`en`、`ja`、`ko` 使用 `translate` 路由。
+- `translate` 路由只使用填写了 `*_TRANSLATE_MODELS` 的端点，不会借用聊天模型。默认只有 `SILICONFLOW_TRANSLATE_MODELS=tencent/Hunyuan-MT-7B`，智谱可用 `ZHIPU_TRANSLATE_MODELS` 作为备用。
+- 短文本合并成编号列表一次请求，长文本按行或句子分段。编号不符、长数字改变、没有译出或长度异常的结果会被丢弃，15 分钟后才重试。
+- 字段白名单在 `I18nFieldConfig`。姓名、昵称、联系方式、地点、私信、自建课程和校园卡状态不翻译；部分客户端按中文文字判断校园卡状态。
+- 请求只含待翻译文本，不含账号身份。扩大白名单、改用境外服务商或填写 `I18N_DEEPL_API_KEY` 之前，先更新隐私政策和第三方服务清单，并在生效后再启用。
+
 ## 配置兼容性说明
 
 - `OPENAI_API_KEY`、`CLAUDE_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`、`DOUBAO_API_KEY` 与 `*_OCR_MODEL` 环境变量继续兼容支持，其中 `*_OCR_MODEL` 用作 `ocr` 业务队列并支持逗号分隔多型号。

@@ -1,7 +1,9 @@
 package cn.gdeiassistant.core.i18n;
 
+import cn.gdeiassistant.common.i18n.ApiLanguageResolver;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import jakarta.servlet.*;
@@ -10,11 +12,17 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
-import cn.gdeiassistant.common.i18n.ApiLanguageResolver;
+import java.util.Map;
+import java.util.function.Consumer;
 
 public class I18nTranslationFilter implements Filter {
+
+    private static final String KEEP_ORIGINAL = I18nTranslationFilter.class.getName() + ".keepOriginal";
+
+    /** A text in the response and the way to put another one in its place. */
+    private record Slot(String text, Consumer<JsonNode> replace) {}
 
     private final I18nTranslationService translationService;
     private final ObjectMapper objectMapper;
@@ -24,6 +32,14 @@ public class I18nTranslationFilter implements Filter {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Sends this response untranslated. Edit forms load the same detail response, so an author who
+     * received a translation would save it over the original.
+     */
+    public static void keepOriginal(ServletRequest request) {
+        request.setAttribute(KEEP_ORIGINAL, Boolean.TRUE);
+    }
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -31,15 +47,9 @@ public class I18nTranslationFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        String acceptLang = httpRequest.getHeader("Accept-Language");
-        String targetLang = ApiLanguageResolver.normalizeLanguage(acceptLang);
-        if ("zh-CN".equals(targetLang)) {
-            chain.doFilter(request, response);
-            return;
-        }
-
-        String path = httpRequest.getRequestURI();
-        if (!I18nFieldConfig.isTranslatablePath(path)) {
+        String targetLang = ApiLanguageResolver.normalizeLanguage(httpRequest.getHeader("Accept-Language"));
+        List<String> fields = I18nFieldConfig.getFieldsForPath(httpRequest.getRequestURI());
+        if ("zh-CN".equals(targetLang) || fields.isEmpty()) {
             chain.doFilter(request, response);
             return;
         }
@@ -48,124 +58,74 @@ public class I18nTranslationFilter implements Filter {
         chain.doFilter(request, responseWrapper);
 
         String contentType = responseWrapper.getContentType();
-        if (contentType == null || !contentType.contains("application/json")) {
-            responseWrapper.copyBodyToResponse();
-            return;
-        }
-
         byte[] body = responseWrapper.getContentAsByteArray();
-        if (body.length == 0) {
+        if (body.length == 0 || contentType == null || !contentType.contains("application/json")
+                || request.getAttribute(KEEP_ORIGINAL) != null) {
             responseWrapper.copyBodyToResponse();
             return;
         }
 
+        byte[] translated;
         try {
-            List<String> fields = I18nFieldConfig.getFieldsForPath(path);
-            JsonNode root = objectMapper.readTree(body);
-
-            for (String fieldPath : fields) {
-                translateFieldPath(root, fieldPath, targetLang);
-            }
-
-            byte[] modifiedBody = objectMapper.writeValueAsBytes(root);
-            httpResponse.setContentLength(modifiedBody.length);
-            httpResponse.getOutputStream().write(modifiedBody);
+            translated = translate(body, fields, targetLang);
         } catch (Exception e) {
             responseWrapper.copyBodyToResponse();
-        }
-    }
-
-    private void translateFieldPath(JsonNode root, String path, String targetLang) {
-        translateBySegments(root, path.split("\\."), 0, targetLang);
-    }
-
-    private void translateBySegments(JsonNode currentNode, String[] segments, int index, String targetLang) {
-        if (currentNode == null || index >= segments.length) {
             return;
         }
+        httpResponse.setContentLength(translated.length);
+        httpResponse.getOutputStream().write(translated);
+    }
 
-        String segment = segments[index];
-        boolean isArraySegment = segment.endsWith("[]");
-        String fieldName = isArraySegment ? segment.substring(0, segment.length() - 2) : segment;
-
-        if (isArraySegment) {
-            JsonNode arrayNode = resolveChildNode(currentNode, fieldName);
-            if (arrayNode == null || !arrayNode.isArray()) {
-                return;
+    private byte[] translate(byte[] body, List<String> fields, String targetLang) throws IOException {
+        JsonNode root = objectMapper.readTree(body);
+        List<Slot> slots = new ArrayList<>();
+        for (String field : fields) {
+            collect(root, field.split("\\."), 0, slots);
+        }
+        if (slots.isEmpty()) {
+            return body;
+        }
+        Map<String, String> translations = translationService.lookup(
+                slots.stream().map(Slot::text).distinct().toList(), targetLang);
+        for (Slot slot : slots) {
+            String translation = translations.get(slot.text());
+            if (translation != null) {
+                slot.replace().accept(new TextNode(translation));
             }
-            for (JsonNode element : arrayNode) {
-                if (index == segments.length - 1) {
-                    translateTextNodeInArray(arrayNode, element, targetLang);
+        }
+        return objectMapper.writeValueAsBytes(root);
+    }
+
+    private void collect(JsonNode node, String[] segments, int index, List<Slot> slots) {
+        // Courses that the user typed in are personal notes and stay as written.
+        if (!(node instanceof ObjectNode object) || object.path("isCustom").asBoolean()) {
+            return;
+        }
+        boolean last = index == segments.length - 1;
+        boolean isArray = segments[index].endsWith("[]");
+        String name = isArray ? segments[index].substring(0, segments[index].length() - 2) : segments[index];
+        JsonNode child = object.get(name);
+        if (!isArray) {
+            if (last) {
+                addSlot(child, value -> object.set(name, value), slots);
+            } else {
+                collect(child, segments, index + 1, slots);
+            }
+        } else if (child instanceof ArrayNode array) {
+            for (int i = 0; i < array.size(); i++) {
+                int position = i;
+                if (last) {
+                    addSlot(array.get(i), value -> array.set(position, value), slots);
                 } else {
-                    translateBySegments(element, segments, index + 1, targetLang);
+                    collect(array.get(i), segments, index + 1, slots);
                 }
             }
-            return;
-        }
-
-        if (index == segments.length - 1) {
-            translateSimpleField(currentNode, fieldName, targetLang);
-            return;
-        }
-
-        translateBySegments(resolveChildNode(currentNode, fieldName), segments, index + 1, targetLang);
-    }
-
-    private JsonNode resolveChildNode(JsonNode currentNode, String fieldName) {
-        if (currentNode == null) {
-            return null;
-        }
-        if (fieldName == null || fieldName.isEmpty()) {
-            return currentNode;
-        }
-        if (!currentNode.isObject()) {
-            return null;
-        }
-        return currentNode.get(fieldName);
-    }
-
-    private void translateSimpleField(JsonNode node, String fieldName, String targetLang) {
-        if (!(node instanceof ObjectNode objectNode)) {
-            return;
-        }
-        JsonNode fieldNode = objectNode.get(fieldName);
-        if (fieldNode == null || !fieldNode.isTextual()) {
-            return;
-        }
-        translateAndReplace(objectNode, fieldName, fieldNode.asText(), targetLang);
-    }
-
-    private void translateTextNodeInArray(JsonNode arrayNode, JsonNode element, String targetLang) {
-        if (!arrayNode.isArray() || !element.isTextual()) {
-            return;
-        }
-        String original = element.asText();
-        if (original.isBlank()) {
-            return;
-        }
-        String cached = translationService.getCachedTranslation(original, targetLang);
-        if (cached != null) {
-            for (int i = 0; i < arrayNode.size(); i++) {
-                if (arrayNode.get(i) == element) {
-                    ((com.fasterxml.jackson.databind.node.ArrayNode) arrayNode).set(i, new TextNode(cached));
-                    break;
-                }
-            }
-        } else {
-            translationService.enqueueTranslation(original, targetLang);
         }
     }
 
-    private void translateAndReplace(ObjectNode node, String fieldName, String original, String targetLang) {
-        if (original.isBlank()) {
-            return;
-        }
-        String cached = translationService.getCachedTranslation(original, targetLang);
-        if (cached != null) {
-            node.set(fieldName, new TextNode(cached));
-        } else {
-            translationService.enqueueTranslation(original, targetLang);
+    private void addSlot(JsonNode value, Consumer<JsonNode> replace, List<Slot> slots) {
+        if (value != null && value.isTextual() && !value.asText().isBlank()) {
+            slots.add(new Slot(value.asText(), replace));
         }
     }
-
 }

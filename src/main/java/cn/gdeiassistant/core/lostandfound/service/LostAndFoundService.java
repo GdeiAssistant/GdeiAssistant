@@ -104,6 +104,14 @@ public class LostAndFoundService {
         return voList;
     }
 
+    public boolean ownedByCurrentUser(String sessionId, int id) throws Exception {
+        if (sessionId == null) return false;
+        User user = userCertificateService.getUserLoginCertificate(sessionId);
+        LostAndFoundDetailEntity detail = lostAndFoundMapper.selectInfoByID(id);
+        return user != null && detail != null && detail.getItem() != null
+                && java.util.Objects.equals(detail.getItem().getUsername(), user.getUsername());
+    }
+
     public void verifyLostAndFoundInfoEditAccess(String sessionId, int id) throws Exception {
         User user = userCertificateService.getUserLoginCertificate(sessionId);
         LostAndFoundDetailEntity detail = lostAndFoundMapper.selectInfoByID(id);

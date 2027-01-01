@@ -7,10 +7,8 @@ import com.github.houbb.opencc4j.util.ZhConverterUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
@@ -18,16 +16,32 @@ import org.springframework.web.client.RestTemplate;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.Normalizer;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Machine translation of Chinese response text. Callers never wait for a provider: a lookup returns
+ * what the cache holds and queues the rest, which then appears on a later request.
+ */
 public class I18nTranslationService {
 
     private static final Logger log = LoggerFactory.getLogger(I18nTranslationService.class);
+
+    /** Cached in place of a translation after a failure, so that page views do not repeat the call. */
+    private static final String FAILED = "";
+    private static final int FAILURE_TTL_MINUTES = 15;
+
+    private static final Map<String, String> DEEPL_LANG_MAP = Map.of("en", "EN", "ja", "JA", "ko", "KO");
 
     private final I18nConfig config;
     private RestTemplate restTemplate = cn.gdeiassistant.common.tools.springutils.OutboundHttpClients.create(3000, 6000);
@@ -36,7 +50,7 @@ public class I18nTranslationService {
         restTemplate = cn.gdeiassistant.common.tools.springutils.OutboundHttpClients.create(settings.getConnectTimeoutMs(), settings.getReadTimeoutMs());
     }
 
-    private final ConcurrentHashMap<String, CompletableFuture<String>> inFlight = new ConcurrentHashMap<>();
+    private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
 
     private final RedisTemplate<String, String> redisTemplate;
 
@@ -46,173 +60,192 @@ public class I18nTranslationService {
 
     private final AiProperties aiProperties;
 
-    private static final Map<String, String> DEEPL_LANG_MAP = Map.of(
-            "en", "EN",
-            "ja", "JA",
-            "ko", "KO",
-            "zh-HK", "ZH-HANT",
-            "zh-TW", "ZH-HANT"
-    );
-
-    private static final Map<String, String> AI_LANG_LABELS = Map.of(
-            "en", "English",
-            "ja", "Japanese",
-            "ko", "Korean",
-            "zh-HK", "Traditional Chinese (Hong Kong)",
-            "zh-TW", "Traditional Chinese (Taiwan)"
-    );
-
-    public I18nTranslationService(I18nConfig config,
-                                  RedisTemplate<String, String> redisTemplate,
-                                  @Autowired(required = false) @Qualifier("i18nExecutor") Executor i18nExecutor) {
-        this(config, redisTemplate, i18nExecutor, null, null);
-    }
-
     public I18nTranslationService(I18nConfig config,
                                   RedisTemplate<String, String> redisTemplate,
                                   Executor i18nExecutor,
                                   AiService aiService,
                                   AiProperties aiProperties) {
-        this(config, redisTemplate, i18nExecutor, null, aiService, aiProperties);
+        this.config = config;
+        this.redisTemplate = redisTemplate;
+        this.i18nExecutor = i18nExecutor;
+        this.aiService = aiService;
+        this.aiProperties = aiProperties;
     }
 
     /** Test factory: allow RestTemplate override without field reflection. */
     I18nTranslationService(I18nConfig config,
                            RedisTemplate<String, String> redisTemplate,
                            Executor i18nExecutor,
-                           RestTemplate restTemplate) {
-        this(config, redisTemplate, i18nExecutor, restTemplate, null, null);
-    }
-
-    I18nTranslationService(I18nConfig config,
-                           RedisTemplate<String, String> redisTemplate,
-                           Executor i18nExecutor,
                            RestTemplate restTemplate,
                            AiService aiService,
                            AiProperties aiProperties) {
-        this.config = config;
-        this.redisTemplate = redisTemplate;
-        this.i18nExecutor = i18nExecutor;
-        this.aiService = aiService;
-        this.aiProperties = aiProperties;
-        if (restTemplate != null) {
-            this.restTemplate = restTemplate;
-        }
+        this(config, redisTemplate, i18nExecutor, aiService, aiProperties);
+        this.restTemplate = restTemplate;
     }
 
-    public String getCachedTranslation(String text, String targetLang) {
+    /**
+     * Returns the available translations by source text. A text without an entry stays as it is:
+     * it has no Chinese, or its translation is queued, failed recently or cannot be cached.
+     * Traditional Chinese is converted locally and never sent to a provider.
+     */
+    public Map<String, String> lookup(Collection<String> texts, String targetLang) {
+        Map<String, String> result = new HashMap<>();
+        if ("zh-HK".equals(targetLang) || "zh-TW".equals(targetLang)) {
+            for (String text : texts) {
+                if (TranslationText.hasChinese(text)) {
+                    result.put(text, ZhConverterUtil.toTraditional(text));
+                }
+            }
+            return result;
+        }
+        if (!TranslationText.LANGUAGE_NAMES.containsKey(targetLang)) {
+            return result;
+        }
+
+        Map<String, List<String>> segmentsByText = new LinkedHashMap<>();
+        Set<String> wanted = new LinkedHashSet<>();
+        for (String text : texts) {
+            if (!TranslationText.hasChinese(text) || text.length() > TranslationText.MAX_TEXT) {
+                continue;
+            }
+            List<String> segments = TranslationText.segments(text);
+            segmentsByText.put(text, segments);
+            segments.stream().filter(TranslationText::hasChinese).map(String::strip).forEach(wanted::add);
+        }
+        if (wanted.isEmpty()) {
+            return result;
+        }
+        Map<String, String> cached = readCache(List.copyOf(wanted), targetLang);
+        if (cached == null) {
+            return result;
+        }
+        segmentsByText.forEach((text, segments) -> {
+            String translated = TranslationText.join(segments, cached, targetLang);
+            if (translated != null) {
+                result.put(text, translated);
+            }
+        });
+        enqueue(wanted.stream().filter(segment -> !cached.containsKey(segment)).toList(), targetLang);
+        return result;
+    }
+
+    /** Queues new official content for every language, so that its first reader already gets a translation. */
+    public void prepare(Collection<String> texts) {
+        List<String> present = texts.stream().filter(Objects::nonNull).toList();
+        TranslationText.LANGUAGE_NAMES.keySet().forEach(language -> lookup(present, language));
+    }
+
+    /** Returns null when the cache is unavailable; translating without it would repeat every call. */
+    private Map<String, String> readCache(List<String> segments, String targetLang) {
         if (redisTemplate == null) {
             return null;
         }
-        String key = cacheKey(targetLang, text);
         try {
-            return redisTemplate.opsForValue().get(key);
+            List<String> values = redisTemplate.opsForValue().multiGet(
+                    segments.stream().map(segment -> cacheKey(targetLang, segment)).toList());
+            if (values == null || values.size() != segments.size()) {
+                return null;
+            }
+            Map<String, String> cached = new HashMap<>();
+            for (int i = 0; i < segments.size(); i++) {
+                if (values.get(i) != null) {
+                    cached.put(segments.get(i), values.get(i));
+                }
+            }
+            return cached;
         } catch (Exception e) {
             log.warn("Redis lookup failed for i18n cache: {}", e.getMessage());
             return null;
         }
     }
 
-    public String translate(String text, String targetLang) {
-        if (text == null || text.isBlank() || targetLang == null || targetLang.isBlank()) {
-            return null;
+    private void enqueue(List<String> missing, String targetLang) {
+        if (i18nExecutor == null) {
+            return;
         }
-
-        String cached = getCachedTranslation(text, targetLang);
-        if (cached != null) {
-            return cached;
-        }
-
-        String translated = performTranslation(text, targetLang);
-        if (translated != null && !translated.isBlank()) {
-            storeInCache(text, targetLang, translated);
-            return translated;
-        }
-        return null;
-    }
-
-    public void enqueueTranslation(String text, String targetLang) {
-        if (text == null || text.isBlank() || targetLang == null || i18nExecutor == null) return;
-
-        String dedupKey = targetLang + ":" + normalizeText(text);
-        CompletableFuture<String> existing = inFlight.putIfAbsent(dedupKey, new CompletableFuture<>());
-        if (existing != null) return; // already in flight
-
-        try {
-            i18nExecutor.execute(() -> {
-                try {
-                    String result = performTranslation(text, targetLang);
-                    if (result != null) {
-                        storeInCache(text, targetLang, result);
-                    }
-                } catch (Exception e) {
-                    log.warn("i18n translation failed for lang={}: {}", targetLang, e.getMessage());
-                } finally {
-                    inFlight.remove(dedupKey);
-                }
-            });
-        } catch (java.util.concurrent.RejectedExecutionException e) {
-            inFlight.remove(dedupKey);
-            log.warn("i18n queue full; retaining original text");
-        }
-    }
-
-    private String performTranslation(String text, String targetLang) {
-        if (isDeepLPermitted()) {
-            String deepLResult = callDeepL(text, targetLang);
-            if (deepLResult != null && !deepLResult.isBlank()) {
-                return deepLResult;
+        List<String> claimed = missing.stream().filter(segment -> inFlight.add(cacheKey(targetLang, segment))).toList();
+        for (List<String> batch : TranslationText.batches(claimed)) {
+            try {
+                i18nExecutor.execute(() -> translateAndStore(batch, targetLang));
+            } catch (RejectedExecutionException e) {
+                release(batch, targetLang);
+                log.warn("i18n queue full; retaining original text");
             }
         }
-        return callAiTranslate(text, targetLang);
+    }
+
+    private void translateAndStore(List<String> batch, String targetLang) {
+        try {
+            Map<String, String> translated = translate(batch, targetLang);
+            batch.forEach(segment -> storeInCache(segment, targetLang, translated.get(segment)));
+        } catch (RuntimeException e) {
+            log.warn("i18n translation failed for lang={}: {}", targetLang, e.getMessage());
+        } finally {
+            release(batch, targetLang);
+        }
+    }
+
+    private void release(List<String> batch, String targetLang) {
+        batch.forEach(segment -> inFlight.remove(cacheKey(targetLang, segment)));
+    }
+
+    private Map<String, String> translate(List<String> batch, String targetLang) {
+        Map<String, String> result = new HashMap<>();
+        if (isDeepLPermitted()) {
+            for (String segment : batch) {
+                String translated = callDeepL(segment, targetLang);
+                if (TranslationText.isPlausible(segment, translated, targetLang)) {
+                    result.put(segment, translated.strip());
+                }
+            }
+        }
+        List<String> remaining = batch.stream().filter(segment -> !result.containsKey(segment)).toList();
+        if (remaining.size() > 1) {
+            String answer = callAi(TranslationText.batchPrompt(remaining, targetLang), targetLang);
+            result.putAll(TranslationText.parseBatch(remaining, answer, targetLang));
+            remaining = remaining.stream().filter(segment -> !result.containsKey(segment)).toList();
+            if (answer == null) {
+                return result;
+            }
+        }
+        for (String segment : remaining) {
+            String translated = callAi(TranslationText.prompt(segment, targetLang), targetLang);
+            if (TranslationText.isPlausible(segment, translated, targetLang)) {
+                result.put(segment, translated.strip());
+            }
+        }
+        return result;
     }
 
     private boolean isDeepLPermitted() {
-        if (config == null || config.getDeeplApiKey() == null || config.getDeeplApiKey().isBlank()) {
+        if (config.getDeeplApiKey() == null || config.getDeeplApiKey().isBlank()) {
             return false;
         }
-        if (aiProperties != null && aiProperties.isRegionRestrictionEnabled()
-                && aiProperties.getRegion() == AiProperties.Region.MAINLAND) {
-            return false;
-        }
-        return true;
+        return aiProperties == null || !aiProperties.isRegionRestrictionEnabled()
+                || aiProperties.getRegion() != AiProperties.Region.MAINLAND;
     }
 
-    private String callAiTranslate(String text, String targetLang) {
-        if (config == null || !config.isAiFallbackEnabled() || aiService == null) {
-            return null;
-        }
-        String languageLabel = AI_LANG_LABELS.get(targetLang);
-        if (languageLabel == null) {
+    private String callAi(String prompt, String targetLang) {
+        if (!config.isAiFallbackEnabled() || aiService == null) {
             return null;
         }
         try {
-            AiRequest request = new AiRequest(List.of(
-                    AiRequest.Message.text(AiRequest.Role.SYSTEM,
-                            "You are a translation engine. Translate the user text cleanly into "
-                                    + languageLabel + ". Preserve any HTML tags or placeholders and return only the translated text."),
-                    AiRequest.Message.text(AiRequest.Role.USER, text)
-            ), 2048);
-            String translated = aiService.generate("translate", request);
-            return postProcessTraditionalChinese(translated, targetLang);
+            return aiService.generate("translate", new AiRequest(
+                    List.of(AiRequest.Message.text(AiRequest.Role.USER, prompt)), 4096));
         } catch (Exception e) {
-            log.warn("AI translation fallback failed for lang={}: {}", targetLang, e.getMessage());
+            log.warn("AI translation failed for lang={}: {}", targetLang, e.getMessage());
             return null;
         }
     }
 
     private String callDeepL(String text, String targetLang) {
-        String deeplLang = DEEPL_LANG_MAP.get(targetLang);
-        if (deeplLang == null) return null;
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
         headers.set("Authorization", "DeepL-Auth-Key " + config.getDeeplApiKey());
 
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         body.add("text", text);
-        body.add("target_lang", deeplLang);
-        body.add("tag_handling", "html");
+        body.add("target_lang", DEEPL_LANG_MAP.get(targetLang));
 
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
 
@@ -226,8 +259,7 @@ public class I18nTranslationService {
                 if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                     List<Map<String, String>> translations = (List<Map<String, String>>) response.getBody().get("translations");
                     if (translations != null && !translations.isEmpty()) {
-                        String translated = translations.get(0).get("text");
-                        return postProcessTraditionalChinese(translated, targetLang);
+                        return translations.get(0).get("text");
                     }
                 }
                 return null;
@@ -242,48 +274,29 @@ public class I18nTranslationService {
         return null;
     }
 
-    private String postProcessTraditionalChinese(String text, String targetLang) {
-        if (text == null) return null;
-        if ("zh-HK".equals(targetLang) || "zh-TW".equals(targetLang)) {
-            return ZhConverterUtil.toTraditional(text);
-        }
-        return text;
-    }
-
-    private void storeInCache(String originalText, String targetLang, String translated) {
-        if (redisTemplate == null) {
-            return;
-        }
-        String key = cacheKey(targetLang, originalText);
+    private void storeInCache(String segment, String targetLang, String translated) {
+        String key = cacheKey(targetLang, segment);
         try {
-            redisTemplate.opsForValue().set(key, translated, config.getCacheTtlDays(), TimeUnit.DAYS);
+            if (translated == null) {
+                redisTemplate.opsForValue().set(key, FAILED, FAILURE_TTL_MINUTES, TimeUnit.MINUTES);
+            } else {
+                redisTemplate.opsForValue().set(key, translated, config.getCacheTtlDays(), TimeUnit.DAYS);
+            }
         } catch (Exception e) {
             log.warn("Redis store failed for i18n cache: {}", e.getMessage());
         }
     }
 
-    static String normalizeText(String text) {
-        if (text == null) return "";
-        return Normalizer.normalize(text.trim(), Normalizer.Form.NFC);
-    }
-
-    private String cacheKey(String lang, String text) {
-        String normalized = normalizeText(text);
-        String hash = sha256(normalized);
-        return "i18n:" + lang + ":" + hash;
+    private static String cacheKey(String lang, String text) {
+        return "i18n:" + lang + ":" + sha256(Normalizer.normalize(text.strip(), Normalizer.Form.NFC));
     }
 
     private static String sha256(String text) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encoded = digest.digest(text.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(64);
-            for (byte b : encoded) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            return Integer.toHexString(text.hashCode());
+            return java.util.HexFormat.of().formatHex(digest.digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 }

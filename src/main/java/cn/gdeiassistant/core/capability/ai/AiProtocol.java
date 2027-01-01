@@ -69,7 +69,7 @@ public enum AiProtocol {
             String role = message.role().name().toLowerCase(java.util.Locale.ROOT);
             if (this == GEMINI && message.role() == AiRequest.Role.ASSISTANT) role = "model";
             messages.add(JSONObject.of("role", role, this == GEMINI ? "parts" : "content",
-                    this == OPENAI_RESPONSES && message.images().isEmpty() ? message.text() : content));
+                    (this == OPENAI_RESPONSES || this == OPENAI_CHAT) && message.images().isEmpty() ? message.text() : content));
         }
         boolean disableThinking = thinking == AiProperties.ThinkingMode.DISABLED;
         String endpointId = endpoint != null && endpoint.getId() != null ? endpoint.getId() : "";
@@ -87,8 +87,9 @@ public enum AiProtocol {
                     if (endpointId.equals("doubao") || endpointId.startsWith("doubao-")
                             || endpointId.equals("zhipu") || endpointId.startsWith("zhipu-")) {
                         body.put("thinking", JSONObject.of("type", "disabled"));
-                    } else if (endpointId.equals("qwen") || endpointId.startsWith("qwen-")
-                            || endpointId.equals("siliconflow") || endpointId.startsWith("siliconflow-")) {
+                    } else if (!model.contains("Hunyuan-MT") // a translation model without a thinking switch
+                            && (endpointId.equals("qwen") || endpointId.startsWith("qwen-")
+                            || endpointId.equals("siliconflow") || endpointId.startsWith("siliconflow-"))) {
                         body.put("enable_thinking", false);
                     }
                 }

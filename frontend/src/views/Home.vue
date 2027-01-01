@@ -5,13 +5,15 @@ import { useI18n } from 'vue-i18n'
 import {
   BarChart3, CalendarDays, Camera, ClipboardCheck, CreditCard, Database,
   Dumbbell, GraduationCap, Heart, HeartHandshake, Languages, Library, MapPin, MessagesSquare,
-  ChevronRight, Package, Search, ShoppingBag, Truck, X
+  Package, Search, ShoppingBag, Truck, X
 } from 'lucide-vue-next'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import SeasonalAccent from '@/components/ui/SeasonalAccent.vue'
 import LingnanScene from '@/components/scenery/LingnanScene.vue'
 import WeekRuler from '@/components/ui/WeekRuler.vue'
+import TranslationNotice from '@/components/ui/TranslationNotice.vue'
 import CampusLife from '@/components/home/CampusLife.vue'
+import HomeNotices from '@/components/home/HomeNotices.vue'
 import { supportsFeature } from '@/services/schoolAccess'
 import { ALL_FEATURES, getLocalizedFeatures } from '@/constants/features'
 import { featureGroupOf } from '@/constants/featureGroups'
@@ -426,6 +428,7 @@ const showGlance = computed(() => showChecklist.value || cardBalance.value !== n
     </section>
 
     <div class="home-body">
+      <TranslationNotice />
       <div v-if="showGlance" class="home-glance">
         <div class="home-counts">
           <section v-if="showChecklist" class="home-todo" :aria-busy="todoState === 'loading'" aria-labelledby="home-todo-title">
@@ -449,19 +452,7 @@ const showGlance = computed(() => showChecklist.value || cardBalance.value !== n
           </RouterLink>
         </div>
 
-        <section v-if="recentNotices.length" class="home-notices" aria-labelledby="home-notices-title">
-          <h2 id="home-notices-title" class="home-notices__title">{{ $t('home.railNoticeTitle') }}</h2>
-          <RouterLink
-            v-for="notice in recentNotices"
-            :key="notice.id"
-            :to="notice.id ? `/info/announcements/${notice.id}` : '/info'"
-            class="home-notice"
-          >
-            <span class="home-notice__text">{{ notice.title }}</span>
-            <ChevronRight :size="16" aria-hidden="true" />
-          </RouterLink>
-          <RouterLink to="/info/announcements" class="home-notices__more">{{ $t('home.todayMore') }}</RouterLink>
-        </section>
+        <HomeNotices v-if="recentNotices.length" :notices="recentNotices" />
       </div>
 
       <CampusLife v-if="featuresConfig" :feature-ids="visibleFeatures.map((feature) => feature.id)" @view-all="showAllEntries" />
@@ -638,26 +629,6 @@ const showGlance = computed(() => showChecklist.value || cardBalance.value !== n
 .home-count:hover { color: var(--c-text-1); }
 .home-count:hover .home-count__label { color: var(--c-primary); text-decoration: underline; text-underline-offset: 4px; }
 
-.home-notices { flex: none; width: 320px; margin-left: auto; }
-.home-notices__title { margin: 0 0 4px; color: var(--c-text-1); font-size: 15px; font-weight: 600; }
-
-.home-notice {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--c-divider);
-  color: var(--c-text-1);
-  font-size: 15px;
-  font-weight: 400;
-}
-
-.home-notice:hover { color: var(--c-primary); }
-.home-notice svg { flex: none; color: var(--c-text-3); }
-.home-notice__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-notices__more { display: inline-flex; min-height: 44px; align-items: center; font-size: 14px; font-weight: 400; }
-
 .home-entries { scroll-margin-top: 84px; }
 .home-entries__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
 .home-entries__title { margin: 0; color: var(--c-text-1); font-size: 26px; line-height: 1.35; }
@@ -723,7 +694,6 @@ const showGlance = computed(() => showChecklist.value || cardBalance.value !== n
   .home-todo__list { display: contents; }
   .home-count__value { font-size: 27px; }
   .home-count__label { font-size: 13px; }
-  .home-notices { grid-column: 1 / -1; width: 100%; margin: 4px 0 0; }
   .home-search { width: 100%; }
   .home-entries__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

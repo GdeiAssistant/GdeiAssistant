@@ -35,6 +35,12 @@
     "back": "Back",
     "unknown": "Unknown"
   },
+  "translation": {
+    "machine": "Machine translation",
+    "showOriginal": "Show original",
+    "original": "Showing the original",
+    "showTranslation": "Show translation"
+  },
   "feature": {
     "grade": {
       "name": "Grades",

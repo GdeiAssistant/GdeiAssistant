@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ChevronLeft } from 'lucide-vue-next'
 import { sceneryUrl } from '@/components/scenery/scenery.js'
 import { useThemeMode } from '@/composables/useThemeMode'
+import TranslationNotice from './TranslationNotice.vue'
 
 const props = defineProps({
   title: { type: String, default: '' },
@@ -31,6 +32,7 @@ const artUrl = computed(() => (props.landmark ? sceneryUrl(`${props.landmark}-${
       <slot>
         <h1 v-if="title" class="subpage-bar__title">{{ title }}</h1>
       </slot>
+      <TranslationNotice />
     </div>
     <span class="subpage-bar__hills" aria-hidden="true"></span>
     <img v-if="artUrl" class="subpage-bar__art" :class="`subpage-bar__art--${landmark}`" :src="artUrl" alt="" aria-hidden="true" />

@@ -89,4 +89,14 @@ class TranslationResponseTest {
         when(translations.lookup(anyCollection(), anyString())).thenThrow(new IllegalStateException("synthetic"));
         assertEquals(body, run("/api/topic/1","en","application/json",body,false).getContentAsString(StandardCharsets.UTF_8));
     }
+    @Test void onlyResponsesWithMachineTranslatedTextAreMarked() throws Exception {
+        String header = cn.gdeiassistant.common.i18n.ApiLanguageResolver.MACHINE_TRANSLATED_HEADER;
+        String body = "{\"data\":{\"topic\":\"话题\",\"content\":\"缺正文\"}}";
+        for (String lang : new String[]{"en", "ja", "ko"})
+            assertEquals("true", run("/api/topic/1", lang, "application/json", body, false).getHeader(header));
+        for (String lang : new String[]{"zh-CN", "zh-HK", "zh-TW"})
+            assertNull(run("/api/topic/1", lang, "application/json", body, false).getHeader(header));
+        assertNull(run("/api/topic/1", "en", "application/json", body, true).getHeader(header));
+        assertNull(run("/api/topic/1", "en", "application/json", "{\"data\":{\"content\":\"缺正文\"}}", false).getHeader(header));
+    }
 }

@@ -16,6 +16,7 @@
 - 放行路径以 `SettingConstantUtils.LOGIN_INTERCEPTOR_EXCEPTION_LIST` 为准，目前是 `/api/auth/login`、`/api/auth/logout`、`/api/module`、`/api/social/realtime`。`GET /api/schools` 和 `GET`、`POST /api/school-submissions` 按方法和完整路径放行。
 - `/cron/*` 使用 `X-Cron-Secret`，属于内部任务接口，不进入 OpenAPI。
 - Web 客户端附带 `X-Client-Type: WEB` 和 `Accept-Language`；服务端回写 `X-Request-ID` 用于追踪。
+- 响应含机器译文时，服务端附带 `X-Machine-Translated: true`，客户端据此标明“机器翻译”。简体中文返回原文，繁体只做字形转换，都不带这个响应头。查看原文时用 `Accept-Language: zh-CN` 重新请求。
 - 充值等幂等写接口使用 `Idempotency-Key`（兼容 `X-Idempotency-Key`）。
 
 ## 返回信封

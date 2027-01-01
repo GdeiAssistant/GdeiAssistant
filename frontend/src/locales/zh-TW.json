@@ -35,6 +35,12 @@
     "back": "返回",
     "unknown": "未知"
   },
+  "translation": {
+    "machine": "機器翻譯，僅供參考",
+    "showOriginal": "查看原文",
+    "original": "目前顯示原文",
+    "showTranslation": "查看譯文"
+  },
   "grade": {
     "year": {
       "freshman": "大一",

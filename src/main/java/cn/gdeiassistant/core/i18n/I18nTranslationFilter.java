@@ -67,7 +67,7 @@ public class I18nTranslationFilter implements Filter {
 
         byte[] translated;
         try {
-            translated = translate(body, fields, targetLang);
+            translated = translate(body, fields, targetLang, httpResponse);
         } catch (Exception e) {
             responseWrapper.copyBodyToResponse();
             return;
@@ -76,7 +76,7 @@ public class I18nTranslationFilter implements Filter {
         httpResponse.getOutputStream().write(translated);
     }
 
-    private byte[] translate(byte[] body, List<String> fields, String targetLang) throws IOException {
+    private byte[] translate(byte[] body, List<String> fields, String targetLang, HttpServletResponse response) throws IOException {
         JsonNode root = objectMapper.readTree(body);
         List<Slot> slots = new ArrayList<>();
         for (String field : fields) {
@@ -93,7 +93,12 @@ public class I18nTranslationFilter implements Filter {
                 slot.replace().accept(new TextNode(translation));
             }
         }
-        return objectMapper.writeValueAsBytes(root);
+        byte[] result = objectMapper.writeValueAsBytes(root);
+        // Traditional Chinese only changes the script; its wording is still the author's.
+        if (!translations.isEmpty() && TranslationText.LANGUAGE_NAMES.containsKey(targetLang)) {
+            response.setHeader(ApiLanguageResolver.MACHINE_TRANSLATED_HEADER, "true");
+        }
+        return result;
     }
 
     private void collect(JsonNode node, String[] segments, int index, List<Slot> slots) {

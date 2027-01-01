@@ -1,6 +1,7 @@
 package cn.gdeiassistant.common.config.application;
 
 import cn.gdeiassistant.common.constant.SettingConstantUtils;
+import cn.gdeiassistant.common.i18n.ApiLanguageResolver;
 import cn.gdeiassistant.common.interceptor.AdminAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.ApiAuthInterceptor;
 import cn.gdeiassistant.common.interceptor.RateLimitInterceptor;
@@ -109,6 +110,7 @@ public class ApplicationWebMvcConfig implements WebMvcConfigurer {
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
                 .allowedHeaders("Authorization", "X-Client-Type", "X-Cron-Secret", "X-Request-ID",
                         "Idempotency-Key", "X-Idempotency-Key", "Content-Type")
+                .exposedHeaders(ApiLanguageResolver.MACHINE_TRANSLATED_HEADER)
                 .allowCredentials(false)
                 .maxAge(3600);
     }

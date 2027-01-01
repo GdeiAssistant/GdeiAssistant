@@ -35,6 +35,12 @@
     "back": "戻る",
     "unknown": "不明"
   },
+  "translation": {
+    "machine": "機械翻訳（参考用）",
+    "showOriginal": "原文を表示",
+    "original": "原文を表示しています",
+    "showTranslation": "翻訳を表示"
+  },
   "grade": {
     "year": {
       "freshman": "1年生",

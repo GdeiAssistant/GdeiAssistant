@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Home, Bell, UserRound } from 'lucide-vue-next'
 import { goBackOr } from '@/router/goBack'
 import PageBar from '@/components/ui/PageBar.vue'
+import TranslationNotice from '@/components/ui/TranslationNotice.vue'
 import AppHeader from './AppHeader.vue'
 import { resolveRouteTitle } from './navigation'
 import { messageBadge, refreshMessageUnread, resetMessageUnread } from '@/composables/useMessageUnread'
@@ -19,6 +20,7 @@ watch(() => route.path, refreshVisibleUnread)
 const isScenic = computed(() => route.meta?.scenic === true)
 // Pages about one person or one notice carry their own heading.
 const heading = computed(() => (isScenic.value || route.params.id ? '' : resolveRouteTitle(route, t)))
+const showsPageBar = computed(() => Boolean(heading.value || route.meta.backTo))
 const mobileTabs = computed(() => [
   { path: '/home', label: t('tab.home'), icon: Home },
   { path: '/info', label: t('tab.info'), icon: Bell },
@@ -49,12 +51,13 @@ onUnmounted(() => {
 
     <main class="campus-content" :class="{ 'campus-content--scenic': isScenic }">
       <PageBar
-        v-if="heading || route.meta.backTo"
+        v-if="showsPageBar"
         :title="heading"
         :landmark="heading ? route.meta.landmark : ''"
         :back="Boolean(route.meta.backTo)"
         @back="goBackOr(router, route.meta.backTo)"
       />
+      <TranslationNotice v-else-if="!isScenic" />
       <router-view />
     </main>
 

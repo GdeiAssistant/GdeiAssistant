@@ -22,6 +22,8 @@ public class PhotographAccountContributor implements AccountLifecycleContributor
     @Override
     public void purge(AccountClosure closure) {
         photographMapper.anonymizeUsername(closure.username(), closure.anonymizedName());
+        photographMapper.anonymizeComments(closure.username(), closure.anonymizedName());
+        photographMapper.anonymizeLikes(closure.username(), closure.anonymizedName());
     }
 
     @Override

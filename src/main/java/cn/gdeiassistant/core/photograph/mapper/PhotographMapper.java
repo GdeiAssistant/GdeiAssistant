@@ -133,6 +133,12 @@ public interface PhotographMapper {
     @Update("update photograph set username=#{newUsername} where username=#{oldUsername}")
     void anonymizeUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
 
+    @Update("update photograph_comment set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeComments(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
+    @Update("update photograph_like set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeLikes(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
     // Report queue summary: public title/body only.
     @Select("<script>" +
             "select id, title as title, content as text from photograph where id in " +

@@ -17,6 +17,24 @@ const rows = [
     note: '属于核心校园功能依赖'
   },
   {
+    type: '学信网、研招网',
+    providers: '学信网（www.chsi.com.cn）、中国研究生招生信息网（yz.chsi.com.cn）',
+    purpose: '四六级和考研成绩查询',
+    data: '姓名、准考证号或考号；考研成绩查询另含证件号',
+    disable: '可不使用该功能，改到官网查询',
+    crossBorder: '中国内地的网站',
+    note: '仅在您提交查询时发送'
+  },
+  {
+    type: 'IP 归属地查询',
+    providers: '优先使用服务端本地 IP 库；本地库不可用时可能使用 ip-api.com、ipwho.is',
+    purpose: '记录发布内容时的 IP 归属地和网络运营商，用于安全和处理投诉',
+    data: 'IP 地址；不附带账号或内容',
+    disable: '不支持单独关闭；不发布内容就不会产生记录',
+    crossBorder: '使用 ip-api.com、ipwho.is 时，IP 地址会发送到境外',
+    note: '与 ip-api.com 之间的传输未加密'
+  },
+  {
     type: '邮件服务 / SMTP',
     providers: '根据实际部署选择的邮件服务商或自建邮件服务',
     purpose: '邮箱验证码、回执、通知',
@@ -27,7 +45,7 @@ const rows = [
   },
   {
     type: '短信服务',
-    providers: '可能包括腾讯云、阿里云、华为云或其他服务商',
+    providers: '腾讯云或阿里云，以实际启用的为准',
     purpose: '短信验证码、安全通知',
     data: '手机号、验证码发送记录、发送状态',
     disable: '可根据部署选择是否启用',
@@ -36,11 +54,11 @@ const rows = [
   },
   {
     type: '对象存储',
-    providers: '可能包括 Cloudflare R2 或其他对象存储服务',
+    providers: 'Cloudflare R2',
     purpose: '头像、图片、附件上传与访问',
     data: '文件内容、文件名、对象键、访问日志、必要的请求元数据',
     disable: '上传能力可按功能开关控制',
-    crossBorder: '视实际部署、服务商区域和配置而定',
+    crossBorder: '头像、图片等文件可能存放在中国内地以外',
     note: '不应将无关高敏信息一并上传'
   },
   {
@@ -49,8 +67,8 @@ const rows = [
     purpose: '验证码、数字或图片文字识别',
     data: '验证码图片、识别请求、必要的请求元数据',
     disable: '视配置而定',
-    crossBorder: '涉及境外服务商的，构成向境外提供个人信息；平台将依法履行告知义务、开展影响评估、通过标准合同等法定途径，并单独取得您的同意；您可拒绝使用涉及境外识别服务的功能',
-    note: '优先使用境内服务；未启用时不会发生该类传输'
+    crossBorder: '仅发送验证码图片，不附带账号或其他个人信息；使用境外服务商时，图片会发送到境外',
+    note: '演示环境可能使用境内或境外服务商；未启用时不发生传输'
   },
   {
     type: 'AI 内容翻译',
@@ -63,11 +81,11 @@ const rows = [
   },
   {
     type: '云服务器、数据库、缓存、日志、监控、备份',
-    providers: '根据实际部署选择的云服务商或自建基础设施',
+    providers: '后端服务器：Microsoft Azure；网页托管：Cloudflare；数据库、缓存等：云服务商提供的托管服务',
     purpose: '服务运行、安全审计、故障排查、备份恢复',
     data: '账号数据、配置数据、运行日志、缓存数据、备份文件',
-    disable: '通常不可完全关闭',
-    crossBorder: '视实际部署、服务商区域和配置而定',
+    disable: '通常不可完全关闭；可不登录或不提交个人信息',
+    crossBorder: '后端服务器位于中国香港；数据库、缓存等数据可能存放在中国内地以外',
     note: '应结合权限控制、加密和脱敏措施'
   }
 ]
@@ -88,8 +106,8 @@ const rows = [
           <h3 class="!mt-0 text-center">《第三方服务清单》</h3>
           <p class="text-center">版本号：v2.2</p>
           <p class="text-center">发布日期：2026年4月25日</p>
-          <p class="text-center">更新日期：2026年12月31日</p>
-          <p class="text-center">生效日期：2027年1月7日</p>
+          <p class="text-center">更新日期：2027年1月1日</p>
+          <p class="text-center">生效日期：2027年1月1日</p>
 
           <div class="policy-notice policy-notice--neutral px-4 py-3 mb-5 text-sm leading-relaxed">
             <p class="!mb-2"><strong>说明：</strong>以下服务商为“可能包括”或“根据实际部署选择”的范围，不代表所有服务在每个版本、终端或部署环境中均已启用。</p>
@@ -125,7 +143,7 @@ const rows = [
 
           <h3>移动端与小程序端说明</h3>
           <p><strong>2.1</strong> 在移动应用或微信小程序端，除上述服务外，还可能集成必要的客户端能力（如本地存储、设备信息读取、图片上传等）。实际集成的第三方 SDK 清单（含 SDK 名称、提供方、处理目的、申请的权限及合规信息链接）以对应端的《隐私政策》及页面公示为准；本清单未列明的 SDK，不构成已集成或已启用的推定。</p>
-          <p><strong>2.2</strong> 如后续新增第三方服务或 SDK，平台将更新本清单，涉及用户重要权益的将依法另行告知并取得必要同意。</p>
+          <p><strong>2.2</strong> 如后续新增第三方服务或 SDK，平台将更新本清单，并发布公告；依法需要单独同意的，会另行征求。</p>
         </div>
       </div>
     </div>

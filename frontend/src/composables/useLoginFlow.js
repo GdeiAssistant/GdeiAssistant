@@ -11,8 +11,8 @@ import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD } from '@/constants/mock.j
 // 登录页同意记录的场景与政策版本，随登录请求一并提交
 const LOGIN_CONSENT_METADATA = {
   consentScene: 'LOGIN',
-  policyDate: '2026-10-07',
-  effectiveDate: '2026-10-14'
+  policyDate: '2027-01-01',
+  effectiveDate: '2027-01-01'
 }
 
 /**

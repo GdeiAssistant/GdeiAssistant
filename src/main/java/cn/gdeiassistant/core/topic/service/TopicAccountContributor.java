@@ -20,5 +20,6 @@ public class TopicAccountContributor implements AccountLifecycleContributor {
     @Override
     public void purge(AccountClosure closure) {
         topicMapper.anonymizeUsername(closure.username(), closure.anonymizedName());
+        topicMapper.anonymizeLikes(closure.username(), closure.anonymizedName());
     }
 }

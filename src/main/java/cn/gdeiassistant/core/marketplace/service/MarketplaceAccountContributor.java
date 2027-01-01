@@ -1,6 +1,7 @@
 package cn.gdeiassistant.core.marketplace.service;
 
 import cn.gdeiassistant.common.account.AccountCloseBlocker;
+import cn.gdeiassistant.common.account.AccountClosure;
 import cn.gdeiassistant.common.account.AccountLifecycleContributor;
 import cn.gdeiassistant.core.marketplace.mapper.MarketplaceMapper;
 import cn.gdeiassistant.core.marketplace.pojo.entity.MarketplaceItemEntity;
@@ -36,6 +37,11 @@ public class MarketplaceAccountContributor implements AccountLifecycleContributo
             }
         }
         return blockers;
+    }
+
+    @Override
+    public void purge(AccountClosure closure) {
+        marketplaceMapper.anonymizeUsername(closure.username(), closure.anonymizedName());
     }
 
     @Override

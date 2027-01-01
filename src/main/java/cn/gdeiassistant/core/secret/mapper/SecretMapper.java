@@ -105,6 +105,12 @@ public interface SecretMapper {
     @Update("update secret_content set username=#{newUsername} where username=#{oldUsername}")
     void anonymizeUsername(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
 
+    @Update("update secret_comment set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeComments(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
+    @Update("update secret_like set username=#{newUsername} where username=#{oldUsername}")
+    void anonymizeLikes(@Param("oldUsername") String oldUsername, @Param("newUsername") String newUsername);
+
     // ---- Lightweight list queries (no eager comment loading) ----
 
     @Select("select * from secret_content where state=0 order by id desc limit #{start},#{size}")

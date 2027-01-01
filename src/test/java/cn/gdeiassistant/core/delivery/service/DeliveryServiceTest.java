@@ -126,7 +126,7 @@ class DeliveryServiceTest {
         verify(deliveryMapper).updateTradeState(10, 0, 1);
         verify(interactionNotificationService).createInteractionNotification(
                 eq("delivery"), eq("order_finished"), eq("runner"), eq("publisher"),
-                eq("1"), eq("10"), eq("accepted"), anyString(), anyString()
+                eq("1"), eq("10"), eq("accepted"), anyString(), argThat(text -> !text.contains("publisher"))
         );
     }
 }

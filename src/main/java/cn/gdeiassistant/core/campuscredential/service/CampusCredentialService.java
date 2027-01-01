@@ -39,8 +39,8 @@ public class CampusCredentialService {
     public static final String SCENE_BIND = "BIND";
     public static final String SCENE_QUICK_AUTH = "QUICK_AUTH";
     public static final String SCENE_SETTINGS = "SETTINGS";
-    public static final String DEFAULT_POLICY_DATE = "2026-10-07";
-    public static final String DEFAULT_EFFECTIVE_DATE = "2026-10-14";
+    public static final String DEFAULT_POLICY_DATE = "2027-01-01";
+    public static final String DEFAULT_EFFECTIVE_DATE = "2027-01-01";
     private static final LocalDate DEFAULT_POLICY_LOCAL_DATE = parseConfiguredDate(DEFAULT_POLICY_DATE);
     private static final LocalDate DEFAULT_EFFECTIVE_LOCAL_DATE = parseConfiguredDate(DEFAULT_EFFECTIVE_DATE);
 
@@ -88,7 +88,9 @@ public class CampusCredentialService {
         java.util.Date effectiveDate = Date.valueOf(DEFAULT_EFFECTIVE_LOCAL_DATE);
         CampusCredentialConsentEntity activeConsent = campusCredentialConsentMapper
                 .selectLatestActiveConsent(username, CONSENT_TYPE_CAMPUS_CREDENTIAL);
-        if (activeConsent == null) {
+        // Consent to an earlier policy is not consent to this one, so it gets its own record.
+        if (activeConsent == null || activeConsent.getPolicyDate() == null
+                || activeConsent.getPolicyDate().before(policyDate)) {
             CampusCredentialConsentEntity entity = new CampusCredentialConsentEntity();
             entity.setUsername(username);
             entity.setConsentType(CONSENT_TYPE_CAMPUS_CREDENTIAL);
@@ -97,6 +99,8 @@ public class CampusCredentialService {
             entity.setScene(scene);
             entity.setConsentedAt(new java.util.Date());
             campusCredentialConsentMapper.insertConsent(entity);
+        }
+        if (activeConsent == null) {
             privacyMapper.updateQuickAuth(true, username);
         }
         return getStatusByUsername(username);

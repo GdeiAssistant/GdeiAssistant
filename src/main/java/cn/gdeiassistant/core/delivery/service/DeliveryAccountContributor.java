@@ -1,6 +1,7 @@
 package cn.gdeiassistant.core.delivery.service;
 
 import cn.gdeiassistant.common.account.AccountCloseBlocker;
+import cn.gdeiassistant.common.account.AccountClosure;
 import cn.gdeiassistant.common.account.AccountLifecycleContributor;
 import cn.gdeiassistant.core.delivery.mapper.DeliveryMapper;
 import cn.gdeiassistant.core.delivery.pojo.entity.DeliveryOrderEntity;
@@ -50,6 +51,12 @@ public class DeliveryAccountContributor implements AccountLifecycleContributor {
             }
         }
         return blockers;
+    }
+
+    @Override
+    public void purge(AccountClosure closure) {
+        deliveryMapper.anonymizeOrders(closure.username(), closure.anonymizedName());
+        deliveryMapper.anonymizeTrades(closure.username(), closure.anonymizedName());
     }
 
     @Override

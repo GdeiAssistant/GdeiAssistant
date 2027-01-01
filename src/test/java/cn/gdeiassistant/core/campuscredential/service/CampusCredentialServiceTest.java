@@ -164,6 +164,20 @@ class CampusCredentialServiceTest {
     }
 
     @Test
+    void consentAfterAPolicyChangeIsRecordedOnceWithoutTouchingQuickAuth() throws Exception {
+        CampusCredentialConsentEntity earlier = consent(CampusCredentialService.SCENE_LOGIN, null);
+        earlier.setPolicyDate(Date.valueOf("2026-04-25"));
+        when(campusCredentialConsentMapper.selectLatestActiveConsent(USERNAME, CampusCredentialService.CONSENT_TYPE_CAMPUS_CREDENTIAL))
+                .thenReturn(earlier, consent(CampusCredentialService.SCENE_LOGIN, null));
+
+        campusCredentialService.recordConsentByUsername(USERNAME, new CampusCredentialConsentDTO());
+        campusCredentialService.recordConsentByUsername(USERNAME, new CampusCredentialConsentDTO());
+
+        verify(campusCredentialConsentMapper, times(1)).insertConsent(any(CampusCredentialConsentEntity.class));
+        verify(privacyMapper, never()).updateQuickAuth(anyBoolean(), anyString());
+    }
+
+    @Test
     void revokeConsentDisablesQuickAuthAndClearsSavedCredentialState() throws Exception {
         User user = new User(USERNAME, "runtime-password");
         PrivacyEntity privacy = new PrivacyEntity();
@@ -321,8 +335,8 @@ class CampusCredentialServiceTest {
         CampusCredentialConsentEntity entity = new CampusCredentialConsentEntity();
         entity.setUsername(USERNAME);
         entity.setConsentType(CampusCredentialService.CONSENT_TYPE_CAMPUS_CREDENTIAL);
-        entity.setPolicyDate(Date.valueOf("2026-04-25"));
-        entity.setEffectiveDate(Date.valueOf("2026-05-11"));
+        entity.setPolicyDate(Date.valueOf(CampusCredentialService.DEFAULT_POLICY_DATE));
+        entity.setEffectiveDate(Date.valueOf(CampusCredentialService.DEFAULT_EFFECTIVE_DATE));
         entity.setScene(scene);
         entity.setConsentedAt(new java.util.Date());
         entity.setRevokedAt(revokedAt);

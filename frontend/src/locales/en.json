@@ -278,7 +278,7 @@
     "incompleteFields": "Please complete all required fields",
     "loading": "Signing in...",
     "failed": "Login failed",
-    "credentialNotice": "Use only your own account. If you do not tick the box, your password is kept encrypted for this sign-in only, for about one hour at most.",
+    "credentialNotice": "Campus credentials may be used for campus authentication, quick auth, and session sync. Use only your own account. If you refuse to save credentials or later delete them via account settings or feedback, some campus queries or quick auth may become unavailable.",
     "demoBadge": "Demo Data",
     "demoDescription": "You are in the local demo environment. All data is simulated locally with no real network requests, campus credentials, or authorization required.",
     "enterDemo": "Enter Demo",
@@ -460,18 +460,18 @@
   },
   "realname": {
     "unavailableTitle": "Identity Verification Not Available Yet",
-    "unavailableDescription": "Identity verification is not available yet."
+    "unavailableDescription": "Identity verification is still being integrated with the required public security data interface and is not open yet. It will be enabled after the backend and external verification flow are ready."
   },
   "deleteAccount": {
     "success": "Account deleted",
     "warningTitle": "Your GdeiAssistant account will be deleted",
-    "riskTitle": "After you close your account:",
+    "riskTitle": "After deletion, the following information will be permanently removed and cannot be recovered:",
     "risk": {
-      "account": "The account cannot be restored. Your profile, avatar and saved campus password are deleted",
-      "posts": "Published content such as confessions, secrets, topics and campus photos stays, without showing your account. Second-hand, lost-and-found and delivery records stay, but their contact details are removed. To remove content, delete it before you close the account",
-      "interactions": "Comments and likes stay, without showing your account. People you messaged can still read the messages you sent",
+      "account": "Your account and all profile information will be cleared",
+      "posts": "All published content such as confessions, topics, and express pickup posts will be permanently deleted",
+      "interactions": "All interaction records such as comments and likes will be removed",
       "academic": "Custom schedules and saved CET admission ticket numbers will be deleted",
-      "community": "Follows and blocks are deleted, and your roommate profile is no longer shown",
+      "community": "User data and transaction records on community platforms will be cleared",
       "identity": "Linked phone numbers, email addresses, and other identity information will be deleted"
     },
     "irreversible": "This action cannot be undone. Please proceed with caution.",
@@ -479,7 +479,7 @@
     "deleting": "Deleting...",
     "confirm": "Delete Account",
     "finalConfirmTitle": "Final Confirmation",
-    "finalConfirmDescription": "A closed account cannot be restored. Close this account?",
+    "finalConfirmDescription": "This action cannot be undone. Are you sure you want to permanently delete this account?",
     "finalConfirmAction": "Delete Permanently"
   },
   "info": {
@@ -736,7 +736,7 @@
       },
       "password": {
         "title": "Can I change my password in the app?",
-        "content": "Please change it in the university unified authentication system, then log back into GdeiAssistant. Your password is stored, encrypted, only if you tick the box to save your campus credentials when signing in. You can delete it at any time under Settings - Campus Credential Management."
+        "content": "Please change it through the university unified authentication system. After that, log back into GdeiAssistant to sync the new password. The app does not store your login password separately."
       },
       "schedule": {
         "title": "Why do grades or schedule queries show system errors?",
@@ -1125,7 +1125,7 @@
       "publishing": "Publishing...",
       "uploadingVoice": "Uploading voice...",
       "submitFailed": "Submission failed",
-      "deleteAfter24h": "Hide after 24 hours",
+      "deleteAfter24h": "Delete after 24 hours",
       "paper": "Note color",
       "switchToTextPrefix": "Switch to",
       "switchToTextAction": "text secret",
@@ -1403,7 +1403,7 @@
       "deleteTitle": "Delete saved campus credential",
       "guide": {
         "title": "GDEI Assistant campus network account guide",
-        "updated": "Updated: January 1, 2027",
+        "updated": "Updated: June 28, 2022",
         "welcome": "Welcome to Campus Assistant, students of Guangdong University of Education.",
         "firstUse": "If you are a new student or first-time user, please read this guide first.",
         "login": "Sign in with your campus network username and password.",
@@ -1413,7 +1413,7 @@
         "homepage": "Open www.gdei.edu.cn and choose “内网登录” (intranet sign-in) in the navigation on the right.",
         "lookup": "Choose “查询账号” (account lookup) in the unified identity authentication system.",
         "result": "Enter your name, student or staff number, identity document number and verification code correctly to view your campus network account.",
-        "passwordHint": "Use the displayed username to sign in here. Check the university notice for the initial password, and change it soon after your first sign-in.",
+        "passwordHint": "Use the displayed username to sign in here. The original guide records that the initial password for students entering in 2015 or later is the last six digits of their identity document number. Change the initial password promptly to protect your account.",
         "mayChange": "The university website may have changed since; follow the names shown there."
       }
     },
@@ -1504,7 +1504,7 @@
       "loadingDescription": "Fetching the latest export task status. Please wait.",
       "exportingDescription": "Your export request has been submitted. We are packaging your profile, posts, orders, and records. This page will refresh automatically.",
       "exportedDescription": "Your data copy is ready to download. The download link remains valid for 90 minutes.",
-      "idleDescription": "We will package your profile, second-hand, lost-and-found, delivery, secret, confession, campus photo and top-up records. For a copy of other data, email private{'@'}gdeiassistant.cn."
+      "idleDescription": "We will package your profile, interactions, orders, and records from GDEI Assistant into a compressed archive."
     },
     "privacyNotice": "To protect your privacy, this file is only available to you. The download link remains valid for 90 minutes.",
     "frequencyNotice": "Note: You can export your data only once every 24 hours. If you already generated a copy, you can return here later and keep downloading it.",
@@ -1533,7 +1533,6 @@
     "idNoPlaceholder": "Enter ID number",
     "search": "Search",
     "fillAllFields": "Please fill in all query fields!",
-    "sentTo": "Your name, ID number and candidate number are sent to the national graduate admissions site (yz.chsi.com.cn) for this query. This app does not store the ID number.",
     "wish": "Good luck with your graduate exam!",
     "altEntry": "Alternative Query Portal",
     "chsiLink": "CHSI Master Preliminary Score Query",

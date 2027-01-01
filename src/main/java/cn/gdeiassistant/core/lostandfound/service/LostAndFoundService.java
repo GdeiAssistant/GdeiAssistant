@@ -104,6 +104,12 @@ public class LostAndFoundService {
         return voList;
     }
 
+    public boolean isAuthor(String username, int id) throws Exception {
+        LostAndFoundDetailEntity detail = lostAndFoundMapper.selectInfoByID(id);
+        return username != null && detail != null && detail.getItem() != null
+                && username.equals(detail.getItem().getUsername());
+    }
+
     public void verifyLostAndFoundInfoEditAccess(String sessionId, int id) throws Exception {
         User user = userCertificateService.getUserLoginCertificate(sessionId);
         LostAndFoundDetailEntity detail = lostAndFoundMapper.selectInfoByID(id);

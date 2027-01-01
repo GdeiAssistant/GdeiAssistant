@@ -11,6 +11,8 @@ import cn.gdeiassistant.core.userprofile.controller.support.ProfileResponseMappe
 import cn.gdeiassistant.core.userprofile.service.ProfileLocalizationService;
 import cn.gdeiassistant.core.userprofile.service.ProfileOptionsFacade;
 import org.junit.jupiter.api.BeforeEach;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -18,7 +20,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -73,14 +74,8 @@ class UserProfileContractTest {
         lenient().when(userProfileService.getSelfUserAvatar("test-session")).thenReturn("https://cdn.gdeiassistant.cn/avatar/test-user.png");
         lenient().when(userProfileService.getSelfUserIntroduction("test-session")).thenReturn(introduction);
         lenient().when(ipAddressService.getSelfUserLatestPostTypeIPAddress("test-session")).thenReturn(ipAddressRecord);
-        lenient().when(translationService.translate(anyString(), anyString())).thenAnswer(invocation -> {
-            String text = invocation.getArgument(0, String.class);
-            String language = invocation.getArgument(1, String.class);
-            if ("广东省".equals(text) && "en".equals(language)) {
-                return "Guangdong Province";
-            }
-            return text + "-" + language;
-        });
+        lenient().when(translationService.lookup(List.of("广东省"), "en"))
+                .thenReturn(Map.of("广东省", "Guangdong Province"));
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }

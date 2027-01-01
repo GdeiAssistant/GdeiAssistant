@@ -133,11 +133,7 @@ public class ProfileLocalizationService {
         if (translationService == null) {
             return text;
         }
-        String translated = translationService.translate(text, normalizedLanguage);
-        if (translated != null && !translated.isBlank()) {
-            return translated;
-        }
-        return text;
+        return translationService.lookup(List.of(text), normalizedLanguage).getOrDefault(text, text);
     }
 
     public static class ProfileRegionNodeVO {

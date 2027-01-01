@@ -20,10 +20,10 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           </div>
 
           <h3 class="!mt-0 text-center">《广东二师助手用户协议》</h3>
-          <p class="text-center">版本号：v2.1</p>
+          <p class="text-center">版本号：v2.2</p>
           <p class="text-center">发布日期：2026年2月17日</p>
-          <p class="text-center">更新日期：2026年10月7日</p>
-          <p class="text-center">生效日期：2026年10月14日</p>
+          <p class="text-center">更新日期：2026年12月31日</p>
+          <p class="text-center">生效日期：2027年1月7日</p>
 
           <div class="policy-notice policy-notice--important px-4 py-3 mb-5 text-sm leading-relaxed">
             <p class="!mb-2"><strong>服务提供方与联系渠道：</strong>本服务由「广东二师助手」开源项目运营方（或当前部署实例公示的运营主体）提供与维护，联系与投诉渠道详见站内「帮助与反馈」及实例公示信息。</p>
@@ -99,6 +99,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <p><strong>8.1</strong> 您应保证您上传、发布、展示或提交的内容具有合法来源，并已取得必要授权或同意。</p>
           <p><strong>8.2</strong> 您发布图片、头像、截图、课程资料、试卷、课件、教材、付费资料、软件、Logo 等内容前，应确认自己享有相应权利或已获得合法授权。</p>
           <p><strong>8.3</strong> 为提供、维护、审核、展示、缓存、推荐、处理投诉举报和改进服务，平台可在必要范围内对您主动提交的内容进行存储、处理和展示；该等处理不改变您依法对用户内容享有的权利。</p>
+          <p><strong>8.4</strong> 为便于使用不同语言的用户阅读，平台可使用 AI 翻译服务将公告、校园信息和用户内容翻译为其他语言展示。译文由机器自动生成，可能不准确或不完整，仅供参考；译文与中文原文不一致的，以原文为准，平台不因译文偏差改变原内容的含义或当事人之间的约定。相关个人信息处理见《隐私政策》第四条、第五条。</p>
 
           <h3>第九条 个人信息与隐私保护</h3>
           <p><strong>9.1</strong> 有关个人信息处理的目的、方式、保存期限、第三方服务、校园账号凭证、用户权利与操作路径等内容，以 <router-link to="/policy/privacy">《广东二师助手隐私政策》</router-link> 为准。</p>

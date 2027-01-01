@@ -5,6 +5,9 @@ import cn.gdeiassistant.core.profile.pojo.vo.ProfileVO;
 import cn.gdeiassistant.core.userprofile.pojo.ProfileLocationValueVO;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -48,15 +51,14 @@ class ProfileLocalizationServiceTest {
     }
 
     @Test
-    void localizeText_usesSynchronousTranslationBeforeReturningOriginalText() {
+    void localizeText_usesTheAvailableTranslationOrTheOriginalText() {
         I18nTranslationService translationService = mock(I18nTranslationService.class);
-        when(translationService.translate("软件工程", "en")).thenReturn("Software Engineering");
+        when(translationService.lookup(List.of("软件工程"), "en")).thenReturn(Map.of("软件工程", "Software Engineering"));
         ProfileLocalizationService service = new ProfileLocalizationService(translationService);
 
         String localized = service.localizeText("软件工程", "en-US");
 
         assertEquals("Software Engineering", localized);
-        verify(translationService).translate("软件工程", "en");
-        verify(translationService, never()).enqueueTranslation(anyString(), anyString());
+        assertEquals("土木工程", service.localizeText("土木工程", "en-US"));
     }
 }

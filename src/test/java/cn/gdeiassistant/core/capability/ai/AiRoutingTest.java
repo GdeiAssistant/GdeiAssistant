@@ -33,7 +33,9 @@ class AiRoutingTest {
         var code=settings.getEndpoints().stream().filter(e->e.getId().equals("opencode-claude")).findFirst().orElseThrow();
         assertEquals(AiProperties.AccessMode.AGGREGATOR,code.getAccessMode());
         assertEquals(AiProperties.Authentication.BEARER,code.getAuthentication());
-        assertTrue(settings.getEndpoints().stream().flatMap(endpoint -> endpoint.getRoutes().values().stream()).allMatch(List::isEmpty));
+        // Only translation pins a model: it runs unattended and must stay on the free one.
+        assertTrue(settings.getEndpoints().stream().flatMap(endpoint -> endpoint.getRoutes().entrySet().stream())
+                .filter(route -> !route.getKey().equals("translate")).allMatch(route -> route.getValue().isEmpty()));
     }
     @Test void defaultOpenCodeRulesSelectCurrentFamiliesWithoutCrossingNativeProtocols() throws Exception {
         var environment = new StandardEnvironment();
@@ -154,13 +156,28 @@ class AiRoutingTest {
         assertEquals(List.of("opencode-chat"), active.stream().map(AiProperties.Endpoint::getId).toList());
     }
 
+    @Test void onlyTheFreeTranslationModelIsConfiguredByDefaultForTranslation() throws Exception {
+        var environment = new StandardEnvironment();
+        new YamlPropertySourceLoader().load("application", new ClassPathResource("application.yml"))
+                .forEach(source -> environment.getPropertySources().addLast(source));
+        var settings = Binder.get(environment).bind("api.ai", AiProperties.class).get();
+        settings.setRegionRestrictionEnabled(false);
+        settings.getEndpoints().forEach(endpoint -> endpoint.setApiKey("synthetic-key"));
+
+        var bindings = new AiProviderRegistry(settings, new OutboundIntegrationProperties()).bindings("translate", false);
+        assertEquals(List.of("siliconflow/tencent/Hunyuan-MT-7B"),
+                bindings.stream().map(binding -> binding.vendor().getId() + "/" + binding.model()).toList());
+    }
+
     @Test void routePoliciesModelBindingsDisableModelsAndDisableThinkingWorkAcrossLayers() {
         var settings = new AiProperties();
         var doubao = endpoint("doubao", AiProperties.Region.MAINLAND, AiProtocol.OPENAI_CHAT);
-        doubao.setRoutes(Map.of("chat", List.of("model-a", "model-b"), "ocr", List.of("model-a", "model-b")));
+        doubao.setRoutes(Map.of("chat", List.of("model-a", "model-b"), "ocr", List.of("model-a", "model-b"),
+                "translate", List.of("model-a")));
         doubao.setDisabledModels(Set.of("model-b"));
         var gemini = endpoint("gemini", AiProperties.Region.OVERSEAS, AiProtocol.GEMINI);
         gemini.setRoutes(Map.of("chat", List.of("gemini-flash-latest")));
+        settings.setRegionRestrictionEnabled(false); // gemini has no translate queue, and chat models never stand in for one
 
         settings.setEndpoints(List.of(doubao, gemini));
         settings.validate();
@@ -180,6 +197,12 @@ class AiRoutingTest {
 
         var ocrDoubaoBody = AiProtocol.OPENAI_CHAT.request("model-a", AiRequest.text("hi"), doubao, AiProperties.ThinkingMode.DISABLED);
         assertEquals("disabled", ocrDoubaoBody.getJSONObject("thinking").getString("type"));
+        assertEquals("hi", ocrDoubaoBody.getJSONArray("messages").getJSONObject(0).get("content"));
+        var siliconflow = endpoint("siliconflow", AiProperties.Region.MAINLAND, AiProtocol.OPENAI_CHAT);
+        assertEquals(false, AiProtocol.OPENAI_CHAT.request("Qwen/Qwen3-8B", AiRequest.text("hi"), siliconflow,
+                AiProperties.ThinkingMode.DISABLED).get("enable_thinking"));
+        assertFalse(AiProtocol.OPENAI_CHAT.request("tencent/Hunyuan-MT-7B", AiRequest.text("hi"), siliconflow,
+                AiProperties.ThinkingMode.DISABLED).containsKey("enable_thinking"));
         var geminiBody = AiProtocol.GEMINI.request("gemini-flash-latest", AiRequest.text("hi"), gemini, AiProperties.ThinkingMode.DISABLED);
         assertEquals(0, geminiBody.getJSONObject("generationConfig").getJSONObject("thinkingConfig").getIntValue("thinkingBudget"));
     }

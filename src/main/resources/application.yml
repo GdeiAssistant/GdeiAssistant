@@ -100,6 +100,13 @@ email:
   feedback: ${EMAIL_FEEDBACK:}
   ticket: ${EMAIL_TICKET:}
 
+# Machine translation of response content; the field list is in I18nFieldConfig.
+i18n:
+  enabled: ${I18N_ENABLED:false}
+  ai-fallback-enabled: ${I18N_AI_ENABLED:true}
+  cache:
+    ttl-days: ${I18N_CACHE_TTL_DAYS:30}
+
 encrypt:
   enable: ${ENCRYPT_ENABLE:false}
   type: ${ENCRYPT_TYPE:aes}
@@ -185,6 +192,7 @@ api:
         routes:
           ocr: ${SILICONFLOW_OCR_MODEL:}
           chat: ${SILICONFLOW_CHAT_MODELS:}
+          translate: ${SILICONFLOW_TRANSLATE_MODELS:tencent/Hunyuan-MT-7B}
         automatic-routes:
           chat:
             - pattern: 'deepseek-ai/DeepSeek-V(?<version>[0-9]+(?:[.-][0-9]+)*)-Flash'
@@ -361,6 +369,7 @@ api:
         routes:
           ocr: ${ZHIPU_OCR_MODEL:}
           chat: ${ZHIPU_CHAT_MODELS:}
+          translate: ${ZHIPU_TRANSLATE_MODELS:}
         automatic-routes:
           chat:
             - pattern: 'glm-(?<version>[0-9]+(?:[.-][0-9]+)*)'

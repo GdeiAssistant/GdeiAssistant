@@ -6,10 +6,12 @@ import cn.gdeiassistant.common.annotation.RateLimit;
 import cn.gdeiassistant.common.annotation.RecordIPAddress;
 import cn.gdeiassistant.common.constant.ValueConstantUtils;
 import cn.gdeiassistant.common.enums.ipaddress.IPAddressEnum;
+import cn.gdeiassistant.common.pojo.entity.User;
 import cn.gdeiassistant.common.pojo.result.DataJsonResult;
 import cn.gdeiassistant.common.pojo.result.JsonResult;
 import cn.gdeiassistant.common.tools.utils.PageUtils;
 import cn.gdeiassistant.common.tools.utils.StringUtils;
+import cn.gdeiassistant.core.i18n.I18nTranslationFilter;
 import cn.gdeiassistant.core.lostandfound.pojo.dto.LostAndFoundPublishDTO;
 import cn.gdeiassistant.core.lostandfound.pojo.vo.LostAndFoundDetailVO;
 import cn.gdeiassistant.core.lostandfound.pojo.vo.LostAndFoundItemVO;
@@ -19,6 +21,8 @@ import jakarta.validation.constraints.NotBlank;
 import org.hibernate.validator.constraints.Range;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -99,7 +103,16 @@ public class LostAndFoundController {
     @RequestMapping(value = {"/api/lostandfound/item/{id}"}, method = RequestMethod.GET)
     public DataJsonResult<LostAndFoundDetailVO> getLostAndFoundItemDetail(@PathVariable("id") int id) throws Exception {
         LostAndFoundDetailVO info = lostAndFoundService.queryLostAndFoundInfoByID(id);
+        keepOriginalForAuthor(id);
         return new DataJsonResult<>(true, info);
+    }
+
+    private void keepOriginalForAuthor(int id) throws Exception {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs
+                && attrs.getRequest().getAttribute("user") instanceof User user
+                && lostAndFoundService.isAuthor(user.getUsername(), id)) {
+            I18nTranslationFilter.keepOriginal(attrs.getRequest());
+        }
     }
 
     @RequestMapping(value = {"/api/lostandfound/item/{id}/preview"}, method = RequestMethod.GET)

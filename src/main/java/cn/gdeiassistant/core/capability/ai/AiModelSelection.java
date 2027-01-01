@@ -29,21 +29,15 @@ public class AiModelSelection {
     AiModelSelection(AiProperties settings, RestTemplate http) { this.settings = settings; this.http = http; }
 
     public List<String> models(AiProperties.Endpoint endpoint, String route, boolean images) {
-        String effectiveRoute = route;
-        if ("translate".equals(route)
-                && endpoint.getRoutes().getOrDefault(route, List.of()).isEmpty()
-                && endpoint.getAutomaticRoutes().getOrDefault(route, List.of()).isEmpty()) {
-            effectiveRoute = "chat";
-        }
         Set<String> disabled = endpoint.getDisabledModels();
-        List<String> explicit = endpoint.getRoutes().getOrDefault(effectiveRoute, List.of());
+        List<String> explicit = endpoint.getRoutes().getOrDefault(route, List.of());
         if (!explicit.isEmpty() || !settings.isAutoUpdate()) {
             return disabled.isEmpty() ? explicit
                     : explicit.stream().filter(model -> !disabled.contains(model)).toList();
         }
         Snapshot snapshot = snapshots.get(endpoint.getId());
         var selected = new LinkedHashSet<String>();
-        for (AiProperties.Selection rule : endpoint.getAutomaticRoutes().getOrDefault(effectiveRoute, List.of())) {
+        for (AiProperties.Selection rule : endpoint.getAutomaticRoutes().getOrDefault(route, List.of())) {
             if (images && !rule.isImageInput()) continue;
             if (!rule.getAlias().isBlank()) {
                 if (!disabled.contains(rule.getAlias())) {

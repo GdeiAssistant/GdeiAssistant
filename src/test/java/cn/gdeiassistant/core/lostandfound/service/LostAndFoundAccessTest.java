@@ -48,6 +48,11 @@ class LostAndFoundAccessTest {
         assertThrows(ConfirmedStateException.class, () -> service.updateLostAndFoundItemState(1, 0));
         verify(mapper, never()).updateItemItem(any()); verify(mapper, never()).updateItemState(anyInt(), anyInt());
     }
+    @Test void onlyTheStoredOwnerIsTheAuthor() throws Exception {
+        assertFalse(service.isAuthor("owner", 1));
+        when(mapper.selectInfoByID(1)).thenReturn(detail("owner", 0));
+        assertTrue(service.isAuthor("owner", 1)); assertFalse(service.isAuthor("another", 1)); assertFalse(service.isAuthor(null, 1));
+    }
     @Test void allowedUpdatePersistsFieldsAndStateOnTheSameId() throws Exception {
         when(mapper.selectInfoByID(1)).thenReturn(detail("owner", 0));
         service.updateLostAndFoundItem(dto(), 1, "session"); service.updateLostAndFoundItemState(1, 1);

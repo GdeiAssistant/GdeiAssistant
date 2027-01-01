@@ -5,6 +5,7 @@ import cn.gdeiassistant.core.marketplace.controller.MarketplaceController;
 import cn.gdeiassistant.core.marketplace.pojo.dto.MarketplacePublishDTO;
 import cn.gdeiassistant.core.marketplace.pojo.entity.MarketplaceItemEntity;
 import cn.gdeiassistant.core.marketplace.pojo.vo.MarketplaceItemVO;
+import cn.gdeiassistant.core.marketplace.pojo.vo.MarketplaceItemVO;
 import cn.gdeiassistant.core.marketplace.service.MarketplaceService;
 import cn.gdeiassistant.core.profile.pojo.vo.ProfileVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -61,6 +63,23 @@ class MarketplaceContractTest {
                 .andExpect(jsonPath("$.data[0].location").exists())
                 .andExpect(jsonPath("$.data[0].type").exists())
                 .andExpect(jsonPath("$.data[0].state").exists());
+    }
+
+    @Test
+    void authorsGetTheirOwnItemUntranslated() throws Exception {
+        MarketplaceItemEntity item = mockItemEntity();
+        MarketplaceItemVO detail = new MarketplaceItemVO();
+        detail.setMarketplaceItem(item);
+        when(marketplaceService.queryDetailById(1)).thenReturn(detail);
+        when(marketplaceService.ownedByCurrentUser("author-session", item)).thenReturn(true);
+        String attribute = "cn.gdeiassistant.core.i18n.I18nTranslationFilter.keepOriginal";
+
+        mockMvc.perform(get("/api/marketplace/item/1").requestAttr("sessionId", "author-session"))
+                .andExpect(jsonPath("$.data.ownedByCurrentUser").value(true))
+                .andExpect(request().attribute(attribute, true));
+        mockMvc.perform(get("/api/marketplace/item/1").requestAttr("sessionId", "reader-session"))
+                .andExpect(jsonPath("$.data.ownedByCurrentUser").value(false))
+                .andExpect(request().attribute(attribute, org.hamcrest.Matchers.nullValue()));
     }
 
     @Test

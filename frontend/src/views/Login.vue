@@ -9,7 +9,7 @@ import SchoolSuggestion from '@/components/login/SchoolSuggestion.vue'
 import { useLoginFlow } from '@/composables/useLoginFlow.js'
 import { useSchoolPicker } from '@/composables/useSchoolPicker.js'
 import { isDemoMockBuild, isMockMode, toggleDataSourceMode } from '@/services/data-source.js'
-import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD, MOCK_CREDENTIALS } from '@/constants/mock.js'
+import { MOCK_ACCOUNT_USERNAME, MOCK_ACCOUNT_PASSWORD } from '@/constants/mock.js'
 
 const { t } = useI18n()
 
@@ -98,9 +98,6 @@ function handleLogin() {
             </div>
           </div>
           <p class="login-mock__desc">{{ t('loginPage.demoDescription') }}</p>
-          <div class="login-mock__hint">
-            <p class="tabular-num">{{ t('loginPage.mockCredentials', MOCK_CREDENTIALS) }}</p>
-          </div>
         </div>
 
         <button type="button" class="login-submit" @click="enterDemo">
@@ -125,12 +122,6 @@ function handleLogin() {
               @click="toggleMock"
             >
               <span />
-            </button>
-          </div>
-          <div v-if="mockMode" class="login-mock__hint">
-            <p class="tabular-num">{{ `${t('loginPage.mockCredentials', MOCK_CREDENTIALS)}${t('loginPage.autoFilledSuffix')}` }}</p>
-            <button type="button" class="login-mock__fill" @click="fillMockCredentials">
-              {{ t('loginPage.fillMockAction') }}
             </button>
           </div>
         </div>
@@ -451,19 +442,6 @@ function handleLogin() {
   padding: 2px 8px;
 }
 
-.login-mock__fill {
-  flex: none;
-  border: 1px solid color-mix(in srgb, var(--c-primary) 32%, var(--c-border));
-  border-radius: 6px;
-  background: var(--c-surface);
-  color: var(--c-primary);
-  font: inherit;
-  font-size: var(--ds-font-caption);
-  font-weight: 600;
-  padding: 3px 8px;
-  cursor: pointer;
-}
-
 .login-switch {
   position: relative;
   width: 40px;
@@ -501,27 +479,6 @@ function handleLogin() {
   color: var(--c-text-1);
   font-size: 13px;
   line-height: 1.65;
-}
-
-.login-mock__hint {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  color: var(--c-text-2);
-  font-size: var(--ds-font-caption);
-  line-height: 1.6;
-}
-
-.login-mock__hint p {
-  margin: 0;
-}
-
-.login-mock__hint strong {
-  flex: none;
-  color: var(--c-primary);
-  font-weight: 600;
 }
 
 .login-links {

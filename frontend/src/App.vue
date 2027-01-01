@@ -1,14 +1,20 @@
 <script setup>
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { MODULE_BANNERS } from '@/components/scenery/scenery.js'
 import AppToast from '@/components/ui/AppToast.vue'
+import { resetTranslationView, useMachineTranslation } from '@/composables/useMachineTranslation'
 import { refreshMessageUnread, resetMessageUnread } from '@/composables/useMessageUnread'
 import { isCommunityPath, shouldUseDesktopShell } from '@/router'
 
 const DESKTOP_HEADER_MEDIA_QUERY = '(min-width: 1024px)'
 
 const route = useRoute()
+const { locale } = useI18n()
+const { reloadKey } = useMachineTranslation()
+// Synchronous, so that the requests of the next page already belong to its own view.
+watch([() => route.path, locale], resetTranslationView, { flush: 'sync' })
 const AppHeader = defineAsyncComponent(() => import('@/layout/AppHeader.vue'))
 
 const isCommunityRoute = computed(() => isCommunityPath(route.path))
@@ -104,7 +110,7 @@ const transitionName = computed(() => {
     <div :class="{ 'desktop-route-shell__content': usesDesktopShell, 'desktop-route-shell__content--detail': isCommunityDetail }">
       <router-view v-slot="{ Component }">
         <transition :name="transitionName" mode="out-in">
-          <component :is="Component" />
+          <component :is="Component" :key="reloadKey" />
         </transition>
       </router-view>
     </div>

@@ -4,6 +4,7 @@ import { showErrorTopTips } from './toast.js'
 import i18n from '../i18n'
 import { isMockMode } from '../services/data-source.js'
 import { resetSocialRealtimeOnAuthChange } from '../composables/useSocialRealtime.js'
+import { applyTranslationView, noteTranslatedResponse } from '../composables/useMachineTranslation.js'
 
 const _t = (key) => i18n.global.t(key)
 
@@ -208,7 +209,7 @@ service.interceptors.request.use(
     const token = localStorage.getItem('token')
     if (!config.headers) config.headers = {}
     config.headers['X-Client-Type'] = 'WEB'
-    config.headers['Accept-Language'] = i18n.global.locale.value || 'zh-CN'
+    applyTranslationView(config, i18n.global.locale.value || 'zh-CN')
     if (token) {
       config.headers['Authorization'] = 'Bearer ' + token
     }
@@ -275,6 +276,7 @@ service.interceptors.response.use(
         return Promise.reject(err)
       }
     }
+    noteTranslatedResponse(response)
     return res
   },
   (error) => {

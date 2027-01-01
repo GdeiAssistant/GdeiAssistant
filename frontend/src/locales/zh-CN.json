@@ -35,6 +35,12 @@
     "back": "返回",
     "unknown": "未知"
   },
+  "translation": {
+    "machine": "机器翻译，仅供参考",
+    "showOriginal": "查看原文",
+    "original": "正在显示原文",
+    "showTranslation": "查看译文"
+  },
   "feature": {
     "grade": {
       "name": "成绩查询",

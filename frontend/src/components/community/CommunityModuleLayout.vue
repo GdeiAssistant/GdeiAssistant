@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, Plus } from 'lucide-vue-next'
 import ModuleBanner from '@/components/scenery/ModuleBanner.vue'
+import TranslationNotice from '@/components/ui/TranslationNotice.vue'
 import CommunityTabbar from './CommunityTabbar.vue'
 
 const props = defineProps({
@@ -49,6 +50,7 @@ const isPublishing = computed(() => route.path === publishTarget.value)
     </div>
 
     <main class="community-module-layout__main">
+      <TranslationNotice v-if="isLanding" />
       <slot />
     </main>
   </div>
@@ -138,6 +140,8 @@ const isPublishing = computed(() => route.path === publishTarget.value)
   .community-module-layout__main {
     padding: 0 0 calc(80px + env(safe-area-inset-bottom, 0px));
   }
+
+  .community-module-layout__main > .translation-notice { padding: 0 20px; }
 
 }
 

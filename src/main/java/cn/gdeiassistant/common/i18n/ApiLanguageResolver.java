@@ -5,6 +5,9 @@ import java.util.Locale;
 /** Resolves the Accept-Language header to one of the six catalog locales. */
 public final class ApiLanguageResolver {
 
+    /** Response header, "true" when the body contains machine translated text. */
+    public static final String MACHINE_TRANSLATED_HEADER = "X-Machine-Translated";
+
     private ApiLanguageResolver() {
     }
 

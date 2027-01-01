@@ -31,7 +31,4 @@ public interface IPAddressMapper {
     @Insert("insert into ip_log (type,username,ip,network,country,province,city,time)" +
             " values(#{type},#{username},#{ip},#{network},#{country},#{province},#{city},now())")
     void insertIPAddressRecord(IPAddressRecord ipAddressRecord);
-
-    @Delete("delete from ip_log where username=#{username}")
-    void deleteByUsername(String username);
 }

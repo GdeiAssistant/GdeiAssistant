@@ -2,11 +2,11 @@ import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n, { setLocale } from '@/i18n'
 import service from '@/utils/request'
-import { resetTranslationView, useMachineTranslation } from '@/composables/useMachineTranslation'
+import { resetTranslationView, useKeptSelection, useMachineTranslation } from '@/composables/useMachineTranslation'
 import TranslationNotice from './TranslationNotice.vue'
 
-const load = (sent, headers = { 'x-machine-translated': 'true' }, method = 'get') =>
-  service.request({ url: '/topic/1', method, adapter: async (config) => {
+const load = (sent, headers = { 'x-machine-translated': 'true' }, method = 'get', options = {}) =>
+  service.request({ url: '/topic/1', method, ...options, adapter: async (config) => {
     sent.push(config.headers['Accept-Language'])
     return { data: { success: true }, status: 200, headers, config }
   } })
@@ -40,10 +40,23 @@ describe('machine translation notice', () => {
     expect(notice.text()).toContain('Showing the original')
     await load(sent, {})
     await load(sent, {}, 'post')
+    await load(sent, {}, 'post', { readsContent: true })
     await notice.get('button').trigger('click')
     await load(sent)
-    expect(sent).toEqual(['en', 'zh-CN', 'en', 'en'])
+    expect(sent).toEqual(['en', 'zh-CN', 'en', 'zh-CN', 'en'])
     expect(notice.text()).toContain('Machine translation')
+  })
+
+  it('keeps the selected tab when the page loads again, but not for the next page', () => {
+    const { toggleOriginal } = useMachineTranslation()
+    useKeptSelection('news.type', 1).value = 3
+    toggleOriginal()
+    expect(useKeptSelection('news.type', 1).value).toBe(3)
+    expect(useKeptSelection('news.type', 1).value).toBe(1)
+    useKeptSelection('news.type', 1).value = 3
+    toggleOriginal()
+    resetTranslationView()
+    expect(useKeptSelection('news.type', 1).value).toBe(1)
   })
 
   it('ignores an answer that arrives after the page was left', async () => {

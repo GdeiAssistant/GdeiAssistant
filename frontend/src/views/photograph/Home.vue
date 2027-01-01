@@ -1,19 +1,20 @@
 <script setup>
 import { getPhotographTypePage, postPhotographByIdLike } from "../../api/photographEndpoints.js"
 
-import { ref, onMounted, computed } from 'vue'
+import { onMounted, computed } from 'vue'
 import { Heart, MessageCircle } from 'lucide-vue-next'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 import CommunityFeed from '@/components/community/CommunityFeed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { getPhotographCopy } from './photographContent'
 
 const router = useRouter()
 const { t, locale } = useI18n()
-const activeType = ref(1) // 1: 最美生活照, 2: 最美校园照
+const activeType = useKeptSelection('photograph.type', 1) // 1: 最美生活照, 2: 最美校园照
 const copy = computed(() => getPhotographCopy(locale.value))
 
 const PAGE_SIZE = 10

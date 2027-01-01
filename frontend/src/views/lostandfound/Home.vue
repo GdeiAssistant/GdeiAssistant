@@ -1,15 +1,16 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getLostFoundFeed } from '../../api/lostandfoundEndpoints.js'
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 import CommunityFeed from '@/components/community/CommunityFeed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 
 const router = useRouter()
 const { t } = useI18n()
-const activeType = ref(0) // 0: 寻物, 1: 招领
+const activeType = useKeptSelection('lostandfound.type', 0) // 0: 寻物, 1: 招领
 const PAGE_SIZE = 10
 
 function mapItemToCard(item) {

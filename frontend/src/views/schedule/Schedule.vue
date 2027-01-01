@@ -10,6 +10,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getSchedule, updateScheduleCache, addCustomSchedule, deleteCustomSchedule } from '@/api/schedule'
 import { useToast } from '@/composables/useToast'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 import {
   createScheduleDayLabels,
   createScheduleDayOptions,
@@ -34,7 +35,7 @@ const {
   weekPickerOptions, weekTitle, emptyTitle, applyWeek, getCourseStyle
 } = useScheduleWeek(scheduleResult, t)
 // 用户选周前不传周次，由后端返回当前教学周
-let selectedWeek = null
+const selectedWeek = useKeptSelection('schedule.week', null)
 const showActionSheet = ref(false)
 const showCourseDetail = ref(false)
 const selectedCourse = ref(null)
@@ -75,7 +76,7 @@ const showWeekPicker = ref(false)
 // 今日索引按北京时间计算（0=周一 … 6=周日），避免浏览器时区在跨日时选错列。
 const todayIndex = computed(() => todayColumn(new Date()))
 // 日期和"今天"只在服务端给出真实当前周时显示（见 useScheduleWeek）。
-const mobileDay = ref(todayColumn(new Date()))
+const mobileDay = useKeptSelection('schedule.day', todayColumn(new Date()))
 
 // 无课周（如第 19、20 周）时显示空状态
 const showEmptyState = computed(() => {
@@ -113,12 +114,12 @@ async function fetchSchedule() {
   loadFailed.value = false
   scheduleResult.value = null
   try {
-    const res = await getSchedule(selectedWeek, { signal: task.signal })
+    const res = await getSchedule(selectedWeek.value, { signal: task.signal })
     if (!task.isCurrent()) return
     if (res && res.success && res.data) {
       scheduleResult.value = res.data
       // 只有未指定周次的请求才代表服务端当前周；week 0 表示当前周未知、返回全部课程。
-      applyWeek(res.data.week, selectedWeek)
+      applyWeek(res.data.week, selectedWeek.value)
     } else {
       loadFailed.value = true
     }
@@ -139,7 +140,7 @@ function closeWeekPicker() {
 }
 
 function selectWeek(weekValue) {
-  selectedWeek = weekValue === ALL_WEEKS ? null : weekValue
+  selectedWeek.value = weekValue === ALL_WEEKS ? null : weekValue
   currentWeek.value = weekValue
   closeWeekPicker()
   fetchSchedule()
@@ -306,9 +307,7 @@ function closeCourseDetail() {
   selectedCourse.value = null
 }
 
-onMounted(() => {
-  fetchSchedule()
-})
+onMounted(fetchSchedule)
 </script>
 
 <template>

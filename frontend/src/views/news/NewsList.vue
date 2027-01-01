@@ -8,6 +8,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { NEWS_TABS } from './newsContent'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 
 
 const router = useRouter()
@@ -26,7 +27,7 @@ const tabs = NEWS_TABS.map((tab) => ({
 }))
 
 const PAGE_SIZE = 15
-const activeType = ref(1)
+const activeType = useKeptSelection('news.type', 1)
 const newsList = ref([])
 const page = ref(1)
 const isLoading = ref(false)

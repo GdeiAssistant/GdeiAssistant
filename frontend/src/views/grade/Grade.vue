@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { getGrade, updateGradeCache } from '@/api/grade'
 import { useToast } from '@/composables/useToast'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import AppLoadFailed from '@/components/ui/AppLoadFailed.vue'
 import AppCard from '@/components/ui/AppCard.vue'
@@ -24,8 +25,8 @@ const router = useRouter()
 const { t } = useI18n()
 const { success: toastSuccess, loading: showLoading, hideLoading } = useToast()
 
-const activeYear = ref(0)
-const activeTerm = ref('first')
+const activeYear = useKeptSelection('grade.year', 0)
+const activeTerm = useKeptSelection('grade.term', 'first')
 const loading = ref(false)
 const loadFailed = ref(false)
 const gradeResult = ref(null)

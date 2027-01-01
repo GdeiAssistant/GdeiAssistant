@@ -736,7 +736,7 @@
       },
       "password": {
         "title": "Can I change my password in the app?",
-        "content": "Please change it through the university unified authentication system. After that, log back into GdeiAssistant to sync the new password. The app does not store your login password separately."
+        "content": "Please change it in the university unified authentication system, then log back into GdeiAssistant. Your password is stored, encrypted, only if you tick the box to save your campus credentials when signing in. You can delete it at any time under Settings - Campus Credential Management."
       },
       "schedule": {
         "title": "Why do grades or schedule queries show system errors?",

@@ -14,7 +14,7 @@ export function queryCardInfo() {
  * @returns {Promise<import('axios').AxiosResponse>}
  */
 export function queryCardRecord(payload) {
-  return request.post('/card/query', payload)
+  return request.post('/card/query', payload, { readsContent: true })
 }
 
 /**

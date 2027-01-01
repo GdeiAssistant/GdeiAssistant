@@ -1,18 +1,19 @@
 <script setup>
 import { getDatingProfileAreaPage } from "../../api/datingEndpoints.js"
 
-import { computed, ref, onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { useScrollLoad } from '../../composables/useScrollLoad'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 import CommunityFeed from '@/components/community/CommunityFeed.vue'
 import AppEmpty from '@/components/ui/AppEmpty.vue'
 import { getDatingGradeText, getDatingHomeCopy } from './datingContent'
 
 const router = useRouter()
 const { t, locale } = useI18n()
-const activeArea = ref(0) // 0 小姐姐 1 小哥哥
+const activeArea = useKeptSelection('dating.area', 0) // 0 小姐姐 1 小哥哥
 const copy = computed(() => getDatingHomeCopy(locale.value))
 
 const PAGE_SIZE = 10

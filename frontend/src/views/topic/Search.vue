@@ -7,16 +7,18 @@ import AppLoading from '@/components/ui/AppLoading.vue'
 import { postTopicByIdLike, getTopicKeywordPage050 } from "../../api/topicEndpoints.js"
 
 import { Heart } from 'lucide-vue-next'
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { showErrorTopTips } from '@/utils/toast.js'
+import { useKeptSelection } from '@/composables/useMachineTranslation'
 import CommunityHeader from '../../components/community/CommunityHeader.vue'
 
 const router = useRouter()
 const { t } = useI18n()
 const keyword = ref('')
+const searchedKeyword = useKeptSelection('topic.keyword', '')
 const searchResults = ref([])
 const searching = ref(false)
 const hasSearched = ref(false)
@@ -43,6 +45,7 @@ function doSearch() {
   searching.value = true
   searchError.value = false
   hasSearched.value = true
+  searchedKeyword.value = trimmedKeyword
   getTopicKeywordPage050(trimmedKeyword)
     .then((res) => {
       if (res && res.success === false) {
@@ -77,6 +80,12 @@ function getImageGridCols(count) {
   if (count === 2) return 'grid-cols-2'
   return 'grid-cols-3'
 }
+
+onMounted(() => {
+  if (!searchedKeyword.value) return
+  keyword.value = searchedKeyword.value
+  doSearch()
+})
 </script>
 
 <template>

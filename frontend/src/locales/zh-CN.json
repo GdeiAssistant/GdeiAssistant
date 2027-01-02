@@ -465,13 +465,13 @@
   "deleteAccount": {
     "success": "账号已注销",
     "warningTitle": "将注销您的广东第二师范学院助手账号",
-    "riskTitle": "注销后，以下信息将被永久删除且无法恢复：",
+    "riskTitle": "注销后，账号将停用且无法恢复：",
     "risk": {
       "account": "账号及所有个人资料将被清空",
-      "posts": "表白墙、话题、快递代取等所有发布内容将被永久删除",
-      "interactions": "所有互动记录（评论、点赞等）将被清除",
+      "posts": "已发布的内容会保留，账号名以代号代替",
+      "interactions": "评论、点赞会保留，账号名以代号代替",
       "academic": "自定义课程以及保存的四六级准考证号信息将被删除",
-      "community": "社交功能平台的用户数据和交易记录将被清空",
+      "community": "关注和拉黑关系将被删除，交易记录会保留",
       "identity": "绑定的手机号、邮箱地址等身份信息将被删除"
     },
     "irreversible": "注销操作不可逆，请谨慎操作。",
@@ -479,7 +479,7 @@
     "deleting": "注销中……",
     "confirm": "确认注销",
     "finalConfirmTitle": "最后确认",
-    "finalConfirmDescription": "注销操作不可逆，确定要永久删除该账号吗？",
+    "finalConfirmDescription": "注销操作不可逆，确定要注销该账号吗？",
     "finalConfirmAction": "残忍注销"
   },
   "info": {

@@ -935,18 +935,18 @@
     "confirm": "確認註銷",
     "deleting": "註銷中……",
     "finalConfirmAction": "殘忍註銷",
-    "finalConfirmDescription": "註銷之後冇得還原，確定要永久刪除呢個帳號？",
+    "finalConfirmDescription": "註銷之後冇得還原，確定要註銷呢個帳號？",
     "finalConfirmTitle": "最後確認",
     "irreversible": "註銷之後冇得還原，請諗清楚先好操作。",
     "risk": {
       "academic": "自訂課程同儲存咗嘅四六級准考證號碼會被刪除",
       "account": "帳號同所有個人資料會被清空",
-      "community": "社交功能平台嘅用戶資料同交易記錄會被清空",
+      "community": "關注同封鎖關係會被刪除，交易記錄會保留",
       "identity": "綁定嘅手機號碼、電郵地址等身份資料會被刪除",
-      "interactions": "所有互動記錄（評論、讚好等）會被清除",
-      "posts": "表白牆、話題、速遞代取等所有發佈內容會被永久刪除"
+      "interactions": "評論同讚好會保留，帳號名會用代號代替",
+      "posts": "已經發佈嘅內容會保留，帳號名會用代號代替"
     },
-    "riskTitle": "註銷之後，以下資料會被永久刪除，而且冇得還原：",
+    "riskTitle": "註銷之後，帳號會停用，而且冇得還原：",
     "success": "帳號已註銷",
     "warningTitle": "即將註銷你嘅廣東第二師範學院助手帳號"
   },

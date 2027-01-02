@@ -465,13 +465,13 @@
   "deleteAccount": {
     "success": "Account deleted",
     "warningTitle": "Your GdeiAssistant account will be deleted",
-    "riskTitle": "After deletion, the following information will be permanently removed and cannot be recovered:",
+    "riskTitle": "After deletion, your account is closed and cannot be recovered:",
     "risk": {
       "account": "Your account and all profile information will be cleared",
-      "posts": "All published content such as confessions, topics, and express pickup posts will be permanently deleted",
-      "interactions": "All interaction records such as comments and likes will be removed",
+      "posts": "Published content stays, with a code name in place of your account name",
+      "interactions": "Comments and likes stay, with a code name in place of your account name",
       "academic": "Custom schedules and saved CET admission ticket numbers will be deleted",
-      "community": "User data and transaction records on community platforms will be cleared",
+      "community": "Follows and blocks will be deleted; transaction records stay",
       "identity": "Linked phone numbers, email addresses, and other identity information will be deleted"
     },
     "irreversible": "This action cannot be undone. Please proceed with caution.",
@@ -479,7 +479,7 @@
     "deleting": "Deleting...",
     "confirm": "Delete Account",
     "finalConfirmTitle": "Final Confirmation",
-    "finalConfirmDescription": "This action cannot be undone. Are you sure you want to permanently delete this account?",
+    "finalConfirmDescription": "This action cannot be undone. Are you sure you want to delete this account?",
     "finalConfirmAction": "Delete Permanently"
   },
   "info": {

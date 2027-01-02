@@ -935,18 +935,18 @@
     "confirm": "계정 삭제",
     "deleting": "삭제 중...",
     "finalConfirmAction": "영구 삭제",
-    "finalConfirmDescription": "이 작업은 되돌릴 수 없습니다. 계정을 영구 삭제할까요?",
+    "finalConfirmDescription": "이 작업은 되돌릴 수 없습니다. 계정을 삭제할까요?",
     "finalConfirmTitle": "최종 확인",
     "irreversible": "삭제는 되돌릴 수 없습니다. 신중히 진행해 주세요.",
     "risk": {
       "academic": "사용자 정의 시간표와 저장된 CET 수험 번호가 삭제됩니다",
       "account": "계정 및 모든 프로필 정보가 삭제됩니다",
-      "community": "커뮤니티 사용자 데이터와 거래 기록이 삭제됩니다",
+      "community": "팔로우와 차단 관계는 삭제되고 거래 기록은 남습니다",
       "identity": "연동된 휴대폰·이메일 등 신원 정보가 삭제됩니다",
-      "interactions": "댓글·좋아요 등 상호작용 기록이 삭제됩니다",
-      "posts": "고백 게시판·토픽·택배 대리 수령 등 게시물이 영구 삭제됩니다"
+      "interactions": "댓글과 좋아요는 남으며 계정 이름은 코드명으로 대체됩니다",
+      "posts": "게시한 내용은 남으며 계정 이름은 코드명으로 대체됩니다"
     },
-    "riskTitle": "삭제 후 다음 정보는 영구 삭제되며 복구할 수 없습니다:",
+    "riskTitle": "삭제 후 계정은 사용이 중지되며 복구할 수 없습니다:",
     "success": "계정이 삭제되었습니다",
     "warningTitle": "GdeiAssistant 계정을 삭제합니다"
   },
@@ -1216,7 +1216,7 @@
       "moreHelpPrefix": "위 내용으로 해결되지 않나요?",
       "moreHelpSuffix": " 탭에서 문의와 제안을 알려 주세요.",
       "password": {
-        "content": "대학 통합 인증 시스템에서 비밀번호를 변경하세요. 변경 후 GdeiAssistant에 다시 로그인하면 동기화됩니다. 본 앱은 로그인 비밀번호를 별도 저장하지 않습니다.",
+        "content": "대학 통합 인증 시스템에서 비밀번호를 변경한 뒤 GdeiAssistant에 다시 로그인하세요. 로그인할 때 자격 증명 저장을 선택한 경우에만 비밀번호가 암호화되어 저장되며, \"설정 - 캠퍼스 자격증명 관리\"에서 언제든지 삭제할 수 있습니다.",
         "title": "앱에서 비밀번호를 변경할 수 있나요?"
       },
       "schedule": {

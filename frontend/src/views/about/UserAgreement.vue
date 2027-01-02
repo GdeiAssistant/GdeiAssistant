@@ -26,7 +26,7 @@ const isNonChinese = computed(() => !locale.value.startsWith('zh'))
           <p class="text-center">生效日期：2027年1月1日</p>
 
           <div class="policy-notice policy-notice--important px-4 py-3 mb-5 text-sm leading-relaxed">
-            <p class="!mb-2"><strong>服务提供方与联系渠道：</strong>本服务由 GdeiAssistant（广东二师助手）开源项目维护者运营，当前线上站点用于功能演示和试用，功能和数据可能调整、中断或重置。联系与投诉请使用站内「帮助与反馈」，或发送邮件至 <a href="mailto:private@gdeiassistant.cn">private@gdeiassistant.cn</a>。</p>
+            <p class="!mb-2"><strong>服务提供方与联系渠道：</strong>本服务由「广东二师助手」开源项目运营方（或当前部署实例公示的运营主体）提供与维护，联系与投诉渠道详见站内「帮助与反馈」及实例公示信息。</p>
             <p class="!mb-2"><strong>重要提示：</strong>广东二师助手是校园助手类服务，主要提供信息展示、查询、发布、沟通、撮合或辅助管理能力，不代表学校官方系统，也不等同于学校官方通知、官方教务、官方财务、官方校园卡、官方图书馆或官方快递服务。</p>
             <p class="!mb-2"><strong>校内系统优先：</strong>与学校官方系统数据、学校官方通知或相关部门说明不一致时，以学校官方系统、官方通知或相关部门说明为准。</p>
             <p class="!mb-0"><strong>本次修订说明与历史版本：</strong>本次修订新增 AI 翻译条款，并更新了校园密码的暂存和删除方式、协议生效方式和重大变化的提示方式，自生效日期起适用。历史版本可通过开源仓库提交记录查阅。</p>

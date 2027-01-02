@@ -5,8 +5,6 @@ import cn.gdeiassistant.core.delivery.mapper.DeliveryMapper;
 import cn.gdeiassistant.core.delivery.service.DeliveryAccountContributor;
 import cn.gdeiassistant.core.express.mapper.ExpressMapper;
 import cn.gdeiassistant.core.express.service.ExpressAccountContributor;
-import cn.gdeiassistant.core.ipaddress.mapper.IPAddressMapper;
-import cn.gdeiassistant.core.ipaddress.service.IPAddressAccountContributor;
 import cn.gdeiassistant.core.lostandfound.mapper.LostAndFoundMapper;
 import cn.gdeiassistant.core.lostandfound.service.LostAndFoundAccountContributor;
 import cn.gdeiassistant.core.marketplace.mapper.MarketplaceMapper;
@@ -35,7 +33,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Runs the account-closure statements: the closed account leaves no name or contact detail behind. */
+/** Runs the account-closure statements: closure is a soft delete, so only the account name is replaced. */
 class AccountPurgeMapperTest {
 
     private static final AccountClosure CLOSURE = new AccountClosure("alice", "del_x_0", 1L);
@@ -65,13 +63,11 @@ class AccountPurgeMapperTest {
         db.execute("CREATE TABLE delivery_order(username VARCHAR(24),number VARCHAR(64) NOT NULL,phone VARCHAR(11) NOT NULL,"
                 + "address VARCHAR(50) NOT NULL,remarks VARCHAR(100) NOT NULL)");
         db.update("INSERT INTO delivery_order VALUES('alice','1','2','3','4'),('bob','1','2','3','4')");
-        db.execute("CREATE TABLE ip_log(username VARCHAR(24),ip VARCHAR(45))");
-        db.update("INSERT INTO ip_log VALUES('alice','192.0.2.1'),('bob','192.0.2.2')");
 
         config = new XMLConfigBuilder(getClass().getResourceAsStream("/mybatis-config.xml")).parse();
         config.setEnvironment(new Environment("purge", new JdbcTransactionFactory(), source));
         for (Class<?> mapper : List.of(SecretMapper.class, PhotographMapper.class, TopicMapper.class, ExpressMapper.class,
-                MarketplaceMapper.class, LostAndFoundMapper.class, DeliveryMapper.class, IPAddressMapper.class)) {
+                MarketplaceMapper.class, LostAndFoundMapper.class, DeliveryMapper.class)) {
             config.addMapper(mapper);
         }
         session = new SqlSessionFactoryBuilder().build(config).openSession(true);
@@ -83,7 +79,7 @@ class AccountPurgeMapperTest {
     }
 
     @Test
-    void closureRemovesNamesAndContactDetailsOfThatAccountOnly() {
+    void closureReplacesTheNameAndKeepsTheRecords() {
         for (var contributor : List.of(
                 new SecretAccountContributor(session.getMapper(SecretMapper.class)),
                 new PhotographAccountContributor(session.getMapper(PhotographMapper.class)),
@@ -91,8 +87,7 @@ class AccountPurgeMapperTest {
                 new ExpressAccountContributor(session.getMapper(ExpressMapper.class)),
                 new MarketplaceAccountContributor(session.getMapper(MarketplaceMapper.class)),
                 new LostAndFoundAccountContributor(session.getMapper(LostAndFoundMapper.class)),
-                new DeliveryAccountContributor(session.getMapper(DeliveryMapper.class)),
-                new IPAddressAccountContributor(session.getMapper(IPAddressMapper.class)))) {
+                new DeliveryAccountContributor(session.getMapper(DeliveryMapper.class)))) {
             contributor.purge(CLOSURE);
             contributor.cleanupAfterCommit(CLOSURE);
         }
@@ -101,13 +96,12 @@ class AccountPurgeMapperTest {
             assertEquals(List.of("bob", "del_x_0"),
                     db.queryForList("SELECT username FROM " + table + " ORDER BY username", String.class), table);
         }
-        assertEquals(1, count("ershou WHERE username='del_x_0' AND qq IS NULL AND phone IS NULL"));
+        assertEquals(1, count("ershou WHERE username='del_x_0' AND qq='1' AND phone='2'"));
         assertEquals(1, count("ershou WHERE username='bob' AND qq='1' AND phone='2'"));
-        assertEquals(1, count("lostandfound WHERE username='del_x_0' AND qq IS NULL AND wechat IS NULL AND phone IS NULL"));
+        assertEquals(1, count("lostandfound WHERE username='del_x_0' AND qq='1' AND wechat='2' AND phone='3'"));
         assertEquals(1, count("lostandfound WHERE username='bob' AND wechat='2'"));
-        assertEquals(1, count("delivery_order WHERE username='del_x_0' AND number='' AND phone='' AND address='' AND remarks=''"));
+        assertEquals(1, count("delivery_order WHERE username='del_x_0' AND number='1' AND phone='2' AND address='3' AND remarks='4'"));
         assertEquals(1, count("delivery_order WHERE username='bob' AND number='1' AND address='3'"));
-        assertEquals(List.of("bob"), db.queryForList("SELECT username FROM ip_log", String.class));
     }
 
     @Test
